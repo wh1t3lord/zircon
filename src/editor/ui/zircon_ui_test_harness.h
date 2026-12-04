@@ -62,7 +62,10 @@ KOTEK_END_NAMESPACE_KOTEK
 /// draws. Measured peak: the top bar (~20 entries incl. the 15 window
 /// toggles) + the inspector's combo (~25 component rows) + the render
 /// passes rows (~20) + entity rows — ~80 live entries; 160 is 2x
-/// headroom (rule 9)
+/// headroom (rule 9). Full-history rows are the deliberate exception:
+/// they are tracked only by history_window_rows, and every test transition
+/// clears the registry. Raising this cap to absorb unbounded history is a
+/// design defect, not a fix.
 #define ZIRCON_DEF_UI_TEST_WIDGET_REGISTRY_MAX 160
 /// window names are the imgui Begin titles ("Entity List", ...); the top
 /// bar's logical group is "top_bar" (the main menu bar has no title)
@@ -153,6 +156,11 @@ public:
 
 	void set_active(bool is_active) noexcept;
 	bool is_active(void) const noexcept;
+	/// unbounded history rows are tracked only by the test that verifies
+	/// them; ordinary workflows must not starve their bounded control set
+	void set_unbounded_row_tracking_enabled(bool is_enabled) noexcept;
+	bool is_unbounded_row_tracking_enabled(void) const noexcept;
+	void clear(void) noexcept;
 
 	/// the harness's frame counter is the freshness clock
 	void set_frame_counter(kotek::uint32_t frame_counter) noexcept;
@@ -186,6 +194,7 @@ public:
 
 private:
 	bool m_is_active;
+	bool m_is_unbounded_row_tracking_enabled;
 	/// the loud-drop dedupe (one warning per run, not per frame)
 	bool m_was_overflow_warned;
 	kotek::uint32_t m_frame_counter;

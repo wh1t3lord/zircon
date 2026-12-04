@@ -76,6 +76,32 @@ public:
 	void set_rotation(zircon_csg_scalar_t x, zircon_csg_scalar_t y,
 		zircon_csg_scalar_t z, zircon_csg_scalar_t w) noexcept;
 
+	// An edited convex brush is stored by value: component copies used by
+	// journal deltas never share a pointer or an owning allocation.
+	bool use_custom_brush(void) const noexcept
+	{
+		return this->m_use_custom_brush;
+	}
+	const zircon_csg_brush_t<zircon_csg_scalar_t>& get_custom_brush(
+		void) const noexcept
+	{
+		return this->m_custom_brush;
+	}
+	void set_custom_brush(
+		const zircon_csg_brush_t<zircon_csg_scalar_t>& brush,
+		bool is_enabled = true) noexcept
+	{
+		this->m_custom_brush = brush;
+		this->m_use_custom_brush = is_enabled;
+	}
+	void clear_custom_brush(void) noexcept
+	{
+		this->m_custom_brush.m_planes.clear();
+		this->m_custom_brush.m_vertices.clear();
+		this->m_custom_brush.m_faces.clear();
+		this->m_use_custom_brush = false;
+	}
+
 	// the ECS -> evaluation-core seam (the only conversion point the
 	// core sees; zircon_csg_evaluate.h stays ECS-free)
 	void fill_desc(zircon_csg_primitive_desc_t<zircon_csg_scalar_t>&
@@ -89,6 +115,8 @@ private:
 	zircon_csg_scalar_t m_dimensions[3];
 	zircon_csg_scalar_t m_position[3];
 	zircon_csg_scalar_t m_rotation[4]; // quat x, y, z, w
+	bool m_use_custom_brush{false};
+	zircon_csg_brush_t<zircon_csg_scalar_t> m_custom_brush{};
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
@@ -100,9 +128,11 @@ inline void tag_invoke(
 {
 	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 
-	unsigned char p_storage_memory[2048];
+	kotek::array_t<unsigned char, ZIRCON_DEF_CSG_JSON_STORAGE_SIZE>
+		p_storage_memory{};
 
-	kotek::ktk::json::static_resource storage(p_storage_memory);
+	kotek::ktk::json::static_resource storage(
+		p_storage_memory.data(), p_storage_memory.size());
 	kotek::ktk::json::object primitive(&storage);
 
 	primitive
@@ -158,6 +188,61 @@ inline void tag_invoke(
 		primitive
 			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_ROTATION] =
 				rotation;
+	}
+
+	primitive
+		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_USE_CUSTOM_BRUSH] =
+			data.use_custom_brush();
+
+	// the object is present in both states: toggling the flag alone is a
+	// valid journaled edit and malformed/old input can never force .at() on
+	// a missing custom-brush object
+	{
+		const auto& source = data.get_custom_brush();
+		kotek::ktk::json::object custom(&storage);
+		kotek::ktk::json::array planes(&storage);
+
+		for (const auto& plane : source.m_planes)
+		{
+			kotek::ktk::json::array row(&storage);
+			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				row.push_back(traits_t::to_double(plane.m_normal.m[axis]));
+			row.push_back(traits_t::to_double(plane.m_dist));
+			planes.push_back(row);
+		}
+
+		kotek::ktk::json::array vertices(&storage);
+		for (const auto& vertex : source.m_vertices)
+		{
+			kotek::ktk::json::array row(&storage);
+			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				row.push_back(traits_t::to_double(vertex.m[axis]));
+			vertices.push_back(row);
+		}
+
+		kotek::ktk::json::array faces(&storage);
+		for (const auto& face : source.m_faces)
+		{
+			kotek::ktk::json::array row(&storage);
+			row.push_back(face.m_vertex_start);
+			row.push_back(face.m_vertex_count);
+			row.push_back(face.m_plane_index);
+			faces.push_back(row);
+		}
+
+		// null is the canonical empty table: it is smaller and, unlike an
+		// empty array, cannot be mistaken for a numeric row by generic JSON
+		// field editors or malformed user input
+		if (planes.empty()) custom["p"] = nullptr;
+		else custom["p"] = planes;
+		if (vertices.empty()) custom["v"] = nullptr;
+		else custom["v"] = vertices;
+		if (faces.empty()) custom["f"] = nullptr;
+		else custom["f"] = faces;
+		custom["m"] = source.m_material_id;
+		primitive
+			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_CUSTOM_BRUSH] =
+				custom;
 	}
 
 	write_to = primitive;
@@ -244,6 +329,68 @@ inline zircon_component_csg_primitive tag_invoke(
 					rotation[component].to_number<double>()));
 		}
 	}
+
+	const auto* p_use_custom = primitive.if_contains(
+		ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_USE_CUSTOM_BRUSH);
+	const bool use_custom = p_use_custom && p_use_custom->as_bool();
+	zircon_csg_brush_t<zircon_csg_scalar_t> brush;
+
+	if (const auto* p_custom = primitive.if_contains(
+			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_CUSTOM_BRUSH))
+	{
+		const auto custom = p_custom->as_object();
+
+		if (custom.at("p").is_array())
+		{
+			for (const auto& row_value : custom.at("p").as_array())
+			{
+				if (row_value.is_array() == false || row_value.as_array().size() != 4)
+					continue;
+				const auto& row = row_value.as_array();
+				zircon_csg_plane_t<zircon_csg_scalar_t> plane;
+				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				{
+					plane.m_normal.m[axis] = traits_t::from_double(
+						row[axis].to_number<double>());
+				}
+				plane.m_dist = traits_t::from_double(row[3].to_number<double>());
+				brush.m_planes.push_back(plane);
+			}
+		}
+
+		if (custom.at("v").is_array())
+		{
+			for (const auto& row_value : custom.at("v").as_array())
+			{
+				if (row_value.is_array() == false || row_value.as_array().size() != 3)
+					continue;
+				const auto& row = row_value.as_array();
+				brush.m_vertices.push_back(zircon_csg_make_vec3(
+					traits_t::from_double(row[0].to_number<double>()),
+					traits_t::from_double(row[1].to_number<double>()),
+					traits_t::from_double(row[2].to_number<double>())));
+			}
+		}
+
+		if (custom.at("f").is_array())
+		{
+			for (const auto& row_value : custom.at("f").as_array())
+			{
+				if (row_value.is_array() == false || row_value.as_array().size() != 3)
+					continue;
+				const auto& row = row_value.as_array();
+				brush.m_faces.push_back(zircon_csg_face_t{
+					row[0].to_number<kotek::uint16_t>(),
+					row[1].to_number<kotek::uint8_t>(),
+					row[2].to_number<kotek::uint8_t>()});
+			}
+		}
+
+		if (custom.at("m").is_number())
+			brush.m_material_id = custom.at("m").to_number<kotek::uint16_t>();
+	}
+
+	result.set_custom_brush(brush, use_custom);
 
 	return result;
 }

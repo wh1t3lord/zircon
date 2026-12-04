@@ -1,4 +1,5 @@
 #include "zircon_render_graph_pass_editor_imgui.h"
+#include "zircon_render_editor_viewport.h"
 
 #ifdef KOTEK_USE_WINDOW_LIBRARY_WIN32
 	// task K17 phase 2: the imgui WndProc chain hook on the concrete
@@ -502,8 +503,8 @@ namespace no_streaming
 				}
 
 				bgfx::setViewName(
-					static_cast<bgfx::ViewId>(my_id_in_queue), "ImGui");
-				bgfx::setViewMode(static_cast<bgfx::ViewId>(my_id_in_queue),
+					static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0)), "ImGui");
+				bgfx::setViewMode(static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0)),
 					bgfx::ViewMode::Sequential);
 
 				const bgfx::Caps* caps = bgfx::getCaps();
@@ -517,8 +518,8 @@ namespace no_streaming
 					bx::mtxOrtho(ortho, x, x + width, y + height, y, 0.0f,
 						1000.0f, 0.0f, caps->homogeneousDepth);
 					bgfx::setViewTransform(
-						static_cast<bgfx::ViewId>(my_id_in_queue), NULL, ortho);
-					bgfx::setViewRect(static_cast<bgfx::ViewId>(my_id_in_queue), 0, 0,
+						static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0)), NULL, ortho);
+					bgfx::setViewRect(static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0)), 0, 0,
 						uint16_t(width), uint16_t(height));
 				}
 
@@ -648,7 +649,7 @@ namespace no_streaming
 								encoder->setIndexBuffer(
 									&tib, cmd->IdxOffset, cmd->ElemCount);
 								encoder->submit(
-									static_cast<bgfx::ViewId>(my_id_in_queue), program);
+									static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0)), program);
 							}
 						}
 					}
@@ -676,6 +677,7 @@ namespace no_streaming
 				}
 #endif
 			}
+
 		}
 	}
 } // namespace no_streaming

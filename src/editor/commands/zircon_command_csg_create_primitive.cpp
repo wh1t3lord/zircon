@@ -15,7 +15,8 @@ zircon_command_csg_create_primitive::
 		const double* p_position_xyz,
 		const double* p_rotation_xyzw,
 		kotek::uint8_t operation_flags,
-		kotek::uint16_t material_id
+		kotek::uint16_t material_id,
+		const zircon_csg_brush_t<zircon_csg_scalar_t>* p_custom_brush
 	) :
 	m_compound_id{compound_id},
 	m_created_entity{kotek::ktk::kInvalidECSEntity},
@@ -57,7 +58,14 @@ zircon_command_csg_create_primitive::
 			traits_t::from_double(p_rotation_xyzw[component]));
 	}
 
-	this->m_primitive_state .capture(&primitive);
+	if (p_custom_brush)
+		primitive.set_custom_brush(*p_custom_brush);
+
+	if (this->m_primitive_state.capture(&primitive) == false)
+	{
+		KOTEK_MESSAGE_ERROR(
+			"[csg] create primitive state exceeded the bounded JSON schema");
+	}
 }
 
 zircon_command_csg_create_primitive::
@@ -84,10 +92,11 @@ zircon_command_csg_create_primitive::
 
 void zircon_command_csg_create_primitive::Execute(void)
 {
-	if (!this->m_p_manager_session_editor || !this->m_p_factory)
+	if (!this->m_p_manager_session_editor || !this->m_p_factory ||
+		this->m_primitive_state.empty())
 	{
 		KOTEK_MESSAGE_WARNING(
-			"[csg] create primitive: invalid manager/factory");
+			"[csg] create primitive: invalid manager/factory or empty state");
 		return;
 	}
 

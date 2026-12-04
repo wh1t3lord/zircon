@@ -23,9 +23,14 @@ public:
 private:
 	void update_modal_save_scene(kotek::core::ktkMainManager* p_main_manager);
 	void update_modals(kotek::core::ktkMainManager* p_main_manager);
+	void draw_second_bar(kotek::core::ktkMainManager* p_main_manager);
+	void draw_viewport_labels(kotek::core::ktkMainManager* p_main_manager) noexcept;
+	void track_toolbar(kotek::core::ktkIImguiWrapper* p_wrapper,
+		const char* p_label) noexcept;
 
 private:
 	bool m_is_show_window;
+	float m_main_menu_bottom{0.0f};
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;
 	/// task Z17: the UI harness's widget rect sink (nullptr / inactive =
 	/// the tracking calls are no-op branches)

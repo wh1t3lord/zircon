@@ -1,5 +1,7 @@
 #pragma once
 
+#include "zircon_editor_modelling.h"
+
 /// the gizmo pass's published drag state. POD only; the render pass writes
 /// it and editor windows read it without a render-module link edge.
 struct zircon_gizmo_overlay_state_t
@@ -32,6 +34,11 @@ public:
 	get_gizmo_overlay_state(void) noexcept = 0;
 	virtual const zircon_gizmo_overlay_state_t&
 	get_gizmo_overlay_state(void) const noexcept = 0;
+
+	virtual zircon_editor_modelling_state_t&
+	get_modelling_state(void) noexcept = 0;
+	virtual const zircon_editor_modelling_state_t&
+	get_modelling_state(void) const noexcept = 0;
 
 	virtual bool is_simulation_active(void) const noexcept = 0;
 	virtual kotek::uint32_t get_simulation_start_count(

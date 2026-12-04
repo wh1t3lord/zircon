@@ -1,4 +1,5 @@
 #include "zircon_render_graph_pass_editor_grid.h"
+#include "zircon_render_editor_viewport.h"
 #include "../../zircon_renderer.h"
 
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
@@ -17,7 +18,12 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_grid_bgfx(void) :
 		zircon_render_graph_pass_editor_bgfx(),
 		m_program{BGFX_INVALID_HANDLE},
+		m_uniform_inverse_view_projection{BGFX_INVALID_HANDLE},
 		m_uniform_camera_pos{BGFX_INVALID_HANDLE},
+		m_uniform_grid_right{BGFX_INVALID_HANDLE},
+		m_uniform_grid_up{BGFX_INVALID_HANDLE},
+		m_uniform_grid_forward{BGFX_INVALID_HANDLE},
+		m_uniform_grid_projection{BGFX_INVALID_HANDLE},
 		m_is_vertex_id_supported{false},
 		m_is_warned_about_missing_program{false}
 	{
@@ -53,13 +59,24 @@ namespace no_streaming
 					   : "unknown");
 		}
 
-		// the only pass-written uniform (u_invViewProj is a bgfx
-		// predefined name and must NOT be created — the renderer fills
-		// it from the view transform); the name mirrors the fragment
-		// shader's cbuffer and the cmake uniform table
+		// bgfx's predefined u_invViewProj is cached per view WITHOUT a
+		// transform-generation invalidation, so orthographic switches keep
+		// the perspective inverse. Use our own name and upload it per view.
+		this->m_uniform_inverse_view_projection =
+			bgfx::createUniform("u_editorInvViewProj", bgfx::UniformType::Mat4);
 		this->m_uniform_camera_pos =
 			bgfx::createUniform("u_cameraPos", bgfx::UniformType::Vec4);
+		this->m_uniform_grid_right =
+			bgfx::createUniform("u_editorGridRight", bgfx::UniformType::Vec4);
+		this->m_uniform_grid_up =
+			bgfx::createUniform("u_editorGridUp", bgfx::UniformType::Vec4);
+		this->m_uniform_grid_forward =
+			bgfx::createUniform("u_editorGridForward", bgfx::UniformType::Vec4);
+		this->m_uniform_grid_projection =
+			bgfx::createUniform("u_editorGridProjection", bgfx::UniformType::Vec4);
 
+		KOTEK_ASSERT(bgfx::isValid(this->m_uniform_inverse_view_projection),
+			"failed to create the u_editorInvViewProj uniform!");
 		KOTEK_ASSERT(bgfx::isValid(this->m_uniform_camera_pos),
 			"failed to create the u_cameraPos uniform!");
 
@@ -107,6 +124,33 @@ namespace no_streaming
 			this->m_program = BGFX_INVALID_HANDLE;
 		}
 
+		if (bgfx::isValid(this->m_uniform_grid_right))
+		{
+			bgfx::destroy(this->m_uniform_grid_right);
+			this->m_uniform_grid_right = BGFX_INVALID_HANDLE;
+		}
+		if (bgfx::isValid(this->m_uniform_grid_up))
+		{
+			bgfx::destroy(this->m_uniform_grid_up);
+			this->m_uniform_grid_up = BGFX_INVALID_HANDLE;
+		}
+		if (bgfx::isValid(this->m_uniform_grid_forward))
+		{
+			bgfx::destroy(this->m_uniform_grid_forward);
+			this->m_uniform_grid_forward = BGFX_INVALID_HANDLE;
+		}
+		if (bgfx::isValid(this->m_uniform_grid_projection))
+		{
+			bgfx::destroy(this->m_uniform_grid_projection);
+			this->m_uniform_grid_projection = BGFX_INVALID_HANDLE;
+		}
+
+		if (bgfx::isValid(this->m_uniform_inverse_view_projection))
+		{
+			bgfx::destroy(this->m_uniform_inverse_view_projection);
+			this->m_uniform_inverse_view_projection = BGFX_INVALID_HANDLE;
+		}
+
 		if (bgfx::isValid(this->m_uniform_camera_pos))
 		{
 			bgfx::destroy(this->m_uniform_camera_pos);
@@ -130,75 +174,147 @@ namespace no_streaming
 		kotek::ktk::uint32_t my_id_in_queue)
 	{
 		if (bgfx::isValid(this->m_program) == false ||
-			this->m_is_vertex_id_supported == false)
+			this->m_is_vertex_id_supported == false ||
+			this->m_p_manager_main == nullptr ||
+			this->m_p_manager_main->Get_WindowManager() == nullptr)
 		{
 			return;
 		}
 
-		const bgfx::ViewId pass_id =
-			static_cast<bgfx::ViewId>(my_id_in_queue);
+		const int window_width = this->m_p_manager_main->Get_WindowManager()
+			->ActiveWindow_GetWidth();
+		const int window_height = this->m_p_manager_main->Get_WindowManager()
+			->ActiveWindow_GetHeight();
 
-		bgfx::setViewName(pass_id, "EditorGrid");
+		if (window_width <= 0 || window_height <= 0)
+			return;
 
-		// the present pass (earlier slot) clears the color; this pass
-		// owns the depth clear so its depth test reads a deterministic
-		// buffer
-		bgfx::setViewRect(pass_id, 0, 0, bgfx::BackbufferRatio::Equal);
-		bgfx::setViewClear(pass_id, BGFX_CLEAR_DEPTH);
+		zircon_editor_modelling_state_t fallback_state{};
+		const zircon_editor_modelling_state_t* p_state =
+			this->get_modelling_state();
 
-		float view[16];
-		float projection[16];
+		if (p_state == nullptr)
+			p_state = &fallback_state;
 
-		if (this->resolve_editor_camera(view, projection) == false)
+		if (p_state->m_is_grid_visible == false)
+			return;
+
+		float perspective_view[16];
+		float perspective_projection[16];
+
+		if (this->resolve_editor_camera(
+				perspective_view, perspective_projection) == false)
 		{
-			float aspect_ratio = 4.0f / 3.0f;
-
-			if (this->m_p_manager_main &&
-				this->m_p_manager_main->Get_WindowManager())
-			{
-				int window_width = this->m_p_manager_main
-									   ->Get_WindowManager()
-									   ->ActiveWindow_GetWidth();
-				int window_height = this->m_p_manager_main
-										->Get_WindowManager()
-										->ActiveWindow_GetHeight();
-
-				if (window_width > 0 && window_height > 0)
-				{
-					aspect_ratio =
-						static_cast<float>(window_width) /
-						static_cast<float>(window_height);
-				}
-			}
-
-			build_default_orbit_view_projection(view, projection,
-				aspect_ratio, bgfx::getCaps()->homogeneousDepth);
+			build_default_orbit_view_projection(perspective_view,
+				perspective_projection,
+				static_cast<float>(window_width) /
+					static_cast<float>(window_height),
+				bgfx::getCaps()->homogeneousDepth);
 		}
 
-		// fills the predefined u_invViewProj of the fragment stage
-		bgfx::setViewTransform(pass_id, view, projection);
-
-		float camera_position[3];
-		compute_camera_position(view, camera_position);
-
-		const float uniform_camera_pos[4] = {camera_position[0],
-			camera_position[1], camera_position[2], 1.0f};
-
-		bgfx::setUniform(this->m_uniform_camera_pos, uniform_camera_pos);
-
-		// alpha-blended under the scene geometry the later passes draw:
-		// depth-tested against this pass's clear, but no depth write (a
-		// following opaque pass always wins the pixel); the clip-space z
-		// of the fullscreen triangle is 0, which passes LESS against the
-		// cleared 1.0 in both depth conventions
+		// alpha-blended under the scene geometry the later passes draw.
 		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
 			BGFX_STATE_WRITE_A | BGFX_STATE_DEPTH_TEST_LESS |
 			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
 				BGFX_STATE_BLEND_INV_SRC_ALPHA);
 
-		bgfx::setVertexCount(3);
-		bgfx::setState(_kState);
-		bgfx::submit(pass_id, this->m_program);
+		for (kotek::uint8_t viewport_index = 0;
+			 viewport_index < zircon_editor_active_viewport_count(*p_state);
+			 ++viewport_index)
+		{
+			kotek::uint16_t rect_x = 0;
+			kotek::uint16_t rect_y = 0;
+			kotek::uint16_t rect_width = 0;
+			kotek::uint16_t rect_height = 0;
+
+			if (zircon_editor_viewport_rect(*p_state, viewport_index,
+					static_cast<kotek::uint16_t>(window_width),
+					static_cast<kotek::uint16_t>(window_height), rect_x, rect_y,
+					rect_width, rect_height) == false)
+			{
+				continue;
+			}
+
+			float view[16];
+			float projection[16];
+
+			if (zircon_render_editor_resolve_view_projection(*p_state,
+					viewport_index, rect_width, rect_height, perspective_view,
+					perspective_projection, view, projection,
+					bgfx::getCaps()->homogeneousDepth) == false ||
+				zircon_render_editor_set_view(my_id_in_queue, *p_state,
+					viewport_index, static_cast<kotek::uint16_t>(window_width),
+					static_cast<kotek::uint16_t>(window_height), view, projection,
+					"EditorGrid") == false)
+			{
+				continue;
+			}
+
+			const bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(
+				zircon_editor_view_id(my_id_in_queue, viewport_index));
+
+			// the present pass clears color; every viewport owns its depth clear
+			bgfx::setViewClear(pass_id, BGFX_CLEAR_DEPTH);
+
+			float camera_position[3];
+			compute_camera_position(view, camera_position);
+			const float uniform_camera_pos[4] = {camera_position[0],
+				camera_position[1], camera_position[2], 1.0f};
+			bgfx::setUniform(this->m_uniform_camera_pos, uniform_camera_pos);
+			float inverse_view_projection[16];
+			compose_inverse_view_projection(view, projection, inverse_view_projection);
+			bgfx::setUniform(
+				this->m_uniform_inverse_view_projection, inverse_view_projection);
+
+			const eZirconEditorViewportKind viewport_kind =
+				zircon_editor_viewport_kind(*p_state, viewport_index);
+
+			if (viewport_kind == eZirconEditorViewportKind::kPerspective)
+			{
+				const float projection_info[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+				const float basis_zero[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+				bgfx::setUniform(this->m_uniform_grid_projection, projection_info);
+				bgfx::setUniform(this->m_uniform_grid_right, basis_zero);
+				bgfx::setUniform(this->m_uniform_grid_up, basis_zero);
+				bgfx::setUniform(this->m_uniform_grid_forward, basis_zero);
+			}
+			else
+			{
+				const float aspect = static_cast<float>(rect_width) /
+					static_cast<float>(rect_height);
+				const float extent_y = p_state->m_orthographic_extent;
+				const float extent_x = extent_y * aspect;
+				float basis_right[3];
+				float basis_up[3];
+				float basis_forward[3];
+				zircon_render_editor_view_basis(
+					view, basis_right, basis_up, basis_forward);
+				const float right[4] = {basis_right[0] * extent_x,
+					basis_right[1] * extent_x, basis_right[2] * extent_x, 0.0f};
+				const float up[4] = {basis_up[0] * extent_y,
+					basis_up[1] * extent_y, basis_up[2] * extent_y, 0.0f};
+				const float forward[4] = {
+					basis_forward[0], basis_forward[1], basis_forward[2], 0.0f};
+				const float grid_plane =
+					(viewport_kind == eZirconEditorViewportKind::kFront ||
+						viewport_kind == eZirconEditorViewportKind::kBack)
+					? 1.0f
+					: ((viewport_kind == eZirconEditorViewportKind::kLeft ||
+						   viewport_kind == eZirconEditorViewportKind::kRight)
+							? 2.0f
+							: 0.0f);
+				const float projection_info[4] = {
+					1.0f, extent_x, extent_y, grid_plane};
+				bgfx::setUniform(this->m_uniform_grid_right, right);
+				bgfx::setUniform(this->m_uniform_grid_up, up);
+				bgfx::setUniform(this->m_uniform_grid_forward, forward);
+				bgfx::setUniform(this->m_uniform_grid_projection, projection_info);
+			}
+
+			bgfx::setVertexCount(3);
+			bgfx::setState(_kState);
+			bgfx::submit(pass_id, this->m_program);
+		}
 	}
 
 	void zircon_render_graph_pass_editor_grid_bgfx::

@@ -97,7 +97,9 @@ void zircon_editor_ui_window_history_command_log::Draw(
 							// index>" so the harness can pin the shown
 							// count against the live command pool
 							if (this->m_p_widget_registry &&
-								this->m_p_widget_registry->is_active())
+								this->m_p_widget_registry->is_active() &&
+								this->m_p_widget_registry
+									->is_unbounded_row_tracking_enabled())
 							{
 								kotek::array_t<char, 24> row_label{};
 								kotek::ktk::sprintf(row_label.data(),

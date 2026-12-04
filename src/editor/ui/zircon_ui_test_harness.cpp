@@ -52,7 +52,8 @@ namespace
 } // namespace
 
 zircon_ui_test_widget_registry::zircon_ui_test_widget_registry(void) :
-	m_is_active{}, m_was_overflow_warned{}, m_frame_counter{}
+	m_is_active{}, m_is_unbounded_row_tracking_enabled{},
+	m_was_overflow_warned{}, m_frame_counter{}
 {
 }
 
@@ -66,6 +67,24 @@ void zircon_ui_test_widget_registry::set_active(bool is_active) noexcept
 bool zircon_ui_test_widget_registry::is_active(void) const noexcept
 {
 	return this->m_is_active;
+}
+
+void zircon_ui_test_widget_registry::set_unbounded_row_tracking_enabled(
+	bool is_enabled) noexcept
+{
+	this->m_is_unbounded_row_tracking_enabled = is_enabled;
+}
+
+bool zircon_ui_test_widget_registry::is_unbounded_row_tracking_enabled(
+	void) const noexcept
+{
+	return this->m_is_unbounded_row_tracking_enabled;
+}
+
+void zircon_ui_test_widget_registry::clear(void) noexcept
+{
+	this->m_widgets.clear();
+	this->m_was_overflow_warned = false;
 }
 
 void zircon_ui_test_widget_registry::set_frame_counter(
@@ -527,6 +546,8 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 
 	const zircon_ui_test_case_t* p_test =
 		this->m_run_list[this->m_current_test_index];
+	this->m_widget_registry.set_unbounded_row_tracking_enabled(
+		zircon_ui_test_strings_equal(p_test->p_name, "history_window_rows"));
 
 	++this->m_test_frame_counter;
 
@@ -933,6 +954,7 @@ void zircon_ui_test_harness::conclude_test(void) noexcept
 	this->m_last_action_frame = 0;
 	this->m_wait_frames = 0;
 	this->m_current_test_failures = 0;
+	this->m_widget_registry.clear();
 
 	for (auto& slot : this->m_context.scratch)
 	{

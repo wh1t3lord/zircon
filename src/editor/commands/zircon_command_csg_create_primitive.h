@@ -22,6 +22,8 @@
 class zircon_session_editor_manager_interface;
 class zircon_factory;
 struct zircon_ecs_context_t;
+template <typename Scalar>
+struct zircon_csg_brush_t;
 
 class zircon_command_csg_create_primitive
 	: public kotek::core::ktkISDKRedoUndo,
@@ -39,7 +41,8 @@ public:
 		const double* p_position_xyz,
 		const double* p_rotation_xyzw,
 		kotek::uint8_t operation_flags,
-		kotek::uint16_t material_id
+		kotek::uint16_t material_id,
+		const zircon_csg_brush_t<zircon_csg_scalar_t>* p_custom_brush = nullptr
 	);
 
 	// for command history (journal reconstruction)

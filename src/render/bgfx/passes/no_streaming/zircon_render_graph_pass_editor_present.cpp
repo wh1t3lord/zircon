@@ -1,4 +1,5 @@
 #include "zircon_render_graph_pass_editor_present.h"
+#include "zircon_render_editor_viewport.h"
 
 namespace no_streaming
 {
@@ -30,7 +31,7 @@ namespace no_streaming
 			p_previous_pass,
 		kotek::ktk::uint32_t my_id_in_queue)
 	{
-		bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(my_id_in_queue);
+		bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0));
 
 		bgfx::touch(pass_id);
 		bgfx::setViewClear(pass_id, BGFX_CLEAR_COLOR);

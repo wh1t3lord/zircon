@@ -231,4 +231,8 @@ void zircon_component_csg_primitive::fill_desc(
 	out_desc.m_material_id = this->m_material_id;
 	out_desc.m_type = static_cast<kotek::uint8_t>(this->m_primitive_type);
 	out_desc.m_operation = this->m_operation_flags;
+	out_desc.m_use_custom_brush = this->m_use_custom_brush;
+	out_desc.m_p_custom_brush = this->m_use_custom_brush
+		? &this->m_custom_brush
+		: nullptr;
 }

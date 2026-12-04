@@ -224,9 +224,8 @@ void zircon_editor_ui_window_render_passes::Draw(
 	}
 #endif
 
-	// docked left by default (the persisted imgui.ini under
-	// data_user/sdk/settings takes over after the first run), focused
-	// once on open — the first-run presentation is the "wizard"
+	// the pass wizard owns the left dock; CSG tool properties own the right.
+	// Both start below the two toolbars and never cover each other's controls.
 	if (this->m_need_initial_focus)
 	{
 		p_wrapper_imgui->SetNextWindowFocus();
@@ -234,7 +233,7 @@ void zircon_editor_ui_window_render_passes::Draw(
 	}
 
 	p_wrapper_imgui->SetNextWindowPos(
-		ImVec2(0.0f, 19.0f), ImGuiCond_FirstUseEver);
+		ImVec2(8.0f, 64.0f), ImGuiCond_Appearing);
 	p_wrapper_imgui->SetNextWindowSize(
 		ImVec2(460.0f, 520.0f), ImGuiCond_FirstUseEver);
 

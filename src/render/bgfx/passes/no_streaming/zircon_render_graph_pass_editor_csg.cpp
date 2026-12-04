@@ -3,11 +3,13 @@
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 
 #include "../../../../ecs/zircon_factory.h"
+#include "../../../../ecs/zircon_component_csg_primitive.h"
 #include "../../../../ecs/zircon_component_sdk_camera.h"
 #include "../../../../world/zircon_world.h"
 #include "../../../../editor/session/zircon_session_editor.h"
 #include "../../../../editor/session/zircon_session_editor_manager.h"
 #include "zircon_render_graph_pass_editor_grid.h"
+#include "zircon_render_editor_viewport.h"
 
 #include <cmath>
 
@@ -16,6 +18,10 @@ namespace no_streaming
 	zircon_render_graph_pass_editor_csg_bgfx::
 		zircon_render_graph_pass_editor_csg_bgfx(void) :
 		zircon_render_graph_pass_editor_bgfx(),
+		m_overlay_vertex_buffer{BGFX_INVALID_HANDLE},
+		m_overlay_index_buffer{BGFX_INVALID_HANDLE},
+		m_overlay_discard_vertex_buffer{BGFX_INVALID_HANDLE},
+		m_overlay_discard_index_buffer{BGFX_INVALID_HANDLE},
 		m_layout{},
 		m_vertex_buffer{BGFX_INVALID_HANDLE},
 		m_index_buffer{BGFX_INVALID_HANDLE},
@@ -71,6 +77,16 @@ namespace no_streaming
 			BGFX_BUFFER_INDEX32);
 		this->m_line_index_buffer = bgfx::createDynamicIndexBuffer(
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_LINE_INDICES,
+			BGFX_BUFFER_INDEX32);
+		this->m_overlay_vertex_buffer = bgfx::createDynamicVertexBuffer(
+			zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_VERTICES, this->m_layout);
+		this->m_overlay_index_buffer = bgfx::createDynamicIndexBuffer(
+			zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_INDICES,
+			BGFX_BUFFER_INDEX32);
+		this->m_overlay_discard_vertex_buffer = bgfx::createDynamicVertexBuffer(
+			zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_VERTICES, this->m_layout);
+		this->m_overlay_discard_index_buffer = bgfx::createDynamicIndexBuffer(
+			zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_INDICES,
 			BGFX_BUFFER_INDEX32);
 
 		KOTEK_ASSERT(bgfx::isValid(this->m_vertex_buffer),
@@ -206,6 +222,30 @@ namespace no_streaming
 			this->m_uniform_camera_pos = BGFX_INVALID_HANDLE;
 		}
 
+		if (bgfx::isValid(this->m_overlay_discard_vertex_buffer))
+		{
+			bgfx::destroy(this->m_overlay_discard_vertex_buffer);
+			this->m_overlay_discard_vertex_buffer = BGFX_INVALID_HANDLE;
+		}
+
+		if (bgfx::isValid(this->m_overlay_discard_index_buffer))
+		{
+			bgfx::destroy(this->m_overlay_discard_index_buffer);
+			this->m_overlay_discard_index_buffer = BGFX_INVALID_HANDLE;
+		}
+
+		if (bgfx::isValid(this->m_overlay_vertex_buffer))
+		{
+			bgfx::destroy(this->m_overlay_vertex_buffer);
+			this->m_overlay_vertex_buffer = BGFX_INVALID_HANDLE;
+		}
+
+		if (bgfx::isValid(this->m_overlay_index_buffer))
+		{
+			bgfx::destroy(this->m_overlay_index_buffer);
+			this->m_overlay_index_buffer = BGFX_INVALID_HANDLE;
+		}
+
 		if (bgfx::isValid(this->m_vertex_buffer))
 		{
 			bgfx::destroy(this->m_vertex_buffer);
@@ -225,6 +265,7 @@ namespace no_streaming
 		}
 
 		this->m_pool.clear();
+		this->m_overlay.clear();
 		this->m_is_warned_about_missing_program = false;
 		this->m_is_first_draw_logged = false;
 		this->m_last_submitted_index_count = 0;
@@ -253,68 +294,55 @@ namespace no_streaming
 	{
 		(void)p_previous_pass;
 
-		if (bgfx::isValid(this->m_program) == false)
+		if (bgfx::isValid(this->m_program) == false ||
+			this->m_p_manager_main == nullptr ||
+			this->m_p_manager_main->Get_WindowManager() == nullptr)
+		{
 			return;
+		}
 
 		const kotek::uint32_t index_count =
 			this->m_pool.get_index_high_water();
 
-		// an empty pool is a no-op
 		if (this->m_pool.get_live_compound_count() == 0 || index_count == 0)
 			return;
 
-		const bgfx::ViewId pass_id =
-			static_cast<bgfx::ViewId>(my_id_in_queue);
+		const int window_width = this->m_p_manager_main->Get_WindowManager()
+			->ActiveWindow_GetWidth();
+		const int window_height = this->m_p_manager_main->Get_WindowManager()
+			->ActiveWindow_GetHeight();
 
-		bgfx::setViewName(pass_id, "EditorCSG");
+		if (window_width <= 0 || window_height <= 0)
+			return;
 
-		bgfx::setViewRect(pass_id, 0, 0, bgfx::BackbufferRatio::Equal);
+		zircon_editor_modelling_state_t fallback_state{};
+		const zircon_editor_modelling_state_t* p_state =
+			this->get_modelling_state();
 
-		float view[16];
-		float projection[16];
+		if (p_state == nullptr)
+			p_state = &fallback_state;
 
-		if (this->resolve_editor_camera(view, projection) == false)
+		float perspective_view[16];
+		float perspective_projection[16];
+
+		if (this->resolve_editor_camera(
+				perspective_view, perspective_projection) == false)
 		{
-			float aspect_ratio = 4.0f / 3.0f;
-
-			if (this->m_p_manager_main &&
-				this->m_p_manager_main->Get_WindowManager())
-			{
-				int window_width = this->m_p_manager_main
-									   ->Get_WindowManager()
-									   ->ActiveWindow_GetWidth();
-				int window_height = this->m_p_manager_main
-										->Get_WindowManager()
-										->ActiveWindow_GetHeight();
-
-				if (window_width > 0 && window_height > 0)
-				{
-					aspect_ratio =
-						static_cast<float>(window_width) /
-						static_cast<float>(window_height);
-				}
-			}
-
 			zircon_render_graph_pass_editor_grid_bgfx::
-				build_default_orbit_view_projection(view, projection,
-					aspect_ratio, bgfx::getCaps()->homogeneousDepth);
+				build_default_orbit_view_projection(perspective_view,
+					perspective_projection,
+					static_cast<float>(window_width) /
+						static_cast<float>(window_height),
+					bgfx::getCaps()->homogeneousDepth);
 		}
 
-		bgfx::setViewTransform(pass_id, view, projection);
-
-		// the fixed scene light (the model_static defines until light
-		// components land) + the per-frame camera position for the
-		// specular view vector
 		float light_dir[4] = {
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_X,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_Y,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_Z,
 			0.0f};
-
-		const float light_dir_length = std::sqrt(light_dir[0] *
-				light_dir[0] +
-			light_dir[1] * light_dir[1] +
-			light_dir[2] * light_dir[2]);
+		const float light_dir_length = std::sqrt(light_dir[0] * light_dir[0] +
+			light_dir[1] * light_dir[1] + light_dir[2] * light_dir[2]);
 
 		KOTEK_ASSERT(light_dir_length > 0.0f,
 			"the editor_csg light direction degenerated");
@@ -329,81 +357,327 @@ namespace no_streaming
 		const float light_color[4] = {
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_COLOR_R,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_COLOR_G,
-			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_COLOR_B,
-			1.0f};
+			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_COLOR_B, 1.0f};
 		const float ambient[4] = {
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_R,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_G,
-			zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_B,
-			1.0f};
-
-		float camera_position[3];
-
-		zircon_render_graph_pass_editor_grid_bgfx::
-			compute_camera_position(view, camera_position);
-
-		const float camera_pos[4] = {camera_position[0],
-			camera_position[1], camera_position[2], 1.0f};
+			zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_B, 1.0f};
+		constexpr float identity[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 1.0f};
+		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
+			BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z |
+			BGFX_STATE_DEPTH_TEST_LESS;
+		constexpr kotek::uint64_t wire_state = BGFX_STATE_PT_LINES |
+			BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A |
+			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
+				BGFX_STATE_BLEND_INV_SRC_ALPHA);
 
 		bgfx::setUniform(this->m_uniform_light_dir, light_dir);
 		bgfx::setUniform(this->m_uniform_light_color, light_color);
 		bgfx::setUniform(this->m_uniform_ambient, ambient);
-		bgfx::setUniform(this->m_uniform_camera_pos, camera_pos);
 
-		// ONE submit over the pool's used range — the compounds are
-		// ranges inside it, the holes read as degenerate triangles
-		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
-			BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z |
-			BGFX_STATE_DEPTH_TEST_LESS;
-
-		bgfx::setVertexBuffer(0, this->m_vertex_buffer, 0,
-			this->m_pool.get_vertex_high_water());
-		bgfx::setIndexBuffer(this->m_index_buffer, 0, index_count);
-		bgfx::setState(_kState);
-		bgfx::submit(pass_id, this->m_program);
-
-		if (bgfx::isValid(this->m_program_unlit) &&
-			!this->m_line_indices.empty())
+		for (kotek::uint8_t viewport_index = 0;
+			 viewport_index < zircon_editor_active_viewport_count(*p_state);
+			 ++viewport_index)
 		{
-			constexpr float identity[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-				1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-				0.0f, 1.0f};
-			constexpr float wire_color[4] = {0.20f, 0.85f, 1.0f, 0.45f};
-			constexpr kotek::uint64_t wire_state = BGFX_STATE_PT_LINES |
-				BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A |
-				BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
-					BGFX_STATE_BLEND_INV_SRC_ALPHA);
+			kotek::uint16_t rect_x = 0;
+			kotek::uint16_t rect_y = 0;
+			kotek::uint16_t rect_width = 0;
+			kotek::uint16_t rect_height = 0;
 
+			if (zircon_editor_viewport_rect(*p_state, viewport_index,
+					static_cast<kotek::uint16_t>(window_width),
+					static_cast<kotek::uint16_t>(window_height), rect_x, rect_y,
+					rect_width, rect_height) == false)
+			{
+				continue;
+			}
+
+			float view[16];
+			float projection[16];
+
+			if (zircon_render_editor_resolve_view_projection(*p_state,
+					viewport_index, rect_width, rect_height, perspective_view,
+					perspective_projection, view, projection,
+					bgfx::getCaps()->homogeneousDepth) == false ||
+				zircon_render_editor_set_view(my_id_in_queue, *p_state,
+					viewport_index, static_cast<kotek::uint16_t>(window_width),
+					static_cast<kotek::uint16_t>(window_height), view, projection,
+					"EditorCSG") == false)
+			{
+				continue;
+			}
+
+			const bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(
+				zircon_editor_view_id(my_id_in_queue, viewport_index));
+			bgfx::setViewMode(pass_id, bgfx::ViewMode::Sequential);
+			float camera_position[3];
+			zircon_render_graph_pass_editor_grid_bgfx::compute_camera_position(
+				view, camera_position);
+			const float camera_pos[4] = {camera_position[0], camera_position[1],
+				camera_position[2], 1.0f};
+			bgfx::setUniform(this->m_uniform_camera_pos, camera_pos);
+
+			// one solid submit per viewport over the shared pool
 			bgfx::setTransform(identity);
-			bgfx::setUniform(this->m_uniform_unlit_color, wire_color);
 			bgfx::setVertexBuffer(0, this->m_vertex_buffer, 0,
 				this->m_pool.get_vertex_high_water());
-			bgfx::setIndexBuffer(this->m_line_index_buffer, 0,
-				this->m_line_indices.size());
-			bgfx::setState(wire_state);
-			bgfx::submit(pass_id, this->m_program_unlit);
+			bgfx::setIndexBuffer(this->m_index_buffer, 0, index_count);
+			bgfx::setState(p_state->m_is_backface_visible
+				? _kState
+				: _kState | BGFX_STATE_CULL_CCW);
+			bgfx::submit(pass_id, this->m_program);
+
+			if (p_state->m_is_triangulation_visible &&
+				bgfx::isValid(this->m_program_unlit) &&
+				!this->m_line_indices.empty())
+			{
+				constexpr float wire_color[4] = {0.20f, 0.85f, 1.0f, 0.45f};
+				bgfx::setTransform(identity);
+				bgfx::setUniform(this->m_uniform_unlit_color, wire_color);
+				bgfx::setVertexBuffer(0, this->m_vertex_buffer, 0,
+					this->m_pool.get_vertex_high_water());
+				bgfx::setIndexBuffer(this->m_line_index_buffer, 0,
+					this->m_line_indices.size());
+				bgfx::setState(wire_state);
+				bgfx::submit(pass_id, this->m_program_unlit);
+			}
+
+			this->submit_editor_overlays(
+				pass_id, *p_state, view, rect_width, rect_height);
 		}
 
 		if (this->m_is_first_draw_logged == false)
 		{
 			KOTEK_MESSAGE(
-				"[editor_csg] first pool draw: {} compounds, {} "
-				"indices (one submit)",
-				this->m_pool.get_live_compound_count(),
-				index_count);
-
+				"[editor_csg] first pool draw: {} compounds, {} indices "
+				"(one submit per viewport)",
+				this->m_pool.get_live_compound_count(), index_count);
 			this->m_is_first_draw_logged = true;
 		}
 		else if (index_count != this->m_last_submitted_index_count)
 		{
-			KOTEK_MESSAGE(
-				"[editor_csg] pool draw changed: {} compounds, {} "
-				"indices",
-				this->m_pool.get_live_compound_count(),
-				index_count);
+			KOTEK_MESSAGE("[editor_csg] pool draw changed: {} compounds, {} "
+						  "indices",
+				this->m_pool.get_live_compound_count(), index_count);
 		}
 
 		this->m_last_submitted_index_count = index_count;
+	}
+
+	bool zircon_render_graph_pass_editor_csg_bgfx::resolve_selected_brush(
+		const zircon_editor_modelling_state_t& state) noexcept
+	{
+		if (state.m_selected_primitive_id == kotek::ktk::kInvalidECSEntity.id ||
+			this->m_p_manager_session_editor == nullptr)
+		{
+			return false;
+		}
+
+		zircon_session_editor* p_session =
+			this->m_p_manager_session_editor->get_session(
+				this->m_p_manager_session_editor->get_current_session_id());
+		zircon_world* p_world = p_session ? p_session->get_world() : nullptr;
+
+		if (p_world == nullptr || p_world->get_factory() == nullptr)
+			return false;
+
+		const kotek::entity_t primitive_id{state.m_selected_primitive_id};
+		auto* p_primitive = static_cast<zircon_component_csg_primitive*>(
+			p_world->get_factory()->get_component_by_enum(
+				p_world->get_ecs_context(), primitive_id,
+				eZirconComponentType::kzircon_component_csg_primitive));
+
+		if (p_primitive == nullptr)
+			return false;
+
+		if (p_primitive->use_custom_brush())
+		{
+			this->m_selected_brush = p_primitive->get_custom_brush();
+			return true;
+		}
+
+		zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
+		p_primitive->fill_desc(desc);
+		return zircon_csg_build_brush(desc, this->m_selected_brush);
+	}
+
+	void zircon_render_graph_pass_editor_csg_bgfx::flush_overlay(
+		bgfx::ViewId pass_id, const float color[4],
+		bool use_discard_storage) noexcept
+	{
+		if (this->m_overlay.m_vertices.empty() ||
+			this->m_overlay.m_indices.empty() ||
+			bgfx::isValid(this->m_program_unlit) == false)
+		{
+			return;
+		}
+
+		const bgfx::DynamicVertexBufferHandle vertex_buffer = use_discard_storage
+			? this->m_overlay_discard_vertex_buffer
+			: this->m_overlay_vertex_buffer;
+		const bgfx::DynamicIndexBufferHandle index_buffer = use_discard_storage
+			? this->m_overlay_discard_index_buffer
+			: this->m_overlay_index_buffer;
+
+		bgfx::update(vertex_buffer, 0,
+			bgfx::copy(this->m_overlay.m_vertices.data(),
+				this->m_overlay.m_vertices.size() *
+					sizeof(zircon_model_static_vertex_t)));
+		bgfx::update(index_buffer, 0,
+			bgfx::copy(this->m_overlay.m_indices.data(),
+				this->m_overlay.m_indices.size() * sizeof(kotek::uint32_t)));
+
+		constexpr float identity[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+			1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+			0.0f, 1.0f};
+		constexpr kotek::uint64_t overlay_state = BGFX_STATE_WRITE_RGB |
+			BGFX_STATE_WRITE_A | BGFX_STATE_DEPTH_TEST_ALWAYS |
+			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
+				BGFX_STATE_BLEND_INV_SRC_ALPHA);
+
+		bgfx::setTransform(identity);
+		bgfx::setUniform(this->m_uniform_unlit_color, color);
+		bgfx::setVertexBuffer(0, vertex_buffer, 0,
+			this->m_overlay.m_vertices.size());
+		bgfx::setIndexBuffer(index_buffer, 0,
+			this->m_overlay.m_indices.size());
+		bgfx::setState(overlay_state);
+		bgfx::submit(pass_id, this->m_program_unlit);
+	}
+
+	void zircon_render_graph_pass_editor_csg_bgfx::submit_editor_overlays(
+		bgfx::ViewId pass_id, const zircon_editor_modelling_state_t& state,
+		const float view[16], kotek::uint16_t viewport_width,
+		kotek::uint16_t viewport_height) noexcept
+	{
+		(void)viewport_width;
+		(void)viewport_height;
+
+		if (state.m_is_clip_active)
+		{
+			this->m_overlay.clear();
+			this->m_overlay.append_plane(
+				state.m_clip_normal, state.m_clip_point,
+				state.m_orthographic_extent * 2.0f);
+			constexpr float plane_color[4] = {0.15f, 0.55f, 1.0f, 0.22f};
+			this->flush_overlay(pass_id, plane_color);
+
+			const bool keep_positive = state.m_clip_keep_side != 0;
+			const auto* p_indices = this->m_pool.get_index_shadow();
+			const auto* p_vertices = this->m_pool.get_vertex_shadow();
+			const kotek::uint32_t index_count = this->m_pool.get_index_high_water();
+
+			for (kotek::uint8_t side = 0; side < 2; ++side)
+			{
+				this->m_overlay.clear();
+				const bool positive_side = side == 0 ? keep_positive : !keep_positive;
+
+				for (kotek::uint32_t index = 0; index + 2 < index_count; index += 3)
+				{
+					this->m_overlay.append_triangle_side(
+						p_vertices[p_indices[index]].m_position,
+						p_vertices[p_indices[index + 1]].m_position,
+						p_vertices[p_indices[index + 2]].m_position,
+						state, positive_side);
+				}
+
+				const float keep_color[4] = {0.10f, 0.70f, 0.20f, 0.50f};
+				const float discard_color[4] = {1.0f, 0.05f, 0.05f, 0.80f};
+				this->flush_overlay(
+					pass_id, side == 0 ? keep_color : discard_color, side == 1);
+			}
+			return;
+		}
+
+		if (this->resolve_selected_brush(state) == false)
+			return;
+
+		const auto selection =
+			static_cast<eZirconEditorSelectionMode>(state.m_selection_mode);
+		const float camera_right[3] = {view[0], view[1], view[2]};
+		const float camera_up[3] = {view[4], view[5], view[6]};
+		const float camera_forward[3] = {view[8], view[9], view[10]};
+
+		if (selection == eZirconEditorSelectionMode::kVertex)
+		{
+			this->m_overlay.clear();
+
+			for (const auto& face : this->m_selected_brush.m_faces)
+			{
+				for (kotek::uint8_t index = 0; index < face.m_vertex_count; ++index)
+				{
+					this->m_overlay.append_square(
+						this->m_selected_brush.m_vertices[
+							face.m_vertex_start + index].m,
+						camera_right, camera_up, 0.075f);
+				}
+			}
+
+			constexpr float vertex_color[4] = {0.35f, 1.0f, 0.35f, 0.95f};
+			this->flush_overlay(pass_id, vertex_color);
+			return;
+		}
+
+		// selected-face/object tint, followed by the thicker edge language
+		if (selection == eZirconEditorSelectionMode::kObject ||
+			selection == eZirconEditorSelectionMode::kFace)
+		{
+			this->m_overlay.clear();
+
+			for (kotek::uint32_t face_index = 0;
+				 face_index < this->m_selected_brush.m_faces.size(); ++face_index)
+			{
+				if (selection == eZirconEditorSelectionMode::kFace &&
+					face_index != state.m_selected_face)
+				{
+					continue;
+				}
+
+				const auto& face = this->m_selected_brush.m_faces[face_index];
+				const auto& origin = this->m_selected_brush.m_vertices[
+					face.m_vertex_start];
+
+				for (kotek::uint8_t index = 1; index + 1 < face.m_vertex_count; ++index)
+				{
+					this->m_overlay.append_triangle(origin.m,
+						this->m_selected_brush.m_vertices[
+							face.m_vertex_start + index].m,
+						this->m_selected_brush.m_vertices[
+							face.m_vertex_start + index + 1].m);
+				}
+			}
+
+			constexpr float face_color[4] = {1.0f, 0.58f, 0.10f, 0.30f};
+			this->flush_overlay(pass_id, face_color);
+		}
+
+		this->m_overlay.clear();
+
+		for (kotek::uint32_t face_index = 0;
+			 face_index < this->m_selected_brush.m_faces.size(); ++face_index)
+		{
+			if (selection == eZirconEditorSelectionMode::kFace &&
+				face_index != state.m_selected_face)
+			{
+				continue;
+			}
+
+			const auto& face = this->m_selected_brush.m_faces[face_index];
+			for (kotek::uint8_t index = 0; index < face.m_vertex_count; ++index)
+			{
+				this->m_overlay.append_ribbon(
+					this->m_selected_brush.m_vertices[
+						face.m_vertex_start + index].m,
+					this->m_selected_brush.m_vertices[
+						face.m_vertex_start + (index + 1) % face.m_vertex_count].m,
+					camera_forward, 0.018f);
+			}
+		}
+
+		constexpr float edge_color[4] = {1.0f, 0.82f, 0.12f, 0.95f};
+		this->flush_overlay(pass_id, edge_color);
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::

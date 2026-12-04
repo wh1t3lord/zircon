@@ -3,6 +3,7 @@
 #include "../../ecs/zircon_factory.h"
 #include "../../ecs/zircon_component_csg.h"
 #include "../../ecs/zircon_component_csg_primitive.h"
+#include "../../ecs/zircon_csg_brush_edit.h"
 #include "../../world/zircon_world.h"
 #include "../../core/zircon_session_editor_interface.h"
 #include "../../core/zircon_editor_command_history_interface.h"
@@ -36,7 +37,7 @@ zircon_editor_ui_window_csg::zircon_editor_ui_window_csg(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	kotek::core::ktkConsole* p_console, zircon_factory* p_factory,
 	zircon_ui_test_widget_registry* p_widget_registry) :
-	m_is_show_window{},
+	m_is_show_window{true},
 	m_selected_primitive_id{kotek::ktk::kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_console{p_console}, m_p_factory{p_factory}, m_p_imgui_wrapper{},
@@ -264,18 +265,191 @@ void zircon_editor_ui_window_csg::commit_edit(void) noexcept
 	edited.set_material_id(static_cast<kotek::uint16_t>(this->m_material_id));
 	edited.set_subtractive(this->m_is_subtractive);
 
+	this->commit_component(edited);
+}
+
+void zircon_editor_ui_window_csg::commit_component(
+	const zircon_component_csg_primitive& edited) noexcept
+{
+	zircon_session_editor_interface* p_session = this->get_session();
+
+	if (!p_session || !p_session->get_command_history())
+		return;
+
 	zircon_command_text_state state_after;
-	state_after.capture(&edited);
-	unsigned char* p_memory = p_history->allocate_memory_for_command(
-		sizeof(zircon_command_csg_edit_primitive),
-		"zircon_command_csg_edit_primitive");
+
+	if (state_after.capture(
+			const_cast<zircon_component_csg_primitive*>(&edited)) == false)
+	{
+		KOTEK_MESSAGE_ERROR(
+			"[csg] edited brush state exceeded the bounded JSON schema");
+		return;
+	}
+
+	unsigned char* p_memory = p_session->get_command_history()
+		->allocate_memory_for_command(sizeof(zircon_command_csg_edit_primitive),
+			"zircon_command_csg_edit_primitive");
 
 	auto* p_command = new (p_memory) zircon_command_csg_edit_primitive(
 		this->m_p_manager_session_editor, this->m_p_factory,
 		p_session->get_ui_state()->get_selected_entity(),
 		this->m_selected_primitive_id, state_after);
 
+	p_session->get_command_history()->ExecuteCommand(p_command);
+}
+
+zircon_editor_modelling_state_t*
+zircon_editor_ui_window_csg::get_modelling_state(void) const noexcept
+{
+	zircon_session_editor_interface* p_session = this->get_session();
+	return p_session && p_session->get_ui_state()
+		? &p_session->get_ui_state()->get_modelling_state()
+		: nullptr;
+}
+
+void zircon_editor_ui_window_csg::create_subtractive_primitive(
+	const zircon_csg_brush_t<zircon_csg_scalar_t>& brush) noexcept
+{
+	zircon_component_csg_primitive* p_source = this->get_selected_primitive();
+	zircon_session_editor_interface* p_session = this->get_session();
+	if (!p_source || !p_session || !p_session->get_command_history())
+		return;
+
+	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
+	double dimensions[3];
+	double position[3];
+	double rotation[4];
+	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	{
+		dimensions[axis] = traits_t::to_double(p_source->get_dimension(axis));
+		position[axis] = traits_t::to_double(p_source->get_position_axis(axis));
+	}
+	for (kotek::uint8_t component = 0; component < 4; ++component)
+	{
+		rotation[component] =
+			traits_t::to_double(p_source->get_rotation_component(component));
+	}
+
+	zircon_editor_command_history_interface* p_history =
+		p_session->get_command_history();
+	unsigned char* p_memory = p_history->allocate_memory_for_command(
+		sizeof(zircon_command_csg_create_primitive),
+		"zircon_command_csg_create_primitive");
+	auto* p_command = new (p_memory) zircon_command_csg_create_primitive(
+		this->m_p_manager_session_editor, this->m_p_factory,
+		p_session->get_ui_state()->get_selected_entity(),
+		p_source->get_primitive_type(), dimensions, position, rotation,
+		static_cast<kotek::uint8_t>(p_source->get_operation_flags() |
+			zircon_DEF_CSG_OPERATION_SUBTRACTIVE),
+		p_source->get_material_id(), &brush);
+
 	p_history->ExecuteCommand(p_command);
+	this->m_selected_primitive_id = p_command->GetEntityID();
+	this->m_is_subtractive = true;
+	if (zircon_editor_modelling_state_t* p_state = this->get_modelling_state())
+	{
+		p_state->m_selected_primitive_id = this->m_selected_primitive_id.id;
+		p_state->m_selected_face = 0;
+		p_state->m_selected_face_b = 1;
+	}
+}
+
+void zircon_editor_ui_window_csg::apply_mesh_operation(void) noexcept
+{
+	zircon_component_csg_primitive* p_primitive = this->get_selected_primitive();
+	zircon_editor_modelling_state_t* p_state = this->get_modelling_state();
+
+	if (!p_primitive || !p_state)
+		return;
+
+	zircon_component_csg_primitive edited = *p_primitive;
+
+	if (edited.use_custom_brush() == false)
+	{
+		zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
+		p_primitive->fill_desc(desc);
+		zircon_csg_brush_t<zircon_csg_scalar_t> base;
+
+		if (zircon_csg_build_brush(desc, base) == false)
+			return;
+
+		edited.set_custom_brush(base);
+	}
+
+	zircon_csg_brush_t<zircon_csg_scalar_t> result;
+	float distance = p_state->m_operation_distance;
+
+	if (p_state->m_is_snap_enabled)
+		distance = zircon_editor_snap_value(distance, p_state->m_grid_spacing);
+
+	bool is_applied = false;
+	const auto operation =
+		static_cast<eZirconEditorMeshOperation>(p_state->m_active_operation);
+
+	switch (operation)
+	{
+	case eZirconEditorMeshOperation::kClip:
+	{
+		float point[3] = {p_state->m_clip_point[0], p_state->m_clip_point[1],
+			p_state->m_clip_point[2]};
+
+		if (p_state->m_is_snap_enabled)
+		{
+			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			{
+				point[axis] = zircon_editor_snap_value(
+					point[axis], p_state->m_grid_spacing);
+			}
+		}
+
+		const double normal[3] = {p_state->m_clip_normal[0],
+			p_state->m_clip_normal[1], p_state->m_clip_normal[2]};
+		const double origin[3] = {point[0], point[1], point[2]};
+		is_applied = zircon_csg_clip_brush(edited.get_custom_brush(), normal,
+			origin, p_state->m_clip_keep_side != 0, result);
+		break;
+	}
+	case eZirconEditorMeshOperation::kExtrude:
+		is_applied = zircon_csg_extrude_brush_face(edited.get_custom_brush(),
+			p_state->m_selected_face, distance, result);
+		break;
+	case eZirconEditorMeshOperation::kBevel:
+		is_applied = zircon_csg_bevel_brush_edge(edited.get_custom_brush(),
+			p_state->m_selected_edge, distance, result);
+		break;
+	case eZirconEditorMeshOperation::kBridge:
+		is_applied = zircon_csg_bridge_faces(edited.get_custom_brush(),
+			p_state->m_selected_face, p_state->m_selected_face_b, result);
+		break;
+	case eZirconEditorMeshOperation::kHollow:
+		if (zircon_csg_make_inset_brush(
+				edited.get_custom_brush(), distance, result))
+		{
+			this->create_subtractive_primitive(result);
+		}
+		else
+		{
+			KOTEK_MESSAGE_WARNING(
+				"[csg] hollow was rejected: use a positive wall below the "
+				"brush's minimum half-extent");
+		}
+		return;
+	default:
+		KOTEK_MESSAGE_WARNING(
+			"[csg] delete-face/cap require the future open-mesh representation");
+		return;
+	}
+
+	if (is_applied == false)
+	{
+		KOTEK_MESSAGE_WARNING(
+			"[csg] mesh operation was rejected: check the plane, distance "
+			"and sub-object selection");
+		return;
+	}
+
+	edited.set_custom_brush(result);
+	this->commit_component(edited);
 }
 
 void zircon_editor_ui_window_csg::track(const char* p_label) noexcept
@@ -296,12 +470,156 @@ void zircon_editor_ui_window_csg::Draw(
 		return;
 
 	this->m_p_imgui_wrapper = p_wrapper;
-	p_wrapper->SetNextWindowSize(ImVec2(420.0f, 520.0f), ImGuiCond_Once);
+	// Source 2 places tool properties opposite its tool strip. Reapply the
+	// docks on appearance to migrate old overlapping INI layouts; the user
+	// can still move/resize either window during the session.
+	if (ImGuiViewport* p_viewport = p_wrapper->GetMainViewport())
+	{
+		p_wrapper->SetNextWindowPos(
+			ImVec2(p_viewport->Pos.x + p_viewport->Size.x - 428.0f,
+				p_viewport->Pos.y + 64.0f),
+			ImGuiCond_Appearing);
+	}
+	p_wrapper->SetNextWindowSize(ImVec2(420.0f, 560.0f), ImGuiCond_FirstUseEver);
+	p_wrapper->SetNextWindowSizeConstraints(
+		ImVec2(360.0f, 440.0f), ImVec2(900.0f, 1200.0f));
 
 	if (!p_wrapper->Begin("CSG"))
 	{
 		p_wrapper->End();
 		return;
+	}
+
+	zircon_editor_modelling_state_t* p_state = this->get_modelling_state();
+	const bool open_operation_workspace = p_state &&
+		p_state->m_is_operation_workspace_requested;
+
+	if (open_operation_workspace)
+	{
+		p_wrapper->SetNextItemOpen(true, ImGuiCond_Always);
+		p_state->m_is_operation_workspace_requested = false;
+	}
+
+	const bool is_workspace_tab = p_wrapper->CollapsingHeader("Workspace");
+	this->track("tab:Workspace");
+
+	if (is_workspace_tab && p_state)
+	{
+		p_wrapper->SeparatorText("workspace");
+		constexpr const char* projection_names[] = {
+			"Perspective", "Top", "Bottom", "Front", "Back", "Left", "Right"};
+		int projection = static_cast<int>(p_state->m_active_viewport);
+
+		if (p_wrapper->Combo("Projection", &projection, projection_names, 7))
+		{
+			p_state->m_active_viewport = static_cast<kotek::uint8_t>(projection);
+			p_state->m_viewport_layout = static_cast<kotek::uint8_t>(
+				eZirconEditorViewportLayout::kSingle);
+		}
+		this->track("combo:Projection");
+
+		p_wrapper->DragFloat("Ortho extent (m)", &p_state->m_orthographic_extent,
+			0.25f, 0.25f, 4096.0f);
+		this->track("drag:OrthoExtent");
+		p_wrapper->Checkbox("Show backfaces", &p_state->m_is_backface_visible);
+		this->track("checkbox:Backfaces");
+		p_wrapper->Checkbox("Triangulation lines", &p_state->m_is_triangulation_visible);
+		this->track("checkbox:Triangulation");
+		p_wrapper->Checkbox("Non-planar indicators", &p_state->m_is_non_planar_visible);
+		this->track("checkbox:NonPlanar");
+
+		const auto operation = static_cast<eZirconEditorMeshOperation>(
+			p_state->m_active_operation);
+
+		if (operation != eZirconEditorMeshOperation::kNone)
+		{
+			p_wrapper->SeparatorText("mesh operation");
+
+			if (operation == eZirconEditorMeshOperation::kExtrude ||
+				operation == eZirconEditorMeshOperation::kBevel)
+			{
+				p_wrapper->DragFloat("Distance (m)", &p_state->m_operation_distance,
+					0.05f, -16384.0f, 16384.0f);
+				this->track("drag:OperationDistance");
+
+				int sub_object = static_cast<int>(operation ==
+						eZirconEditorMeshOperation::kExtrude
+					? p_state->m_selected_face
+					: p_state->m_selected_edge);
+
+				if (p_wrapper->DragInt(operation ==
+							eZirconEditorMeshOperation::kExtrude
+						? "Face index"
+						: "Edge index",
+						&sub_object, 1.0f, 0, 65535))
+				{
+					if (operation == eZirconEditorMeshOperation::kExtrude)
+						p_state->m_selected_face = static_cast<kotek::uint32_t>(sub_object);
+					else
+						p_state->m_selected_edge = static_cast<kotek::uint32_t>(sub_object);
+				}
+				this->track("drag:SubObject");
+			}
+			else if (operation == eZirconEditorMeshOperation::kClip)
+			{
+				p_wrapper->DragFloat3("Cut normal", p_state->m_clip_normal,
+					0.05f, -1.0f, 1.0f);
+				this->track("drag:CutNormal");
+				p_wrapper->DragFloat3("Cut point", p_state->m_clip_point,
+					0.05f, -16384.0f, 16384.0f);
+				this->track("drag:CutPoint");
+
+				if (p_wrapper->RadioButton("Keep +", p_state->m_clip_keep_side != 0))
+					p_state->m_clip_keep_side = 1;
+				this->track("radio:KeepPositive");
+				p_wrapper->SameLine();
+				if (p_wrapper->RadioButton("Keep -", p_state->m_clip_keep_side == 0))
+					p_state->m_clip_keep_side = 0;
+				this->track("radio:KeepNegative");
+			}
+			else if (operation == eZirconEditorMeshOperation::kBridge)
+			{
+				int face_a = static_cast<int>(p_state->m_selected_face);
+				int face_b = static_cast<int>(p_state->m_selected_face_b);
+				if (p_wrapper->DragInt("Face A", &face_a, 1.0f, 0, 65535))
+					p_state->m_selected_face = static_cast<kotek::uint32_t>(face_a);
+				this->track("drag:BridgeFaceA");
+				if (p_wrapper->DragInt("Face B", &face_b, 1.0f, 0, 65535))
+					p_state->m_selected_face_b = static_cast<kotek::uint32_t>(face_b);
+				this->track("drag:BridgeFaceB");
+			}
+			else if (operation == eZirconEditorMeshOperation::kHollow)
+			{
+				p_wrapper->DragFloat("Wall thickness (m)",
+					&p_state->m_operation_distance, 0.05f, 0.001f, 16384.0f);
+				this->track("drag:OperationDistance");
+				p_wrapper->TextDisabled("creates one subtractive inset brush");
+			}
+
+			const char* p_apply_label = "Apply mesh operation";
+			switch (operation)
+			{
+			case eZirconEditorMeshOperation::kExtrude: p_apply_label = "Extrude face"; break;
+			case eZirconEditorMeshOperation::kBevel: p_apply_label = "Bevel edge"; break;
+			case eZirconEditorMeshOperation::kBridge: p_apply_label = "Bridge faces"; break;
+			case eZirconEditorMeshOperation::kClip: p_apply_label = "Apply clip"; break;
+			case eZirconEditorMeshOperation::kHollow: p_apply_label = "Make hollow"; break;
+			default: break;
+			}
+			if (p_wrapper->Button(p_apply_label))
+				this->apply_mesh_operation();
+			this->track("button:ApplyMeshOperation");
+			p_wrapper->SameLine();
+
+			if (p_wrapper->Button("Cancel operation"))
+			{
+				p_state->m_active_operation = static_cast<kotek::uint8_t>(
+					eZirconEditorMeshOperation::kNone);
+				p_state->m_is_clip_active = false;
+			}
+			this->track("button:CancelOperation");
+		}
+
 	}
 
 	if (p_wrapper->Button("New compound"))
@@ -356,6 +674,15 @@ void zircon_editor_ui_window_csg::Draw(
 			{
 				using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 				this->m_selected_primitive_id = id;
+
+				if (p_state)
+				{
+					p_state->m_selected_primitive_id = id.id;
+					p_state->m_selected_vertex = 0;
+					p_state->m_selected_edge = 0;
+					p_state->m_selected_face = 0;
+					p_state->m_selected_face_b = 1;
+				}
 
 				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
 				{

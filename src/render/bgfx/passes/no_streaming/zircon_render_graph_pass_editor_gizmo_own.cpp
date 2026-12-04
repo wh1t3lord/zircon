@@ -3,6 +3,7 @@
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 
 #include "zircon_render_graph_pass_editor_grid.h"
+#include "zircon_render_editor_viewport.h"
 
 #include "../../../../ecs/zircon_factory.h"
 #include "../../../../ecs/zircon_component_sdk_camera.h"
@@ -682,6 +683,12 @@ namespace no_streaming
 
 		ImGuiIO& io = p_imgui_wrapper->GetIO();
 
+		if (const zircon_editor_modelling_state_t* p_state =
+				this->get_modelling_state())
+		{
+			this->m_is_snap_enabled = p_state->m_is_snap_enabled;
+		}
+
 		// mode + snap keys: edge-detected by hand (imgui's pressed edges
 		// are computed inside NewFrame, which runs after this pass), and
 		// only while no text field eats the keyboard
@@ -955,12 +962,61 @@ namespace no_streaming
 			return;
 		}
 
-		const bgfx::ViewId pass_id =
-			static_cast<bgfx::ViewId>(my_id_in_queue);
+		zircon_editor_modelling_state_t fallback_state{};
+		const zircon_editor_modelling_state_t* p_state =
+			this->get_modelling_state();
 
-		bgfx::setViewName(pass_id, "EditorGizmoOwn");
-		bgfx::setViewRect(pass_id, 0, 0, bgfx::BackbufferRatio::Equal);
-		bgfx::setViewTransform(pass_id, view, projection);
+		if (p_state == nullptr)
+			p_state = &fallback_state;
+
+		float perspective_view[16];
+		float perspective_projection[16];
+
+		for (kotek::uint8_t element = 0; element < 16; ++element)
+		{
+			perspective_view[element] = view[element];
+			perspective_projection[element] = projection[element];
+		}
+
+		kotek::uint16_t window_width = 0;
+		kotek::uint16_t window_height = 0;
+
+		if (this->m_p_manager_main &&
+			this->m_p_manager_main->Get_WindowManager())
+		{
+			window_width = static_cast<kotek::uint16_t>(
+				this->m_p_manager_main->Get_WindowManager()
+					->ActiveWindow_GetWidth());
+			window_height = static_cast<kotek::uint16_t>(
+				this->m_p_manager_main->Get_WindowManager()
+					->ActiveWindow_GetHeight());
+		}
+
+		for (kotek::uint8_t viewport_index = 0;
+			 viewport_index < zircon_editor_active_viewport_count(*p_state);
+			 ++viewport_index)
+		{
+			kotek::uint16_t rect_x = 0;
+			kotek::uint16_t rect_y = 0;
+			kotek::uint16_t rect_width = 0;
+			kotek::uint16_t rect_height = 0;
+
+			if (zircon_editor_viewport_rect(*p_state, viewport_index,
+					window_width, window_height, rect_x, rect_y, rect_width,
+					rect_height) == false ||
+				zircon_render_editor_resolve_view_projection(*p_state,
+					viewport_index, rect_width, rect_height, perspective_view,
+					perspective_projection, view, projection,
+					bgfx::getCaps()->homogeneousDepth) == false ||
+				zircon_render_editor_set_view(my_id_in_queue, *p_state,
+					viewport_index, window_width, window_height, view, projection,
+					"EditorGizmoOwn") == false)
+			{
+				continue;
+			}
+
+			const bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(
+				zircon_editor_view_id(my_id_in_queue, viewport_index));
 
 		// the dragged handle out-highlights the hovered one
 		int active_handle = -1;
@@ -1064,6 +1120,7 @@ namespace no_streaming
 				section.m_index_offset, section.m_index_count);
 			bgfx::setState(_kState);
 			bgfx::submit(pass_id, this->m_program);
+		}
 		}
 	}
 

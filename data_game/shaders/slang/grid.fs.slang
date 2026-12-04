@@ -1,14 +1,13 @@
 // grid.fs.slang — editor infinite grid, fragment stage. Conventions: see
-// zircon_core.slang. Reconstructs the world ray through the pixel from the
-// inverse view-projection and draws the world XZ-plane grid analytically:
-// 1 m cells + 10 m major lines, colored X/Z axis lines, distance fade to
-// the horizon. The pass renders the grid alpha-blended, depth-tested with
-// no depth write (it sits between the present clear and imgui, UNDER the
-// scene geometry the later passes draw).
+// zircon_core.slang. Perspective rays come from the inverse view-projection;
+// orthographic rays come from the explicit camera basis. Top/bottom use the
+// world XZ plane, front/back XY and left/right ZY. Every view draws 1 m cells,
+// 10 m major lines and its two colored world axes with distance fade. The pass
+// renders alpha-blended, depth-tested with no depth write, under scene geometry.
 //
-// The ray/plane math below is mirrored one-to-one by the C++ statics in
-// zircon_render_graph_pass_editor_grid.h (the unit tests pin them) — keep
-// the two in sync.
+// The perspective ray math is mirrored by the C++ helpers in
+// zircon_render_graph_pass_editor_grid.h (the unit tests pin it) — keep them
+// in sync.
 
 import zircon_core;
 
@@ -20,11 +19,9 @@ import zircon_core;
 // at b0 — bgfx's d3d renderers bind the uniform cbuffer at slot 0 for BOTH
 // stages (renderer_d3d11.cpp PSSetConstantBuffers(0, ...)), so a b1
 // declaration there reads zeros (the 2026-09-03 "black screen" bug).
-// Member offsets (cbuffer packing): u_invViewProj = 0, u_cameraPos = 64 —
-// mirrored in cmake/zircon_slang_shaders.cmake (u_invViewProj:mat4:0:4,
-// u_cameraPos:vec4:64:1). u_invViewProj is a bgfx PREDEFINED uniform: the
-// renderer fills it from the view's setViewTransform state (inverse(P*V)),
-// the pass never writes it.
+// Byte offsets are mirrored in cmake/zircon_slang_shaders.cmake. The inverse
+// is deliberately pass-owned: bgfx's predefined cache can go stale when the
+// editor switches cameras or projection kinds.
 #ifdef ZIRCON_SLANG_BGFX_FXC
 cbuffer GridParams : register(b0, space0)
 #else
@@ -32,8 +29,13 @@ cbuffer GridParams : register(b0, space0)
 cbuffer GridParams : register(b1, space0)
 #endif
 {
-	column_major float4x4 u_invViewProj;
+	column_major float4x4 u_editorInvViewProj;
 	float4 u_cameraPos; // xyz = world camera position (w unused, 16-byte slot)
+	float4 u_editorGridRight;
+	float4 u_editorGridUp;
+	float4 u_editorGridForward;
+	// x = projection kind, yz = ortho extents, w = grid plane (XZ/XY/ZY = 0/1/2)
+	float4 u_editorGridProjection;
 };
 
 // cell/line parameters are shader constants (task Z3 P2d); the fade is in
@@ -72,26 +74,54 @@ float axis_coverage(float coordinate)
 [shader("fragment")]
 float4 fs_main(ZirconVsToFs_grid input) : SV_Target
 {
-	// world ray through the pixel: unproject the NDC point at two depth
-	// values — any two distinct z stay on the same view ray whatever the
-	// projection's depth convention (OpenGL -1..1 vs D3D/Vulkan 0..1)
-	float4 unprojected_near =
-		mul(u_invViewProj, float4(input.v_ndc, -1.0, 1.0));
-	float4 unprojected_far =
-		mul(u_invViewProj, float4(input.v_ndc, 1.0, 1.0));
+	float3 ray_origin;
+	float3 ray_direction;
+	const bool is_orthographic = u_editorGridProjection.x > 0.5;
+	// 0 = XZ (perspective/top/bottom), 1 = XY (front/back), 2 = ZY (sides)
+	const uint grid_plane = is_orthographic
+		? uint(u_editorGridProjection.w + 0.5)
+		: 0;
 
-	float3 point_near = unprojected_near.xyz / unprojected_near.w;
-	float3 point_far = unprojected_far.xyz / unprojected_far.w;
+	if (is_orthographic)
+	{
+		// the basis vectors already carry the orthographic extents
+		ray_origin = u_cameraPos.xyz +
+			u_editorGridRight.xyz * input.v_ndc.x +
+			u_editorGridUp.xyz * input.v_ndc.y;
+		ray_direction = u_editorGridForward.xyz;
+	}
+	else
+	{
+		// any two distinct depths stay on the same perspective view ray
+		float4 unprojected_near =
+			mul(u_editorInvViewProj, float4(input.v_ndc, -1.0, 1.0));
+		float4 unprojected_far =
+			mul(u_editorInvViewProj, float4(input.v_ndc, 1.0, 1.0));
 
-	float3 ray_origin = u_cameraPos.xyz;
-	float3 ray_direction = normalize(point_far - point_near);
+		float3 point_near = unprojected_near.xyz / unprojected_near.w;
+		float3 point_far = unprojected_far.xyz / unprojected_far.w;
+		ray_origin = u_cameraPos.xyz;
+		ray_direction = normalize(point_far - point_near);
+	}
 
-	// the y=0 plane: parallel or behind the camera means no grid pixel
-	if (abs(ray_direction.y) < 1e-6)
+	float plane_origin = ray_origin.y;
+	float plane_direction = ray_direction.y;
+	if (grid_plane == 1)
+	{
+		plane_origin = ray_origin.z;
+		plane_direction = ray_direction.z;
+	}
+	else if (grid_plane == 2)
+	{
+		plane_origin = ray_origin.x;
+		plane_direction = ray_direction.x;
+	}
+
+	// parallel or behind the camera means no grid pixel
+	if (abs(plane_direction) < 1e-6)
 		discard;
 
-	float ray_length = -ray_origin.y / ray_direction.y;
-
+	float ray_length = -plane_origin / plane_direction;
 	if (ray_length <= 0.0)
 		discard;
 
@@ -102,10 +132,25 @@ float4 fs_main(ZirconVsToFs_grid input) : SV_Target
 	float fade = 1.0 - saturate(ray_length / kFadeDistance);
 	fade *= fade;
 
-	float cell = grid_coverage(world.xz);
-	float major = grid_coverage(world.xz / kMajorLineEvery);
-	float axis_x = axis_coverage(world.z); // the X axis is the line z == 0
-	float axis_z = axis_coverage(world.x); // the Z axis is the line x == 0
+	float2 grid_coordinates = world.xz;
+	float3 first_axis_color = kAxisXColor;
+	float3 second_axis_color = kAxisZColor;
+	if (grid_plane == 1)
+	{
+		grid_coordinates = world.xy;
+		second_axis_color = float3(0.28, 0.78, 0.32);
+	}
+	else if (grid_plane == 2)
+	{
+		grid_coordinates = world.zy;
+		first_axis_color = kAxisZColor;
+		second_axis_color = float3(0.28, 0.78, 0.32);
+	}
+
+	float cell = grid_coverage(grid_coordinates);
+	float major = grid_coverage(grid_coordinates / kMajorLineEvery);
+	float first_axis = axis_coverage(grid_coordinates.y);
+	float second_axis = axis_coverage(grid_coordinates.x);
 
 	// layering: cells, then majors over them, then the axes on top
 	float3 color = kCellColor;
@@ -114,14 +159,13 @@ float4 fs_main(ZirconVsToFs_grid input) : SV_Target
 	color = lerp(color, kMajorColor, major);
 	alpha = max(alpha, major * kMajorAlpha);
 
-	color = lerp(color, kAxisXColor, axis_x);
-	alpha = max(alpha, axis_x * kAxisAlpha);
+	color = lerp(color, first_axis_color, first_axis);
+	alpha = max(alpha, first_axis * kAxisAlpha);
 
-	color = lerp(color, kAxisZColor, axis_z);
-	alpha = max(alpha, axis_z * kAxisAlpha);
+	color = lerp(color, second_axis_color, second_axis);
+	alpha = max(alpha, second_axis * kAxisAlpha);
 
 	alpha *= fade;
-
 	if (alpha <= 0.0)
 		discard;
 

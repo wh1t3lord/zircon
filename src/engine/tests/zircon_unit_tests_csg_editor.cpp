@@ -13,6 +13,7 @@
 		#include "../../ecs/zircon_component_csg_primitive.h"
 		#include "../../ecs/zircon_component_csg.h"
 		#include "../../ecs/zircon_csg_evaluate.h"
+		#include "../../ecs/zircon_csg_brush_edit.h"
 		#include "../../world/zircon_world.h"
 		#include "../../editor/commands/zircon_command_history.h"
 		#include "../../editor/commands/zircon_command_csg_create_primitive.h"
@@ -21,7 +22,10 @@
 		#include "../../editor/session/zircon_session_editor.h"
 		#include "../../editor/session/zircon_session_editor_manager.h"
 		#include "../../render/bgfx/passes/no_streaming/zircon_render_csg_editor_pool.h"
-		#include "../../render/bgfx/passes/no_streaming/zircon_render_pass_factory.h"
+		#include "../../render/bgfx/passes/no_streaming/zircon_render_csg_editor_overlay.h"
+		#include "../../render/bgfx/passes/no_streaming/zircon_render_editor_viewport.h"
+			#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_editor_grid.h"
+			#include "../../render/bgfx/passes/no_streaming/zircon_render_pass_factory.h"
 
 		#include <kotek.core.console/include/kotek_console.h>
 
@@ -546,6 +550,159 @@ TEST(Zircon_Editor, CsgEditorCommandEditPrimitiveUndoRedo)
 	env.shutdown();
 
 	delete &env;
+}
+
+TEST(Zircon_Editor, CsgEditorCustomBrushEditUndoRedo)
+{
+	constexpr const char* _k_folder = "z25_a2_custom_brush_edit";
+	zircon_test_csg_reset_journal(_k_folder);
+	zircon_test_csg_editor_env& env = *new zircon_test_csg_editor_env();
+	env.initialize(_k_folder);
+
+	const kotek::entity_t compound = zircon_test_csg_make_compound(env);
+	const kotek::entity_t primitive = zircon_test_csg_execute_create(env, compound);
+	zircon_component_csg_primitive* p_primitive =
+		zircon_test_csg_primitive(env, primitive);
+	ASSERT_NE(p_primitive, nullptr);
+
+	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
+	p_primitive->fill_desc(desc);
+	zircon_csg_brush_t<zircon_csg_scalar_t> base;
+	ASSERT_TRUE(zircon_csg_build_brush(desc, base));
+
+	const double normal[3] = {1.0, 0.0, 0.0};
+	const double point[3] = {0.0, 0.0, 0.0};
+	zircon_csg_brush_t<zircon_csg_scalar_t> clipped;
+	ASSERT_TRUE(zircon_csg_clip_brush(base, normal, point, true, clipped));
+
+	zircon_component_csg_primitive edited = *p_primitive;
+	edited.set_custom_brush(clipped);
+	const auto expected_after = zircon_test_csg_serialize_component_json(&edited);
+	zircon_command_text_state state_after;
+	ASSERT_TRUE(state_after.capture(&edited));
+
+	unsigned char* p_memory = env.history()->allocate_memory_for_command(
+		sizeof(zircon_command_csg_edit_primitive),
+		"zircon_command_csg_edit_primitive");
+	ASSERT_NE(p_memory, nullptr);
+	auto* p_command = new (p_memory) zircon_command_csg_edit_primitive(
+		&env.session_manager, &env.factory, compound, primitive, state_after);
+	env.history()->ExecuteCommand(p_command);
+
+	ASSERT_TRUE(p_primitive->use_custom_brush());
+	EXPECT_EQ(p_primitive->get_custom_brush().m_planes.size(),
+		base.m_planes.size() + 1);
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+		p_primitive->get_custom_brush())), 0.5, 1e-3);
+
+	env.history()->Undo();
+	EXPECT_FALSE(p_primitive->use_custom_brush());
+	env.history()->Redo();
+	ASSERT_TRUE(p_primitive->use_custom_brush());
+	const auto actual_after = zircon_test_csg_serialize_component_json(p_primitive);
+	EXPECT_STREQ(kotek::ktk::json::serialize(actual_after).c_str(),
+		kotek::ktk::json::serialize(expected_after).c_str());
+
+	env.shutdown();
+	delete &env;
+
+	zircon_test_csg_editor_env& reopened = *new zircon_test_csg_editor_env();
+	reopened.initialize(_k_folder);
+	EXPECT_EQ(reopened.history()->get_total_recorded_commands(), 2u);
+	reopened.shutdown();
+	delete &reopened;
+}
+
+TEST(Zircon_Editor, CsgEditorCreateSubtractiveInsetUndoRedoAndDelta)
+{
+	constexpr const char* _k_folder = "z25_a2_inset_create";
+	zircon_test_csg_reset_journal(_k_folder);
+	zircon_test_csg_editor_env& env = *new zircon_test_csg_editor_env();
+	env.initialize(_k_folder);
+
+	const kotek::entity_t compound = zircon_test_csg_make_compound(env);
+	zircon_test_csg_execute_create(env, compound);
+	const kotek::entity_t source_id =
+		zircon_test_csg_compound(env, compound)->get_primitive_entities()[0];
+	zircon_component_csg_primitive* p_source =
+		zircon_test_csg_primitive(env, source_id);
+	ASSERT_NE(p_source, nullptr);
+
+	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
+	p_source->fill_desc(desc);
+	zircon_csg_brush_t<zircon_csg_scalar_t> base;
+	ASSERT_TRUE(zircon_csg_build_brush(desc, base));
+	zircon_csg_brush_t<zircon_csg_scalar_t> inset;
+	ASSERT_TRUE(zircon_csg_make_inset_brush(base, 0.25, inset));
+
+	unsigned char* p_memory = env.history()->allocate_memory_for_command(
+		sizeof(zircon_command_csg_create_primitive),
+		"zircon_command_csg_create_primitive");
+	ASSERT_NE(p_memory, nullptr);
+	auto* p_command = new (p_memory) zircon_command_csg_create_primitive(
+		&env.session_manager, &env.factory, compound,
+		eZirconCsgPrimitiveType::kBox, _k_box_dimensions, _k_box_position,
+		_k_identity_rotation, zircon_DEF_CSG_OPERATION_SUBTRACTIVE, 0, &inset);
+	env.history()->ExecuteCommand(p_command);
+
+	zircon_component_csg* p_compound = zircon_test_csg_compound(env, compound);
+	ASSERT_EQ(p_compound->get_primitive_count(), 2u);
+	const kotek::entity_t inset_id = p_command->GetEntityID();
+	zircon_component_csg_primitive* p_inset =
+		zircon_test_csg_primitive(env, inset_id);
+	ASSERT_NE(p_inset, nullptr);
+	EXPECT_TRUE(p_inset->is_subtractive());
+	ASSERT_TRUE(p_inset->use_custom_brush());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+		p_inset->get_custom_brush())), 0.125, 1e-3);
+
+	unsigned char delta_buffer[zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON + 64]{};
+	kotek::size_t delta_size = 0;
+	{
+		zircon_command_delta_writer writer(delta_buffer, sizeof(delta_buffer));
+		ASSERT_TRUE(p_command->Serialize_Delta(writer));
+		delta_size = writer.get_offset();
+	}
+
+	env.history()->Undo();
+	EXPECT_EQ(p_compound->get_primitive_count(), 1u);
+	env.history()->Redo();
+	ASSERT_EQ(p_compound->get_primitive_count(), 2u);
+	const kotek::entity_t redone_id = p_compound->get_primitive_entities()[1];
+	p_inset = zircon_test_csg_primitive(env, redone_id);
+	ASSERT_NE(p_inset, nullptr);
+	EXPECT_TRUE(p_inset->is_subtractive());
+	ASSERT_TRUE(p_inset->use_custom_brush());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+		p_inset->get_custom_brush())), 0.125, 1e-3);
+
+	// The binary delta, not the live component pointer, carries every plane
+	// and ring into a new command and into the persistent journal.
+	{
+		zircon_command_csg_create_primitive reconstructed(
+			&env.session_manager, &env.factory);
+		zircon_command_delta_reader reader(delta_buffer, delta_size);
+		ASSERT_TRUE(reconstructed.Deserialize_Delta(reader));
+		env.history()->ExecuteCommand(&reconstructed);
+	}
+
+	ASSERT_EQ(p_compound->get_primitive_count(), 3u);
+	const kotek::entity_t reconstructed_id = p_compound->get_primitive_entities()[2];
+	p_inset = zircon_test_csg_primitive(env, reconstructed_id);
+	ASSERT_NE(p_inset, nullptr);
+	EXPECT_TRUE(p_inset->is_subtractive());
+	ASSERT_TRUE(p_inset->use_custom_brush());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+		p_inset->get_custom_brush())), 0.125, 1e-3);
+
+	env.shutdown();
+	delete &env;
+
+	zircon_test_csg_editor_env& reopened = *new zircon_test_csg_editor_env();
+	reopened.initialize(_k_folder);
+	EXPECT_EQ(reopened.history()->get_total_recorded_commands(), 3u);
+	reopened.shutdown();
+	delete &reopened;
 }
 
 TEST(Zircon_Editor, CsgEditorCommandJournalDeltaRoundTrips)
@@ -1401,6 +1558,314 @@ TEST(Zircon_Editor, CsgEditorPoolOverflowIsLoudAndGraceful)
 	EXPECT_FALSE(pool.remove_compound(777));
 
 	delete &pool;
+}
+
+// ------------------------------------------------------------------
+// exact convex-brush mesh editing + shared modelling state
+// ------------------------------------------------------------------
+
+namespace
+{
+	zircon_csg_brush_t<zircon_csg_scalar_t> zircon_test_make_box_brush(void)
+	{
+		zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
+		using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
+		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			desc.m_dimensions[axis] = traits_t::from_int(2);
+		desc.m_rotation[3] = traits_t::one();
+		desc.m_type = static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kBox);
+
+		zircon_csg_brush_t<zircon_csg_scalar_t> brush;
+		EXPECT_TRUE(zircon_csg_build_brush(desc, brush));
+		return brush;
+	}
+}
+
+TEST(Zircon_Editor, CsgEditorOverlayBuildsSubobjectsAndSplitPreview)
+{
+	zircon_csg_editor_overlay_geometry_t& overlay =
+		*new zircon_csg_editor_overlay_geometry_t();
+	const float right[3] = {1.0f, 0.0f, 0.0f};
+	const float up[3] = {0.0f, 1.0f, 0.0f};
+	const float center[3] = {0.0f, 0.0f, 0.0f};
+	EXPECT_TRUE(overlay.append_square(center, right, up, 0.5f));
+	EXPECT_EQ(overlay.m_vertices.size(), 6u);
+	EXPECT_EQ(overlay.m_indices.size(), 6u);
+
+	overlay.clear();
+	const float second[3] = {2.0f, 0.0f, 0.0f};
+	const float forward[3] = {0.0f, 0.0f, 1.0f};
+	EXPECT_TRUE(overlay.append_ribbon(center, second, forward, 0.1f));
+	EXPECT_EQ(overlay.m_vertices.size(), 6u);
+
+	zircon_editor_modelling_state_t state{};
+	state.m_clip_normal[0] = 1.0f;
+	state.m_clip_normal[1] = 0.0f;
+	state.m_clip_normal[2] = 0.0f;
+	const float a[3] = {1.0f, 0.0f, 0.0f};
+	const float b[3] = {-1.0f, 0.0f, 0.0f};
+	const float c[3] = {0.0f, 1.0f, 0.0f};
+	overlay.clear();
+	EXPECT_TRUE(overlay.append_triangle_side(a, b, c, state, true));
+	EXPECT_EQ(overlay.m_vertices.size(), 6u);
+	overlay.clear();
+	EXPECT_TRUE(overlay.append_triangle_side(a, b, c, state, false));
+	EXPECT_EQ(overlay.m_vertices.size(), 6u); // on-plane vertex is retained
+
+	const float d[3] = {1.0f, 1.0f, 0.0f};
+	const float e[3] = {1.0f, 2.0f, 0.0f};
+	const float f[3] = {2.0f, 0.0f, 0.0f};
+	overlay.clear();
+	EXPECT_FALSE(overlay.append_triangle_side(d, e, f, state, false));
+	EXPECT_TRUE(overlay.m_vertices.empty());
+
+	overlay.clear();
+	const float normal[3] = {1.0f, 0.0f, 0.0f};
+	EXPECT_TRUE(overlay.append_plane(normal, center, 4.0f));
+	EXPECT_EQ(overlay.m_vertices.size(), 6u);
+	delete &overlay;
+}
+
+TEST(Zircon_Editor, CsgBrushClipBuildsCapAndConservesBothSides)
+{
+	auto source = zircon_test_make_box_brush();
+	const double normal[3] = {1.0, 0.0, 0.0};
+	const double point[3] = {0.0, 0.0, 0.0};
+	zircon_csg_brush_t<zircon_csg_scalar_t> positive;
+	zircon_csg_brush_t<zircon_csg_scalar_t> negative;
+
+	ASSERT_TRUE(zircon_csg_clip_brush(source, normal, point, true, positive));
+	ASSERT_TRUE(zircon_csg_clip_brush(source, normal, point, false, negative));
+
+	EXPECT_EQ(positive.m_planes.size(), source.m_planes.size() + 1);
+	EXPECT_EQ(negative.m_planes.size(), source.m_planes.size() + 1);
+	EXPECT_GE(positive.m_faces.size(), source.m_faces.size());
+	EXPECT_GE(negative.m_faces.size(), source.m_faces.size());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(positive)), 4.0, 1e-3);
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(negative)), 4.0, 1e-3);
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(positive)) +
+		std::fabs(zircon_csg_brush_signed_volume(negative)), 8.0, 1e-3);
+}
+
+TEST(Zircon_Editor, CsgBrushExtrudeAndBevelEditRealTopology)
+{
+	auto source = zircon_test_make_box_brush();
+	kotek::uint32_t positive_x_face = source.m_faces.size();
+
+	for (kotek::uint32_t index = 0; index < source.m_faces.size(); ++index)
+	{
+		const auto& normal = source.m_planes[
+			source.m_faces[index].m_plane_index].m_normal;
+		if (zircon_csg_scalar_traits<zircon_csg_scalar_t>::to_double(
+				normal.m[0]) > 0.9)
+		{
+			positive_x_face = index;
+			break;
+		}
+	}
+
+	ASSERT_LT(positive_x_face, source.m_faces.size());
+	zircon_csg_brush_t<zircon_csg_scalar_t> extruded;
+	ASSERT_TRUE(zircon_csg_extrude_brush_face(
+		source, positive_x_face, 0.5, extruded));
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(extruded)), 10.0, 1e-3);
+
+	zircon_csg_brush_t<zircon_csg_scalar_t> beveled;
+	ASSERT_TRUE(zircon_csg_bevel_brush_edge(source, 0, 0.25, beveled));
+	EXPECT_EQ(beveled.m_planes.size(), source.m_planes.size() + 1);
+	const double bevel_volume = std::fabs(zircon_csg_brush_signed_volume(beveled));
+	EXPECT_LT(bevel_volume, 8.0);
+	EXPECT_GT(bevel_volume, 0.0);
+}
+
+TEST(Zircon_Editor, CsgBrushBridgeAndInsetBuildClosedVolumes)
+{
+	auto source = zircon_test_make_box_brush();
+	source.m_material_id = 7;
+	kotek::uint32_t positive_x_face = source.m_faces.size();
+	kotek::uint32_t negative_x_face = source.m_faces.size();
+
+	for (kotek::uint32_t index = 0; index < source.m_faces.size(); ++index)
+	{
+		const auto& normal = source.m_planes[
+			source.m_faces[index].m_plane_index].m_normal;
+		const double x = zircon_csg_scalar_traits<zircon_csg_scalar_t>::to_double(
+			normal.m[0]);
+		if (x > 0.9)
+			positive_x_face = index;
+		else if (x < -0.9)
+			negative_x_face = index;
+	}
+
+	ASSERT_LT(positive_x_face, source.m_faces.size());
+	ASSERT_LT(negative_x_face, source.m_faces.size());
+
+	zircon_csg_brush_t<zircon_csg_scalar_t> bridged;
+	ASSERT_TRUE(zircon_csg_bridge_faces(
+		source, positive_x_face, negative_x_face, bridged));
+	EXPECT_EQ(bridged.m_material_id, 7);
+	EXPECT_EQ(bridged.m_planes.size(), source.m_planes.size());
+	EXPECT_EQ(bridged.m_faces.size(), source.m_faces.size());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(bridged)), 8.0, 1e-3);
+
+	zircon_csg_brush_t<zircon_csg_scalar_t> inset;
+	ASSERT_TRUE(zircon_csg_make_inset_brush(source, 0.25, inset));
+	EXPECT_EQ(inset.m_material_id, 7);
+	EXPECT_EQ(inset.m_planes.size(), source.m_planes.size());
+	EXPECT_EQ(inset.m_faces.size(), source.m_faces.size());
+	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(inset)), 3.375, 1e-3);
+
+	// The feature's actual promise is a cavity in the evaluated compound,
+	// not merely a correctly shaped subtractive component.
+	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> outer{};
+	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
+	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		outer.m_dimensions[axis] = traits_t::from_int(2);
+	outer.m_rotation[3] = traits_t::one();
+	outer.m_type = static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kBox);
+	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> subtractive = outer;
+	subtractive.m_operation = zircon_DEF_CSG_OPERATION_SUBTRACTIVE;
+	subtractive.m_use_custom_brush = true;
+	subtractive.m_p_custom_brush = &inset;
+	const zircon_csg_primitive_desc_t<zircon_csg_scalar_t> descs[] = {
+		outer, subtractive};
+	zircon_csg_evaluation_t<zircon_csg_scalar_t>& evaluation =
+		*new zircon_csg_evaluation_t<zircon_csg_scalar_t>();
+	ASSERT_EQ(zircon_csg_evaluate_compound(descs, 2, evaluation),
+		eZirconCsgEvaluationStatus::kSuccess);
+
+	double evaluated_volume = 0.0;
+	for (kotek::size_t index = 0; index < evaluation.m_mesh.m_indices.size();
+		 index += 3)
+	{
+		const auto& a = evaluation.m_mesh.m_positions[
+			evaluation.m_mesh.m_indices[index]];
+		const auto& b = evaluation.m_mesh.m_positions[
+			evaluation.m_mesh.m_indices[index + 1]];
+		const auto& c = evaluation.m_mesh.m_positions[
+			evaluation.m_mesh.m_indices[index + 2]];
+		const double ax = traits_t::to_double(a.m[0]);
+		const double ay = traits_t::to_double(a.m[1]);
+		const double az = traits_t::to_double(a.m[2]);
+		const double bx = traits_t::to_double(b.m[0]);
+		const double by = traits_t::to_double(b.m[1]);
+		const double bz = traits_t::to_double(b.m[2]);
+		const double cx = traits_t::to_double(c.m[0]);
+		const double cy = traits_t::to_double(c.m[1]);
+		const double cz = traits_t::to_double(c.m[2]);
+		evaluated_volume += (ax * (by * cz - bz * cy) -
+			ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6.0;
+	}
+	EXPECT_NEAR(evaluated_volume, 4.625, 1e-3);
+	delete &evaluation;
+}
+
+TEST(Zircon_Editor, CsgBrushEditingRejectsDegenerateInputs)
+{
+	auto source = zircon_test_make_box_brush();
+	zircon_csg_brush_t<zircon_csg_scalar_t> output;
+	const double zero_normal[3] = {0.0, 0.0, 0.0};
+	const double point[3] = {0.0, 0.0, 0.0};
+	EXPECT_FALSE(zircon_csg_clip_brush(source, zero_normal, point, true, output));
+	EXPECT_FALSE(zircon_csg_extrude_brush_face(source, 999, 1.0, output));
+	EXPECT_FALSE(zircon_csg_extrude_brush_face(source, 0, 0.0, output));
+	EXPECT_FALSE(zircon_csg_bevel_brush_edge(source, 0, 0.0, output));
+	EXPECT_FALSE(zircon_csg_bridge_faces(source, 0, 0, output));
+	EXPECT_FALSE(zircon_csg_bridge_faces(source, 0, 999, output));
+	EXPECT_FALSE(zircon_csg_make_inset_brush(source, 0.0, output));
+	EXPECT_FALSE(zircon_csg_make_inset_brush(source, 1.0, output));
+}
+
+TEST(Zircon_Core, EditorViewportLayoutSnappingAndClipPlaneContracts)
+{
+	zircon_editor_modelling_state_t state{};
+	EXPECT_EQ(zircon_editor_active_viewport_count(state), 1);
+	state.m_viewport_layout = static_cast<kotek::uint8_t>(
+		eZirconEditorViewportLayout::kQuad);
+	EXPECT_EQ(zircon_editor_active_viewport_count(state), 4);
+	EXPECT_EQ(zircon_editor_viewport_kind(state, 1),
+		eZirconEditorViewportKind::kTop);
+	EXPECT_EQ(zircon_editor_viewport_kind(state, 2),
+		eZirconEditorViewportKind::kFront);
+	EXPECT_EQ(zircon_editor_viewport_kind(state, 3),
+		eZirconEditorViewportKind::kRight);
+
+	kotek::uint16_t x = 0, y = 0, width = 0, height = 0;
+	ASSERT_TRUE(zircon_editor_viewport_rect(
+		state, 3, 801, 601, x, y, width, height));
+	EXPECT_EQ(x, 400);
+	EXPECT_EQ(y, 300);
+	EXPECT_EQ(width, 401);
+	EXPECT_EQ(height, 301);
+	EXPECT_EQ(zircon_editor_view_id(7, 3), 31u);
+
+	EXPECT_FLOAT_EQ(zircon_editor_snap_value(1.26f, 0.25f), 1.25f);
+	EXPECT_FLOAT_EQ(zircon_editor_snap_value(-1.26f, 0.25f), -1.25f);
+	EXPECT_FLOAT_EQ(zircon_editor_snap_value(1.26f, 0.0f), 1.26f);
+
+	const float a[3] = {0.0f, 0.0f, 0.0f};
+	const float b[3] = {1.0f, 0.0f, 0.0f};
+	const float c[3] = {0.0f, 0.0f, 1.0f};
+	float normal[3]{};
+	float origin[3]{};
+	ASSERT_TRUE(zircon_editor_plane_from_points(a, b, c, normal, origin));
+	EXPECT_NEAR(normal[1], -1.0f, 1e-6f);
+	state.m_clip_normal[0] = normal[0];
+	state.m_clip_normal[1] = normal[1];
+	state.m_clip_normal[2] = normal[2];
+	const float above[3] = {0.0f, 2.0f, 0.0f};
+	EXPECT_FLOAT_EQ(zircon_editor_clip_signed_distance(state, above), -2.0f);
+}
+
+TEST(Zircon_Core, EditorOrthographicBasisMatchesEveryView)
+{
+	const eZirconEditorViewportKind kinds[] = {
+		eZirconEditorViewportKind::kTop, eZirconEditorViewportKind::kBottom,
+		eZirconEditorViewportKind::kFront, eZirconEditorViewportKind::kBack,
+		eZirconEditorViewportKind::kLeft, eZirconEditorViewportKind::kRight};
+	const float expected_forward[6][3] = {{0.0f, -1.0f, 0.0f},
+		{0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f},
+		{1.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}};
+	const kotek::uint8_t plane_axes[] = {1, 1, 2, 2, 0, 0};
+
+	for (kotek::uint8_t view_index = 0; view_index < 6; ++view_index)
+	{
+		float view[16];
+		float projection[16];
+		zircon_render_editor_build_orthographic_view_projection(
+			kinds[view_index], 16.0f, 1.5f, false, view, projection);
+
+		float right[3];
+		float up[3];
+		float forward[3];
+		zircon_render_editor_view_basis(view, right, up, forward);
+
+		float camera[3];
+		no_streaming::zircon_render_graph_pass_editor_grid_bgfx::
+			compute_camera_position(view, camera);
+
+		const kotek::uint8_t plane_axis = plane_axes[view_index];
+		ASSERT_LT(std::fabs(forward[plane_axis]), 1.01f);
+		ASSERT_GT(std::fabs(forward[plane_axis]), 0.99f);
+		const float ray_length = -camera[plane_axis] / forward[plane_axis];
+		ASSERT_GT(ray_length, 0.0f);
+
+		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		{
+			EXPECT_NEAR(forward[axis], expected_forward[view_index][axis], 1e-5f);
+			const float hit = camera[axis] + forward[axis] * ray_length;
+			EXPECT_NEAR(hit, 0.0f, 1e-4f);
+		}
+
+		EXPECT_NEAR(right[0] * up[0] + right[1] * up[1] + right[2] * up[2],
+			0.0f, 1e-5f);
+		EXPECT_NEAR(right[0] * forward[0] + right[1] * forward[1] +
+				right[2] * forward[2],
+			0.0f, 1e-5f);
+		EXPECT_NEAR(up[0] * forward[0] + up[1] * forward[1] +
+				up[2] * forward[2],
+			0.0f, 1e-5f);
+	}
 }
 
 // ------------------------------------------------------------------

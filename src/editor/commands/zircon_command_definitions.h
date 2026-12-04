@@ -2,7 +2,9 @@
 
 #include "../../core/zircon_editor_command_history_interface.h"
 
-#define zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON 4096
+// One edited brush carries bounded plane/ring arrays; 64 KiB covers the
+// full 64-plane/256-vertex schema with numeric JSON, not just the box case.
+#define zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON 65536
 #define _zircon_FINAL_STR(x) #x
 #define _zircon_STR(x) _zircon_FINAL_STR(x)
 #define zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON_HOW_MANY_SYMBOLS \
@@ -10,7 +12,7 @@
 #define zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON_EXACT_DIGITS \
 	sizeof(_zircon_STR(zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON)) - 1
 #define zircon_DEF_DEFAULT_SYMBOL_DELIMITER_WHEN_WRITE_SIZE_OF_ENTRY '|'
-#define zircon_DEF_MAXIMUM_COMMAND_SIZE 65536
+#define zircon_DEF_MAXIMUM_COMMAND_SIZE 262144
 
 // xxxxxx_y where x count of file on disk like 999999 means literally 999999
 // numbers, but y means write line 10 interprets from 0 to 9 and thus only one
@@ -23,8 +25,9 @@
 
 // fixed byte size of one placement-new slot for a command instance,
 // must be >= sizeof of the largest registered command class
-// (zircon_command_registry validates it at registration time)
-#define zircon_DEF_COMMAND_INSTANCE_STORAGE_SIZE 16384
+// (zircon_command_registry validates it at registration time). 144 KiB =
+// two full brush states plus the command metadata; 64 slots = 9 MiB.
+#define zircon_DEF_COMMAND_INSTANCE_STORAGE_SIZE 147456
 
 // byte size of the json memory buffer inside zircon_command_delete_entity
 // that stores component states of the deleted entity (delta payload),

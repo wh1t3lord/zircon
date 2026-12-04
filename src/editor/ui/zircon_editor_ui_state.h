@@ -30,6 +30,17 @@ public:
 	const zircon_gizmo_overlay_state_t& get_gizmo_overlay_state(
 		void) const noexcept override;
 
+	zircon_editor_modelling_state_t& get_modelling_state(
+		void) noexcept override
+	{
+		return this->m_modelling_state;
+	}
+	const zircon_editor_modelling_state_t& get_modelling_state(
+		void) const noexcept override
+	{
+		return this->m_modelling_state;
+	}
+
 	// Play-in-editor diagnostics shared with the UI-press harness without a
 	// UI -> game-manager dependency (the session owns this POD state)
 	bool is_simulation_active(void) const noexcept override
@@ -55,6 +66,7 @@ private:
 	kotek::uint32_t m_simulation_start_count{};
 	kotek::entity_t m_selected_entity;
 	zircon_gizmo_overlay_state_t m_gizmo_overlay_state;
+	zircon_editor_modelling_state_t m_modelling_state{};
 	kotek::static_unordered_map_t<const char*, bool, 64>
 		m_components_to_show;
 };

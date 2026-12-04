@@ -359,16 +359,20 @@ zircon_add_slang_shader(shadow_depth
 )
 
 # editor infinite grid (task Z3 P2d): vertex-id fullscreen triangle (no
-# vertex inputs), analytic XZ grid in the fragment stage; u_invViewProj is
-# a bgfx predefined uniform (auto-filled from the view transform), only
-# u_cameraPos is set by the pass
+# vertex inputs), analytic XZ grid in the fragment stage; the perspective
+# inverse is pass-owned (bgfx's predefined cache is stale on camera changes),
+# while orthographic views use direct basis-ray uniforms
 zircon_add_slang_shader(grid
 	VS_IN ""
 	VS_OUT "v_ndc"
 	FS_IN "v_ndc"
 	FS_UNIFORMS
-		"u_invViewProj:mat4:0:4"
+		"u_editorInvViewProj:mat4:0:4"
 		"u_cameraPos:vec4:64:1"
+		"u_editorGridRight:vec4:80:1"
+		"u_editorGridUp:vec4:96:1"
+		"u_editorGridForward:vec4:112:1"
+		"u_editorGridProjection:vec4:128:1"
 )
 
 # editor own-gizmo overlay (task Z3 P2e): position-only handle meshes,

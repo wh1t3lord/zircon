@@ -81,6 +81,9 @@
 // clip: primitive faces (<= 8 this phase) + one full brush clip (64),
 // rounded up
 #define ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES 80
+// bridge's bounded supporting-plane hull: two 32-vertex rings keep the
+// editor's O(input^4) worst case at 2.7M simple distance evaluations
+#define ZIRCON_DEF_CSG_MAX_BRIDGE_INPUT_VERTICES 64
 // the compound's member list (the plan's 128); doubles as the
 // evaluate_compound input cap
 #define ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND 128
@@ -107,6 +110,9 @@
 // with headroom; overflow is the same loud drop class as the soup caps
 #define ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT 256
 #define ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES 4096
+// full edited-brush JSON storage (planes + welded vertices + face rings);
+// sized for the 64-plane/256-vertex caps with numeric values, never growth
+#define ZIRCON_DEF_CSG_JSON_STORAGE_SIZE 65536
 
 // ------------------------------------------------------------------
 // epsilon policy (named, per mode, SCALED to the brush size): the

@@ -16,16 +16,15 @@ namespace no_streaming
 {
 	// the procedural infinite grid: one fullscreen triangle (no vertex
 	// buffer — bgfx::setVertexCount(3) + SV_VertexID expansion in the
-	// shader), the fragment stage reconstructs the world XZ-plane ray per
-	// pixel from the inverse view-projection and draws the grid
-	// analytically (1 m cells + 10 m major lines, colored X/Z axes,
-	// distance fade). Sits between the present clear and imgui in the
-	// editor set: alpha-blended, depth-tested, no depth write, so the
-	// scene geometry of the later passes draws OVER it. View/projection
-	// come from the editor camera (the sdk_camera component of the editor
-	// session's world); without one the pass falls back to the same
-	// default orbit the game model_static pass uses. POD/handles only;
-	// every bgfx handle is released in OnDestroyResources.
+	// shader). Perspective reconstructs rays through inverse(P*V);
+	// orthographic views use explicit basis rays and their own XZ/XY/ZY
+	// plane. Every view draws 1 m cells, 10 m major lines and two colored
+	// world axes with distance fade. Sits between the present clear and
+	// imgui in the editor set: alpha-blended, depth-tested, no depth write,
+	// so the scene geometry of the later passes draws OVER it. Perspective
+	// view/projection come from the sdk_camera component, with the default
+	// orbit as fallback. POD/handles only; every bgfx handle is released in
+	// OnDestroyResources.
 	class zircon_render_graph_pass_editor_grid_bgfx
 		: public zircon_render_graph_pass_editor_bgfx
 	{
@@ -109,7 +108,12 @@ namespace no_streaming
 
 	private:
 		bgfx::ProgramHandle m_program;
+		bgfx::UniformHandle m_uniform_inverse_view_projection;
 		bgfx::UniformHandle m_uniform_camera_pos;
+		bgfx::UniformHandle m_uniform_grid_right;
+		bgfx::UniformHandle m_uniform_grid_up;
+		bgfx::UniformHandle m_uniform_grid_forward;
+		bgfx::UniformHandle m_uniform_grid_projection;
 		// cached BGFX_CAPS_VERTEX_ID support bit (the fullscreen triangle
 		// needs it); an unsupported renderer keeps the pass inert
 		bool m_is_vertex_id_supported;

@@ -32,6 +32,7 @@ namespace
 
 zircon_csg_editor_rebuild_scheduler::zircon_csg_editor_rebuild_scheduler(
 	void) :
+	m_p_queue{nullptr},
 	m_pfn_now_ms{nullptr},
 	m_p_now_ms_owner{nullptr},
 	m_slot_compound_id{0},
@@ -48,7 +49,10 @@ zircon_csg_editor_rebuild_scheduler::zircon_csg_editor_rebuild_scheduler(
 	m_is_synchronous{false},
 	m_is_initialized{false}
 {
-	// heap-only per the ~6 MB evaluation-context fixture rule
+	// heap-only per the ~6 MB evaluation-context fixture rule; the custom
+	// snapshot queue is several MiB more and must stay off fixture stacks
+	this->m_p_queue = new kotek::static_vector_t<rebuild_job_t,
+		ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE>();
 	this->m_p_evaluation = new zircon_csg_evaluation_t<
 		zircon_csg_scalar_t>();
 	this->m_p_slot = new result_slot_t();
@@ -62,6 +66,7 @@ zircon_csg_editor_rebuild_scheduler::~zircon_csg_editor_rebuild_scheduler(
 
 	delete this->m_p_slot;
 	delete this->m_p_evaluation;
+	delete this->m_p_queue;
 }
 
 void zircon_csg_editor_rebuild_scheduler::initialize(
@@ -106,7 +111,7 @@ void zircon_csg_editor_rebuild_scheduler::shutdown(void)
 	{
 		kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
 		this->m_tracked.clear();
-		this->m_queue.clear();
+		(*this->m_p_queue).clear();
 		this->m_is_slot_full = false;
 		this->m_is_slot_checked_out = false;
 		this->m_scheduled_count = 0;
@@ -323,13 +328,13 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 	// the latest state worth drawing (the member list is snapshotted
 	// at dispatch; an edit inside the queue window becomes the
 	// re-dirty path)
-	for (const rebuild_job_t& job : this->m_queue)
+	for (const rebuild_job_t& job : (*this->m_p_queue))
 	{
 		if (job.m_compound_id == compound_id)
 			return;
 	}
 
-	if (this->m_queue.full())
+	if ((*this->m_p_queue).full())
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg] the rebuild queue is full ({}), compound {} is "
@@ -348,7 +353,7 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 	if (p_compound == nullptr)
 		return;
 
-	rebuild_job_t job{};
+	rebuild_job_t& job = *new rebuild_job_t{};
 	job.m_compound_id = compound_id;
 
 	const auto& members = p_compound->get_primitive_entities();
@@ -378,6 +383,11 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 		}
 
 		p_primitive->fill_desc(job.m_primitives[out_count]);
+		if (p_primitive->use_custom_brush())
+		{
+			job.m_custom_brushes[out_count] = p_primitive->get_custom_brush();
+			job.m_primitives[out_count].m_p_custom_brush = nullptr;
+		}
 		++out_count;
 	}
 
@@ -388,7 +398,8 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 	// the cycle
 	p_compound->clear_dirty();
 
-	this->m_queue.push_back(job);
+	(*this->m_p_queue).push_back(job);
+	delete &job;
 	++this->m_scheduled_count;
 
 	if (this->m_is_synchronous == false)
@@ -398,15 +409,24 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 void zircon_csg_editor_rebuild_scheduler::
 	drain_queue_synchronous_locked(void) noexcept
 {
-	while (this->m_queue.empty() == false)
+	while ((*this->m_p_queue).empty() == false)
 	{
 		// backpressure: the consumer has not returned the previous
 		// result — leave the job queued; the next update retries
 		if (this->m_is_slot_full)
 			return;
 
-		rebuild_job_t job = this->m_queue.front();
-		this->m_queue.erase(this->m_queue.begin());
+		rebuild_job_t& job = *new rebuild_job_t((*this->m_p_queue).front());
+		(*this->m_p_queue).erase((*this->m_p_queue).begin());
+
+		for (kotek::uint32_t index = 0; index < job.m_primitive_count; ++index)
+		{
+			if (job.m_primitives[index].m_use_custom_brush)
+			{
+				job.m_primitives[index].m_p_custom_brush =
+					&job.m_custom_brushes[index];
+			}
+		}
 
 		const eZirconCsgEvaluationStatus status =
 			zircon_csg_evaluate_compound(job.m_primitives,
@@ -433,6 +453,7 @@ void zircon_csg_editor_rebuild_scheduler::
 
 		this->m_is_slot_full = true;
 		++this->m_completed_count;
+		delete &job;
 	}
 }
 
@@ -595,14 +616,14 @@ void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 
 	while (this->m_is_stop_requested == false)
 	{
-		if (this->m_queue.empty())
+		if ((*this->m_p_queue).empty())
 		{
 			this->m_queue_cv.wait(lock);
 			continue;
 		}
 
-		rebuild_job_t job = this->m_queue.front();
-		this->m_queue.erase(this->m_queue.begin());
+		rebuild_job_t& job = *new rebuild_job_t((*this->m_p_queue).front());
+		(*this->m_p_queue).erase((*this->m_p_queue).begin());
 
 		// backpressure: ONE completion slot — an un-consumed result
 		// waits (the frame thread is the only consumer; a stalled
@@ -614,9 +635,21 @@ void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 		}
 
 		if (this->m_is_stop_requested)
+		{
+			delete &job;
 			break;
+		}
 
 		lock.unlock();
+
+		for (kotek::uint32_t index = 0; index < job.m_primitive_count; ++index)
+		{
+			if (job.m_primitives[index].m_use_custom_brush)
+			{
+				job.m_primitives[index].m_p_custom_brush =
+					&job.m_custom_brushes[index];
+			}
+		}
 
 		const eZirconCsgEvaluationStatus status =
 			zircon_csg_evaluate_compound(job.m_primitives,
@@ -649,6 +682,7 @@ void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 
 		this->m_is_slot_full = true;
 		++this->m_completed_count;
+		delete &job;
 
 		this->m_slot_cv.notify_all();
 	}

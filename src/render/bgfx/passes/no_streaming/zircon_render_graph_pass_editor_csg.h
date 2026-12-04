@@ -1,8 +1,10 @@
 #pragma once
 
 #include "../../zircon_render_graph_pass_editor.h"
+#include "../../../../ecs/zircon_csg_evaluate.h"
 
 #include "zircon_render_csg_editor_pool.h"
+#include "zircon_render_csg_editor_overlay.h"
 
 // editor pass "editor_csg" (task Z25 A2) capacities — named per the
 // memory-budget rule
@@ -76,8 +78,22 @@ namespace no_streaming
 		// buffers
 		void upload_dirty_spans(void) noexcept;
 
+		bool resolve_selected_brush(
+			const zircon_editor_modelling_state_t& state) noexcept;
+		void submit_editor_overlays(bgfx::ViewId pass_id,
+			const zircon_editor_modelling_state_t& state, const float view[16],
+			kotek::uint16_t viewport_width, kotek::uint16_t viewport_height) noexcept;
+		void flush_overlay(bgfx::ViewId pass_id, const float color[4],
+			bool use_discard_storage = false) noexcept;
+
 	private:
 		zircon_render_csg_editor_pool m_pool;
+		zircon_csg_editor_overlay_geometry_t m_overlay;
+		zircon_csg_brush_t<zircon_csg_scalar_t> m_selected_brush;
+		bgfx::DynamicVertexBufferHandle m_overlay_vertex_buffer;
+		bgfx::DynamicIndexBufferHandle m_overlay_index_buffer;
+		bgfx::DynamicVertexBufferHandle m_overlay_discard_vertex_buffer;
+		bgfx::DynamicIndexBufferHandle m_overlay_discard_index_buffer;
 		bgfx::VertexLayout m_layout;
 		bgfx::DynamicVertexBufferHandle m_vertex_buffer;
 		bgfx::DynamicIndexBufferHandle m_index_buffer;

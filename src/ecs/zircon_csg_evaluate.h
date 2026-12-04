@@ -142,6 +142,10 @@ struct zircon_csg_primitive_desc_t
 	kotek::uint16_t m_material_id;
 	kotek::uint8_t m_type;      // eZirconCsgPrimitiveType
 	kotek::uint8_t m_operation; // zircon_DEF_CSG_OPERATION_*
+	bool m_use_custom_brush{false};
+	// null = build from the parametric primitive; non-null = an edited
+	// convex brush whose world-space planes/topology are already baked.
+	const zircon_csg_brush_t<Scalar>* m_p_custom_brush{nullptr};
 };
 
 // one fragment of the evaluated soup (indexes the soup's flat vertex
@@ -726,6 +730,15 @@ inline bool zircon_csg_build_brush(
 	out_brush.m_vertices.clear();
 	out_brush.m_faces.clear();
 	out_brush.m_material_id = desc.m_material_id;
+
+	if (desc.m_p_custom_brush)
+	{
+		out_brush = *desc.m_p_custom_brush;
+		out_brush.m_material_id = desc.m_material_id;
+		return out_brush.m_planes.empty() == false &&
+			out_brush.m_vertices.empty() == false &&
+			out_brush.m_faces.empty() == false;
+	}
 
 	const Scalar zero = traits_t::zero();
 

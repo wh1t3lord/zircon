@@ -9,6 +9,9 @@ class zircon_session_editor_interface;
 class zircon_session_editor_manager_interface;
 class zircon_ui_test_widget_registry;
 class zircon_world;
+struct zircon_editor_modelling_state_t;
+template <typename Scalar>
+struct zircon_csg_brush_t;
 
 /// Source/Quake-style brush editor: compound/member list, all current
 /// primitive types, subtractive/additive operation, dimensions, transform,
@@ -43,6 +46,13 @@ private:
 	void delete_selected_primitive(void) noexcept;
 	void commit_subtractive(bool is_subtractive) noexcept;
 	void commit_edit(void) noexcept;
+	void commit_component(
+		const zircon_component_csg_primitive& edited) noexcept;
+	void create_subtractive_primitive(
+		const zircon_csg_brush_t<zircon_csg_scalar_t>& brush) noexcept;
+	void apply_mesh_operation(void) noexcept;
+	zircon_editor_modelling_state_t* get_modelling_state(
+		void) const noexcept;
 	void track(const char* p_label) noexcept;
 
 private:

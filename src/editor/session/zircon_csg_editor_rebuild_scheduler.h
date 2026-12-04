@@ -164,6 +164,9 @@ private:
 		kotek::uint32_t m_primitive_count;
 		zircon_csg_primitive_desc_t<zircon_csg_scalar_t>
 			m_primitives[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
+		// deep-owned custom geometry; desc pointers bind only at evaluation
+		zircon_csg_brush_t<zircon_csg_scalar_t>
+			m_custom_brushes[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
 	};
 
 	struct result_slot_t
@@ -232,9 +235,10 @@ private:
 	kotek::static_vector_t<tracked_compound_t,
 		ZIRCON_DEF_CSG_EDITOR_MAX_TRACKED_COMPOUNDS>
 		m_tracked;
+	// heap-only: eight full custom-brush snapshots are several MiB, never
+	// allowed inside a stack-resident scheduler fixture
 	kotek::static_vector_t<rebuild_job_t,
-		ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE>
-		m_queue;
+		ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE>* m_p_queue;
 
 	// heap-only (the ~6 MB evaluation context + the ~2.3 MB slot —
 	// never members by value)

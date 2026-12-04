@@ -5,6 +5,7 @@
 #include "../../ecs/zircon_factory.h"
 #include "../../ecs/zircon_component_csg.h"
 #include "../../ecs/zircon_component_csg_primitive.h"
+#include "../../ecs/zircon_csg_brush_edit.h"
 #include "../../core/zircon_editor_renderer_interface.h"
 #include "../../world/zircon_world.h"
 #include "../../core/zircon_editor_command_history_interface.h"
@@ -450,6 +451,47 @@ namespace
 		return false;
 	}
 
+	bool probe_capture_csg_compound_count(
+		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
+	{
+		if (!ctx.p_factory || !ctx.p_world)
+			return false;
+
+		kotek::uint32_t count = 0;
+		for (kotek::uint32_t raw_id = 0;
+			 raw_id < ctx.p_world->get_entity_count_max_limit(); ++raw_id)
+		{
+			count += ctx.p_factory->has_component(ctx.p_world->get_ecs_context(),
+				kotek::entity_t{raw_id}, eZirconComponentType::kzircon_component_csg);
+		}
+		ctx.scratch[step.m_params[0]] = count;
+		return true;
+	}
+
+	bool probe_assert_csg_compound_count_delta(
+		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
+	{
+		if (!ctx.p_factory || !ctx.p_world)
+			return false;
+
+		kotek::uint32_t count = 0;
+		for (kotek::uint32_t raw_id = 0;
+			 raw_id < ctx.p_world->get_entity_count_max_limit(); ++raw_id)
+		{
+			count += ctx.p_factory->has_component(ctx.p_world->get_ecs_context(),
+				kotek::entity_t{raw_id}, eZirconComponentType::kzircon_component_csg);
+		}
+
+		const kotek::uint64_t baseline = ctx.scratch[step.m_params[0]];
+		if (count == baseline + step.m_params[1])
+			return true;
+
+		KOTEK_MESSAGE_WARNING(
+			"[ui-test]: compound count {}, baseline {}, expected delta {}", count,
+			baseline, step.m_params[1]);
+		return false;
+	}
+
 	bool probe_assert_csg_primitive_count(
 		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
 	{
@@ -513,6 +555,80 @@ namespace
 		ctx.scratch[step.m_params[1]] =
 			p_compound->get_primitive_entities()[index].id;
 		return true;
+	}
+
+	bool probe_assert_csg_custom_brush_volume(
+		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
+	{
+		auto* p_primitive = zircon_ui_test_csg_primitive_at(
+			ctx, static_cast<kotek::uint32_t>(step.m_params[2]));
+		const bool expect_custom = step.m_params[1] != 0;
+
+		if (p_primitive && p_primitive->use_custom_brush() == expect_custom)
+		{
+			if (!expect_custom)
+				return true;
+
+			const double expected = static_cast<double>(step.m_params[0]) / 1000.0;
+			const double actual = std::fabs(
+				zircon_csg_brush_signed_volume(p_primitive->get_custom_brush()));
+
+			if (std::fabs(actual - expected) <= 0.01)
+				return true;
+
+			KOTEK_MESSAGE_WARNING(
+				"[ui-test]: custom brush volume {}, expected {}", actual, expected);
+			return false;
+		}
+
+		KOTEK_MESSAGE_WARNING(
+			"[ui-test]: custom brush enabled {}, expected {}",
+			p_primitive ? p_primitive->use_custom_brush() : false, expect_custom);
+		return false;
+	}
+
+	// Test-only operation setup; the following steps still exercise the real
+	// Apply button, command, ECS result and editor undo/redo menus.
+	bool probe_configure_hollow_wall(
+		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
+	{
+		if (!ctx.p_ui_state || step.m_params[0] <= 0)
+			return false;
+		auto& state = ctx.p_ui_state->get_modelling_state();
+		state.m_operation_distance =
+			static_cast<float>(step.m_params[0]) / 1000.0f;
+		state.m_is_snap_enabled = false;
+		return true;
+	}
+
+	bool probe_assert_modelling_state(
+		zircon_ui_test_context_t& ctx, const zircon_ui_test_step_t& step)
+	{
+		if (!ctx.p_ui_state)
+			return false;
+
+		const auto& state = ctx.p_ui_state->get_modelling_state();
+		kotek::int32_t actual = -1;
+
+		switch (step.m_params[0])
+		{
+		case 0: actual = state.m_viewport_layout; break;
+		case 1: actual = state.m_active_viewport; break;
+		case 2: actual = state.m_is_snap_enabled; break;
+		case 3: actual = state.m_is_grid_visible; break;
+		case 4: actual = state.m_regime; break;
+		case 5: actual = state.m_selection_mode; break;
+		case 6: actual = state.m_active_operation; break;
+		case 7: actual = state.m_is_clip_active; break;
+		default: return false;
+		}
+
+		if (actual == step.m_params[1])
+			return true;
+
+		KOTEK_MESSAGE_WARNING("[ui-test]: modelling state {} = {}, expected {}",
+			step.m_params[0], actual, step.m_params[1]);
+		return false;
 	}
 
 	bool probe_assert_bgfx_gpu_stats_available(
@@ -1464,8 +1580,8 @@ namespace
 	// the first brush subtractive, then delete it — every mutation checked
 	// through undo AND redo against the live ECS, never against UI text.
 	constexpr zircon_ui_test_step_t _kSteps_csg_lifecycle[] = {
-		ZIRCON_UI_TEST_STEPS_VIEW_TOGGLE("kWindow_SDK_Csg",
-			eZirconWindowIDs::kWindow_SDK_Csg, 1),
+		st_focus(0, zircon_ui_test_window_names::kCsg,
+			"raise the CSG workspace (shown by default)"),
 		st_click(16, zircon_ui_test_window_names::kCsg, "button:New compound",
 			"create a compound entity"),
 		st_probe(22, &probe_assert_csg_compound_count,
@@ -1543,6 +1659,168 @@ namespace
 		st_click(156, kTopBar, "Redo", "redo the brush delete"),
 		st_probe(162, &probe_assert_csg_primitive_count,
 			"redo removed the box again", 0, 2),
+	};
+
+	// Exact mesh operations through the REAL toolbar/window: volume is the
+	// assertion, with undo AND redo after each operation.
+	constexpr zircon_ui_test_step_t _kSteps_csg_mesh_operations[] = {
+		st_probe(0, &probe_capture_csg_compound_count,
+			"capture compounds before the operation test", 3, 0),
+		st_focus(0, zircon_ui_test_window_names::kCsg, "raise CSG"),
+		st_click(1, zircon_ui_test_window_names::kCsg, "button:New compound",
+			"create a compound"),
+		st_probe(7, &probe_assert_csg_compound_count_delta,
+			"exactly one compound was added", 3, 1),
+		st_click(8, zircon_ui_test_window_names::kCsg, "button:Add box",
+			"add a 2 m box"),
+		st_probe(26, &probe_capture_csg_primitive_id, "capture the box", 0, 2),
+		st_wait_fmt(26, zircon_ui_test_window_names::kCsg, "row:%u", 0, 2,
+			"wait for the box row"),
+		st_focus(27, zircon_ui_test_window_names::kCsg, "raise CSG"),
+		st_click_fmt(28, zircon_ui_test_window_names::kCsg, "row:%u", 2,
+			"select the box"),
+		st_click(34, kTopBar, "regime:CSG", "enter the CSG regime"),
+		st_probe(40, &probe_assert_modelling_state, "the CSG regime is active", 4, 1),
+		st_click(41, kTopBar, "op:Extrude", "choose face extrusion"),
+		st_click(50, zircon_ui_test_window_names::kCsg,
+			"button:ApplyMeshOperation", "extrude +X by one metre"),
+		st_probe(57, &probe_assert_csg_custom_brush_volume,
+			"extruded volume is 12 m3", 12000, 1),
+		st_click(60, kTopBar, _kTopBarMenuEdit, "open Edit"),
+		st_wait(64, kTopBar, "Undo", 0, "Undo is visible"),
+		st_click(65, kTopBar, "Undo", "undo extrusion"),
+		st_probe(75, &probe_assert_csg_custom_brush_volume,
+			"undo returns to the parametric box", 0, 0),
+		st_click(78, kTopBar, _kTopBarMenuEdit, "open Edit again"),
+		st_wait(82, kTopBar, "Redo", 0, "Redo is visible"),
+		st_click(83, kTopBar, "Redo", "redo extrusion"),
+		st_probe(93, &probe_assert_csg_custom_brush_volume,
+			"redo restores 12 m3", 12000, 1),
+		st_click(96, kTopBar, "op:Clip", "choose clipping"),
+		st_click(105, zircon_ui_test_window_names::kCsg,
+			"button:ApplyMeshOperation", "clip below y=0"),
+		st_probe(112, &probe_assert_csg_custom_brush_volume,
+			"clipped volume is 6 m3", 6000, 1),
+		st_click(115, kTopBar, _kTopBarMenuEdit, "open Edit for clip undo"),
+		st_wait(119, kTopBar, "Undo", 0, "Undo is visible again"),
+		st_click(120, kTopBar, "Undo", "undo clipping"),
+		st_probe(130, &probe_assert_csg_custom_brush_volume,
+			"clip undo restores 12 m3", 12000, 1),
+		st_click(133, kTopBar, _kTopBarMenuEdit, "open Edit for clip redo"),
+		st_wait(137, kTopBar, "Redo", 0, "Redo is visible again"),
+		st_click(138, kTopBar, "Redo", "redo clipping"),
+		st_probe(148, &probe_assert_csg_custom_brush_volume,
+			"clip redo restores 6 m3", 6000, 1),
+		st_click(153, zircon_ui_test_window_names::kCsg,
+			"button:CancelOperation", "leave the clipping tool"),
+		st_probe(160, &probe_assert_modelling_state, "no operation is active", 6, 0),
+	};
+
+	// Bridge edits the source through one component delta; hollow creates one
+	// subtractive inset through one creation command. Both paths must survive
+	// the real editor's undo and redo, not only direct kernel calls.
+	constexpr zircon_ui_test_step_t _kSteps_csg_bridge_hollow[] = {
+		st_probe(0, &probe_capture_csg_compound_count,
+			"capture compounds before bridge/hollow", 3, 0),
+		st_focus(0, zircon_ui_test_window_names::kCsg, "raise CSG"),
+		st_click(1, zircon_ui_test_window_names::kCsg, "button:New compound",
+			"create a compound"),
+		st_probe(7, &probe_assert_csg_compound_count_delta,
+			"exactly one compound was added", 3, 1),
+		st_click(8, zircon_ui_test_window_names::kCsg, "button:Add box",
+			"add a 2 m box"),
+		st_probe(26, &probe_capture_csg_primitive_id, "capture the box", 0, 2),
+		st_wait_fmt(26, zircon_ui_test_window_names::kCsg, "row:%u", 0, 2,
+			"wait for the box row"),
+		st_focus(27, zircon_ui_test_window_names::kCsg, "raise CSG"),
+		st_click_fmt(28, zircon_ui_test_window_names::kCsg, "row:%u", 2,
+			"select the box"),
+		st_click(34, kTopBar, "regime:CSG", "enter the CSG regime"),
+		st_probe(40, &probe_assert_modelling_state, "the CSG regime is active", 4, 1),
+		st_click(41, kTopBar, "op:Bridge", "choose face bridging"),
+		st_click(50, zircon_ui_test_window_names::kCsg,
+			"button:ApplyMeshOperation", "bridge the default face pair"),
+		st_probe(57, &probe_assert_csg_custom_brush_volume,
+			"the closed bridge hull retains 8 m3", 8000, 1, 0),
+		st_click(60, kTopBar, _kTopBarMenuEdit, "open Edit for bridge undo"),
+		st_wait(64, kTopBar, "Undo", 0, "Undo is visible"),
+		st_click(65, kTopBar, "Undo", "undo bridging"),
+		st_probe(75, &probe_assert_csg_custom_brush_volume,
+			"bridge undo returns to the parametric box", 0, 0, 0),
+		st_click(78, kTopBar, _kTopBarMenuEdit, "open Edit for bridge redo"),
+		st_wait(82, kTopBar, "Redo", 0, "Redo is visible"),
+		st_click(83, kTopBar, "Redo", "redo bridging"),
+		st_probe(93, &probe_assert_csg_custom_brush_volume,
+			"bridge redo restores the hull", 8000, 1, 0),
+		st_click(96, kTopBar, "op:Hollow", "choose hollowing"),
+		st_probe(97, &probe_configure_hollow_wall, "configure a 0.25 m wall", 250),
+		st_click(105, zircon_ui_test_window_names::kCsg,
+			"button:ApplyMeshOperation", "create the subtractive inset"),
+		st_probe(112, &probe_assert_csg_primitive_count,
+			"hollow adds exactly one brush", 0, 2),
+		st_probe(112, &probe_assert_csg_primitive_subtractive,
+			"the inset is subtractive", 1, 1),
+		st_probe(112, &probe_assert_csg_custom_brush_volume,
+			"the inset volume is 3.375 m3", 3375, 1, 1),
+		st_click(115, kTopBar, _kTopBarMenuEdit, "open Edit for hollow undo"),
+		st_wait(119, kTopBar, "Undo", 0, "Undo is visible again"),
+		st_click(120, kTopBar, "Undo", "undo hollowing"),
+		st_probe(130, &probe_assert_csg_primitive_count,
+			"hollow undo removes only the inset", 0, 1),
+		st_click(133, kTopBar, _kTopBarMenuEdit, "open Edit for hollow redo"),
+		st_wait(137, kTopBar, "Redo", 0, "Redo is visible again"),
+		st_click(138, kTopBar, "Redo", "redo hollowing"),
+		st_probe(148, &probe_assert_csg_primitive_count,
+			"hollow redo restores the inset", 0, 2),
+		st_probe(148, &probe_assert_csg_primitive_subtractive,
+			"the redone inset stays subtractive", 1, 1),
+		st_probe(148, &probe_assert_csg_custom_brush_volume,
+			"the redone inset retains 3.375 m3", 3375, 1, 1),
+		st_click(153, zircon_ui_test_window_names::kCsg,
+			"button:CancelOperation", "leave the hollow tool"),
+		st_probe(160, &probe_assert_modelling_state, "no operation is active", 6, 0),
+	};
+
+	constexpr zircon_ui_test_step_t _kSteps_csg_workspace[] = {
+		st_click(0, kTopBar, "view:Quad", "split into four views"),
+		st_probe(6, &probe_assert_modelling_state, "quad layout is active", 0, 1),
+		st_click(10, kTopBar, "view:Top", "switch to top orthographic"),
+		st_probe(16, &probe_assert_modelling_state, "top view is active", 1, 1),
+		st_probe(16, &probe_assert_modelling_state, "single layout is active", 0, 0),
+		st_click(20, kTopBar, "view:Quad", "restore the quad workspace"),
+		st_probe(26, &probe_assert_modelling_state, "quad layout is restored", 0, 1),
+		st_click(30, kTopBar, "view:Single", "restore one viewport"),
+		st_probe(36, &probe_assert_modelling_state, "single layout is active", 0, 0),
+		st_click(40, kTopBar, "view:Perspective", "restore perspective"),
+		st_probe(46, &probe_assert_modelling_state, "perspective is active", 1, 0),
+		st_click(50, kTopBar, "grid:Snap", "enable grid snapping"),
+		st_probe(56, &probe_assert_modelling_state, "snapping is enabled", 2, 1),
+		st_click(60, kTopBar, "grid:Snap", "disable grid snapping"),
+		st_probe(66, &probe_assert_modelling_state, "snapping is disabled", 2, 0),
+		st_click(70, kTopBar, "grid:Visible", "hide the grid"),
+		st_probe(76, &probe_assert_modelling_state, "grid is hidden", 3, 0),
+		st_click(80, kTopBar, "grid:Visible", "show the grid"),
+		st_probe(86, &probe_assert_modelling_state, "grid is visible", 3, 1),
+		st_click(90, kTopBar, "mode:Vertex", "vertex selection"),
+		st_probe(96, &probe_assert_modelling_state, "vertex mode is active", 5, 1),
+		st_click(100, kTopBar, "mode:Edge", "edge selection"),
+		st_probe(106, &probe_assert_modelling_state, "edge mode is active", 5, 2),
+		st_click(110, kTopBar, "mode:Face", "face selection"),
+		st_probe(116, &probe_assert_modelling_state, "face mode is active", 5, 3),
+		st_click(120, kTopBar, "mode:Object", "object selection"),
+		st_probe(126, &probe_assert_modelling_state, "object mode is active", 5, 0),
+		st_click(130, kTopBar, "regime:CSG", "enter the CSG regime"),
+		st_probe(136, &probe_assert_modelling_state, "CSG regime is active", 4, 1),
+		st_click(140, kTopBar, "op:Clip", "enable the live clip preview"),
+		st_probe(146, &probe_assert_modelling_state, "clip preview is active", 7, 1),
+		// the persistent render-pass window can overlap CSG's lower controls;
+		// raise the real window before waiting for a stable cancel-button rect
+		st_focus(150, zircon_ui_test_window_names::kCsg, "raise CSG for cancellation"),
+		st_wait(151, zircon_ui_test_window_names::kCsg,
+			"button:CancelOperation", 30, "cancel clipping is visible and stable"),
+		st_click(153, zircon_ui_test_window_names::kCsg,
+			"button:CancelOperation", "cancel clipping"),
+		st_probe(160, &probe_assert_modelling_state, "clip preview is cancelled", 7, 0),
 	};
 
 	// Play uses the shared editor/game world, then ESC returns to the editor.
@@ -1672,6 +1950,18 @@ namespace
 			static_cast<kotek::uint16_t>(sizeof(_kSteps_csg_lifecycle) /
 				sizeof(zircon_ui_test_step_t)),
 			200},
+		{"csg_mesh_operations_undo_redo", _kSteps_csg_mesh_operations,
+			static_cast<kotek::uint16_t>(sizeof(_kSteps_csg_mesh_operations) /
+				sizeof(zircon_ui_test_step_t)),
+			180},
+		{"csg_bridge_hollow_undo_redo", _kSteps_csg_bridge_hollow,
+		static_cast<kotek::uint16_t>(sizeof(_kSteps_csg_bridge_hollow) /
+			sizeof(zircon_ui_test_step_t)),
+		180},
+	{"csg_workspace_view_and_selection_controls", _kSteps_csg_workspace,
+			static_cast<kotek::uint16_t>(sizeof(_kSteps_csg_workspace) /
+				sizeof(zircon_ui_test_step_t)),
+			180},
 		{"play_esc_returns_to_editor", _kSteps_play_click,
 			static_cast<kotek::uint16_t>(sizeof(_kSteps_play_click) /
 				sizeof(zircon_ui_test_step_t)),
