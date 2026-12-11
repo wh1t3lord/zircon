@@ -140,7 +140,7 @@
 #include <kotek.core.containers.vector/include/kotek_core_containers_vector.h>
 #include <kotek.core.containers.filesystem.path/include/kotek_core_containers_filesystem_path.h>
 
-// std::floor / std::fabs / std::sqrt / std::memcpy in the pure-POD
+// KUN_KOTEK KUN_KTK floor / KUN_KOTEK KUN_KTK fabs / KUN_KOTEK KUN_KTK sqrt / KUN_KOTEK KUN_KTK memcpy in the pure-POD
 // codec kernels (the chunk-pool precedent: plain C math inside the
 // pure-POD kernels)
 #include <cmath>
@@ -213,24 +213,21 @@ KOTEK_END_NAMESPACE_KOTEK
 
 // the stored position quantum type
 #if ZIRCON_DEF_CSG_BAKE_POSITION_QUANT_BITS == 8
-using zircon_csg_bake_position_quant_t = kotek::uint8_t;
+using zircon_csg_bake_position_quant_t = KUN_KOTEK uint8_t;
 #else
-using zircon_csg_bake_position_quant_t = kotek::uint16_t;
+using zircon_csg_bake_position_quant_t = KUN_KOTEK uint16_t;
 #endif
 
 // the format's magic values (the version rides inside, the kpack
-// posture: a format change bumps the digits)
-inline constexpr char zircon_csg_bake_manifest_magic[8] = {
-	'Z', 'C', 'S', 'G', 'B', 'A', 'K', '1'};
-inline constexpr char zircon_csg_bake_chunk_magic[4] = {'C', 'H', 'K',
-	'1'};
+// posture: a format change bumps the digits). String literals avoid
+// inline variables on native C++11 compilers; callers read fixed spans.
+#define zircon_csg_bake_manifest_magic "ZCSGBAK1"
+#define zircon_csg_bake_chunk_magic "CHK1"
 
 // the fixed record sizes (the layouts in the banner)
-inline constexpr kotek::uint32_t zircon_csg_bake_manifest_header_size =
-	32;
-inline constexpr kotek::uint32_t zircon_csg_bake_manifest_record_size =
-	96;
-inline constexpr kotek::uint32_t zircon_csg_bake_chunk_header_size = 16;
+#define zircon_csg_bake_manifest_header_size 32u
+#define zircon_csg_bake_manifest_record_size 96u
+#define zircon_csg_bake_chunk_header_size 16u
 
 // ---------------------------------------------------------------------
 // the little-endian field helpers (the shared writer/reader cursor
@@ -248,8 +245,8 @@ inline constexpr kotek::uint32_t zircon_csg_bake_chunk_header_size = 16;
 // are a deterministic function of the input)
 // ---------------------------------------------------------------------
 // the highest storable quantum value (65535 / 255)
-inline constexpr kotek::uint32_t zircon_csg_bake_position_max_store =
-	(1u << ZIRCON_DEF_CSG_BAKE_POSITION_QUANT_BITS) - 1u;
+#define zircon_csg_bake_position_max_store \
+	((1u << ZIRCON_DEF_CSG_BAKE_POSITION_QUANT_BITS) - 1u)
 
 // the documented position error bound for one axis: half an LSB of the
 // quantum grid (the dequantization's f64 -> f32 cast at the pool
@@ -280,7 +277,7 @@ inline zircon_csg_bake_position_quant_t zircon_csg_bake_quantize_position(
 	// floor(x + 0.5) is round-half-up; the clamp covers the +-1 ulp
 	// wobble of the multiply at the far endpoint (p == max can land a
 	// hair past max_store)
-	double rounded = std::floor(scaled + 0.5);
+	double rounded = KUN_KOTEK KUN_KTK floor(scaled + 0.5);
 
 	if (rounded < 0.0)
 		rounded = 0.0;
@@ -312,11 +309,11 @@ inline double zircon_csg_bake_dequantize_position(
 
 // the grid cell of one world coordinate (the documented floor rule:
 // half-open cells, a boundary value lands in the HIGHER cell)
-inline kotek::int32_t zircon_csg_bake_cell_for_coordinate(
+inline KUN_KOTEK int32_t zircon_csg_bake_cell_for_coordinate(
 	double value) noexcept
 {
-	return static_cast<kotek::int32_t>(
-		std::floor(value / static_cast<double>(
+	return static_cast<KUN_KOTEK int32_t>(
+		KUN_KOTEK KUN_KTK floor(value / static_cast<double>(
 					   ZIRCON_DEF_CSG_BAKE_CHUNK_SIZE_METERS)));
 }
 
@@ -325,13 +322,13 @@ inline kotek::int32_t zircon_csg_bake_cell_for_coordinate(
 // hemisphere folded onto the square's back; sign(0) = +1 by
 // definition (determinism at the fold seams)
 inline void zircon_csg_bake_encode_normal_oct_u8(
-	const double* p_normal_xyz, kotek::uint8_t* p_out_2) noexcept
+	const double* p_normal_xyz, KUN_KOTEK uint8_t* p_out_2) noexcept
 {
 	const double x = p_normal_xyz[0];
 	const double y = p_normal_xyz[1];
 	const double z = p_normal_xyz[2];
 
-	const double l1 = std::fabs(x) + std::fabs(y) + std::fabs(z);
+	const double l1 = KUN_KOTEK KUN_KTK fabs(x) + KUN_KOTEK KUN_KTK fabs(y) + KUN_KOTEK KUN_KTK fabs(z);
 
 	if (!(l1 > 0.0))
 	{
@@ -350,8 +347,8 @@ inline void zircon_csg_bake_encode_normal_oct_u8(
 	{
 		const double sign_x = oct_x >= 0.0 ? 1.0 : -1.0;
 		const double sign_y = oct_y >= 0.0 ? 1.0 : -1.0;
-		const double folded_x = (1.0 - std::fabs(oct_y)) * sign_x;
-		const double folded_y = (1.0 - std::fabs(oct_x)) * sign_y;
+		const double folded_x = (1.0 - KUN_KOTEK KUN_KTK fabs(oct_y)) * sign_x;
+		const double folded_y = (1.0 - KUN_KOTEK KUN_KTK fabs(oct_x)) * sign_y;
 
 		oct_x = folded_x;
 		oct_y = folded_y;
@@ -361,15 +358,15 @@ inline void zircon_csg_bake_encode_normal_oct_u8(
 	const double scaled_x = (oct_x + 1.0) * 127.5;
 	const double scaled_y = (oct_y + 1.0) * 127.5;
 
-	p_out_2[0] = static_cast<kotek::uint8_t>(std::floor(scaled_x + 0.5));
-	p_out_2[1] = static_cast<kotek::uint8_t>(std::floor(scaled_y + 0.5));
+	p_out_2[0] = static_cast<KUN_KOTEK uint8_t>(KUN_KOTEK KUN_KTK floor(scaled_x + 0.5));
+	p_out_2[1] = static_cast<KUN_KOTEK uint8_t>(KUN_KOTEK KUN_KTK floor(scaled_y + 0.5));
 }
 
 // decode: the stored bytes -> oct in [-1, 1] -> the unfolded
 // (unnormalized) vector -> normalized FLOAT output (the pool's vertex
 // layout)
 inline void zircon_csg_bake_decode_normal_oct_u8(
-	const kotek::uint8_t* p_in_2, float* p_out_xyz) noexcept
+	const KUN_KOTEK uint8_t* p_in_2, float* p_out_xyz) noexcept
 {
 	const double oct_x =
 		static_cast<double>(p_in_2[0]) / 127.5 - 1.0;
@@ -378,20 +375,20 @@ inline void zircon_csg_bake_decode_normal_oct_u8(
 
 	double x = oct_x;
 	double y = oct_y;
-	double z = 1.0 - std::fabs(oct_x) - std::fabs(oct_y);
+	double z = 1.0 - KUN_KOTEK KUN_KTK fabs(oct_x) - KUN_KOTEK KUN_KTK fabs(oct_y);
 
 	if (z < 0.0)
 	{
 		const double sign_x = x >= 0.0 ? 1.0 : -1.0;
 		const double sign_y = y >= 0.0 ? 1.0 : -1.0;
-		const double unfolded_x = (1.0 - std::fabs(y)) * sign_x;
-		const double unfolded_y = (1.0 - std::fabs(x)) * sign_y;
+		const double unfolded_x = (1.0 - KUN_KOTEK KUN_KTK fabs(y)) * sign_x;
+		const double unfolded_y = (1.0 - KUN_KOTEK KUN_KTK fabs(x)) * sign_y;
 
 		x = unfolded_x;
 		y = unfolded_y;
 	}
 
-	const double length = std::sqrt(x * x + y * y + z * z);
+	const double length = KUN_KOTEK KUN_KTK sqrt(x * x + y * y + z * z);
 
 	if (!(length > 0.0))
 	{
@@ -416,7 +413,7 @@ inline void zircon_csg_bake_decode_normal_oct_u8(
 struct zircon_csg_bake_compound_input_t
 {
 	const zircon_csg_primitive_desc_t<zircon_csg_scalar_t>* p_primitives;
-	kotek::uint32_t m_primitive_count;
+	KUN_KOTEK uint32_t m_primitive_count;
 };
 
 // the bake's observability (the tests pin these; a skipped compound is
@@ -424,12 +421,12 @@ struct zircon_csg_bake_compound_input_t
 // the pack write does)
 struct zircon_csg_bake_result_t
 {
-	kotek::uint32_t m_baked_compound_count;
-	kotek::uint32_t m_skipped_compound_count;
-	kotek::uint32_t m_emitted_chunk_count;
-	kotek::uint32_t m_emitted_vertex_count; // welded, across chunks
-	kotek::uint32_t m_emitted_index_count;
-	kotek::uint32_t m_material_count;
+	KUN_KOTEK uint32_t m_baked_compound_count;
+	KUN_KOTEK uint32_t m_skipped_compound_count;
+	KUN_KOTEK uint32_t m_emitted_chunk_count;
+	KUN_KOTEK uint32_t m_emitted_vertex_count; // welded, across chunks
+	KUN_KOTEK uint32_t m_emitted_index_count;
+	KUN_KOTEK uint32_t m_material_count;
 };
 
 // evaluates every compound through the A1 core, chunks + quantizes the
@@ -442,8 +439,8 @@ struct zircon_csg_bake_result_t
 // evaluation fails, comes out empty, or exceeds the per-compound
 // chunk/triangle caps is SKIPPED with a loud warning and counted in
 // the result — one broken compound never loses the level bake.
-bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& pack_path_relative_to_root,
+bool zircon_csg_bake_pack(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& pack_path_relative_to_root,
 	const zircon_csg_bake_compound_input_t* p_compounds,
-	kotek::uint32_t compound_count, const char* p_scene_name,
+	KUN_KOTEK uint32_t compound_count, const char* p_scene_name,
 	zircon_csg_bake_result_t& out_result) noexcept;

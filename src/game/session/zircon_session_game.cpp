@@ -4,16 +4,18 @@
 
 // todo: move to config please
 // todo#2: create constexpr for render graph id invalid constant
-constexpr kotek::uint8_t _kInvalidSessionID =
-	std::numeric_limits<kotek::uint8_t>::max();
+enum : KUN_KOTEK uint8_t
+{
+	_kInvalidSessionID = 0xFF
+};
 
-zircon_session_game::zircon_session_game(kotek::uint8_t id) :
+zircon_session_game::zircon_session_game(KUN_KOTEK uint8_t id) :
 #ifdef KOTEK_DEBUG
 	m_was_allocated_by_manager{}, m_was_destroyed_by_manager{},
 #endif
 	m_was_initialized{}, m_was_render_graph_initialized{},
 	m_id{id},
-	m_render_graph_id{static_cast<kotek::uint8_t>(-1)},
+	m_render_graph_id{static_cast<KUN_KOTEK uint8_t>(-1)},
 	m_p_main_manager{}, m_p_console{}, m_p_world{},
 	m_name{"not_inited"}
 {
@@ -25,7 +27,7 @@ zircon_session_game::zircon_session_game(void) :
 #endif
 	m_was_initialized{}, m_was_render_graph_initialized{},
 	m_id{_kInvalidSessionID},
-	m_render_graph_id{static_cast<kotek::uint8_t>(-1)},
+	m_render_graph_id{static_cast<KUN_KOTEK uint8_t>(-1)},
 	m_p_main_manager{}, m_p_console{}, m_p_world{},
 	m_name{"not_inited"}
 {
@@ -52,7 +54,7 @@ zircon_session_game::~zircon_session_game(void)
 #endif
 }
 
-kotek::uint8_t zircon_session_game::get_id(void) const noexcept
+KUN_KOTEK uint8_t zircon_session_game::get_id(void) const noexcept
 {
 	return this->m_id;
 }
@@ -73,7 +75,7 @@ void zircon_session_game::shutdown(void)
 {
 	if (this->m_was_initialized)
 	{
-		for (kotek::core::ktkISDKUIElement* p_element :
+		for (KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element :
 		     this->m_imgui_ui_elements)
 		{
 			if (p_element)
@@ -97,11 +99,11 @@ void zircon_session_game::update(void)
 }
 
 void zircon_session_game::initialize(
-	const kotek::static_cstring_t<
+	const KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>& session_name,
-	kotek::uint8_t id,
-	kotek::core::ktkMainManager* p_main_manager,
-	kotek::core::ktkConsole* p_console,
+	KUN_KOTEK uint8_t id,
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+	KUN_KOTEK KUN_CORE ktkConsole* p_console,
 	zircon_world* p_current_world,
 	bool is_need_to_initialize_render_graph
 )
@@ -159,18 +161,18 @@ void zircon_session_game::initialize(
 		{
 			// backends without render graphs (NRI phase 1, task K11/Z5)
 			// keep the invalid id — there is nothing to initialize
-			constexpr kotek::uint8_t k_invalid_render_graph_id =
-				static_cast<kotek::uint8_t>(-1);
+			const KUN_KOTEK uint8_t k_invalid_render_graph_id =
+				static_cast<KUN_KOTEK uint8_t>(-1);
 
 			if (this->m_render_graph_id != k_invalid_render_graph_id &&
 				this->m_p_console)
 			{
 				this->m_p_console->Push_Command(
-					static_cast<kotek::enum_base_t>(
+					static_cast<KUN_KOTEK enum_base_t>(
 						eZirconConsoleCommands::
 							initialize_render_graph
 					),
-					{this->m_render_graph_id}
+					KUN_KOTEK KUN_KTK make_console_command_args(this->m_render_graph_id)
 				);
 
 				// supposed that game session is 'optimized'
@@ -197,13 +199,13 @@ void zircon_session_game::initialize(
 	}
 }
 
-kotek::uint8_t zircon_session_game::get_render_graph_id(void
+KUN_KOTEK uint8_t zircon_session_game::get_render_graph_id(void
 ) const noexcept
 {
 	return this->m_render_graph_id;
 }
 
-void zircon_session_game::set_render_graph_id(kotek::uint8_t id
+void zircon_session_game::set_render_graph_id(KUN_KOTEK uint8_t id
 ) noexcept
 {
 	if (this->m_render_graph_id != id)
@@ -220,7 +222,7 @@ zircon_world* zircon_session_game::get_world(void
 }
 
 void zircon_session_game::register_imgui_ui_element(
-	kotek::core::ktkISDKUIElement* p_element) noexcept
+	KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element) noexcept
 {
 	KOTEK_ASSERT(p_element, "must be valid");
 	KOTEK_ASSERT(
@@ -238,15 +240,15 @@ void zircon_session_game::register_imgui_ui_element(
 	this->m_imgui_ui_elements.push_back(p_element);
 }
 
-kotek::uint8_t zircon_session_game::get_imgui_ui_element_count(
+KUN_KOTEK uint8_t zircon_session_game::get_imgui_ui_element_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(this->m_imgui_ui_elements.size());
+	return static_cast<KUN_KOTEK uint8_t>(this->m_imgui_ui_elements.size());
 }
 
-kotek::core::ktkISDKUIElement*
+KUN_KOTEK KUN_CORE ktkISDKUIElement*
 zircon_session_game::get_imgui_ui_element_at(
-	kotek::uint8_t index) const noexcept
+	KUN_KOTEK uint8_t index) const noexcept
 {
 	return index < this->m_imgui_ui_elements.size()
 		? this->m_imgui_ui_elements[index]
@@ -269,11 +271,11 @@ void zircon_session_game::try_to_initialize_render_graph(void
 		if (this->m_p_console)
 		{
 			this->m_p_console->Push_Command(
-				static_cast<kotek::enum_base_t>(
+				static_cast<KUN_KOTEK enum_base_t>(
 					eZirconConsoleCommands::
 						initialize_render_graph
 				),
-				{this->m_render_graph_id}
+				KUN_KOTEK KUN_KTK make_console_command_args(this->m_render_graph_id)
 			);
 		}
 

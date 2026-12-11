@@ -12,10 +12,10 @@
 
 struct zircon_csg_editor_overlay_geometry_t
 {
-	kotek::static_vector_t<zircon_model_static_vertex_t,
+	KUN_KOTEK static_vector_t<zircon_model_static_vertex_t,
 		zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_VERTICES>
 		m_vertices;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		zircon_DEF_RENDER_CSG_EDITOR_OVERLAY_MAX_INDICES>
 		m_indices;
 
@@ -35,17 +35,17 @@ struct zircon_csg_editor_overlay_geometry_t
 		}
 
 		const float* points[3] = {first, second, third};
-		for (kotek::uint8_t index = 0; index < 3; ++index)
+		for (KUN_KOTEK uint8_t index = 0; index < 3; ++index)
 		{
 			zircon_model_static_vertex_t vertex{};
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			{
 				vertex.m_position[axis] = points[index][axis];
 				vertex.m_normal[axis] = 0.0f;
 			}
 			vertex.m_normal[1] = 1.0f;
 			vertex.m_color_abgr = 0xffffffffu;
-			m_indices.push_back(static_cast<kotek::uint32_t>(m_vertices.size()));
+			m_indices.push_back(static_cast<KUN_KOTEK uint32_t>(m_vertices.size()));
 			m_vertices.push_back(vertex);
 		}
 		return true;
@@ -66,8 +66,8 @@ struct zircon_csg_editor_overlay_geometry_t
 		if (length_squared < 1e-12f || half_width <= 0.0f)
 			return false;
 
-		const float scale = half_width / std::sqrt(length_squared);
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		const float scale = half_width / KUN_KOTEK KUN_KTK sqrt(length_squared);
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			side[axis] *= scale;
 
 		const float a[3] = {first[0] - side[0], first[1] - side[1],
@@ -85,11 +85,11 @@ struct zircon_csg_editor_overlay_geometry_t
 		const float up[3], float half_extent) noexcept
 	{
 		float corners[4][3];
-		for (kotek::uint8_t corner = 0; corner < 4; ++corner)
+		for (KUN_KOTEK uint8_t corner = 0; corner < 4; ++corner)
 		{
 			const float right_sign = (corner == 0 || corner == 3) ? -1.0f : 1.0f;
 			const float up_sign = corner < 2 ? -1.0f : 1.0f;
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			{
 				corners[corner][axis] = center[axis] +
 					right[axis] * right_sign * half_extent +
@@ -105,8 +105,8 @@ struct zircon_csg_editor_overlay_geometry_t
 	{
 		float axis[3] = {0.0f, 0.0f, 0.0f};
 		const float absolute[3] = {
-			std::fabs(normal[0]), std::fabs(normal[1]), std::fabs(normal[2])};
-		kotek::uint8_t minimum = 0;
+			KUN_KOTEK KUN_KTK fabs(normal[0]), KUN_KOTEK KUN_KTK fabs(normal[1]), KUN_KOTEK KUN_KTK fabs(normal[2])};
+		KUN_KOTEK uint8_t minimum = 0;
 		if (absolute[1] <= absolute[0] && absolute[1] <= absolute[2]) minimum = 1;
 		else if (absolute[2] <= absolute[0] && absolute[2] <= absolute[1]) minimum = 2;
 		axis[minimum] = 1.0f;
@@ -119,19 +119,19 @@ struct zircon_csg_editor_overlay_geometry_t
 		if (length_squared < 1e-12f || extent <= 0.0f)
 			return false;
 
-		const float inverse_length = 1.0f / std::sqrt(length_squared);
-		for (kotek::uint8_t axis_index = 0; axis_index < 3; ++axis_index)
+		const float inverse_length = 1.0f / KUN_KOTEK KUN_KTK sqrt(length_squared);
+		for (KUN_KOTEK uint8_t axis_index = 0; axis_index < 3; ++axis_index)
 			tangent[axis_index] *= inverse_length * extent;
 
 		float bitangent[3] = {normal[1] * tangent[2] - normal[2] * tangent[1],
 			normal[2] * tangent[0] - normal[0] * tangent[2],
 			normal[0] * tangent[1] - normal[1] * tangent[0]};
 		float corners[4][3];
-		for (kotek::uint8_t corner = 0; corner < 4; ++corner)
+		for (KUN_KOTEK uint8_t corner = 0; corner < 4; ++corner)
 		{
 			const float tangent_sign = (corner == 0 || corner == 3) ? -1.0f : 1.0f;
 			const float bitangent_sign = corner < 2 ? -1.0f : 1.0f;
-			for (kotek::uint8_t axis_index = 0; axis_index < 3; ++axis_index)
+			for (KUN_KOTEK uint8_t axis_index = 0; axis_index < 3; ++axis_index)
 			{
 				corners[corner][axis_index] = point[axis_index] +
 					tangent[axis_index] * tangent_sign +
@@ -148,9 +148,9 @@ struct zircon_csg_editor_overlay_geometry_t
 	{
 		const float* input[3] = {first, second, third};
 		float polygon[6][3];
-		kotek::uint8_t output_count = 0;
+		KUN_KOTEK uint8_t output_count = 0;
 
-		for (kotek::uint8_t index = 0; index < 3; ++index)
+		for (KUN_KOTEK uint8_t index = 0; index < 3; ++index)
 		{
 			const float* current = input[index];
 			const float* next = input[(index + 1) % 3];
@@ -166,7 +166,7 @@ struct zircon_csg_editor_overlay_geometry_t
 
 			if (current_inside)
 			{
-				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 					polygon[output_count][axis] = current[axis];
 				++output_count;
 			}
@@ -174,10 +174,10 @@ struct zircon_csg_editor_overlay_geometry_t
 			if (current_inside != next_inside)
 			{
 				const float denominator = current_distance - next_distance;
-				if (std::fabs(denominator) < 1e-12f)
+				if (KUN_KOTEK KUN_KTK fabs(denominator) < 1e-12f)
 					continue;
 				const float fraction = current_distance / denominator;
-				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				{
 					polygon[output_count][axis] = current[axis] +
 						(next[axis] - current[axis]) * fraction;
@@ -189,7 +189,7 @@ struct zircon_csg_editor_overlay_geometry_t
 		if (output_count < 3)
 			return false;
 
-		for (kotek::uint8_t index = 1; index + 1 < output_count; ++index)
+		for (KUN_KOTEK uint8_t index = 1; index + 1 < output_count; ++index)
 		{
 			if (append_triangle(polygon[0], polygon[index], polygon[index + 1]) ==
 				false)

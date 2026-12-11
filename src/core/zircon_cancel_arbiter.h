@@ -34,7 +34,7 @@ struct zircon_cancel_consumer_t
 	zircon_cancel_probe_pfn_t pfn_is_active;
 	zircon_cancel_probe_pfn_t pfn_dismiss;
 	void* p_owner;
-	kotek::uint8_t priority;
+	KUN_KOTEK uint8_t priority;
 	const char* p_debug_name;
 };
 
@@ -77,12 +77,12 @@ public:
 	void clear(void) noexcept;
 
 	/// test/introspection surface: the live registration count
-	kotek::uint8_t get_consumer_count(void) const noexcept;
+	KUN_KOTEK uint8_t get_consumer_count(void) const noexcept;
 
 private:
 	/// kept sorted by priority on insert (rule 2: lookup-table-on-vector
 	/// over a handful of entries, never a map)
-	kotek::static_vector_t<zircon_cancel_consumer_t,
+	KUN_KOTEK static_vector_t<zircon_cancel_consumer_t,
 		ZIRCON_DEF_CANCEL_ARBITER_MAX_CONSUMERS>
 		m_consumers;
 };

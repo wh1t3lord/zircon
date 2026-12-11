@@ -7,19 +7,19 @@
 namespace
 {
 	/// reads a comma-separated render-pass list key into a static string
-	/// without materializing a std::string; an absent key or an empty
+	/// without materializing a KUN_KOTEK KUN_KTK string; an absent key or an empty
 	/// value leaves the current (default) content untouched
-	template <kotek::ktk::uint32_t _ParserBufferSize,
-		kotek::ktk::uint32_t _JsonMemorySize, bool _Realloc,
-		kotek::ktk::size_t _Size>
+	template <KUN_KOTEK KUN_KTK uint32_t _ParserBufferSize,
+		KUN_KOTEK KUN_KTK uint32_t _JsonMemorySize, bool _Realloc,
+		KUN_KOTEK KUN_KTK size_t _Size>
 	void read_render_pass_list(
-		const kotek::core::ktkResourceText<_ParserBufferSize, _JsonMemorySize,
+		const KUN_KOTEK KUN_CORE ktkResourceText<_ParserBufferSize, _JsonMemorySize,
 			_Realloc>& file,
 		const char* p_key,
-		kotek::static_cstring_t<_Size>& out_list) noexcept
+		KUN_KOTEK static_cstring_t<_Size>& out_list) noexcept
 	{
 		const auto& object = file.Get_Object();
-		auto it = kotek::core::json_key_find(object, p_key);
+		auto it = KUN_KOTEK KUN_CORE json_key_find(object, p_key);
 
 		if (it == object.end())
 		{
@@ -56,17 +56,17 @@ namespace
 	/// key or an empty value keeps the current (default) content, and a
 	/// wrong-typed or over-long value is user data — a warning, never an
 	/// assert
-	template <kotek::ktk::uint32_t _ParserBufferSize,
-		kotek::ktk::uint32_t _JsonMemorySize, bool _Realloc,
-		kotek::ktk::size_t _Size>
+	template <KUN_KOTEK KUN_KTK uint32_t _ParserBufferSize,
+		KUN_KOTEK KUN_KTK uint32_t _JsonMemorySize, bool _Realloc,
+		KUN_KOTEK KUN_KTK size_t _Size>
 	void read_config_string(
-		const kotek::core::ktkResourceText<_ParserBufferSize, _JsonMemorySize,
+		const KUN_KOTEK KUN_CORE ktkResourceText<_ParserBufferSize, _JsonMemorySize,
 			_Realloc>& file,
 		const char* p_key,
-		kotek::static_cstring_t<_Size>& out_value) noexcept
+		KUN_KOTEK static_cstring_t<_Size>& out_value) noexcept
 	{
 		const auto& object = file.Get_Object();
-		auto it = kotek::core::json_key_find(object, p_key);
+		auto it = KUN_KOTEK KUN_CORE json_key_find(object, p_key);
 
 		if (it == object.end())
 		{
@@ -104,7 +104,7 @@ namespace
 
 zircon_config::zircon_config(void) :
 	m_is_session_editor{},
-	m_current_session_id{kotek::uint8_t(-1)},
+	m_current_session_id{KUN_KOTEK uint8_t(-1)},
 	m_features_game{eZirconGameFeatures::kGame_Feature_Unknown},
 	// default-TRUE flags live in the ctor (not only in
 	// initialize_default) so an existing config file that predates the
@@ -203,7 +203,7 @@ bool zircon_config::is_feature_enabled(
 }
 
 void zircon_config::serialize(
-	kotek::Core::ktkIFileSystem* p_filesystem
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -214,12 +214,12 @@ void zircon_config::serialize(
 	if (p_filesystem)
 	{
 		ktk_filesystem_path path_to_file;
-		kotek::core::path_for(
-			p_filesystem, kotek::core::eFolderIndex::kFolderIndex_DataUser,
+		KUN_KOTEK KUN_CORE path_for(
+			p_filesystem, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser,
 			kZirconConfig_FileName, path_to_file
 		);
 
-		kotek::core::ktkResourceText<ZIRCON_DEF_CONFIG_JSON_PARSER_MEMORY_SIZE,
+		KUN_KOTEK KUN_CORE ktkResourceText<ZIRCON_DEF_CONFIG_JSON_PARSER_MEMORY_SIZE,
 			ZIRCON_DEF_CONFIG_JSON_MEMORY_SIZE, false>
 			config(
 			kZirconConfig_FileName
@@ -313,7 +313,7 @@ void zircon_config::serialize(
 		);
 
 		const bool status =
-			kotek::core::write_json(p_filesystem, path_to_file, config);
+			KUN_KOTEK KUN_CORE write_json(p_filesystem, path_to_file, config);
 		KOTEK_ASSERT(
 			status, "failed to write config file: {}", path_to_file
 		);
@@ -321,7 +321,7 @@ void zircon_config::serialize(
 }
 
 void zircon_config::deserialize(
-	kotek::Core::ktkIFileSystem* p_filesystem
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -333,8 +333,8 @@ void zircon_config::deserialize(
 	if (p_filesystem)
 	{
 		ktk_filesystem_path path_to_file;
-		kotek::core::path_for(
-			p_filesystem, kotek::core::eFolderIndex::kFolderIndex_DataUser,
+		KUN_KOTEK KUN_CORE path_for(
+			p_filesystem, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser,
 			kZirconConfig_FileName, path_to_file
 		);
 
@@ -347,13 +347,13 @@ void zircon_config::deserialize(
 		}
 		else
 		{
-			kotek::core::ktkResourceText<
+			KUN_KOTEK KUN_CORE ktkResourceText<
 				ZIRCON_DEF_CONFIG_JSON_PARSER_MEMORY_SIZE,
 				ZIRCON_DEF_CONFIG_JSON_MEMORY_SIZE, false>
 				file;
 
 			const bool is_loaded =
-				kotek::core::read_json(p_filesystem, path_to_file, file);
+				KUN_KOTEK KUN_CORE read_json(p_filesystem, path_to_file, file);
 			KOTEK_ASSERT(
 				is_loaded, "failed to read config file: {}", path_to_file
 			);
@@ -423,7 +423,7 @@ void zircon_config::deserialize(
 			{
 				const auto& object = file.Get_Object();
 
-				auto it = kotek::core::json_key_find(object, translate_zircon_sdk_features(
+				auto it = KUN_KOTEK KUN_CORE json_key_find(object, translate_zircon_sdk_features(
 					eZirconSDKFeatures::
 						kSDK_Feature_ShowPassManagerOnStart
 				));
@@ -457,7 +457,7 @@ void zircon_config::deserialize(
 			{
 				const auto& object = file.Get_Object();
 
-				auto it = kotek::core::json_key_find(object, translate_zircon_sdk_features(
+				auto it = KUN_KOTEK KUN_CORE json_key_find(object, translate_zircon_sdk_features(
 					eZirconSDKFeatures::kSDK_Feature_GraphicsDevelopment
 				));
 
@@ -487,7 +487,7 @@ void zircon_config::deserialize(
 			{
 				const auto& object = file.Get_Object();
 
-				auto it = kotek::core::json_key_find(object, translate_zircon_sdk_features(
+				auto it = KUN_KOTEK KUN_CORE json_key_find(object, translate_zircon_sdk_features(
 					eZirconSDKFeatures::
 						kSDK_Feature_SDKCamera_Rotation_Quaternion
 				));
@@ -519,7 +519,7 @@ void zircon_config::deserialize(
 			{
 				const auto& object = file.Get_Object();
 
-				auto it = kotek::core::json_key_find(object, translate_zircon_sdk_features(
+				auto it = KUN_KOTEK KUN_CORE json_key_find(object, translate_zircon_sdk_features(
 					eZirconSDKFeatures::
 						kSDK_Feature_AddSdkCameraInputBootstrap_Automatically
 				));
@@ -553,7 +553,7 @@ bool zircon_config::is_current_session_editor(void) const
 }
 
 void zircon_config::set_current_session(
-	kotek::uint8_t session_id, bool is_editor
+	KUN_KOTEK uint8_t session_id, bool is_editor
 ) noexcept
 {
 	this->m_current_session_id = session_id;
@@ -583,7 +583,7 @@ void zircon_config::set_render_passes_editor(
 	if (p_comma_separated_names)
 	{
 		KOTEK_ASSERT(
-			std::strlen(p_comma_separated_names) <=
+			KUN_KOTEK KUN_KTK strlen(p_comma_separated_names) <=
 				ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH,
 			"render pass list is too long, raise "
 			"ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH"
@@ -606,7 +606,7 @@ void zircon_config::set_render_passes_game(
 	if (p_comma_separated_names)
 	{
 		KOTEK_ASSERT(
-			std::strlen(p_comma_separated_names) <=
+			KUN_KOTEK KUN_KTK strlen(p_comma_separated_names) <=
 				ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH,
 			"render pass list is too long, raise "
 			"ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH"
@@ -639,7 +639,7 @@ void zircon_config::set_localization_editor_language(
 	if (p_language)
 	{
 		KOTEK_ASSERT(
-			std::strlen(p_language) <=
+			KUN_KOTEK KUN_KTK strlen(p_language) <=
 				ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH,
 			"language tag is too long, raise "
 			"ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH"
@@ -660,7 +660,7 @@ void zircon_config::set_localization_game_language(
 	if (p_language)
 	{
 		KOTEK_ASSERT(
-			std::strlen(p_language) <=
+			KUN_KOTEK KUN_KTK strlen(p_language) <=
 				ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH,
 			"language tag is too long, raise "
 			"ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH"
@@ -683,9 +683,9 @@ void zircon_config::set_render_geometry_path(const char* p_path) noexcept
 		return;
 
 	const bool is_classic =
-		std::strcmp(p_path, kZirconConfig_RenderGeometryPathClassic) == 0;
+		KUN_KOTEK KUN_KTK strcmp(p_path, kZirconConfig_RenderGeometryPathClassic) == 0;
 	const bool is_nanite =
-		std::strcmp(p_path, kZirconConfig_RenderGeometryPathNanite) == 0;
+		KUN_KOTEK KUN_KTK strcmp(p_path, kZirconConfig_RenderGeometryPathNanite) == 0;
 
 	KOTEK_ASSERT(
 		is_classic || is_nanite,

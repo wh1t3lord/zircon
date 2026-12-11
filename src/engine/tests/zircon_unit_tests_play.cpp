@@ -25,10 +25,10 @@ namespace
 {
 	struct zircon_test_play_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory source_factory;
 		zircon_factory destination_factory;
@@ -39,7 +39,7 @@ namespace
 		{
 			this->filesystem.Initialize(&this->framework_config);
 			this->input.Initialize(
-				kotek::core::eInputPlatformBackend::kPlatformBackend_GLFW3);
+				KUN_KOTEK KUN_CORE eInputPlatformBackend::kPlatformBackend_GLFW3);
 			this->source_factory.Initialize(
 				&this->engine_config, &this->console, &this->input);
 			this->destination_factory.Initialize(
@@ -63,16 +63,16 @@ namespace
 			this->filesystem.Shutdown();
 		}
 
-		kotek::uint32_t entity_count(
+		KUN_KOTEK uint32_t entity_count(
 			zircon_factory& factory, zircon_world& world)
 		{
-			kotek::uint32_t result = 0;
+			KUN_KOTEK uint32_t result = 0;
 
-			for (kotek::uint32_t raw_id = 0;
+			for (KUN_KOTEK uint32_t raw_id = 0;
 				 raw_id < world.get_entity_count_max_limit(); ++raw_id)
 			{
 				if (factory.is_valid_entity(
-						world.get_ecs_context(), kotek::entity_t{raw_id}))
+						world.get_ecs_context(), KUN_KOTEK entity_t{raw_id}))
 				{
 					++result;
 				}
@@ -81,19 +81,19 @@ namespace
 			return result;
 		}
 
-		kotek::entity_t first_entity(
+		KUN_KOTEK entity_t first_entity(
 			zircon_factory& factory, zircon_world& world)
 		{
-			for (kotek::uint32_t raw_id = 0;
+			for (KUN_KOTEK uint32_t raw_id = 0;
 				 raw_id < world.get_entity_count_max_limit(); ++raw_id)
 			{
-				const kotek::entity_t id{raw_id};
+				const KUN_KOTEK entity_t id{raw_id};
 
 				if (factory.is_valid_entity(world.get_ecs_context(), id))
 					return id;
 			}
 
-			return kotek::entity_t{kotek::ktk::kInvalidECSEntity};
+			return KUN_KOTEK KUN_KTK kInvalidECSEntity;
 		}
 	};
 } // namespace
@@ -103,7 +103,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 	zircon_test_play_env& env = *new zircon_test_play_env();
 	env.initialize();
 
-	const kotek::entity_t source_id = zircon_editor_ensure_sdk_bootstrap_entity(
+	const KUN_KOTEK entity_t source_id = zircon_editor_ensure_sdk_bootstrap_entity(
 		&env.source_factory, env.source_world.get_ecs_context(),
 		env.source_world.get_entity_count_max_limit());
 	ASSERT_TRUE(env.source_factory.is_valid_entity(
@@ -111,7 +111,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 
 	// A stale game entity proves every Play starts from the current editor
 	// scene instead of accumulating previous simulation worlds.
-	const kotek::entity_t stale_id = env.destination_factory.create_entity(
+	const KUN_KOTEK entity_t stale_id = env.destination_factory.create_entity(
 		env.destination_world.get_ecs_context());
 
 	ASSERT_TRUE(zircon_game_manager::compile_world_for_simulation(
@@ -123,7 +123,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 	EXPECT_FALSE(env.destination_factory.is_valid_entity(
 		env.destination_world.get_ecs_context(), stale_id));
 
-	kotek::entity_t destination_id =
+	KUN_KOTEK entity_t destination_id =
 		env.first_entity(env.destination_factory, env.destination_world);
 	ASSERT_TRUE(env.destination_factory.is_valid_entity(
 		env.destination_world.get_ecs_context(), destination_id));
@@ -146,7 +146,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 			eZirconComponentType::kzircon_component_sdk_input));
 	ASSERT_NE(p_destination_input, nullptr);
 	EXPECT_FALSE(p_destination_input->get_input().is_key_holding(
-		kotek::core::eInputAllKeys::kCM_KEY_RIGHT));
+		KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT));
 
 	// Editing the editor scene and pressing Play again replaces (never
 	// duplicates) the previous game state and carries the new values.
@@ -155,7 +155,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 			env.source_world.get_ecs_context(), source_id,
 			eZirconComponentType::kzircon_component_transform));
 	ASSERT_NE(p_source_transform, nullptr);
-	p_source_transform->set_position(kotek::ktk::math::vec3f_t(9.0f, 8.0f, 7.0f));
+	p_source_transform->set_position(KUN_KOTEK KUN_KTK KUN_MATH vec3f_t(9.0f, 8.0f, 7.0f));
 
 	ASSERT_TRUE(zircon_game_manager::compile_world_for_simulation(
 		&env.source_world, &env.destination_world));
@@ -170,7 +170,7 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 			eZirconComponentType::kzircon_component_transform));
 	ASSERT_NE(p_destination_transform, nullptr);
 
-	const kotek::math::vec3f_t& position =
+	const KUN_KOTEK KUN_MATH vec3f_t& position =
 		p_destination_transform->get_position();
 	EXPECT_FLOAT_EQ(position.x(), 9.0f);
 	EXPECT_FLOAT_EQ(position.y(), 8.0f);
@@ -187,5 +187,8 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 }
 
 		#endif
+
+void zircon_register_unit_tests_play() {}
+
 	#endif
 #endif

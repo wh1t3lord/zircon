@@ -7,11 +7,11 @@
 /// are stored little endian on disk (x86/x64 writer and reader).
 struct zircon_command_journal_entry_header
 {
-	kotek::uint32_t m_node_id;
-	kotek::uint32_t m_parent_node_id;
-	kotek::uint32_t m_command_type;
-	kotek::uint32_t m_entity_id;
-	kotek::uint32_t m_payload_size;
+	KUN_KOTEK uint32_t m_node_id;
+	KUN_KOTEK uint32_t m_parent_node_id;
+	KUN_KOTEK uint32_t m_command_type;
+	KUN_KOTEK uint32_t m_entity_id;
+	KUN_KOTEK uint32_t m_payload_size;
 };
 
 /// @brief \~english identifies one entry inside the journal file for
@@ -19,8 +19,8 @@ struct zircon_command_journal_entry_header
 /// raw (decompressed) blob
 struct zircon_command_journal_locator
 {
-	kotek::uint32_t m_block_id;
-	kotek::uint32_t m_offset_in_block;
+	KUN_KOTEK uint32_t m_block_id;
+	KUN_KOTEK uint32_t m_offset_in_block;
 };
 
 /// @brief \~english append-only binary journal for the command
@@ -44,7 +44,7 @@ struct zircon_command_journal_locator
 ///   then per snapshot:
 ///   [u32 node_id][u32 compressed_size][u32 raw_size][zstd frame]
 ///
-/// @note file IO uses kotek::cfstream_t (std fstream alias) in binary
+/// @note file IO uses KUN_KOTEK cfstream_t (std fstream alias) in binary
 /// mode because ktkIFileSystem has no read-by-handle API; this is the
 /// same approach the previous history implementation used.
 class zircon_command_journal
@@ -83,7 +83,7 @@ public:
 	bool append_entry(
 		const zircon_command_journal_entry_header& header,
 		const unsigned char* p_payload,
-		kotek::uint32_t payload_size,
+		KUN_KOTEK uint32_t payload_size,
 		zircon_command_journal_locator& locator_out
 	) noexcept;
 
@@ -93,37 +93,37 @@ public:
 		const zircon_command_journal_locator& locator,
 		zircon_command_journal_entry_header& header_out,
 		unsigned char* p_payload_buffer,
-		kotek::uint32_t payload_buffer_capacity
+		KUN_KOTEK uint32_t payload_buffer_capacity
 	) noexcept;
 
 	/// @brief \~english amount of entries written so far (including
 	/// the ones still buffered in the current block)
-	kotek::uint64_t get_total_entry_count(void) const noexcept;
+	KUN_KOTEK uint64_t get_total_entry_count(void) const noexcept;
 
 	/// @brief \~english uncompressed bytes of all entries (headers +
 	/// payloads), used for compression budget checks
-	kotek::uint64_t get_total_raw_entry_bytes(void) const noexcept;
+	KUN_KOTEK uint64_t get_total_raw_entry_bytes(void) const noexcept;
 
 	/// @brief \~english current sizes of both files on disk
-	kotek::uint64_t get_journal_file_size(void) noexcept;
-	kotek::uint64_t get_snapshot_file_size(void) noexcept;
+	KUN_KOTEK uint64_t get_journal_file_size(void) noexcept;
+	KUN_KOTEK uint64_t get_snapshot_file_size(void) noexcept;
 
 	/// @brief \~english appends a zstd-compressed world snapshot;
 	/// offset_out + compressed_size_out identify it for read_snapshot
 	bool append_snapshot(
-		kotek::uint32_t node_id,
+		KUN_KOTEK uint32_t node_id,
 		const unsigned char* p_raw,
-		kotek::uint32_t raw_size,
-		kotek::uint64_t& offset_out,
-		kotek::uint32_t& compressed_size_out
+		KUN_KOTEK uint32_t raw_size,
+		KUN_KOTEK uint64_t& offset_out,
+		KUN_KOTEK uint32_t& compressed_size_out
 	) noexcept;
 
 	bool read_snapshot(
-		kotek::uint64_t offset,
-		kotek::uint32_t compressed_size,
-		kotek::uint32_t raw_size,
+		KUN_KOTEK uint64_t offset,
+		KUN_KOTEK uint32_t compressed_size,
+		KUN_KOTEK uint32_t raw_size,
 		unsigned char* p_raw_buffer,
-		kotek::uint32_t raw_buffer_capacity
+		KUN_KOTEK uint32_t raw_buffer_capacity
 	) noexcept;
 
 	/// @brief \~english iterates all entries in append order and
@@ -137,16 +137,16 @@ public:
 
 		zircon_command_journal_entry_header header;
 
-		const kotek::uint32_t block_count =
-			static_cast<kotek::uint32_t>(
+		const KUN_KOTEK uint32_t block_count =
+			static_cast<KUN_KOTEK uint32_t>(
 				this->m_block_file_offsets.size()
 			);
 
-		for (kotek::uint32_t block_id = 0;
+		for (KUN_KOTEK uint32_t block_id = 0;
 		     block_id < block_count && result; ++block_id)
 		{
 			const unsigned char* p_block_data = nullptr;
-			kotek::uint32_t block_raw_size = 0;
+			KUN_KOTEK uint32_t block_raw_size = 0;
 
 			if (this->load_block(block_id, p_block_data, block_raw_size) ==
 			    false)
@@ -157,7 +157,7 @@ public:
 			zircon_command_journal_locator locator{};
 			locator.m_block_id = block_id;
 
-			kotek::uint32_t offset = 0;
+			KUN_KOTEK uint32_t offset = 0;
 			while (offset < block_raw_size)
 			{
 				if (offset + sizeof(header) > block_raw_size)
@@ -170,7 +170,7 @@ public:
 					return false;
 				}
 
-				kotek::ktk::memory::memcpy(
+				KUN_KOTEK KUN_KTK memory::memcpy(
 					&header, p_block_data + offset, sizeof(header)
 				);
 
@@ -192,7 +192,7 @@ public:
 
 				callback(header, p_payload, locator);
 
-				offset += static_cast<kotek::uint32_t>(
+				offset += static_cast<KUN_KOTEK uint32_t>(
 					sizeof(header) + header.m_payload_size
 				);
 			}
@@ -213,24 +213,24 @@ public:
 		if (this->m_is_open == false)
 			return false;
 
-		this->m_snapshot_stream.seekg(0, std::ios::end);
-		const kotek::uint64_t file_size =
-			static_cast<kotek::uint64_t>(
+		this->m_snapshot_stream.seekg(0, KUN_KOTEK KUN_KTK ios::end);
+		const KUN_KOTEK uint64_t file_size =
+			static_cast<KUN_KOTEK uint64_t>(
 				this->m_snapshot_stream.tellg()
 			);
 
-		kotek::uint64_t offset = _k_snapshot_header_size;
+		KUN_KOTEK uint64_t offset = _k_snapshot_header_size;
 
 		while (offset + _k_snapshot_record_header_size <=
 		       file_size)
 		{
-			kotek::uint32_t record_header
+			KUN_KOTEK uint32_t record_header
 				[_k_snapshot_record_header_size /
-				 sizeof(kotek::uint32_t)];
+				 sizeof(KUN_KOTEK uint32_t)];
 
 			this->m_snapshot_stream.seekg(
-				static_cast<std::streamoff>(offset),
-				std::ios::beg
+				static_cast<KUN_KOTEK KUN_KTK streamoff>(offset),
+				KUN_KOTEK KUN_KTK ios::beg
 			);
 			this->m_snapshot_stream.read(
 				reinterpret_cast<char*>(record_header),
@@ -247,7 +247,7 @@ public:
 				return false;
 			}
 
-			const kotek::uint32_t compressed_size =
+			const KUN_KOTEK uint32_t compressed_size =
 				record_header[1];
 
 			if (offset + _k_snapshot_record_header_size +
@@ -285,44 +285,48 @@ private:
 	/// of a block; pp_data points into the cache and stays valid
 	/// until the next load_block that evicts the slot
 	bool load_block(
-		kotek::uint32_t block_id,
+		KUN_KOTEK uint32_t block_id,
 		const unsigned char*& pp_data,
-		kotek::uint32_t& raw_size_out
+		KUN_KOTEK uint32_t& raw_size_out
 	) noexcept;
 
 private:
-	static constexpr kotek::uint32_t _k_header_size = 16;
-	static constexpr kotek::uint32_t _k_block_header_size = 12;
-	static constexpr kotek::uint32_t _k_snapshot_header_size = 16;
-	static constexpr kotek::uint32_t _k_snapshot_record_header_size =
-		12;
-	static constexpr kotek::uint32_t _k_block_cache_size = 2;
+	enum : KUN_KOTEK uint32_t
+	{
+		_k_header_size = 16,
+		_k_block_header_size = 12,
+		_k_snapshot_header_size = 16,
+		_k_snapshot_record_header_size = 12,
+		_k_block_cache_size = 2
+	};
 
 	bool m_is_open;
-	kotek::uint32_t m_entries_per_block;
-	kotek::uint32_t m_current_block_entry_count;
-	kotek::uint64_t m_total_entry_count;
-	kotek::uint64_t m_total_raw_entry_bytes;
+	KUN_KOTEK uint32_t m_entries_per_block;
+	KUN_KOTEK uint32_t m_current_block_entry_count;
+	KUN_KOTEK uint64_t m_total_entry_count;
+	KUN_KOTEK uint64_t m_total_raw_entry_bytes;
 
-	kotek::cfstream_t m_journal_stream;
-	kotek::cfstream_t m_snapshot_stream;
+	KUN_KOTEK cfstream_t m_journal_stream;
+	KUN_KOTEK cfstream_t m_snapshot_stream;
 
-	kotek::hybrid_vector_t<
-		unsigned char,
-		zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_INLINE_SIZE>
+	KUN_KOTEK static_vector_t<unsigned char,
+		zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_CAPACITY>
 		m_block_accumulator;
-	kotek::hybrid_vector_t<unsigned char, 256> m_compression_scratch;
+	KUN_KOTEK static_vector_t<unsigned char,
+		zircon_DEF_COMMAND_HISTORY_COMPRESSION_SCRATCH_CAPACITY>
+		m_compression_scratch;
 
 	/// @brief \~english file offsets of all blocks, filled at open
 	/// (scan) and while appending
-	kotek::hybrid_vector_t<kotek::uint64_t, 256> m_block_file_offsets;
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint64_t,
+		zircon_DEF_COMMAND_HISTORY_MAX_BLOCK_COUNT>
+		m_block_file_offsets;
 
 	/// @brief \~english two-slot decompressed block cache (sequential
 	/// undo/redo walks have almost perfect locality)
-	kotek::uint32_t m_cache_block_ids[_k_block_cache_size];
-	kotek::uint32_t m_cache_next_slot;
-	kotek::hybrid_vector_t<
-		unsigned char,
-		zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_INLINE_SIZE>
+	KUN_KOTEK uint32_t m_cache_block_ids[_k_block_cache_size];
+	KUN_KOTEK uint32_t m_cache_next_slot;
+	KUN_KOTEK static_vector_t<unsigned char,
+		zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_CAPACITY>
 		m_cache_blocks[_k_block_cache_size];
 };

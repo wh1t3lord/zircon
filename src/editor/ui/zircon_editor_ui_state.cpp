@@ -4,7 +4,7 @@
 
 zircon_editor_ui_state::zircon_editor_ui_state() :
 	m_is_imgui_show_modal_save_scene{},
-	m_selected_entity{kotek::ktk::kInvalidECSEntity},
+	m_selected_entity{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_gizmo_overlay_state{}
 {
 }
@@ -61,14 +61,14 @@ void zircon_editor_ui_state::initialize(
 
 void zircon_editor_ui_state::destroy() {}
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_editor_ui_state::get_selected_entity() const
 {
 	return this->m_selected_entity;
 }
 
 void zircon_editor_ui_state::set_selected_entity(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 )
 {
 	this->m_selected_entity = id;

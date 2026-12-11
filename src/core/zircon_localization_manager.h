@@ -64,12 +64,12 @@
 
 /// the built-in default/fallback language: every lookup chain ends in
 /// this table before echoing the key (active -> en -> key)
-constexpr const char* kZirconLocalization_DefaultLanguage = "en";
+const char* const kZirconLocalization_DefaultLanguage = "en";
 
 /// the two string-table instances (owner directive: split for
 /// modularity) — the editor reads the SDK UI strings, the game reads
 /// layer-3 text; same class, own folder each
-enum class eZirconLocalizationInstance : kotek::uint8_t
+enum class eZirconLocalizationInstance : KUN_KOTEK uint8_t
 {
 	kEditor = 0,
 	kGame,
@@ -98,7 +98,7 @@ public:
 	/// the header's comment block is the contract)
 	void initialize(
 		eZirconLocalizationInstance instance,
-		kotek::core::ktkMainManager* p_main_manager) noexcept;
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept;
 
 	void shutdown(void) noexcept;
 
@@ -134,25 +134,25 @@ public:
 	/// document the instance's previous state is kept untouched
 	bool load_language_from_text(eZirconLocalizationInstance instance,
 		const char* p_language, const void* p_text,
-		kotek::size_t text_size) noexcept;
+		KUN_KOTEK size_t text_size) noexcept;
 
 	/// diagnostics (the tests pin behavior through these; a future
 	/// editor statistics window reads the same numbers)
-	kotek::uint32_t get_entry_count(
+	KUN_KOTEK uint32_t get_entry_count(
 		eZirconLocalizationInstance instance) const noexcept;
-	kotek::uint32_t get_warned_missing_count(
+	KUN_KOTEK uint32_t get_warned_missing_count(
 		eZirconLocalizationInstance instance) const noexcept;
 
 private:
 	struct entry_t
 	{
-		kotek::uint64_t m_key_hash;
-		kotek::static_cstring_t<ZIRCON_DEF_LOCALIZATION_MAX_VALUE_LENGTH>
+		KUN_KOTEK uint64_t m_key_hash;
+		KUN_KOTEK static_cstring_t<ZIRCON_DEF_LOCALIZATION_MAX_VALUE_LENGTH>
 			m_value;
 	};
 
 	using table_t =
-		kotek::static_vector_t<entry_t, ZIRCON_DEF_LOCALIZATION_MAX_ENTRIES>;
+		KUN_KOTEK static_vector_t<entry_t, ZIRCON_DEF_LOCALIZATION_MAX_ENTRIES>;
 
 	struct instance_data_t
 	{
@@ -165,14 +165,14 @@ private:
 		{
 		}
 
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
 			m_language;
 		/// the ONE resident language table, sorted by hash (single
 		/// residency — replaced whole on a successful switch, kept
 		/// untouched on a rejected one)
 		table_t m_entries;
-		kotek::static_vector_t<kotek::uint64_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint64_t,
 			ZIRCON_DEF_LOCALIZATION_MAX_WARNED_KEYS>
 			m_warned_missing;
 		bool m_is_initialized;
@@ -184,7 +184,7 @@ private:
 	/// keys/values, the 512-entry capacity — each named by its own
 	/// warning); kRejected = the document/file was unusable and the
 	/// target table was NOT touched
-	enum class install_status : kotek::uint8_t
+	enum class install_status : KUN_KOTEK uint8_t
 	{
 		kInstalled,
 		kInstalledWithDrops,
@@ -214,32 +214,32 @@ private:
 	/// insert-time duplicate check below is the equal-HASH guard, the
 	/// fnv1a collision case, and names the key in its warning)
 	install_status install_table_from_text(const char* p_language,
-		const void* p_text, kotek::size_t text_size,
+		const void* p_text, KUN_KOTEK size_t text_size,
 		table_t& out_table) noexcept;
 
 	/// lower_bound over the hash-sorted table: the insertion position
 	/// for key_hash; *p_out_found (when non-null) reports an exact hash
 	/// match at that position
-	static kotek::size_t find_position(const table_t& table,
-		kotek::uint64_t key_hash, bool* p_out_found = nullptr) noexcept;
+	static KUN_KOTEK size_t find_position(const table_t& table,
+		KUN_KOTEK uint64_t key_hash, bool* p_out_found = nullptr) noexcept;
 
 	static const entry_t* find_entry(
-		const table_t& table, kotek::uint64_t key_hash) noexcept;
+		const table_t& table, KUN_KOTEK uint64_t key_hash) noexcept;
 
 private:
 	/// non-owning, captured at initialize; the filesystem outlives the
 	/// manager (the game manager destroys localization before the
 	/// engine's subsystems go down)
-	kotek::core::ktkIFileSystem* m_p_filesystem;
-	kotek::array_t<instance_data_t,
-		static_cast<kotek::size_t>(eZirconLocalizationInstance::kCount)>
+	KUN_KOTEK KUN_CORE ktkIFileSystem* m_p_filesystem;
+	KUN_KOTEK array_t<instance_data_t,
+		static_cast<KUN_KOTEK size_t>(eZirconLocalizationInstance::kCount)>
 		m_instances;
 
 	// shared load scratch: table loads are sequential (boot, a runtime
 	// language switch), never concurrent — one buffer pair serves both
 	// instances and both tables
-	kotek::array_t<unsigned char, ZIRCON_DEF_LOCALIZATION_FILE_MAX_SIZE>
+	KUN_KOTEK array_t<unsigned char, ZIRCON_DEF_LOCALIZATION_FILE_MAX_SIZE>
 		m_file_buffer;
-	kotek::array_t<unsigned char, ZIRCON_DEF_LOCALIZATION_JSON_DOM_SCRATCH_SIZE>
+	KUN_KOTEK array_t<unsigned char, ZIRCON_DEF_LOCALIZATION_JSON_DOM_SCRATCH_SIZE>
 		m_dom_scratch;
 };

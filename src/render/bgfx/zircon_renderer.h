@@ -1,5 +1,8 @@
 #pragma once
 
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	#include "zircon_renderer_legacy.h"
+#else
 #include <kotek.render.shared.bgfx/include/kotek_render_graph_simplified.h>
 #include "../../core/zircon_editor_renderer_interface.h"
 
@@ -32,8 +35,8 @@ struct zircon_render_graph_simplified_bgfx_info_t
 {
 	bool in_use{};
 	bool is_game_session{};
-	kotek::uint8_t session_id{};
-	kotek::render::bgfx::ktkRenderGraphSimplified graph;
+	KUN_KOTEK uint8_t session_id{};
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplified graph;
 
 	/// set by the structural-edit requests below (the Render Passes
 	/// window, task Z3 P2a); the rebuild runs at the top of the next
@@ -42,15 +45,15 @@ struct zircon_render_graph_simplified_bgfx_info_t
 
 	/// executor-owned pass metadata; UI reaches it through scalar/string
 	/// accessors on zircon_editor_renderer_interface, never by container ABI
-	kotek::static_vector_t<
-		kotek::static_cstring_t<
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH>,
 		KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>
 		pass_names;
-	kotek::static_vector_t<bool,
+	KUN_KOTEK static_vector_t<bool,
 		KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>
 		pass_enabled;
-	kotek::static_vector_t<bool,
+	KUN_KOTEK static_vector_t<bool,
 		KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>
 		pass_restore_on_escape;
 };
@@ -58,10 +61,10 @@ struct zircon_render_graph_simplified_bgfx_info_t
 bool zircon_is_render_pass_essential(const char* p_pass_name) noexcept;
 void zircon_set_render_pass_enabled_with_recovery(
 	zircon_render_graph_simplified_bgfx_info_t& info,
-	kotek::uint8_t pass_index, bool enabled) noexcept;
-kotek::uint8_t zircon_restore_essential_render_passes(
+	KUN_KOTEK uint8_t pass_index, bool enabled) noexcept;
+KUN_KOTEK uint8_t zircon_restore_essential_render_passes(
 	zircon_render_graph_simplified_bgfx_info_t* p_infos,
-	kotek::uint8_t info_count) noexcept;
+	KUN_KOTEK uint8_t info_count) noexcept;
 
 /// shared fallback camera used by the grid pass and the editor renderer
 /// interface; kept in the executor so UI never links a concrete pass.
@@ -70,15 +73,15 @@ void zircon_build_default_orbit_view_projection(float* p_out_view,
 	bool homogeneous_depth) noexcept;
 
 class zircon_renderer_bgfx
-	: public kotek::core::ktkIRenderer,
+	: public KUN_KOTEK KUN_CORE ktkIRenderer,
 	  public zircon_editor_renderer_interface
 {
 public:
-	zircon_renderer_bgfx(kotek::core::ktkMainManager* p_main_manager);
+	zircon_renderer_bgfx(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
 	~zircon_renderer_bgfx(void);
 
-	void Initialize(kotek::core::ktkWindowConsole* p_console,
-		kotek::core::ktkConsole* p_con,
+	void Initialize(KUN_KOTEK KUN_CORE ktkWindowConsole* p_console,
+		KUN_KOTEK KUN_CORE ktkConsole* p_con,
 		zircon_session_game_manager* p_session_game_manager,
 		zircon_session_editor_manager* p_session_editor_manager);
 
@@ -90,34 +93,34 @@ public:
 
 	const char* Get_Name(void) const noexcept override;
 
-	bool is_render_graph_presented(kotek::uint8_t render_graph_id) const;
-	bool is_render_graph_initialized(kotek::uint8_t render_graph_id) const;
+	bool is_render_graph_presented(KUN_KOTEK uint8_t render_graph_id) const;
+	bool is_render_graph_initialized(KUN_KOTEK uint8_t render_graph_id) const;
 	bool is_render_graph_for_session_editor(
-		kotek::uint8_t render_graph_id) const;
-	bool is_render_graph_for_session_game(kotek::uint8_t render_graph_id) const;
+		KUN_KOTEK uint8_t render_graph_id) const;
+	bool is_render_graph_for_session_game(KUN_KOTEK uint8_t render_graph_id) const;
 
 	/// pass_names must align with passes (one created pass per name,
 	/// same order) — the slot stores them so the Render Passes window
 	/// reads/rebuilds the set without touching pass objects (Z3 P2a)
-	kotek::uint8_t create_render_graph(kotek::uint8_t session_id,
+	KUN_KOTEK uint8_t create_render_graph(KUN_KOTEK uint8_t session_id,
 		bool is_game_session,
-		kotek::static_vector_t<
-			kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*,
+		KUN_KOTEK static_vector_t<
+			KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*,
 			KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>&
 			passes,
-		const kotek::static_vector_t<
-			kotek::static_cstring_t<
+		const KUN_KOTEK static_vector_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH>,
 			KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>&
 			pass_names);
 
-	void initialize_render_graph(kotek::uint8_t render_graph_id,
-		kotek::core::ktkMainManager* p_main_manager,
-		kotek::core::ktkIRenderResourceManager* p_render_resource_manager,
+	void initialize_render_graph(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_render_resource_manager,
 		zircon_session_game_manager* p_manager_game_session,
 		zircon_session_editor_manager* p_manager_editor_session);
 
-	void set_current_render_graph(kotek::uint8_t render_graph_id);
+	void set_current_render_graph(KUN_KOTEK uint8_t render_graph_id);
 
 	/// the create side of the pass-library seam (task Z3 P3a): installed
 	/// by the pass library manager, bound to it via p_owner (the
@@ -150,7 +153,7 @@ public:
 	/// creates a pass through the installed create callback (the unified
 	/// seam every graph creation flows through); nullptr when no callback
 	/// is installed or the name is not registered
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 	create_render_pass(const char* p_pass_name) noexcept;
 
 	/// the manual hot-reload override (task Z3 P3b — the
@@ -166,46 +169,46 @@ public:
 	/// Draw and re-points its tables through the getter. Default
 	/// configuration: 0 / false forever (the window keeps its
 	/// compile-time ctor tables — zero behavior change)
-	kotek::uint32_t get_pass_library_registry_generation(
+	KUN_KOTEK uint32_t get_pass_library_registry_generation(
 		void) const noexcept override;
 	bool get_pass_library_registry(
 		const char* const*& out_p_editor_pass_names,
-		kotek::uint8_t& out_editor_pass_count,
+		KUN_KOTEK uint8_t& out_editor_pass_count,
 		const char* const*& out_p_game_pass_names,
-		kotek::uint8_t& out_game_pass_count) const noexcept override;
+		KUN_KOTEK uint8_t& out_game_pass_count) const noexcept override;
 	bool get_pass_library_status(
 		eZirconRenderPassLibraryStatus& out_status,
 		const char*& out_p_message) const noexcept override;
 
 	/// Render Passes window reads (Z3 P2a): slot count + read-only slot
 	/// state + the slot id of a session kind (returns
-	/// kotek::uint8_t(-1) when no such slot exists — compare against
+	/// KUN_KOTEK uint8_t(-1) when no such slot exists — compare against
 	/// get_render_graph_count())
-	kotek::uint8_t get_render_graph_count(void) const noexcept override;
-	kotek::uint8_t get_render_graph_id_for_session_kind(
+	KUN_KOTEK uint8_t get_render_graph_count(void) const noexcept override;
+	KUN_KOTEK uint8_t get_render_graph_id_for_session_kind(
 		bool is_game_session) const noexcept override;
-	kotek::uint8_t get_render_graph_pass_count(
-		kotek::uint8_t render_graph_id) const noexcept override;
-	const char* get_render_graph_pass_name(kotek::uint8_t render_graph_id,
-		kotek::uint8_t pass_index) const noexcept override;
-	bool is_render_graph_pass_enabled(kotek::uint8_t render_graph_id,
-		kotek::uint8_t pass_index) const noexcept override;
+	KUN_KOTEK uint8_t get_render_graph_pass_count(
+		KUN_KOTEK uint8_t render_graph_id) const noexcept override;
+	const char* get_render_graph_pass_name(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK uint8_t pass_index) const noexcept override;
+	bool is_render_graph_pass_enabled(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK uint8_t pass_index) const noexcept override;
 
 	/// instant enable/disable: flips the slot's skip flag, applied from
 	/// the next frame — no pass destroy/create
-	void set_render_pass_enabled(kotek::uint8_t render_graph_id,
-		kotek::uint8_t pass_index, bool enabled) noexcept override;
+	void set_render_pass_enabled(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK uint8_t pass_index, bool enabled) noexcept override;
 
 	/// structural edits: mutate the slot's name list and queue a
 	/// frame-boundary rebuild of that graph (processed at the top of
 	/// the next draw() — the window calls these from inside the imgui
 	/// pass's Draw, where graph surgery would delete the running pass)
-	void request_render_pass_add(kotek::uint8_t render_graph_id,
+	void request_render_pass_add(KUN_KOTEK uint8_t render_graph_id,
 		const char* p_pass_name) noexcept override;
-	void request_render_pass_remove(kotek::uint8_t render_graph_id,
-		kotek::uint8_t pass_index) noexcept override;
-	void request_render_pass_move(kotek::uint8_t render_graph_id,
-		kotek::uint8_t pass_index, bool move_up) noexcept override;
+	void request_render_pass_remove(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK uint8_t pass_index) noexcept override;
+	void request_render_pass_move(KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK uint8_t pass_index, bool move_up) noexcept override;
 
 	bool get_editor_gpu_stats(
 		zircon_editor_gpu_stats_t& out_stats) const noexcept override;
@@ -213,7 +216,7 @@ public:
 		float* p_out_projection, float aspect_ratio) const noexcept override;
 
 private:
-	void initialize_extensions(kotek::core::ktkConsole* p_console);
+	void initialize_extensions(KUN_KOTEK KUN_CORE ktkConsole* p_console);
 
 	void Begin() noexcept;
 	void End() noexcept;
@@ -228,7 +231,7 @@ private:
 		zircon_render_graph_simplified_bgfx_info_t& info) noexcept;
 
 	void process_pending_render_graph_rebuilds(void) noexcept;
-	void rebuild_render_graph(kotek::uint8_t render_graph_id) noexcept;
+	void rebuild_render_graph(KUN_KOTEK uint8_t render_graph_id) noexcept;
 
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 	/// the pass-library hot-reload (task Z3 P3b): consumes the watcher /
@@ -245,22 +248,23 @@ private:
 #endif
 
 private:
-	kotek::uint8_t m_previous_render_graph_id;
-	kotek::core::ktkMainManager* m_p_main_manager;
+	KUN_KOTEK uint8_t m_previous_render_graph_id;
+	KUN_KOTEK KUN_CORE ktkMainManager* m_p_main_manager;
 	zircon_session_game_manager* m_p_session_game_manager;
 	zircon_session_editor_manager* m_p_session_editor_manager;
-	kotek::render::bgfx::ktkRenderDevice* m_p_render_device;
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderDevice* m_p_render_device;
 	// routed through the interface: the concrete manager lives in the
 	// backend plugin dll
-	kotek::core::ktkIRenderResourceManager* m_p_render_resource_manager;
-	kotek::render::bgfx::ktkRenderGraphSimplified* m_p_current_render_graph;
+	KUN_KOTEK KUN_CORE ktkIRenderResourceManager* m_p_render_resource_manager;
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplified* m_p_current_render_graph;
 	zircon_render_pass_create_seam_pfn_t m_pfn_create_render_pass{};
 	zircon_render_pass_destroy_seam_pfn_t m_pfn_destroy_render_pass{};
 	/// the owner the two seam callbacks are bound to (the pass library
 	/// manager instance — member of this renderer, outlives every pass)
 	void* m_p_pass_seam_owner{};
 	zircon_render_pass_library_manager m_pass_library_manager;
-	kotek::static_vector_t<zircon_render_graph_simplified_bgfx_info_t,
+	KUN_KOTEK static_vector_t<zircon_render_graph_simplified_bgfx_info_t,
 		ZIRCON_DEF_RENDERER_BGFX_MAX_RENDER_GRAPH_COUNT>
 		m_render_graphs;
 };
+#endif // !KOTEK_USE_RENDER_SOKOL

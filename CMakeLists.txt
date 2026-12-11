@@ -4,11 +4,7 @@ project(zircon)
 # compiler globals (CRT, C++ standard, /FS, NOMINMAX) must apply to the WHOLE
 # tree — kotek applies them in its own subdirectory scope otherwise, and zircon
 # targets silently fall back to MSVC defaults (/MD), causing LNK2038.
-if (WIN32)
-	include("kotek/cmake/windows/compiler_globals.cmake")
-else()
-	message(FATAL_ERROR "todo: impl")
-endif()
+include("kotek/cmake/windows/compiler_globals.cmake")
 
 set(KOTEK_ENGINE_ROOT_FOLDER_NAME "kotek")
 
@@ -70,6 +66,14 @@ message("[${PROJECT_NAME}]: ZIRCON_CSG_PRECISION=${ZIRCON_CSG_PRECISION}")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+# Single-config generators put host tools at the root; multi-config generators
+# append the active configuration. Share the correct path with every codegen.
+if (CMAKE_CONFIGURATION_TYPES)
+	set(ZIRCON_GENERATOR_EXECUTABLE "${CMAKE_BINARY_DIR}/zircon_tools/$<CONFIG>/zircon_generator")
+else()
+	set(ZIRCON_GENERATOR_EXECUTABLE "${CMAKE_BINARY_DIR}/zircon_tools/zircon_generator")
+endif()
 
 message("[${PROJECT_NAME}]: output dir is '${CMAKE_BINARY_DIR}'")
 

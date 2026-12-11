@@ -16,8 +16,13 @@
 # Included from the root CMakeLists.txt.
 
 set(ZIRCON_KPACKER_BUILD_DIR "${CMAKE_BINARY_DIR}/zircon_tools_kpacker")
-set(ZIRCON_KPACKER_EXE
-	"${ZIRCON_KPACKER_BUILD_DIR}/$<CONFIG>/zircon_kpacker.exe")
+if (WIN32)
+	set(ZIRCON_KPACKER_EXE
+		"${ZIRCON_KPACKER_BUILD_DIR}/$<CONFIG>/zircon_kpacker.exe")
+else()
+	set(ZIRCON_KPACKER_EXE
+		"${ZIRCON_KPACKER_BUILD_DIR}/$<CONFIG>/zircon_kpacker")
+endif()
 # per-config stamp: a Debug-built stamp must not satisfy a Release build
 set(ZIRCON_KPACKER_STAMP
 	"${ZIRCON_KPACKER_BUILD_DIR}/zircon_kpacker-$<CONFIG>.stamp")
@@ -34,12 +39,14 @@ add_custom_command(
 	COMMAND ${CMAKE_COMMAND}
 		-S "${CMAKE_SOURCE_DIR}/src/tools/zircon_kpacker"
 		-B "${ZIRCON_KPACKER_BUILD_DIR}"
+		"-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+		"-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
 		"-DZIRCON_KOTEK_SOURCE_DIR=${CMAKE_SOURCE_DIR}/kotek/src"
 		"-DZIRCON_KOTEK_GENERATED_DIR=${CMAKE_BINARY_DIR}/kotek/src"
 		"-DZIRCON_KOTEK_DEVELOPMENT_TYPE=${KOTEK_DEVELOPMENT_TYPE}"
 		"-DZIRCON_KOTEK_LOG_LIBRARY=${KOTEK_LOG_LIBRARY}"
 		"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_SOURCE_DIR}/kotek/vcpkg/scripts/buildsystems/vcpkg.cmake"
-		"-DVCPKG_TARGET_TRIPLET=x64-windows-static"
+		"-DVCPKG_TARGET_TRIPLET=${KOTEK_VCPKG_TRIPLET}"
 	COMMAND ${CMAKE_COMMAND}
 		--build "${ZIRCON_KPACKER_BUILD_DIR}"
 		--config $<CONFIG>

@@ -81,15 +81,15 @@ namespace no_streaming
 		bool is_imgui_enabled = false;
 		bool is_sdk_enabled = false;
 
-		kotek::Core::ktkIFrameworkConfig* p_config =
+		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 			this->m_p_manager_main->Get_EngineConfig();
 
 		if (p_config)
 		{
 			is_imgui_enabled = p_config->IsFeatureEnabled(
-				kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
 			is_sdk_enabled = p_config->IsFeatureEnabled(
-				kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK);
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK);
 		}
 
 		if (is_imgui_enabled)
@@ -122,15 +122,15 @@ namespace no_streaming
 				this->m_p_imgui_wrapper->DestroyContext();
 			}
 
-			p_config->SetFeatureStatus(kotek::Core::eEngineFeatureSDK::
+			p_config->SetFeatureStatus(KUN_KOTEK KUN_CORE eEngineFeatureSDK::
 										   kEngine_Feature_SDK_ImGui_Initialized,
 				false);
 		}
 	}
 
 	void zircon_render_graph_pass_editor_imgui_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_main_manager,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 		KOTEK_ASSERT(p_main_manager, "must be valid!");
 		KOTEK_ASSERT(p_main_manager->Get_ImguiWrapper(), "must be valid!");
@@ -141,18 +141,18 @@ namespace no_streaming
 		bool is_imgui_enabled = false;
 		bool is_sdk_enabled = false;
 
-		kotek::Core::ktkIFrameworkConfig* p_config =
+		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 			p_main_manager->Get_EngineConfig();
 
 		if (p_config)
 		{
 			is_imgui_enabled =
 				p_main_manager->Get_EngineConfig()->IsFeatureEnabled(
-					kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
+					KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
 
 			is_sdk_enabled =
 				p_main_manager->Get_EngineConfig()->IsFeatureEnabled(
-					kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK);
+					KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK);
 		}
 
 		if (is_imgui_enabled)
@@ -183,7 +183,7 @@ namespace no_streaming
 				// filesystem's Validate_Folders at boot
 				this->m_p_manager_main->GetFileSystem()->Make_Path(
 					this->m_imgui_ini_path,
-					kotek::core::eFolderIndex::
+					KUN_KOTEK KUN_CORE eFolderIndex::
 						kFolderIndex_DataUser_SDK_Settings);
 				this->m_imgui_ini_path += "/imgui.ini";
 				this->m_p_imgui_wrapper->GetIO().IniFilename =
@@ -270,9 +270,15 @@ namespace no_streaming
 					}
 				}
 
+#ifdef KOTEK_DEBUG
+				KOTEK_MESSAGE("[editor_imgui] building font atlas");
+#endif
 				this->m_p_imgui_wrapper->FontAtlas_GetTexDataAsRGBA32(
 					this->m_p_imgui_wrapper->GetIO().Fonts,
 					&data, &width, &height);
+#ifdef KOTEK_DEBUG
+				KOTEK_MESSAGE("[editor_imgui] font atlas ready");
+#endif
 
 				this->m_texture = bgfx::createTexture2D((uint16_t)width,
 					(uint16_t)height, false, 1, bgfx::TextureFormat::BGRA8, 0,
@@ -337,7 +343,7 @@ namespace no_streaming
 							->Get_WindowManager()->Get_ActiveWindow())
 					{
 						auto* p_win32_window =
-							dynamic_cast<kotek::core::ktkWindowWin32*>(
+							dynamic_cast<KUN_KOTEK KUN_CORE ktkWindowWin32*>(
 								p_active_window);
 						if (p_win32_window)
 						{
@@ -350,18 +356,18 @@ namespace no_streaming
 			}
 
 			p_main_manager->Get_EngineConfig()->SetFeatureStatus(
-				kotek::Core::eEngineFeatureSDK::
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::
 					kEngine_Feature_SDK_ImGui_Initialized,
 				true);
 		}
 	}
 
 	void zircon_render_graph_pass_editor_imgui_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
-		kotek::Core::ktkIFrameworkConfig* p_config =
+		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 			this->m_p_manager_main->Get_EngineConfig();
 
 		bool is_imgui_enabled = false;
@@ -369,7 +375,7 @@ namespace no_streaming
 		if (p_config)
 		{
 			is_imgui_enabled = p_config->IsFeatureEnabled(
-				kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
 		}
 
 		if (is_imgui_enabled)
@@ -449,12 +455,12 @@ namespace no_streaming
 					this->m_p_manager_main);
 			}
 
-			const kotek::uint8_t element_count =
+			const KUN_KOTEK uint8_t element_count =
 				p_session->get_imgui_ui_element_count();
 
-			for (kotek::uint8_t i = 0; i < element_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < element_count; ++i)
 			{
-				kotek::core::ktkISDKUIElement* p_element =
+				KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element =
 					p_session->get_imgui_ui_element_at(i);
 				if (p_element)
 				{
@@ -470,11 +476,11 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_imgui_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
-		kotek::Core::ktkIFrameworkConfig* p_config =
+		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 			this->m_p_manager_main->Get_EngineConfig();
 
 		bool is_imgui_enabled = false;
@@ -482,7 +488,7 @@ namespace no_streaming
 		if (p_config)
 		{
 			is_imgui_enabled = p_config->IsFeatureEnabled(
-				kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK_ImGui);
 		}
 
 		if (is_imgui_enabled)

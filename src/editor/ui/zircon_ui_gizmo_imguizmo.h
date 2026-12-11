@@ -59,7 +59,7 @@ struct zircon_ecs_context_t;
 /// stays passes-project-local; this window only talks to the ImGuizmo::
 /// entry points, all direct imgui UI calls go through the wrapper.
 class zircon_editor_ui_window_gizmo_imguizmo
-	: public kotek::core::ktkISDKUIElement
+	: public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	/// @param p_renderer_bgfx nullptr when the active renderer is not
@@ -72,7 +72,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 
 	int Get_ID(void) const override;
 
@@ -118,7 +118,7 @@ private:
 	// the shared overlay POD (zircon_gizmo_overlay_state_t::m_mode)
 	// documents 0/1/2 = translate/rotate/scale; redeclared here so this
 	// header stays free of passes-project headers
-	enum class eMode : kotek::uint8_t
+	enum class eMode : KUN_KOTEK uint8_t
 	{
 		kTranslate = 0,
 		kRotate,

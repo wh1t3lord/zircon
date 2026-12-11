@@ -40,16 +40,16 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_csg_bgfx(void);
 		~zircon_render_graph_pass_editor_csg_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 		void OnDestroyResources() override;
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 	private:
 		// reads one compiled shader blob from
@@ -82,7 +82,7 @@ namespace no_streaming
 			const zircon_editor_modelling_state_t& state) noexcept;
 		void submit_editor_overlays(bgfx::ViewId pass_id,
 			const zircon_editor_modelling_state_t& state, const float view[16],
-			kotek::uint16_t viewport_width, kotek::uint16_t viewport_height) noexcept;
+			KUN_KOTEK uint16_t viewport_width, KUN_KOTEK uint16_t viewport_height) noexcept;
 		void flush_overlay(bgfx::ViewId pass_id, const float color[4],
 			bool use_discard_storage = false) noexcept;
 
@@ -112,15 +112,15 @@ namespace no_streaming
 		// the scalar -> float conversion scratch of a merge (the
 		// scheduler's view aliases ITS storage — the converted copy
 		// must not)
-		kotek::static_vector_t<
+		KUN_KOTEK static_vector_t<
 			float,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3>
 			m_position_scratch;
-		kotek::static_vector_t<
+		KUN_KOTEK static_vector_t<
 			float,
 			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION * 3>
 			m_normal_scratch;
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_LINE_INDICES>
 			m_line_indices;
 		// the pass is inert (renders nothing) until its compiled
@@ -130,6 +130,6 @@ namespace no_streaming
 		// the one-time first-draw evidence (compound/index counts)
 		bool m_is_first_draw_logged;
 		// the last submitted index count for the rate-limited trace
-		kotek::uint32_t m_last_submitted_index_count;
+		KUN_KOTEK uint32_t m_last_submitted_index_count;
 	};
 } // namespace no_streaming

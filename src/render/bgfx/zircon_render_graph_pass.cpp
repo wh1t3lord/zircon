@@ -1,7 +1,7 @@
 #include "zircon_render_graph_pass.h"
 
 zircon_render_graph_pass_bgfx::zircon_render_graph_pass_bgfx() :
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass(),
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass(),
 	m_p_manager_session_game{}
 {
 }

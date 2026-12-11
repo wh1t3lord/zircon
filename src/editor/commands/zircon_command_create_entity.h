@@ -9,7 +9,7 @@ class zircon_session_editor_manager_interface;
 class zircon_factory;
 
 class zircon_command_create_entity
-	: public kotek::core::ktkISDKRedoUndo,
+	: public KUN_KOTEK KUN_CORE ktkISDKRedoUndo,
 	  public zircon_interface_command_delta
 {
 public:
@@ -23,15 +23,15 @@ public:
 	void Undo() override;
 	const char* GetName() override;
 
-	kotek::entity_t GetEntityID(void) const noexcept override;
-	void SetEntityID(kotek::entity_t id) noexcept override;
+	KUN_KOTEK entity_t GetEntityID(void) const noexcept override;
+	void SetEntityID(KUN_KOTEK entity_t id) noexcept override;
 
-	kotek::ktk::enum_base_t GetCommandType() noexcept override;
+	KUN_KOTEK KUN_KTK enum_base_t GetCommandType() noexcept override;
 
 	/// @brief \~english deprecated file serialization from the old
 	/// streaming design, the journal uses Serialize_Delta instead
-	kotek::ktk::size_t Serialize(
-		kotek::core::ktkFileHandleType file
+	KUN_KOTEK KUN_KTK size_t Serialize(
+		KUN_KOTEK KUN_CORE ktkFileHandleType file
 	) noexcept override;
 
 	/// @brief \~english delta = the created entity id
@@ -43,8 +43,8 @@ public:
 	) noexcept override;
 
 private:
-	kotek::entity_t m_created_entity;
-	kotek::entity_t m_entity_previous_id;
+	KUN_KOTEK entity_t m_created_entity;
+	KUN_KOTEK entity_t m_entity_previous_id;
 	zircon_session_editor_manager_interface* m_p_editor_session_manager;
 	zircon_factory* m_p_factory;
 };

@@ -81,7 +81,7 @@ inline zircon_component_csg* zircon_command_csg_resolve_compound(
 	zircon_session_editor_interface* p_session,
 	zircon_factory* p_factory,
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t compound_id
+	KUN_KOTEK entity_t compound_id
 ) noexcept
 {
 	KOTEK_ASSERT(p_session, "must pass a valid session");
@@ -94,7 +94,7 @@ inline zircon_component_csg* zircon_command_csg_resolve_compound(
 		return nullptr;
 	}
 
-	const kotek::entity_t live_id =
+	const KUN_KOTEK entity_t live_id =
 		p_session->get_command_history()->get_live_entity_id(
 			compound_id);
 
@@ -103,7 +103,7 @@ inline zircon_component_csg* zircon_command_csg_resolve_compound(
 		KOTEK_MESSAGE_WARNING(
 			"[csg] compound entity {} is not live, the member/"
 			"dirty step is skipped",
-			static_cast<kotek::uint32_t>(live_id.id));
+			static_cast<KUN_KOTEK uint32_t>(live_id.id));
 		return nullptr;
 	}
 

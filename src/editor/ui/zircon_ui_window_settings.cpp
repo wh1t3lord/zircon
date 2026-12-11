@@ -40,7 +40,7 @@ const char* zircon_editor_ui_window_settings::translate(
 }
 
 void zircon_editor_ui_window_settings::Draw(
-	kotek::Core::ktkMainManager* p_main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 )
 {
 	if (!this->m_is_window_show)

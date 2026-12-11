@@ -90,8 +90,13 @@ else()
 		"${CMAKE_SOURCE_DIR}/src/tools/zircon_bcn_encoder/bc7enc.cpp"
 		"${CMAKE_SOURCE_DIR}/src/tools/zircon_bcn_encoder/bc7decomp.cpp"
 	)
-	set_source_files_properties(${to_include_unit_tests_vendored_bcn}
-		PROPERTIES COMPILE_OPTIONS "/W0")
+	if (WIN32)
+		set_source_files_properties(${to_include_unit_tests_vendored_bcn}
+			PROPERTIES COMPILE_OPTIONS "/W0")
+	else()
+		set_source_files_properties(${to_include_unit_tests_vendored_bcn}
+			PROPERTIES COMPILE_OPTIONS "-w")
+	endif()
 	foreach(vendored_bcn_source ${to_include_unit_tests_vendored_bcn})
 		list(APPEND to_include_unit_tests
 			"$<$<CONFIG:Debug>:${vendored_bcn_source}>")
@@ -129,20 +134,23 @@ if (ZIRCON_GRAPHICS_DEVELOPMENT)
 else()
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.bgfx)
 endif()
-# the NRI frame passes (task Z5 phase 2 / P4): the game manager creates
-# them through the hand-written passlib registry seam. STATIC in every
-# configuration today (the NRI hot-reload duality is deferred), linked
-# unconditionally like the bgfx passes — the sources carry no NRI types,
-# so they build even without the NRI backend selected
-kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.nri)
+# NRI mirrors bgfx: the graphics-development build links the static
+# fallback twin and loads the shared pass library explicitly at runtime.
+if (ZIRCON_GRAPHICS_DEVELOPMENT)
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.nri.static)
+else()
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.nri)
+endif()
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.editor)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.ui)
 
 set_target_properties(
     ${PROJECT_NAME}
     PROPERTIES 
+        PREFIX ""
         OUTPUT_NAME "game"
         SUFFIX ".ktk"
+        DEFINE_SYMBOL "zircon_game_EXPORTS"
 )
 
 # task Z3 P3a (graphics-development configuration): game.ktk re-exports

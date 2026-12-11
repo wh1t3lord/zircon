@@ -145,9 +145,16 @@ as members of the manager instance (no statics on the seam); GPU resources
 stay executor-side. A reload **recreates** passes — it does not migrate
 state; a pass that accumulates must keep that state outside the library.
 
-Scope note: hot-reload is the bgfx pass library today (Windows). The NRI
-passes (`zircon.render.passes.nri`, hand-written `zircon_nri_passlib`) are
-already C-ABI-shaped for the same split; the reload mirror is a later phase.
+### NRI mirror
+
+`zircon.render.passes.nri` has the same static/DLL duality on Windows. Its C
+ABI has five entries: enumeration, create, `initialize(main_manager)`, and
+destroy. The game manager owns independent editor/game sets and installs the
+active one in `zircon_renderer_nri`; editor aliases execute the same real
+clear and GPU-culled geometry recordings as the game set. Reload runs in
+`zircon_game_manager::Update`: prepare candidate → GPU flush → destroy both
+sets through the old library → commit → recreate both sets → unload the old
+shadow. NRI shadows are named `passes/.shadow_nri_<pid>_<n>.dll`.
 
 ## 5. What it costs (the honest list)
 

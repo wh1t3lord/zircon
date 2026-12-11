@@ -14,10 +14,10 @@ zircon_component_terrain_static::zircon_component_terrain_static() :
 
 zircon_component_terrain_static::~zircon_component_terrain_static() {}
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_terrain_static::get_component_type(void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_terrain_static);
 }
 
@@ -43,20 +43,20 @@ void zircon_component_terrain_static::set_heightmap_path(
 	this->m_heightmap_path = p_heightmap_path ? p_heightmap_path : "";
 }
 
-kotek::uint16_t zircon_component_terrain_static::get_resolution_x(
+KUN_KOTEK uint16_t zircon_component_terrain_static::get_resolution_x(
 	void) const noexcept
 {
 	return this->m_resolution_x;
 }
 
-kotek::uint16_t zircon_component_terrain_static::get_resolution_y(
+KUN_KOTEK uint16_t zircon_component_terrain_static::get_resolution_y(
 	void) const noexcept
 {
 	return this->m_resolution_y;
 }
 
 void zircon_component_terrain_static::set_resolution(
-	kotek::uint16_t resolution_x, kotek::uint16_t resolution_y) noexcept
+	KUN_KOTEK uint16_t resolution_x, KUN_KOTEK uint16_t resolution_y) noexcept
 {
 	this->m_resolution_x = resolution_x;
 	this->m_resolution_y = resolution_y;

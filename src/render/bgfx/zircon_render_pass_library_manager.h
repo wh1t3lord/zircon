@@ -21,13 +21,13 @@ class zircon_renderer_bgfx;
 /// the raw signatures of the pass library's C ABI (identical for the
 /// hot-swappable DLL's exports and their statically-linked twins)
 using zircon_render_pass_create_pfn_t =
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* (*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* (*
 	)(const char* p_pass_name);
 
 /// destroys a pass inside the module that created it (cross-CRT rule,
 /// task Z3 P3)
 using zircon_render_pass_destroy_pfn_t =
-	void (*)(kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
+	void (*)(KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
 
 /// the registry-enumeration pair of the pass library's C ABI
 using zircon_passlib_get_count_pfn_t = unsigned (*)(void);
@@ -39,11 +39,11 @@ using zircon_passlib_get_name_pfn_t = const char* (*)(unsigned);
 /// callback, so the wrapper reaches the owning manager's members. No
 /// file-statics, no hidden module-local state anywhere on the seam
 using zircon_render_pass_create_seam_pfn_t =
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* (*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* (*
 	)(void* p_owner, const char* p_pass_name);
 using zircon_render_pass_destroy_seam_pfn_t =
 	void (*)(void* p_owner,
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
 
 /// the hot-swappable pass library of the graphics-development
 /// configuration, loaded relative to the working directory (the boot
@@ -146,12 +146,12 @@ public:
 	/// this instance as their owner): route creation/destruction to the
 	/// currently-active pass source — the loaded library's exports when
 	/// the shared library is active, the static twins otherwise
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* create_pass(
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* create_pass(
 		const char* p_pass_name) noexcept;
 
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 	void destroy_pass(
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_pass) noexcept;
 
 	/// the manual reload override (the reload_render_passes console
@@ -186,7 +186,7 @@ public:
 
 	/// bumped on every (re-)enumeration of the pass registry — the
 	/// Render Passes window compares it in Draw and re-points its tables
-	kotek::uint32_t get_registry_generation(void) const noexcept;
+	KUN_KOTEK uint32_t get_registry_generation(void) const noexcept;
 
 	/// the current registry snapshot, split per session kind (the
 	/// codegen's containsEditor rule: the class name contains "editor").
@@ -194,9 +194,9 @@ public:
 	/// pointers never dangle across library swaps. False when no
 	/// registry was enumerated yet
 	bool get_registry(const char* const*& out_p_editor_pass_names,
-		kotek::uint8_t& out_editor_pass_count,
+		KUN_KOTEK uint8_t& out_editor_pass_count,
 		const char* const*& out_p_game_pass_names,
-		kotek::uint8_t& out_game_pass_count) const noexcept;
+		KUN_KOTEK uint8_t& out_game_pass_count) const noexcept;
 
 	/// the user-visible reload status (task Z3 P3b UX), read by the
 	/// Render Passes window: kReloadSucceeded/kReloadFailed persist until
@@ -243,7 +243,7 @@ private:
 	/// the ACTIVE pass library: the owning handle (loaded from the
 	/// active shadow) and its resolved exports. Only in the dev
 	/// configuration — the default configuration carries no OS handle
-	kotek::dll::shared_library m_library;
+	KUN_KOTEK dll::shared_library m_library;
 	zircon_passlib_get_count_pfn_t m_pfn_active_get_count{};
 	zircon_passlib_get_name_pfn_t m_pfn_active_get_name{};
 	zircon_render_pass_create_pfn_t m_pfn_active_create{};
@@ -258,7 +258,7 @@ private:
 	unsigned m_passes_destroyed_via_library{};
 
 	/// the phase-1 candidate: loaded and resolved, not yet committed
-	kotek::dll::shared_library m_candidate_library;
+	KUN_KOTEK dll::shared_library m_candidate_library;
 	zircon_passlib_get_count_pfn_t m_pfn_candidate_get_count{};
 	zircon_passlib_get_name_pfn_t m_pfn_candidate_get_name{};
 	zircon_render_pass_create_pfn_t m_pfn_candidate_create{};
@@ -267,18 +267,18 @@ private:
 	/// the library a successful commit replaced — finish_reload unloads
 	/// it once the recreation through the new library has run (every
 	/// object it created is already dead by the commit)
-	kotek::dll::shared_library m_replaced_library;
+	KUN_KOTEK dll::shared_library m_replaced_library;
 
 	/// the shadow files of the three handles above (the active one is
 	/// what m_library was loaded from; deleted after the matching
 	/// unload)
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>
 		m_active_shadow_path;
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>
 		m_candidate_shadow_path;
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>
 		m_replaced_shadow_path;
 
@@ -287,19 +287,19 @@ private:
 	/// never immediately reused
 	unsigned m_shadow_counter{};
 
-	kotek::mt::thread_t m_watcher_thread;
-	kotek::mt::atomic_t<bool> m_watcher_stop{};
-	kotek::mt::atomic_t<bool> m_reload_requested{};
+	KUN_KOTEK mt::thread_t m_watcher_thread;
+	KUN_KOTEK mt::atomic_t<bool> m_watcher_stop{};
+	KUN_KOTEK mt::atomic_t<bool> m_reload_requested{};
 
 	/// the watcher's own state (the no-static-storage rule: members of
 	/// the owning manager, touched only by the watcher thread after the
 	/// render thread initializes them): the last observed file state,
 	/// the last ACCEPTED (fired-on) file state, the stability counter
-	kotek::uint64_t m_watcher_last_write_time{};
-	kotek::uint64_t m_watcher_last_file_size{};
+	KUN_KOTEK uint64_t m_watcher_last_write_time{};
+	KUN_KOTEK uint64_t m_watcher_last_file_size{};
 	bool m_watcher_have_last{};
-	kotek::uint64_t m_watcher_accepted_write_time{};
-	kotek::uint64_t m_watcher_accepted_file_size{};
+	KUN_KOTEK uint64_t m_watcher_accepted_write_time{};
+	KUN_KOTEK uint64_t m_watcher_accepted_file_size{};
 	bool m_watcher_have_accepted{};
 	unsigned m_watcher_stable_reads{};
 
@@ -311,21 +311,21 @@ private:
 	/// the executor-owned pass registry copies (the window reads these
 	/// through get_registry — DLL string literals would dangle on the
 	/// next unload, these never move)
-	kotek::uint32_t m_registry_generation{};
-	kotek::static_vector_t<
-		kotek::static_cstring_t<
+	KUN_KOTEK uint32_t m_registry_generation{};
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_REGISTRY_NAME_MAX_LENGTH>,
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_MAX_REGISTRY_PASS_COUNT>
 		m_registry_editor_pass_names;
-	kotek::static_vector_t<
-		kotek::static_cstring_t<
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_REGISTRY_NAME_MAX_LENGTH>,
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_MAX_REGISTRY_PASS_COUNT>
 		m_registry_game_pass_names;
-	kotek::static_vector_t<const char*,
+	KUN_KOTEK static_vector_t<const char*,
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_MAX_REGISTRY_PASS_COUNT>
 		m_registry_editor_pass_name_ptrs;
-	kotek::static_vector_t<const char*,
+	KUN_KOTEK static_vector_t<const char*,
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_MAX_REGISTRY_PASS_COUNT>
 		m_registry_game_pass_name_ptrs;
 
@@ -335,7 +335,7 @@ private:
 	/// of the same thread, so plain members suffice (no atomics)
 	eZirconRenderPassLibraryStatus m_status{
 		eZirconRenderPassLibraryStatus::kIdle};
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_RENDER_PASS_LIBRARY_STATUS_MESSAGE_MAX_LENGTH>
 		m_status_message;
 #endif

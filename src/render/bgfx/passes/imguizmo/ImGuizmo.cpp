@@ -671,9 +671,19 @@ namespace IMGUIZMO_NAMESPACE
 
    struct TripodState
    {
-      bool mBelowAxisLimit[3] = {};
-      bool mBelowPlaneLimit[3] = {};
-      float mAxisFactor[3] = { 1.f, 1.f, 1.f };
+      TripodState()
+      {
+         for (int axis = 0; axis < 3; ++axis)
+         {
+            mBelowAxisLimit[axis] = false;
+            mBelowPlaneLimit[axis] = false;
+            mAxisFactor[axis] = 1.f;
+         }
+      }
+
+      bool mBelowAxisLimit[3];
+      bool mBelowPlaneLimit[3];
+      float mAxisFactor[3];
    };
 
    struct Context

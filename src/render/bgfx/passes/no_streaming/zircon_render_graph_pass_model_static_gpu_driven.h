@@ -102,18 +102,18 @@ namespace no_streaming
 		zircon_render_graph_pass_model_static_gpu_driven_bgfx(void);
 		~zircon_render_graph_pass_model_static_gpu_driven_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 		void OnDestroyResources() override;
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 				p_previous_pass,
-			kotek::ktk::uint32_t my_id_in_queue) override;
+			KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 				p_previous_pass,
-			kotek::ktk::uint32_t my_id_in_queue) override;
+			KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 		// the synthetic N-chunk fixture (the culling proof): a
 		// side x side x side grid of unit cubes (the model_static
@@ -121,9 +121,9 @@ namespace no_streaming
 		// origin, every chunk a distinct AABB. Pure translations — the
 		// phase's identity-fixture path. Returns the registered chunk
 		// count (0 on the first overflow — the failure is already loud)
-		static kotek::uint32_t build_synthetic_grid(
+		static KUN_KOTEK uint32_t build_synthetic_grid(
 			zircon_render_chunk_pool& pool,
-			kotek::uint16_t grid_side) noexcept;
+			KUN_KOTEK uint16_t grid_side) noexcept;
 
 		// the model-matrix composition of a transform component,
 		// mirrored from model_static's collect_draw_items (rotation with
@@ -143,8 +143,8 @@ namespace no_streaming
 		// the A/B stats: the GPU-visible count from the stats-texture
 		// readback (valid a few frames after the first submit; 0 until
 		// then) and the CPU mirror's count for the same frame/chunks
-		kotek::uint32_t get_gpu_visible_count(void) const noexcept;
-		kotek::uint32_t get_cpu_visible_count(void) const noexcept;
+		KUN_KOTEK uint32_t get_gpu_visible_count(void) const noexcept;
+		KUN_KOTEK uint32_t get_cpu_visible_count(void) const noexcept;
 
 	private:
 		// the one-shot world collect: every live entity with an
@@ -153,9 +153,9 @@ namespace no_streaming
 		// name routes through the gltf loader — one chunk per submesh,
 		// the node's flattened world transform composed with the
 		// entity's model matrix and baked). Returns the registered count
-		kotek::uint32_t collect_chunks_from_world(zircon_factory* p_factory,
+		KUN_KOTEK uint32_t collect_chunks_from_world(zircon_factory* p_factory,
 			zircon_ecs_context_t* p_context,
-			kotek::uint32_t entity_count_max_limit) noexcept;
+			KUN_KOTEK uint32_t entity_count_max_limit) noexcept;
 
 		// the terrain branch of the one-shot collect (task Z24 B5a):
 		// every live entity with an ENABLED zircon_component_terrain_static
@@ -166,9 +166,9 @@ namespace no_streaming
 		// is identity). A missing/invalid heightmap or an over-budget
 		// terrain is loud-absent, never a boot failure. Returns the
 		// registered chunk count
-		kotek::uint32_t collect_terrain_chunks_from_world(
+		KUN_KOTEK uint32_t collect_terrain_chunks_from_world(
 			zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-			kotek::uint32_t entity_count_max_limit) noexcept;
+			KUN_KOTEK uint32_t entity_count_max_limit) noexcept;
 
 		// the camera resolution, mirrored from model_static's OnRender:
 		// the first enabled camera component's view/projection, else the
@@ -176,8 +176,8 @@ namespace no_streaming
 		// false for the default path
 		static bool resolve_game_camera(zircon_factory* p_factory,
 			zircon_ecs_context_t* p_context,
-			kotek::uint32_t entity_count_max_limit,
-			kotek::core::ktkMainManager* p_manager_main,
+			KUN_KOTEK uint32_t entity_count_max_limit,
+			KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
 			float* p_out_view_16, float* p_out_projection_16) noexcept;
 
 		// reads one compiled shader blob from
@@ -265,47 +265,47 @@ namespace no_streaming
 		// the A/B stats: the readback hop state (one readTexture in
 		// flight at a time) and the two counts; the first completed read
 		// is pipeline-warmup garbage and is dropped (m_stats_warmup_done)
-		kotek::uint32_t m_stats_readback_value;
-		kotek::uint32_t m_stats_ready_frame;
+		KUN_KOTEK uint32_t m_stats_readback_value;
+		KUN_KOTEK uint32_t m_stats_ready_frame;
 		bool m_stats_readback_pending;
 		bool m_stats_warmup_done;
-		kotek::uint32_t m_gpu_visible_count;
-		kotek::uint32_t m_cpu_visible_count;
+		KUN_KOTEK uint32_t m_gpu_visible_count;
+		KUN_KOTEK uint32_t m_cpu_visible_count;
 		bool m_first_submit_logged;
 		bool m_first_readback_logged;
 		// the last logged (gpu, cpu) pair for the rate-limited trace
-		kotek::uint32_t m_last_logged_gpu_count;
-		kotek::uint32_t m_last_logged_cpu_count;
+		KUN_KOTEK uint32_t m_last_logged_gpu_count;
+		KUN_KOTEK uint32_t m_last_logged_cpu_count;
 
 		// the per-frame cull work areas: the six planes, the visible-id
 		// list of the CPU mirror, and the ranges-table upload staging
 		// (the narrow 12-byte records expanded to uint4 per chunk)
 		float m_cull_planes[24];
-		kotek::uint32_t m_visible_ids
+		KUN_KOTEK uint32_t m_visible_ids
 			[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
-		kotek::uint32_t m_ranges_upload_staging
+		KUN_KOTEK uint32_t m_ranges_upload_staging
 			[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS * 4];
 
 		// the collect-time gltf scratch (the model_static pattern: the
 		// decoded mesh + the file/upload staging, reused by every load)
 		zircon_gltf_mesh_t m_mesh_scratch;
-		kotek::uint8_t m_mesh_file_buffer
+		KUN_KOTEK uint8_t m_mesh_file_buffer
 			[zircon_DEF_RENDER_PASS_MODEL_STATIC_MESH_FILE_MAX_SIZE];
 		// the terrain collect scratch (task Z24 B5a): the heightfield
 		// intake buffer (the format's byte cap) + the per-chunk build
 		// scratch the builder reuses per cell — member storage per the
 		// fixture rule (the pass is heap-created by the pass factory)
-		kotek::uint8_t m_terrain_file_buffer
+		KUN_KOTEK uint8_t m_terrain_file_buffer
 			[zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES];
 		zircon_model_static_vertex_t m_terrain_vertex_scratch
 			[zircon_DEF_TERRAIN_CHUNK_MAX_VERTICES];
-		kotek::uint16_t m_terrain_index_scratch
+		KUN_KOTEK uint16_t m_terrain_index_scratch
 			[zircon_DEF_TERRAIN_CHUNK_MAX_INDICES];
 		// the per-chunk registration scratch (one submesh's worth — the
 		// loader's caps bound it)
 		zircon_model_static_vertex_t m_chunk_vertex_scratch
 			[zircon_DEF_GLTF_MAX_VERTEX_COUNT];
-		kotek::uint16_t m_chunk_index_scratch
+		KUN_KOTEK uint16_t m_chunk_index_scratch
 			[zircon_DEF_GLTF_MAX_INDEX_COUNT];
 	};
 } // namespace no_streaming

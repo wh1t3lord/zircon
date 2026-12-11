@@ -24,45 +24,45 @@ public:
 	zircon_component_geometry(void);
 	~zircon_component_geometry(void);
 
-	kotek::uint8_t get_component_type(void
+	KUN_KOTEK uint8_t get_component_type(void
 	) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
 
-	kotek::size_t get_vertex_count(void) const noexcept;
-	void set_vertex_count(kotek::size_t count) noexcept;
+	KUN_KOTEK size_t get_vertex_count(void) const noexcept;
+	void set_vertex_count(KUN_KOTEK size_t count) noexcept;
 
-	kotek::size_t get_index_count(void) const noexcept;
-	void set_index_count(kotek::size_t count) noexcept;
+	KUN_KOTEK size_t get_index_count(void) const noexcept;
+	void set_index_count(KUN_KOTEK size_t count) noexcept;
 
 	const char* get_path(void) const noexcept;
-	void set_path(const kotek::cstring_t& path) noexcept;
+	void set_path(const KUN_KOTEK cstring_t& path) noexcept;
 
 	bool is_visible(void) const noexcept;
 	void set_visible(bool status) noexcept;
 
-	kotek::size_t get_render_vertex_buffer_offset(void
+	KUN_KOTEK size_t get_render_vertex_buffer_offset(void
 	) const noexcept;
-	kotek::size_t get_render_index_buffer_offset(void
+	KUN_KOTEK size_t get_render_index_buffer_offset(void
 	) const noexcept;
 
-	void set_render_vertex_buffer_offset(kotek::size_t offset
+	void set_render_vertex_buffer_offset(KUN_KOTEK size_t offset
 	) noexcept;
-	void set_render_index_buffer_offset(kotek::size_t offset
+	void set_render_index_buffer_offset(KUN_KOTEK size_t offset
 	) noexcept;
 
 	// make things better just using universal approach and not
 	// using direct handles of any GAPI that's why it is uint8_t
 	// (not like uint32_t in GL or VK or DX)
-	kotek::uint8_t get_render_vertex_buffer_id(void
+	KUN_KOTEK uint8_t get_render_vertex_buffer_id(void
 	) const noexcept;
-	kotek::uint8_t get_render_index_buffer_id(void
+	KUN_KOTEK uint8_t get_render_index_buffer_id(void
 	) const noexcept;
 
-	kotek::core::eStaticGeometryType
+	KUN_KOTEK KUN_CORE eStaticGeometryType
 	get_geometry_type() const noexcept;
-	void set_geometry_type(kotek::core::eStaticGeometryType type
+	void set_geometry_type(KUN_KOTEK KUN_CORE eStaticGeometryType type
 	) noexcept;
 
 	// the glTF mesh source (P2c): empty = the primitive path
@@ -76,37 +76,37 @@ private:
 	bool m_is_enabled;
 	bool m_is_use_model;
 	bool m_is_visible;
-	kotek::uint8_t m_render_internal_vertex_buffer_id;
-	kotek::uint8_t m_render_internal_index_buffer_id;
+	KUN_KOTEK uint8_t m_render_internal_vertex_buffer_id;
+	KUN_KOTEK uint8_t m_render_internal_index_buffer_id;
 
-	kotek::core::eStaticGeometryType m_geometry_type;
+	KUN_KOTEK KUN_CORE eStaticGeometryType m_geometry_type;
 	const char* m_p_geometry_name;
-	kotek::size_t m_render_internal_vertex_buffer_offset;
-	kotek::size_t m_render_internal_index_buffer_offset;
-	kotek::static_cstring_t<
+	KUN_KOTEK size_t m_render_internal_vertex_buffer_offset;
+	KUN_KOTEK size_t m_render_internal_index_buffer_offset;
+	KUN_KOTEK static_cstring_t<
 		zircon_DEF_COMPONENT_GEOMETRY_MESH_NAME_MAX_LENGTH>
 		m_mesh_name;
 
 	// making for release much much tight for memory
 	// release means without editor
 #ifdef KOTEK_USE_SDK_IMGUI
-	kotek::size_t m_vertex_count;
-	kotek::size_t m_index_count;
-	kotek::cstring_t m_path;
+	KUN_KOTEK size_t m_vertex_count;
+	KUN_KOTEK size_t m_index_count;
+	KUN_KOTEK cstring_t m_path;
 #endif
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 inline void tag_invoke(
-	const kotek::json::value_from_tag&,
-	kotek::json::value& write_to,
+	const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to,
 	const zircon_component_geometry& data
 )
 {
 	unsigned char p_storage_memory[4096];
 
-	kotek::json::static_resource storage(p_storage_memory);
-	kotek::json::object geometry(&storage);
+	KUN_KOTEK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_JSON object geometry(&storage);
 
 	geometry
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_GEOMETRY_FIELD_M_IS_ENABLED] =
@@ -116,7 +116,7 @@ inline void tag_invoke(
 			data.is_visible();
 	geometry
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_GEOMETRY_FIELD_M_GEOMETRY_TYPE] =
-			static_cast<kotek::enum_base_t>(
+			static_cast<KUN_KOTEK enum_base_t>(
 				data.get_geometry_type()
 			);
 	geometry
@@ -139,8 +139,8 @@ inline void tag_invoke(
 }
 
 inline zircon_component_geometry tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_geometry>&,
-	const kotek::json::value& read_from
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_geometry>&,
+	const KUN_KOTEK KUN_JSON value& read_from
 )
 {
 	auto geometry = read_from.as_object();
@@ -160,11 +160,11 @@ inline zircon_component_geometry tag_invoke(
 			.as_bool()
 	);
 	result.set_geometry_type(static_cast<
-							 kotek::core::eStaticGeometryType>(
+							 KUN_KOTEK KUN_CORE eStaticGeometryType>(
 		geometry
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_GEOMETRY_FIELD_M_GEOMETRY_TYPE
 	        )
-			.to_number<kotek::enum_base_t>()
+			.to_number<KUN_KOTEK enum_base_t>()
 	));
 	result.set_mesh_name(
 		geometry
@@ -179,13 +179,13 @@ inline zircon_component_geometry tag_invoke(
 		geometry
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_GEOMETRY_FIELD_M_VERTEX_COUNT
 	        )
-			.to_number<kotek::size_t>()
+			.to_number<KUN_KOTEK size_t>()
 	);
 	result.set_index_count(
 		geometry
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_GEOMETRY_FIELD_M_INDEX_COUNT
 	        )
-			.to_number<kotek::size_t>()
+			.to_number<KUN_KOTEK size_t>()
 	);
 	result.set_path(
 		geometry

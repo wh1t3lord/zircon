@@ -8,7 +8,7 @@ class ktkMainManager;
 KOTEK_END_NAMESPACE_CORE
 KOTEK_END_NAMESPACE_KOTEK
 
-class zircon_editor_ui_window_log : public kotek::core::ktkISDKUIElement
+class zircon_editor_ui_window_log : public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_log();
@@ -16,7 +16,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::Core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 	int Get_ID(void) const override;
 
 	void Show(void) override;

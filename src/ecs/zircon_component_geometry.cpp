@@ -6,7 +6,7 @@
 zircon_component_geometry::zircon_component_geometry(void) :
 	m_is_enabled{true},
 	m_is_use_model{true}, m_is_visible{true},
-	m_geometry_type{kotek::core::eStaticGeometryType::kUnknown},
+	m_geometry_type{KUN_KOTEK KUN_CORE eStaticGeometryType::kUnknown},
 	m_p_geometry_name{}
 #ifdef KOTEK_USE_SDK_IMGUI
 	,
@@ -17,7 +17,7 @@ zircon_component_geometry::zircon_component_geometry(void) :
 
 zircon_component_geometry::~zircon_component_geometry(void) {}
 
-kotek::size_t zircon_component_geometry::get_vertex_count(void
+KUN_KOTEK size_t zircon_component_geometry::get_vertex_count(void
 ) const noexcept
 {
 #ifdef KOTEK_USE_SDK_IMGUI
@@ -28,7 +28,7 @@ kotek::size_t zircon_component_geometry::get_vertex_count(void
 }
 
 void zircon_component_geometry::set_vertex_count(
-	kotek::size_t count
+	KUN_KOTEK size_t count
 ) noexcept
 {
 #ifdef KOTEK_USE_SDK_IMGUI
@@ -36,7 +36,7 @@ void zircon_component_geometry::set_vertex_count(
 #endif
 }
 
-kotek::size_t zircon_component_geometry::get_index_count(void
+KUN_KOTEK size_t zircon_component_geometry::get_index_count(void
 ) const noexcept
 {
 #ifdef KOTEK_USE_SDK_IMGUI
@@ -47,7 +47,7 @@ kotek::size_t zircon_component_geometry::get_index_count(void
 }
 
 void zircon_component_geometry::set_index_count(
-	kotek::size_t count
+	KUN_KOTEK size_t count
 ) noexcept
 {
 #ifdef KOTEK_USE_SDK_IMGUI
@@ -64,7 +64,7 @@ const char* zircon_component_geometry::get_path(void
 }
 
 void zircon_component_geometry::set_path(
-	const kotek::ktk::cstring& path
+	const KUN_KOTEK KUN_KTK cstring& path
 ) noexcept
 {
 #ifdef KOTEK_USE_SDK_IMGUI
@@ -85,7 +85,7 @@ void zircon_component_geometry::set_visible(bool status
 /*
 
 void zircon_component_geometry::draw_imgui(
-	kotek::core::ktkMainManager* p_main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -117,7 +117,7 @@ void zircon_component_geometry::draw_imgui(
 				}
 				else
 				{
-					this->m_p_geometry_name = kotek::core::
+					this->m_p_geometry_name = KUN_KOTEK KUN_CORE 
 						helper::Translate_StaticGeometryType(
 							this->m_geometry_type
 						);
@@ -127,20 +127,20 @@ void zircon_component_geometry::draw_imgui(
 							this->m_p_geometry_name
 						))
 					{
-						for (kotek::ktk::enum_base_t i = 0;
+						for (KUN_KOTEK KUN_KTK enum_base_t i = 0;
 						     i < static_cast<
-									 kotek::ktk::enum_base_t>(
-									 kotek::core::
+									 KUN_KOTEK KUN_KTK enum_base_t>(
+									 KUN_KOTEK KUN_CORE 
 										 eStaticGeometryType::
 											 kEndOfEnum
 								 );
 						     ++i)
 						{
 							const auto& translated_name =
-								kotek::core::helper::
+								KUN_KOTEK KUN_CORE helper::
 									Translate_StaticGeometryType(
 										static_cast<
-											kotek::core::
+											KUN_KOTEK KUN_CORE 
 												eStaticGeometryType>(
 											i
 										)
@@ -153,7 +153,7 @@ void zircon_component_geometry::draw_imgui(
 							{
 								this->m_geometry_type =
 									static_cast<
-										kotek::core::
+										KUN_KOTEK KUN_CORE 
 											eStaticGeometryType>(
 										i
 									);
@@ -198,22 +198,22 @@ void zircon_component_geometry::draw_imgui(
 								p_main_manager->GetGameManager()
 								    ->GetConsole()
 								    ->Push_Command(
-								        static_cast<kotek::ktk::enum_base_t>(
-								            kotek::core::eConsoleCommandIndex::
+								        static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								            KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 								                kConsoleCommand_ResourceManager_Load),
-								        {kotek::core::ktkLoadingRequest(
-								            kotek::core::
+								        {KUN_KOTEK KUN_CORE ktkLoadingRequest(
+								            KUN_KOTEK KUN_CORE 
 								                eResourceThreadingPolicy::
 								                    kAsync,
-								            kotek::core::
+								            KUN_KOTEK KUN_CORE 
 								                eResourceLoadingPolicy::kStream,
-								            kotek::core::
+								            KUN_KOTEK KUN_CORE 
 								                eResourceCachingPolicy::
 								                    kWithoutCache,
-								            kotek::core::eResourceLoadingType::
+								            KUN_KOTEK KUN_CORE eResourceLoadingType::
 								                kModelStatic_Triangle,
 								            "",
-								            static_cast<kotek::uint32_t>(
+								            static_cast<KUN_KOTEK uint32_t>(
 								                entity_id))});* /
 							}
 						}
@@ -228,37 +228,37 @@ void zircon_component_geometry::draw_imgui(
 */
 
 /*
-kotek::json::value zircon_component_geometry::serialize(void
+KUN_KOTEK KUN_JSON value zircon_component_geometry::serialize(void
 ) noexcept
 {
-	return kotek::json::value_from(*this);
+	return KUN_KOTEK KUN_JSON value_from(*this);
 }
 
 void zircon_component_geometry::deserialize(
-	const kotek::json::value& data
+	const KUN_KOTEK KUN_JSON value& data
 ) noexcept
 {
 	*this =
-		kotek::json::value_to<zircon_component_geometry>(data);
+		KUN_KOTEK KUN_JSON value_to<zircon_component_geometry>(data);
 }
 
-kotek::json::value zircon_component_geometry::serialize(
-	unsigned char* p_raw_memory, kotek::size_t size
+KUN_KOTEK KUN_JSON value zircon_component_geometry::serialize(
+	unsigned char* p_raw_memory, KUN_KOTEK size_t size
 )
 {
 	KOTEK_ASSERT(
 		p_raw_memory, "you passed an invalid part of memory!"
 	);
-	kotek::json::static_resource res(p_raw_memory, size);
-	kotek::json::storage_ptr ptr(&res);
-	return kotek::json::value_from(*this, ptr);
+	KUN_KOTEK KUN_JSON static_resource res(p_raw_memory, size);
+	KUN_KOTEK KUN_JSON storage_ptr ptr(&res);
+	return KUN_KOTEK KUN_JSON value_from(*this, ptr);
 }*/
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_geometry::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_geometry
 	);
 }
@@ -274,14 +274,14 @@ void zircon_component_geometry::set_enabled(bool status
 	this->m_is_enabled = status;
 }
 
-kotek::core::eStaticGeometryType
+KUN_KOTEK KUN_CORE eStaticGeometryType
 zircon_component_geometry::get_geometry_type() const noexcept
 {
 	return this->m_geometry_type;
 }
 
 void zircon_component_geometry::set_geometry_type(
-	kotek::core::eStaticGeometryType type
+	KUN_KOTEK KUN_CORE eStaticGeometryType type
 ) noexcept
 {
 	this->m_geometry_type = type;
@@ -302,7 +302,7 @@ void zircon_component_geometry::set_mesh_name(
 	if (p_mesh_name == nullptr)
 		return;
 
-	const kotek::size_t length = std::strlen(p_mesh_name);
+	const KUN_KOTEK size_t length = KUN_KOTEK KUN_KTK strlen(p_mesh_name);
 
 	// etl strings assert on an overflowing assign — truncate with a
 	// loud assert instead (a file name this long is a content bug)

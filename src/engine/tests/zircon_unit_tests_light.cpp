@@ -42,8 +42,8 @@ namespace
 	// fixture rule (the console alone is ~1 MB of stack)
 	struct zircon_light_ecs_env
 	{
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -97,11 +97,11 @@ TEST(Zircon_Game, LightComponentJsonRoundTrip)
 	light.set_range(42.0f);
 	light.set_spot_angles_degrees(12.5f, 37.5f);
 
-	kotek::ktk::json::value serialized =
-		kotek::ktk::json::value_from(light);
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(light);
 
 	zircon_component_light restored =
-		kotek::ktk::json::value_to<zircon_component_light>(serialized);
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_light>(serialized);
 
 	EXPECT_FALSE(restored.is_enabled());
 	EXPECT_TRUE(restored.get_light_type() == eZirconLightType::kSpot);
@@ -148,7 +148,7 @@ TEST(Zircon_Game, LightComponentRegisteredInFactory)
 					"zircon_component_light") ==
 		eZirconComponentType::kzircon_component_light);
 
-	kotek::entity_t entity = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 	ASSERT_TRUE(env.factory.create_component(p_context, entity,
 		eZirconComponentType::kzircon_component_light));
@@ -163,7 +163,7 @@ TEST(Zircon_Game, LightComponentRegisteredInFactory)
 
 	ASSERT_TRUE(p_light != nullptr);
 	EXPECT_EQ(p_light->get_component_type(),
-		static_cast<kotek::uint8_t>(
+		static_cast<KUN_KOTEK uint8_t>(
 			eZirconComponentType::kzircon_component_light));
 
 	// the scene-load shape: a configured descriptor round-trips through
@@ -174,10 +174,10 @@ TEST(Zircon_Game, LightComponentRegisteredInFactory)
 		configured.set_color(1.0f, 0.9f, 0.8f);
 		configured.set_intensity(2.0f);
 
-		kotek::ktk::json::value serialized =
-			kotek::ktk::json::value_from(configured);
+		KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+			KUN_KOTEK KUN_KTK KUN_JSON value_from(configured);
 
-		kotek::entity_t second = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t second = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, second,
 			eZirconComponentType::kzircon_component_light, serialized));
@@ -214,7 +214,7 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 	// light 0: the point at (3, 4, 5), color (1, 0.5, 0.25) x intensity 2
 	// -> the premultiplied (2, 1, 0.5), range 17
 	{
-		kotek::entity_t entity = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, entity,
 			eZirconComponentType::kzircon_component_light));
@@ -235,13 +235,13 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 		p_light->set_intensity(2.0f);
 		p_light->set_range(17.0f);
 
-		p_transform->set_position(kotek::math::vec3f_t(3.0f, 4.0f, 5.0f));
+		p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(3.0f, 4.0f, 5.0f));
 	}
 
 	// light 1: the spot, rotated +90 degrees about +Y — the house forward
 	// (0,0,-1) maps to (-1, 0, 0)
 	{
-		kotek::entity_t entity = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, entity,
 			eZirconComponentType::kzircon_component_light));
@@ -261,15 +261,15 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 		p_light->set_spot_angles_degrees(15.0f, 30.0f);
 		p_light->set_range(8.0f);
 
-		p_transform->set_rotation(kotek::math::get_math_angle_axis(
+		p_transform->set_rotation(KUN_KOTEK KUN_MATH get_math_angle_axis(
 			3.14159265358979f * 0.5f,
-			kotek::math::vec3f_t(0.0f, 1.0f, 0.0f)));
+			KUN_KOTEK KUN_MATH vec3f_t(0.0f, 1.0f, 0.0f)));
 	}
 
 	// light 2: the directional, identity rotation -> (0, 0, -1), the
 	// position/range streams stay zeroed for it
 	{
-		kotek::entity_t entity = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, entity,
 			eZirconComponentType::kzircon_component_light));
@@ -284,7 +284,7 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 
 	// light 3: DISABLED — never collects
 	{
-		kotek::entity_t entity = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, entity,
 			eZirconComponentType::kzircon_component_light));
@@ -299,7 +299,7 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 
 	// light 4: the transform-less point — the identity contract (origin)
 	{
-		kotek::entity_t entity = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, entity,
 			eZirconComponentType::kzircon_component_light));
@@ -320,7 +320,7 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 		lights.get_directions();
 	const zircon_light_stream_record_t* p_colors = lights.get_colors();
 	const zircon_light_stream_record_t* p_params = lights.get_params();
-	const kotek::uint8_t* p_types = lights.get_types();
+	const KUN_KOTEK uint8_t* p_types = lights.get_types();
 
 	// light 0: the point stream — position + range in w, premultiplied
 	// color, zero direction
@@ -334,13 +334,13 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 	EXPECT_FLOAT_EQ(p_directions[0].m_v[0], 0.0f);
 	EXPECT_FLOAT_EQ(p_directions[0].m_v[2], 0.0f);
 	EXPECT_EQ(p_types[0],
-		static_cast<kotek::uint8_t>(eZirconLightType::kPoint));
+		static_cast<KUN_KOTEK uint8_t>(eZirconLightType::kPoint));
 
 	// the type rides the params z lane as the u32 bit pattern
-	kotek::uint32_t type_bits = 0xffffffffu;
-	std::memcpy(&type_bits, &p_params[0].m_v[2], sizeof(kotek::uint32_t));
+	KUN_KOTEK uint32_t type_bits = 0xffffffffu;
+	KUN_KOTEK KUN_KTK memcpy(&type_bits, &p_params[0].m_v[2], sizeof(KUN_KOTEK uint32_t));
 	EXPECT_EQ(type_bits,
-		static_cast<kotek::uint32_t>(eZirconLightType::kPoint));
+		static_cast<KUN_KOTEK uint32_t>(eZirconLightType::kPoint));
 
 	// light 1: the spot — the rotated forward and the cone cosines
 	EXPECT_NEAR(p_directions[1].m_v[0], -1.0f, 1e-5f);
@@ -348,9 +348,9 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 	EXPECT_NEAR(p_directions[1].m_v[2], 0.0f, 1e-5f);
 	EXPECT_FLOAT_EQ(p_positions[1].m_v[3], 8.0f);
 	EXPECT_NEAR(p_params[1].m_v[0],
-		std::cos(15.0f * 0.01745329252f), 1e-6f);
+		KUN_KOTEK KUN_KTK cos(15.0f * 0.01745329252f), 1e-6f);
 	EXPECT_NEAR(p_params[1].m_v[1],
-		std::cos(30.0f * 0.01745329252f), 1e-6f);
+		KUN_KOTEK KUN_KTK cos(30.0f * 0.01745329252f), 1e-6f);
 
 	// light 2: the directional — position/range zeroed, the identity
 	// forward
@@ -360,7 +360,7 @@ TEST(Zircon_Game, LightCollectionFromWorld)
 	EXPECT_FLOAT_EQ(p_directions[2].m_v[1], 0.0f);
 	EXPECT_FLOAT_EQ(p_directions[2].m_v[2], -1.0f);
 	EXPECT_EQ(p_types[2],
-		static_cast<kotek::uint8_t>(eZirconLightType::kDirectional));
+		static_cast<KUN_KOTEK uint8_t>(eZirconLightType::kDirectional));
 
 	// light 4 (index 3): the transform-less identity position
 	EXPECT_FLOAT_EQ(p_positions[3].m_v[0], 0.0f);
@@ -403,7 +403,7 @@ TEST(Zircon_Game, LightCollectionCapacityOverflow)
 
 	const float color[3] = {1.0f, 1.0f, 1.0f};
 
-	for (kotek::uint32_t i = 0; i < ZIRCON_DEF_LIGHT_MAX_COUNT; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < ZIRCON_DEF_LIGHT_MAX_COUNT; ++i)
 	{
 		EXPECT_TRUE(lights.append_light(
 			eZirconLightType::kPoint, nullptr, nullptr, color, 1.0f,
@@ -469,8 +469,8 @@ TEST(Zircon_Game, LightBinningTileClassification)
 	ASSERT_TRUE(lights.append_light(eZirconLightType::kDirectional,
 		nullptr, nullptr, white, 1.0f, 0.0f, 0.0f, 0.0f));
 
-	kotek::uint32_t tile_counts[8] = {};
-	kotek::uint32_t tile_indices[8 * 4] = {};
+	KUN_KOTEK uint32_t tile_counts[8] = {};
+	KUN_KOTEK uint32_t tile_indices[8 * 4] = {};
 	zircon_light_bin_stats_t stats;
 
 	zircon_render_light_buffer::bin_lights(lights.get_positions(),
@@ -483,9 +483,9 @@ TEST(Zircon_Game, LightBinningTileClassification)
 	EXPECT_EQ(stats.m_culled_count, 1u);
 
 	// the exact per-tile counts (the fixture's hand-computed matrix)
-	const kotek::uint32_t expected_counts[8] = {1, 3, 3, 2, 1, 2, 2, 2};
+	const KUN_KOTEK uint32_t expected_counts[8] = {1, 3, 3, 2, 1, 2, 2, 2};
 
-	for (kotek::uint32_t tile = 0; tile < 8; ++tile)
+	for (KUN_KOTEK uint32_t tile = 0; tile < 8; ++tile)
 	{
 		EXPECT_EQ(tile_counts[tile], expected_counts[tile])
 			<< "tile " << tile;
@@ -527,8 +527,8 @@ TEST(Zircon_Game, LightBinningPerTileCapDrops)
 	ASSERT_TRUE(lights.append_light(eZirconLightType::kDirectional,
 		nullptr, nullptr, white, 1.0f, 0.0f, 0.0f, 0.0f));
 
-	kotek::uint32_t tile_counts[8] = {};
-	kotek::uint32_t tile_indices[8 * 2] = {};
+	KUN_KOTEK uint32_t tile_counts[8] = {};
+	KUN_KOTEK uint32_t tile_indices[8 * 2] = {};
 	zircon_light_bin_stats_t stats;
 
 	zircon_render_light_buffer::bin_lights(lights.get_positions(),
@@ -609,8 +609,8 @@ TEST(Zircon_Game, LightEvaluationMathPinned)
 	const float spot_apex[3] = {0.0f, 5.0f, 0.0f};
 	const float spot_axis[3] = {0.0f, -1.0f, 0.0f};
 
-	const float cos_inner = std::cos(30.0f * 0.01745329252f);
-	const float cos_outer = std::cos(45.0f * 0.01745329252f);
+	const float cos_inner = KUN_KOTEK KUN_KTK cos(30.0f * 0.01745329252f);
+	const float cos_outer = KUN_KOTEK KUN_KTK cos(45.0f * 0.01745329252f);
 
 	zircon_render_light_buffer::evaluate_spot_diffuse(normal, fragment,
 		spot_apex, spot_axis, red, 10.0f, cos_inner, cos_outer, out_rgb);
@@ -651,8 +651,8 @@ TEST(Zircon_Game, LightEvaluationMathPinned)
 // counts, the 4K fit, the over-cap loud fallback, the degenerate inputs
 TEST(Zircon_Game, LightClusterTileGridDerivation)
 {
-	kotek::uint32_t tiles_x = 0;
-	kotek::uint32_t tiles_y = 0;
+	KUN_KOTEK uint32_t tiles_x = 0;
+	KUN_KOTEK uint32_t tiles_y = 0;
 
 	// the 128x64 test grid
 	EXPECT_TRUE(zircon_render_light_buffer::derive_tile_grid(128, 64,

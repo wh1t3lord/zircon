@@ -12,8 +12,8 @@ zircon_factory::~zircon_factory(void) {}
 
 void zircon_factory::Initialize(
 	zircon_config* p_config,
-	kotek::core::ktkConsole* p_console,
-	kotek::core::ktkIInput* p_input
+	KUN_KOTEK KUN_CORE ktkConsole* p_console,
+	KUN_KOTEK KUN_CORE ktkIInput* p_input
 )
 {
 	KOTEK_ASSERT(
@@ -61,7 +61,7 @@ void zircon_factory::Shutdown(void)
 }
 
 zircon_ecs_context_t* zircon_factory::create_context(
-	kotek::uint32_t entity_count_max_limit
+	KUN_KOTEK uint32_t entity_count_max_limit
 ) noexcept
 {
 	zircon_ecs_context_t* p_result = this->allocate_context();
@@ -95,7 +95,7 @@ zircon_ecs_context_t* zircon_factory::create_context(
 	return p_result;
 }
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_factory::create_entity(zircon_ecs_context_t* p_context
 ) noexcept
 {
@@ -114,11 +114,11 @@ zircon_factory::create_entity(zircon_ecs_context_t* p_context
 #endif
 	}
 
-	return kotek::ktk::kInvalidECSEntity;
+	return KUN_KOTEK KUN_KTK kInvalidECSEntity;
 }
 
 void zircon_factory::destroy_entity(
-	zircon_ecs_context_t* p_context, kotek::entity_t entity
+	zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity
 ) noexcept
 {
 	KOTEK_ASSERT(p_context, "expected to be valid");
@@ -143,7 +143,7 @@ void zircon_factory::destroy_context(
 {
 	KOTEK_ASSERT(p_context, "pass valid context");
 	KOTEK_ASSERT(
-		p_context->id != unsigned char(-1), "pass valid context"
+		p_context->id != static_cast<unsigned char>(-1), "pass valid context"
 	);
 
 	if (p_context)
@@ -214,14 +214,14 @@ bool zircon_factory::HasRequiredComponentsForCreation(
 					if (is_enabled)
 					{
 						this->m_p_console->Execute_Command(
-							static_cast<kotek::enum_base_t>(
-								kotek::core::eConsoleCommandIndex::
+							static_cast<KUN_KOTEK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_CreateComponentForEntity
 							),
 							{{this->m_component_id_to_name
 						          .at(hash_id)
 						          .data()},
-						     {static_cast<kotek::uint32_t>(id)}}
+						     {static_cast<KUN_KOTEK uint32_t>(id)}}
 						);
 						result = is_enabled;
 
@@ -239,7 +239,7 @@ bool zircon_factory::HasRequiredComponentsForCreation(
 
 bool zircon_factory::HasRequiredComponentsForCreation(
 	entt::entity id,
-	const kotek::static_cstring_view_t& component_name
+	const KUN_KOTEK static_cstring_view_t& component_name
 ) noexcept
 {
 	bool result{};
@@ -258,7 +258,7 @@ bool zircon_factory::HasRequiredComponentsForCreation(
 zircon_component_interface*
 zircon_factory::get_component_by_enum(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
+	KUN_KOTEK entity_t id,
 	eZirconComponentType component_type
 ) noexcept
 {
@@ -328,7 +328,7 @@ zircon_factory::allocate_context() noexcept
 
 bool zircon_factory::is_valid_entity(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	KOTEK_ASSERT(p_context, "must be valid context");
@@ -360,8 +360,8 @@ bool zircon_factory::is_valid_entity(
 
 void zircon_factory::get_all_components_of_entity(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t entity_id,
-	kotek::static_vector_t<
+	KUN_KOTEK entity_t entity_id,
+	KUN_KOTEK static_vector_t<
 		eZirconComponentType,
 		zircon_DEF_MAXIMUM_ENTITY_COMPONENTS_COUNT>& result
 )
@@ -634,7 +634,7 @@ void zircon_factory::register_components_and_their_enums()
 
 bool zircon_factory::has_component(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
+	KUN_KOTEK entity_t id,
 	eZirconComponentType component_type
 ) noexcept
 {
@@ -664,7 +664,7 @@ bool zircon_factory::has_component(
 
 bool zircon_factory::create_component(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
+	KUN_KOTEK entity_t id,
 	eZirconComponentType component_type
 ) noexcept
 {
@@ -760,7 +760,7 @@ bool zircon_factory::create_component(
 
 void zircon_factory::remove_component(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
+	KUN_KOTEK entity_t id,
 	eZirconComponentType component_type
 ) noexcept
 {
@@ -785,11 +785,11 @@ void zircon_factory::remove_component(
 	}
 }
 
-kotek::uint32_t zircon_factory::get_all_entities(
+KUN_KOTEK uint32_t zircon_factory::get_all_entities(
 	zircon_ecs_context_t* p_context,
-	kotek::uint32_t entity_count_max_limit,
-	kotek::entity_t* p_result,
-	kotek::uint32_t result_capacity
+	KUN_KOTEK uint32_t entity_count_max_limit,
+	KUN_KOTEK entity_t* p_result,
+	KUN_KOTEK uint32_t result_capacity
 ) noexcept
 {
 	KOTEK_ASSERT(p_context, "must be valid context");
@@ -798,7 +798,7 @@ kotek::uint32_t zircon_factory::get_all_entities(
 		entity_count_max_limit, "must be a non-zero limit"
 	);
 
-	kotek::uint32_t result{};
+	KUN_KOTEK uint32_t result{};
 
 	if (p_context && p_result)
 	{
@@ -807,12 +807,12 @@ kotek::uint32_t zircon_factory::get_all_entities(
 		ecs_t* p_casted =
 			static_cast<ecs_t*>(p_context->p_impl);
 
-		for (kotek::uint32_t i = 0;
+		for (KUN_KOTEK uint32_t i = 0;
 		     i < entity_count_max_limit &&
 		     result < result_capacity;
 		     ++i)
 		{
-			kotek::entity_t entity{i};
+			KUN_KOTEK entity_t entity{i};
 
 			if (::ecs_is_ready(p_casted, entity))
 			{
@@ -826,7 +826,7 @@ kotek::uint32_t zircon_factory::get_all_entities(
 }
 
 eZirconComponentType zircon_factory::get_component_enum_by_name(
-	const kotek::cstring_view_t& component_name
+	const KUN_KOTEK cstring_view_t& component_name
 ) const noexcept
 {
 	KOTEK_ASSERT(
@@ -857,8 +857,8 @@ eZirconComponentType zircon_factory::get_component_enum_by_name(
 
 zircon_component_interface* zircon_factory::get_component_by_name(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
-	const kotek::cstring_view_t& component_name
+	KUN_KOTEK entity_t id,
+	const KUN_KOTEK cstring_view_t& component_name
 ) noexcept
 {
 	KOTEK_ASSERT(p_context, "must be valid");
@@ -883,22 +883,22 @@ zircon_component_interface* zircon_factory::get_component_by_name(
 }
 #endif
 
-kotek::size_t zircon_serialize_component_to_buffer(
+KUN_KOTEK size_t zircon_serialize_component_to_buffer(
 	zircon_component_interface* p_data, char* p_output,
-	kotek::size_t output_capacity) noexcept
+	KUN_KOTEK size_t output_capacity) noexcept
 {
 	if (p_data == nullptr || p_output == nullptr || output_capacity == 0)
 		return 0;
 
-	kotek::ktk::json::value serialized_state =
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized_state =
 		zircon_serialize_component(p_data);
 	const auto serialized_string =
-		kotek::ktk::json::serialize(serialized_state);
+		KUN_KOTEK KUN_KTK KUN_JSON serialize(serialized_state);
 
 	if (serialized_string.size() + 1 > output_capacity)
 		return 0;
 
-	kotek::ktk::memory::memcpy(p_output, serialized_string.data(),
+	KUN_KOTEK KUN_KTK memory::memcpy(p_output, serialized_string.data(),
 		serialized_string.size());
 	p_output[serialized_string.size()] = 0;
 	return serialized_string.size();

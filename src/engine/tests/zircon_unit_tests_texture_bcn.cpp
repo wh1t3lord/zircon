@@ -56,8 +56,8 @@ namespace
 	// rule
 	struct zircon_texture_bcn_test_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -67,52 +67,47 @@ namespace
 		void shutdown(void) { this->filesystem.Shutdown(); }
 	};
 
-	kotek::static_path_t texture_make_pack_path(
+	KUN_KOTEK static_path_t texture_make_pack_path(
 		zircon_texture_bcn_test_env& env, const char* p_pack_name)
 	{
-		kotek::static_path_t packs_folder;
+		KUN_KOTEK static_path_t packs_folder;
 		env.filesystem.Make_Path(packs_folder,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
-		packs_folder /= kotek::core::kKpackPacksFolderName;
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
+		packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
-		kotek::static_path_t pack_path = packs_folder;
+		KUN_KOTEK static_path_t pack_path = packs_folder;
 		pack_path /= p_pack_name;
 		return pack_path;
 	}
 
 	void texture_ensure_packs_folder(zircon_texture_bcn_test_env& env)
 	{
-		kotek::static_path_t packs_folder;
+		KUN_KOTEK static_path_t packs_folder;
 		env.filesystem.Make_Path(packs_folder,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
-		packs_folder /= kotek::core::kKpackPacksFolderName;
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
+		packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
-		std::error_code ec;
-		std::filesystem::create_directories(
-			std::filesystem::path(packs_folder.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM create_directories(packs_folder.c_str());
 	}
 
-	void texture_remove_pack(const kotek::static_path_t& pack_path)
+	void texture_remove_pack(const KUN_KOTEK static_path_t& pack_path)
 	{
-		std::error_code ec;
-		std::filesystem::remove(
-			std::filesystem::path(pack_path.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(pack_path.c_str());
 
 		// the packs folder leaves with the last test pack (the shipped
 		// tree has no data_game/packs — the pack_boot / embedded-defaults
 		// fixtures pin that invariant)
-		ec.clear();
-		std::filesystem::remove(
-			std::filesystem::path(pack_path.c_str()).parent_path(), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(
+			pack_path.parent_path().c_str());
 	}
 
 	// the deterministic mild-noise generator (an integer LCG — no libm
 	// in the fixtures, so the fixture bytes are platform-exact)
 	struct texture_lcg_t
 	{
-		kotek::uint32_t m_state;
+		KUN_KOTEK uint32_t m_state;
 
-		kotek::uint32_t next(void) noexcept
+		KUN_KOTEK uint32_t next(void) noexcept
 		{
 			this->m_state =
 				this->m_state * 1664525u + 1013904223u;
@@ -122,14 +117,14 @@ namespace
 
 	// the albedo fixture: a smooth diagonal gradient + mild
 	// deterministic noise (+-8)
-	void texture_make_gradient_noise_rgba(kotek::uint8_t* p_out,
-		kotek::uint32_t width, kotek::uint32_t height) noexcept
+	void texture_make_gradient_noise_rgba(KUN_KOTEK uint8_t* p_out,
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 	{
 		texture_lcg_t lcg{0x1234abcd};
 
-		for (kotek::uint32_t y = 0; y < height; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < height; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < width; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < width; ++x)
 			{
 				const int noise =
 					static_cast<int>(lcg.next() % 17u) - 8;
@@ -139,13 +134,13 @@ namespace
 				const int b = static_cast<int>(
 					(x + y) * 255 / (width + height - 2));
 
-				auto clamp8 = [](int v) -> kotek::uint8_t
+				auto clamp8 = [](int v) -> KUN_KOTEK uint8_t
 				{
-					return static_cast<kotek::uint8_t>(
+					return static_cast<KUN_KOTEK uint8_t>(
 						v < 0 ? 0 : (v > 255 ? 255 : v));
 				};
 
-				kotek::uint8_t* p = p_out + (y * width + x) * 4;
+				KUN_KOTEK uint8_t* p = p_out + (y * width + x) * 4;
 				p[0] = clamp8(r + noise);
 				p[1] = clamp8(g - noise / 2);
 				p[2] = clamp8(b + noise / 3);
@@ -156,28 +151,28 @@ namespace
 
 	// the normal-map fixture: smooth tangent-space normals (RG carries
 	// the map; B/A are filler the BC5 path ignores)
-	void texture_make_normal_map_rgba(kotek::uint8_t* p_out,
-		kotek::uint32_t width, kotek::uint32_t height) noexcept
+	void texture_make_normal_map_rgba(KUN_KOTEK uint8_t* p_out,
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 	{
-		for (kotek::uint32_t y = 0; y < height; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < height; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < width; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < width; ++x)
 			{
 				// smooth waves — integer math only (the determinism
 				// posture): R = 128 + 96 * wave(x), G = 128 +
 				// 96 * wave(y), wave = a triangle wave of period 16
-				auto wave = [](kotek::uint32_t v) -> int
+				auto wave = [](KUN_KOTEK uint32_t v) -> int
 				{
-					const kotek::uint32_t phase = v % 16u;
+					const KUN_KOTEK uint32_t phase = v % 16u;
 					const int t = phase < 8u
 						? static_cast<int>(phase)
 						: 15 - static_cast<int>(phase);
 					return (t * 2 - 7) * 96 / 7;
 				};
 
-				kotek::uint8_t* p = p_out + (y * width + x) * 4;
-				p[0] = static_cast<kotek::uint8_t>(128 + wave(x));
-				p[1] = static_cast<kotek::uint8_t>(128 + wave(y));
+				KUN_KOTEK uint8_t* p = p_out + (y * width + x) * 4;
+				p[0] = static_cast<KUN_KOTEK uint8_t>(128 + wave(x));
+				p[1] = static_cast<KUN_KOTEK uint8_t>(128 + wave(y));
 				p[2] = 255;
 				p[3] = 255;
 			}
@@ -186,20 +181,20 @@ namespace
 
 	// the mask fixture: a two-color 4-texel checker (both colors off
 	// the 565 grid, so the BC1 error is finite but small)
-	void texture_make_mask_rgba(kotek::uint8_t* p_out,
-		kotek::uint32_t width, kotek::uint32_t height) noexcept
+	void texture_make_mask_rgba(KUN_KOTEK uint8_t* p_out,
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 	{
-		constexpr kotek::uint8_t k_color_a[4] = {200, 30, 90, 255};
-		constexpr kotek::uint8_t k_color_b[4] = {40, 220, 60, 255};
+		constexpr KUN_KOTEK uint8_t k_color_a[4] = {200, 30, 90, 255};
+		constexpr KUN_KOTEK uint8_t k_color_b[4] = {40, 220, 60, 255};
 
-		for (kotek::uint32_t y = 0; y < height; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < height; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < width; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < width; ++x)
 			{
-				const kotek::uint8_t* p_color =
+				const KUN_KOTEK uint8_t* p_color =
 					((x / 2 + y / 2) & 1u) ? k_color_a : k_color_b;
 
-				kotek::uint8_t* p = p_out + (y * width + x) * 4;
+				KUN_KOTEK uint8_t* p = p_out + (y * width + x) * 4;
 				p[0] = p_color[0];
 				p[1] = p_color[1];
 				p[2] = p_color[2];
@@ -211,15 +206,15 @@ namespace
 	// the PSNR of two RGBA8 images over the channel set (channel_count
 	// 3 = RGB, 2 = RG). +inf when identical (the caller treats that as
 	// a pass)
-	double texture_compute_psnr_db(const kotek::uint8_t* p_a,
-		const kotek::uint8_t* p_b, kotek::uint32_t width,
-		kotek::uint32_t height, kotek::uint32_t channel_count) noexcept
+	double texture_compute_psnr_db(const KUN_KOTEK uint8_t* p_a,
+		const KUN_KOTEK uint8_t* p_b, KUN_KOTEK uint32_t width,
+		KUN_KOTEK uint32_t height, KUN_KOTEK uint32_t channel_count) noexcept
 	{
 		double squared_error = 0.0;
 
-		for (kotek::uint32_t i = 0; i < width * height; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < width * height; ++i)
 		{
-			for (kotek::uint32_t c = 0; c < channel_count; ++c)
+			for (KUN_KOTEK uint32_t c = 0; c < channel_count; ++c)
 			{
 				const double delta = static_cast<double>(p_a[i * 4 + c]) -
 					static_cast<double>(p_b[i * 4 + c]);
@@ -233,18 +228,18 @@ namespace
 		const double mse = squared_error /
 			(static_cast<double>(width) * height * channel_count);
 
-		return 10.0 * std::log10(255.0 * 255.0 / mse);
+		return 10.0 * KUN_KOTEK KUN_KTK log10(255.0 * 255.0 / mse);
 	}
 
 	// one bake through the real seam: the adapter context at the
 	// default tier + zircon_texture_bcn_build (the fixture sizes are
 	// tiny — the output buffer is a bounded heap block)
-	bool texture_bake_to_heap(const kotek::uint8_t* p_rgba,
-		kotek::uint32_t width, kotek::uint32_t height,
+	bool texture_bake_to_heap(const KUN_KOTEK uint8_t* p_rgba,
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
 		eZirconTextureBcnFormat format,
-		eZirconTextureBcnClass content_class, kotek::uint32_t mip_count,
-		kotek::uint8_t* p_out, kotek::size_t out_capacity,
-		kotek::size_t& out_size)
+		eZirconTextureBcnClass content_class, KUN_KOTEK uint32_t mip_count,
+		KUN_KOTEK uint8_t* p_out, KUN_KOTEK size_t out_capacity,
+		KUN_KOTEK size_t& out_size)
 	{
 		zircon_bcn_encoder_context_t encoder;
 		zircon_bcn_encoder_initialize(
@@ -252,7 +247,7 @@ namespace
 
 		return zircon_texture_bcn_build(p_rgba, width, height, format,
 				   content_class, mip_count,
-				   static_cast<kotek::uint8_t>(eZirconBcnQuality::kDefault),
+				   static_cast<KUN_KOTEK uint8_t>(eZirconBcnQuality::kDefault),
 				   &zircon_bcn_encoder_encode_level, &encoder, p_out,
 				   out_capacity, out_size) ==
 			eZirconTextureBcnStatus::kSuccess;
@@ -353,7 +348,7 @@ TEST(Zircon_TextureBcn, FormatHeaderLayoutPinned)
 		bgfx::TextureFormat::Unknown);
 
 	// the entry-name builder
-	kotek::static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
 		entry_name;
 
 	ASSERT_EQ(zircon_texture_bcn_make_entry_name(
@@ -372,9 +367,9 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 	// never reaches a texel). The pinned bytes are the encoder's
 	// deterministic output, verified reasonable by the decode leg below
 	// (bcdec expands selector-0 -> c0 -> (255,0,0,255) exactly)
-	kotek::uint8_t pixels[4 * 4 * 4];
+	KUN_KOTEK uint8_t pixels[4 * 4 * 4];
 
-	for (kotek::uint32_t i = 0; i < 16u; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 16u; ++i)
 	{
 		pixels[i * 4 + 0] = 255;
 		pixels[i * 4 + 1] = 0;
@@ -382,8 +377,8 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 		pixels[i * 4 + 3] = 255;
 	}
 
-	kotek::uint8_t file_bytes[256];
-	kotek::size_t file_size = 0;
+	KUN_KOTEK uint8_t file_bytes[256];
+	KUN_KOTEK size_t file_size = 0;
 
 	ASSERT_TRUE(texture_bake_to_heap(pixels, 4, 4,
 		eZirconTextureBcnFormat::kBC1, eZirconTextureBcnClass::kMask, 1,
@@ -392,12 +387,12 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 	// one level, one block: 32 + 8 + 8 = 48 file bytes
 	ASSERT_EQ(file_size, 48u);
 
-	const kotek::uint8_t* p_block = file_bytes + 40;
+	const KUN_KOTEK uint8_t* p_block = file_bytes + 40;
 
-	const kotek::uint8_t expected_block[8] = {0x00, 0xF8, 0xFF, 0xF7,
+	const KUN_KOTEK uint8_t expected_block[8] = {0x00, 0xF8, 0xFF, 0xF7,
 		0x00, 0x00, 0x00, 0x00};
 
-	for (kotek::uint32_t i = 0; i < 8u; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 8u; ++i)
 	{
 		EXPECT_EQ(p_block[i], expected_block[i])
 			<< "the BC1 solid block's byte " << i << " diverged";
@@ -406,12 +401,12 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 	// the decode leg (the vendored decoder): the block expands back to
 	// the solid red exactly (0xF800 -> (255,0,0) through the (v<<3)|
 	// (v>>2) expansion)
-	kotek::uint8_t decoded[4 * 4 * 4];
+	KUN_KOTEK uint8_t decoded[4 * 4 * 4];
 
 	ASSERT_TRUE(zircon_bcn_encoder_decode_level(
 		eZirconTextureBcnFormat::kBC1, p_block, 4, 4, decoded));
 
-	for (kotek::uint32_t i = 0; i < 16u; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 16u; ++i)
 	{
 		EXPECT_EQ(decoded[i * 4 + 0], 255);
 		EXPECT_EQ(decoded[i * 4 + 1], 0);
@@ -420,9 +415,9 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 
 	// every block of a solid 8x8 encodes to the SAME bytes (the
 	// determinism posture at the block level)
-	kotek::uint8_t pixels8[8 * 8 * 4];
+	KUN_KOTEK uint8_t pixels8[8 * 8 * 4];
 
-	for (kotek::uint32_t i = 0; i < 64u; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 64u; ++i)
 	{
 		pixels8[i * 4 + 0] = 255;
 		pixels8[i * 4 + 1] = 0;
@@ -430,16 +425,16 @@ TEST(Zircon_TextureBcn, BC1SolidColorBlockExact)
 		pixels8[i * 4 + 3] = 255;
 	}
 
-	kotek::uint8_t file_bytes8[512];
-	kotek::size_t file_size8 = 0;
+	KUN_KOTEK uint8_t file_bytes8[512];
+	KUN_KOTEK size_t file_size8 = 0;
 
 	ASSERT_TRUE(texture_bake_to_heap(pixels8, 8, 8,
 		eZirconTextureBcnFormat::kBC1, eZirconTextureBcnClass::kMask, 1,
 		file_bytes8, sizeof(file_bytes8), file_size8));
 
-	for (kotek::uint32_t block = 0; block < 4u; ++block)
+	for (KUN_KOTEK uint32_t block = 0; block < 4u; ++block)
 	{
-		EXPECT_EQ(std::memcmp(file_bytes8 + 40 + block * 8, expected_block,
+		EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(file_bytes8 + 40 + block * 8, expected_block,
 					  8),
 			0)
 			<< "solid block " << block << " diverged";
@@ -458,19 +453,19 @@ TEST(Zircon_TextureBcn, QualityPsnrBoundsPerClass)
 	//     gradient itself is tracked near-losslessly)
 	//   BC5 (normals, smooth waves):       measured 38.02 dB -> floor 35
 	//   BC1 (mask, two off-grid colors):   measured 43.12 dB -> floor 40
-	constexpr kotek::uint32_t k_size = 16;
+	constexpr KUN_KOTEK uint32_t k_size = 16;
 
-	kotek::uint8_t source[k_size * k_size * 4];
-	kotek::uint8_t decoded[k_size * k_size * 4];
-	kotek::uint8_t file_bytes[4096];
+	KUN_KOTEK uint8_t source[k_size * k_size * 4];
+	KUN_KOTEK uint8_t decoded[k_size * k_size * 4];
+	KUN_KOTEK uint8_t file_bytes[4096];
 
 	struct class_case_t
 	{
 		eZirconTextureBcnFormat m_format;
 		eZirconTextureBcnClass m_class;
-		kotek::uint32_t m_channels;
+		KUN_KOTEK uint32_t m_channels;
 		double m_psnr_floor;
-		void (*m_fill)(kotek::uint8_t*, kotek::uint32_t, kotek::uint32_t);
+		void (*m_fill)(KUN_KOTEK uint8_t*, KUN_KOTEK uint32_t, KUN_KOTEK uint32_t);
 	};
 
 	const class_case_t cases[] = {
@@ -486,13 +481,13 @@ TEST(Zircon_TextureBcn, QualityPsnrBoundsPerClass)
 	{
 		test_case.m_fill(source, k_size, k_size);
 
-		kotek::size_t file_size = 0;
+		KUN_KOTEK size_t file_size = 0;
 
 		ASSERT_TRUE(texture_bake_to_heap(source, k_size, k_size,
 			test_case.m_format, test_case.m_class, 1, file_bytes,
 			sizeof(file_bytes), file_size));
 
-		const kotek::uint8_t* p_blocks = file_bytes + 40;
+		const KUN_KOTEK uint8_t* p_blocks = file_bytes + 40;
 
 		ASSERT_TRUE(zircon_bcn_encoder_decode_level(
 			test_case.m_format, p_blocks, k_size, k_size, decoded));
@@ -503,11 +498,11 @@ TEST(Zircon_TextureBcn, QualityPsnrBoundsPerClass)
 		KOTEK_MESSAGE(
 			"[texture_bcn] quality pin: format {} measured {} dB (floor "
 			"{} dB)",
-			static_cast<kotek::uint32_t>(test_case.m_format), psnr,
+			static_cast<KUN_KOTEK uint32_t>(test_case.m_format), psnr,
 			test_case.m_psnr_floor);
 
 		EXPECT_GE(psnr, test_case.m_psnr_floor)
-			<< "format " << static_cast<kotek::uint32_t>(test_case.m_format)
+			<< "format " << static_cast<KUN_KOTEK uint32_t>(test_case.m_format)
 			<< " fell below its quality floor";
 	}
 }
@@ -519,30 +514,30 @@ TEST(Zircon_TextureBcn, MipChainBoxFilterPinned)
 	//   level1 4x4: R = 2x + 16y + 5
 	//   level2 2x2: R = 4x + 32y + 14
 	//   level3 1x1: R = 32
-	kotek::uint8_t source[8 * 8 * 4];
+	KUN_KOTEK uint8_t source[8 * 8 * 4];
 
-	for (kotek::uint32_t y = 0; y < 8u; ++y)
+	for (KUN_KOTEK uint32_t y = 0; y < 8u; ++y)
 	{
-		for (kotek::uint32_t x = 0; x < 8u; ++x)
+		for (KUN_KOTEK uint32_t x = 0; x < 8u; ++x)
 		{
-			kotek::uint8_t* p = source + (y * 8 + x) * 4;
-			p[0] = static_cast<kotek::uint8_t>(x + 8 * y);
+			KUN_KOTEK uint8_t* p = source + (y * 8 + x) * 4;
+			p[0] = static_cast<KUN_KOTEK uint8_t>(x + 8 * y);
 			p[1] = 7;
 			p[2] = 200;
 			p[3] = 255;
 		}
 	}
 
-	kotek::uint8_t level1[4 * 4 * 4];
+	KUN_KOTEK uint8_t level1[4 * 4 * 4];
 	zircon_texture_bcn_downsample_box(source, 8, 8, level1);
 
-	for (kotek::uint32_t y = 0; y < 4u; ++y)
+	for (KUN_KOTEK uint32_t y = 0; y < 4u; ++y)
 	{
-		for (kotek::uint32_t x = 0; x < 4u; ++x)
+		for (KUN_KOTEK uint32_t x = 0; x < 4u; ++x)
 		{
-			const kotek::uint8_t* p = level1 + (y * 4 + x) * 4;
+			const KUN_KOTEK uint8_t* p = level1 + (y * 4 + x) * 4;
 			EXPECT_EQ(p[0],
-				static_cast<kotek::uint8_t>(2 * x + 16 * y + 5))
+				static_cast<KUN_KOTEK uint8_t>(2 * x + 16 * y + 5))
 				<< "level1 (" << x << ", " << y << ")";
 			EXPECT_EQ(p[1], 7);
 			EXPECT_EQ(p[2], 200);
@@ -550,21 +545,21 @@ TEST(Zircon_TextureBcn, MipChainBoxFilterPinned)
 		}
 	}
 
-	kotek::uint8_t level2[2 * 2 * 4];
+	KUN_KOTEK uint8_t level2[2 * 2 * 4];
 	zircon_texture_bcn_downsample_box(level1, 4, 4, level2);
 
-	for (kotek::uint32_t y = 0; y < 2u; ++y)
+	for (KUN_KOTEK uint32_t y = 0; y < 2u; ++y)
 	{
-		for (kotek::uint32_t x = 0; x < 2u; ++x)
+		for (KUN_KOTEK uint32_t x = 0; x < 2u; ++x)
 		{
-			const kotek::uint8_t* p = level2 + (y * 2 + x) * 4;
+			const KUN_KOTEK uint8_t* p = level2 + (y * 2 + x) * 4;
 			EXPECT_EQ(p[0],
-				static_cast<kotek::uint8_t>(4 * x + 32 * y + 14))
+				static_cast<KUN_KOTEK uint8_t>(4 * x + 32 * y + 14))
 				<< "level2 (" << x << ", " << y << ")";
 		}
 	}
 
-	kotek::uint8_t level3[4];
+	KUN_KOTEK uint8_t level3[4];
 	zircon_texture_bcn_downsample_box(level2, 2, 2, level3);
 
 	EXPECT_EQ(level3[0], 32);
@@ -586,19 +581,19 @@ TEST(Zircon_TextureBcn, PackRoundtripUploadLayoutByteIdentical)
 	zircon_texture_bcn_test_env& env = *new zircon_texture_bcn_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		texture_make_pack_path(env, "texture_bcn_roundtrip.kpack");
 	texture_remove_pack(pack_path);
 	texture_ensure_packs_folder(env);
 
 	// the bake: 16x16 gradient BC7, the FULL chain (5 levels)
-	constexpr kotek::uint32_t k_size = 16;
+	constexpr KUN_KOTEK uint32_t k_size = 16;
 
-	kotek::uint8_t source[k_size * k_size * 4];
+	KUN_KOTEK uint8_t source[k_size * k_size * 4];
 	texture_make_gradient_noise_rgba(source, k_size, k_size);
 
-	kotek::uint8_t file_bytes[4096];
-	kotek::size_t file_size = 0;
+	KUN_KOTEK uint8_t file_bytes[4096];
+	KUN_KOTEK size_t file_size = 0;
 
 	ASSERT_TRUE(texture_bake_to_heap(source, k_size, k_size,
 		eZirconTextureBcnFormat::kBC7, eZirconTextureBcnClass::kAlbedo, 0,
@@ -611,7 +606,7 @@ TEST(Zircon_TextureBcn, PackRoundtripUploadLayoutByteIdentical)
 	// the data_game-resident texture's entry name carries the
 	// "data_game/" prefix while its LOGICAL name stays
 	// content-root-relative
-	kotek::static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
 		entry_name;
 
 	ASSERT_EQ(zircon_texture_bcn_make_entry_name(
@@ -622,13 +617,13 @@ TEST(Zircon_TextureBcn, PackRoundtripUploadLayoutByteIdentical)
 	snprintf(pack_entry_name, sizeof(pack_entry_name), "data_game/%s",
 		entry_name.c_str());
 
-	kotek::core::kpack_writer_entry_t entries[1];
+	KUN_KOTEK KUN_CORE kpack_writer_entry_t entries[1];
 	entries[0].p_name = pack_entry_name;
 	entries[0].p_data = file_bytes;
 	entries[0].data_size = file_size;
-	entries[0].compression = kotek::core::eKpackCompression::kZstd;
+	entries[0].compression = KUN_KOTEK KUN_CORE eKpackCompression::kZstd;
 
-	ASSERT_TRUE(kotek::core::kpack_write_file(
+	ASSERT_TRUE(KUN_KOTEK KUN_CORE kpack_write_file(
 		pack_path.c_str(), entries, 1));
 
 	// a FRESH filesystem mounts the pack at Initialize (the boot
@@ -638,12 +633,12 @@ TEST(Zircon_TextureBcn, PackRoundtripUploadLayoutByteIdentical)
 		*new zircon_texture_bcn_test_env();
 	reader.initialize();
 
-	kotek::uint8_t scratch[4096];
+	KUN_KOTEK uint8_t scratch[4096];
 
 	no_streaming::zircon_render_texture_bcn_upload_t upload;
 
 	ASSERT_TRUE(no_streaming::zircon_render_texture_bcn_prepare(
-		&reader.filesystem, kotek::static_path_t(entry_name.c_str()),
+		&reader.filesystem, KUN_KOTEK static_path_t(entry_name.c_str()),
 		scratch, sizeof(scratch), upload));
 
 	// the upload layout == the baked bytes, byte-identical (the
@@ -658,20 +653,20 @@ TEST(Zircon_TextureBcn, PackRoundtripUploadLayoutByteIdentical)
 
 	// the whole file (header + table + payload) survived the pack
 	// byte-identical
-	EXPECT_EQ(std::memcmp(scratch, file_bytes, file_size), 0);
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(scratch, file_bytes, file_size), 0);
 
 	// the payload region == the bake's blocks
-	EXPECT_EQ(std::memcmp(upload.m_p_payload,
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(upload.m_p_payload,
 				  file_bytes + upload.m_desc.m_payload_file_offset,
 				  upload.m_payload_size),
 		0);
 
 	// the per-mip records tile the payload exactly
-	kotek::uint32_t expected_offset = 0;
+	KUN_KOTEK uint32_t expected_offset = 0;
 
-	for (kotek::uint32_t level = 0; level < upload.m_mip_count; ++level)
+	for (KUN_KOTEK uint32_t level = 0; level < upload.m_mip_count; ++level)
 	{
-		kotek::uint32_t offset = 0, size = 0;
+		KUN_KOTEK uint32_t offset = 0, size = 0;
 
 		ASSERT_TRUE(zircon_texture_bcn_read_mip_record(
 			scratch, upload.m_desc, level, offset, size));
@@ -719,9 +714,9 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 		eZirconTextureBcnStatus::kSuccess);
 
 	// the build's caller-error + capacity paths
-	kotek::uint8_t pixels[4 * 4 * 4] = {};
-	kotek::uint8_t file_bytes[512];
-	kotek::size_t file_size = 0;
+	KUN_KOTEK uint8_t pixels[4 * 4 * 4] = {};
+	KUN_KOTEK uint8_t file_bytes[512];
+	KUN_KOTEK size_t file_size = 0;
 
 	zircon_bcn_encoder_context_t encoder;
 	zircon_bcn_encoder_initialize(encoder, eZirconBcnQuality::kDefault);
@@ -753,8 +748,8 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 	EXPECT_EQ(file_size, 80u);
 
 	// the parse's corruption rejections
-	kotek::uint8_t good_file[128];
-	kotek::size_t good_size = 0;
+	KUN_KOTEK uint8_t good_file[128];
+	KUN_KOTEK size_t good_size = 0;
 
 	ASSERT_TRUE(texture_bake_to_heap(pixels, 4, 4,
 		eZirconTextureBcnFormat::kBC1, eZirconTextureBcnClass::kMask, 0,
@@ -769,8 +764,8 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 	EXPECT_EQ(desc.m_mip_count, 3u);
 	EXPECT_EQ(desc.m_payload_file_offset, 56u);
 
-	kotek::uint8_t corrupt[80];
-	std::memcpy(corrupt, good_file, sizeof(corrupt));
+	KUN_KOTEK uint8_t corrupt[80];
+	KUN_KOTEK KUN_KTK memcpy(corrupt, good_file, sizeof(corrupt));
 
 	corrupt[0] = 'X';
 	EXPECT_EQ(zircon_texture_bcn_parse(corrupt, sizeof(corrupt), desc),
@@ -781,13 +776,13 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 		eZirconTextureBcnStatus::kCorruptData);
 
 	// a mip-table skew (the second record's offset bumped)
-	std::memcpy(corrupt, good_file, sizeof(corrupt));
+	KUN_KOTEK KUN_KTK memcpy(corrupt, good_file, sizeof(corrupt));
 	corrupt[32 + 8] = 7;
 	EXPECT_EQ(zircon_texture_bcn_parse(corrupt, sizeof(corrupt), desc),
 		eZirconTextureBcnStatus::kCorruptData);
 
 	// the entry-name rule
-	kotek::static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>
 		entry_name;
 
 	EXPECT_EQ(zircon_texture_bcn_make_entry_name(
@@ -801,15 +796,15 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 		eZirconTextureBcnStatus::kNameInvalid);
 
 	// the .zraw roundtrip + rejections
-	kotek::uint8_t zraw[16 + 16 * 4];
-	kotek::size_t zraw_size = 0;
+	KUN_KOTEK uint8_t zraw[16 + 16 * 4];
+	KUN_KOTEK size_t zraw_size = 0;
 
 	ASSERT_EQ(zircon_texture_bcn_zraw_write(pixels, 4, 4, zraw,
 				  sizeof(zraw), zraw_size),
 		eZirconTextureBcnStatus::kSuccess);
 	EXPECT_EQ(zraw_size, 16u + 64u);
 
-	kotek::uint32_t zraw_w = 0, zraw_h = 0, zraw_offset = 0;
+	KUN_KOTEK uint32_t zraw_w = 0, zraw_h = 0, zraw_offset = 0;
 
 	ASSERT_EQ(zircon_texture_bcn_zraw_parse(
 				  zraw, zraw_size, zraw_w, zraw_h, zraw_offset),
@@ -817,7 +812,7 @@ TEST(Zircon_TextureBcn, DimensionCapacityAndCorruptionGuards)
 	EXPECT_EQ(zraw_w, 4u);
 	EXPECT_EQ(zraw_h, 4u);
 	EXPECT_EQ(zraw_offset, 16u);
-	EXPECT_EQ(std::memcmp(zraw + zraw_offset, pixels, sizeof(pixels)), 0);
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(zraw + zraw_offset, pixels, sizeof(pixels)), 0);
 
 	zraw[0] = 'X';
 	EXPECT_EQ(zircon_texture_bcn_zraw_parse(
@@ -840,19 +835,28 @@ TEST(Zircon_TextureBcn, BootFixtureMatchesEncoder)
 	zircon_texture_bcn_test_env& env = *new zircon_texture_bcn_test_env();
 	env.initialize();
 
-	kotek::static_path_t fixture_path;
+	KUN_KOTEK static_path_t fixture_path;
 	env.filesystem.Make_Path(fixture_path,
-		kotek::core::eFolderIndex::kFolderIndex_DataGame);
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
 	fixture_path /= "textures/boot/boot_checker.bcn";
 
-	kotek::size_t fixture_size = 0;
+	KUN_KOTEK size_t fixture_size = 0;
 
 	ASSERT_TRUE(env.filesystem.Get_FileSize(fixture_path, fixture_size))
 		<< "the shipped boot probe is missing — regenerate it with: "
 		   "zircon_bcn_bake --synthesize_boot_checker";
 
-	kotek::uint8_t* p_fixture = new kotek::uint8_t[fixture_size + 1];
-	kotek::size_t read_size = fixture_size + 1;
+	using fixture_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		ZIRCON_DEF_TEXTURE_BCN_MAX_PAYLOAD_BYTES +
+			zircon_texture_bcn_header_size +
+			ZIRCON_DEF_TEXTURE_BCN_MAX_MIP_COUNT *
+				zircon_texture_bcn_mip_record_size>;
+	KUN_KOTEK unique_ptr_t<fixture_t> p_fixture_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) fixture_t());
+	ASSERT_NE(p_fixture_storage, nullptr);
+	p_fixture_storage->resize(fixture_size);
+	KUN_KOTEK uint8_t* p_fixture = p_fixture_storage->data();
+	KUN_KOTEK size_t read_size = fixture_size + 1;
 
 	ASSERT_TRUE(env.filesystem.Read_File(fixture_path, p_fixture, read_size));
 	ASSERT_EQ(read_size, fixture_size);
@@ -872,22 +876,22 @@ TEST(Zircon_TextureBcn, BootFixtureMatchesEncoder)
 
 	// the fresh encode from the recipe (the default tier, the full
 	// chain — the tool's --synthesize_boot_checker defaults)
-	kotek::uint8_t pixels[64 * 64 * 4];
+	KUN_KOTEK uint8_t pixels[64 * 64 * 4];
 	zircon_texture_bcn_make_boot_checker_rgba(pixels);
 
-	kotek::uint8_t rebuilt[6000];
-	kotek::size_t rebuilt_size = 0;
+	KUN_KOTEK uint8_t rebuilt[6000];
+	KUN_KOTEK size_t rebuilt_size = 0;
 
 	ASSERT_TRUE(texture_bake_to_heap(pixels, 64, 64,
 		eZirconTextureBcnFormat::kBC7, eZirconTextureBcnClass::kAlbedo, 0,
 		rebuilt, sizeof(rebuilt), rebuilt_size));
 
 	ASSERT_EQ(rebuilt_size, fixture_size);
-	EXPECT_EQ(std::memcmp(rebuilt, p_fixture, fixture_size), 0)
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(rebuilt, p_fixture, fixture_size), 0)
 		<< "the shipped boot probe diverged from a fresh encode — "
 		   "regenerate it with: zircon_bcn_bake --synthesize_boot_checker";
 
-	delete[] p_fixture;
+	p_fixture_storage.reset();
 
 	env.shutdown();
 	delete &env;

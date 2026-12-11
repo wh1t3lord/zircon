@@ -45,8 +45,8 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_manager_main,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 		KOTEK_ASSERT(p_manager_main, "must be valid!");
 
@@ -272,9 +272,9 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		(void)p_previous_pass;
 		(void)my_id_in_queue;
@@ -288,9 +288,9 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		(void)p_previous_pass;
 
@@ -301,7 +301,7 @@ namespace no_streaming
 			return;
 		}
 
-		const kotek::uint32_t index_count =
+		const KUN_KOTEK uint32_t index_count =
 			this->m_pool.get_index_high_water();
 
 		if (this->m_pool.get_live_compound_count() == 0 || index_count == 0)
@@ -341,7 +341,7 @@ namespace no_streaming
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_Y,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_Z,
 			0.0f};
-		const float light_dir_length = std::sqrt(light_dir[0] * light_dir[0] +
+		const float light_dir_length = KUN_KOTEK KUN_KTK sqrt(light_dir[0] * light_dir[0] +
 			light_dir[1] * light_dir[1] + light_dir[2] * light_dir[2]);
 
 		KOTEK_ASSERT(light_dir_length > 0.0f,
@@ -365,10 +365,10 @@ namespace no_streaming
 		constexpr float identity[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
 			1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 			0.0f, 1.0f};
-		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
+		constexpr KUN_KOTEK uint64_t _kState = BGFX_STATE_WRITE_RGB |
 			BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z |
 			BGFX_STATE_DEPTH_TEST_LESS;
-		constexpr kotek::uint64_t wire_state = BGFX_STATE_PT_LINES |
+		constexpr KUN_KOTEK uint64_t wire_state = BGFX_STATE_PT_LINES |
 			BGFX_STATE_WRITE_RGB | BGFX_STATE_WRITE_A |
 			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
 				BGFX_STATE_BLEND_INV_SRC_ALPHA);
@@ -377,18 +377,18 @@ namespace no_streaming
 		bgfx::setUniform(this->m_uniform_light_color, light_color);
 		bgfx::setUniform(this->m_uniform_ambient, ambient);
 
-		for (kotek::uint8_t viewport_index = 0;
+		for (KUN_KOTEK uint8_t viewport_index = 0;
 			 viewport_index < zircon_editor_active_viewport_count(*p_state);
 			 ++viewport_index)
 		{
-			kotek::uint16_t rect_x = 0;
-			kotek::uint16_t rect_y = 0;
-			kotek::uint16_t rect_width = 0;
-			kotek::uint16_t rect_height = 0;
+			KUN_KOTEK uint16_t rect_x = 0;
+			KUN_KOTEK uint16_t rect_y = 0;
+			KUN_KOTEK uint16_t rect_width = 0;
+			KUN_KOTEK uint16_t rect_height = 0;
 
 			if (zircon_editor_viewport_rect(*p_state, viewport_index,
-					static_cast<kotek::uint16_t>(window_width),
-					static_cast<kotek::uint16_t>(window_height), rect_x, rect_y,
+					static_cast<KUN_KOTEK uint16_t>(window_width),
+					static_cast<KUN_KOTEK uint16_t>(window_height), rect_x, rect_y,
 					rect_width, rect_height) == false)
 			{
 				continue;
@@ -402,8 +402,8 @@ namespace no_streaming
 					perspective_projection, view, projection,
 					bgfx::getCaps()->homogeneousDepth) == false ||
 				zircon_render_editor_set_view(my_id_in_queue, *p_state,
-					viewport_index, static_cast<kotek::uint16_t>(window_width),
-					static_cast<kotek::uint16_t>(window_height), view, projection,
+					viewport_index, static_cast<KUN_KOTEK uint16_t>(window_width),
+					static_cast<KUN_KOTEK uint16_t>(window_height), view, projection,
 					"EditorCSG") == false)
 			{
 				continue;
@@ -469,7 +469,7 @@ namespace no_streaming
 	bool zircon_render_graph_pass_editor_csg_bgfx::resolve_selected_brush(
 		const zircon_editor_modelling_state_t& state) noexcept
 	{
-		if (state.m_selected_primitive_id == kotek::ktk::kInvalidECSEntity.id ||
+		if (state.m_selected_primitive_id == KUN_KOTEK KUN_KTK kInvalidECSEntity.id ||
 			this->m_p_manager_session_editor == nullptr)
 		{
 			return false;
@@ -483,7 +483,7 @@ namespace no_streaming
 		if (p_world == nullptr || p_world->get_factory() == nullptr)
 			return false;
 
-		const kotek::entity_t primitive_id{state.m_selected_primitive_id};
+		const KUN_KOTEK entity_t primitive_id{state.m_selected_primitive_id};
 		auto* p_primitive = static_cast<zircon_component_csg_primitive*>(
 			p_world->get_factory()->get_component_by_enum(
 				p_world->get_ecs_context(), primitive_id,
@@ -527,12 +527,12 @@ namespace no_streaming
 					sizeof(zircon_model_static_vertex_t)));
 		bgfx::update(index_buffer, 0,
 			bgfx::copy(this->m_overlay.m_indices.data(),
-				this->m_overlay.m_indices.size() * sizeof(kotek::uint32_t)));
+				this->m_overlay.m_indices.size() * sizeof(KUN_KOTEK uint32_t)));
 
 		constexpr float identity[16] = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
 			1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 			0.0f, 1.0f};
-		constexpr kotek::uint64_t overlay_state = BGFX_STATE_WRITE_RGB |
+		constexpr KUN_KOTEK uint64_t overlay_state = BGFX_STATE_WRITE_RGB |
 			BGFX_STATE_WRITE_A | BGFX_STATE_DEPTH_TEST_ALWAYS |
 			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
 				BGFX_STATE_BLEND_INV_SRC_ALPHA);
@@ -549,8 +549,8 @@ namespace no_streaming
 
 	void zircon_render_graph_pass_editor_csg_bgfx::submit_editor_overlays(
 		bgfx::ViewId pass_id, const zircon_editor_modelling_state_t& state,
-		const float view[16], kotek::uint16_t viewport_width,
-		kotek::uint16_t viewport_height) noexcept
+		const float view[16], KUN_KOTEK uint16_t viewport_width,
+		KUN_KOTEK uint16_t viewport_height) noexcept
 	{
 		(void)viewport_width;
 		(void)viewport_height;
@@ -567,14 +567,14 @@ namespace no_streaming
 			const bool keep_positive = state.m_clip_keep_side != 0;
 			const auto* p_indices = this->m_pool.get_index_shadow();
 			const auto* p_vertices = this->m_pool.get_vertex_shadow();
-			const kotek::uint32_t index_count = this->m_pool.get_index_high_water();
+			const KUN_KOTEK uint32_t index_count = this->m_pool.get_index_high_water();
 
-			for (kotek::uint8_t side = 0; side < 2; ++side)
+			for (KUN_KOTEK uint8_t side = 0; side < 2; ++side)
 			{
 				this->m_overlay.clear();
 				const bool positive_side = side == 0 ? keep_positive : !keep_positive;
 
-				for (kotek::uint32_t index = 0; index + 2 < index_count; index += 3)
+				for (KUN_KOTEK uint32_t index = 0; index + 2 < index_count; index += 3)
 				{
 					this->m_overlay.append_triangle_side(
 						p_vertices[p_indices[index]].m_position,
@@ -606,7 +606,7 @@ namespace no_streaming
 
 			for (const auto& face : this->m_selected_brush.m_faces)
 			{
-				for (kotek::uint8_t index = 0; index < face.m_vertex_count; ++index)
+				for (KUN_KOTEK uint8_t index = 0; index < face.m_vertex_count; ++index)
 				{
 					this->m_overlay.append_square(
 						this->m_selected_brush.m_vertices[
@@ -626,7 +626,7 @@ namespace no_streaming
 		{
 			this->m_overlay.clear();
 
-			for (kotek::uint32_t face_index = 0;
+			for (KUN_KOTEK uint32_t face_index = 0;
 				 face_index < this->m_selected_brush.m_faces.size(); ++face_index)
 			{
 				if (selection == eZirconEditorSelectionMode::kFace &&
@@ -639,7 +639,7 @@ namespace no_streaming
 				const auto& origin = this->m_selected_brush.m_vertices[
 					face.m_vertex_start];
 
-				for (kotek::uint8_t index = 1; index + 1 < face.m_vertex_count; ++index)
+				for (KUN_KOTEK uint8_t index = 1; index + 1 < face.m_vertex_count; ++index)
 				{
 					this->m_overlay.append_triangle(origin.m,
 						this->m_selected_brush.m_vertices[
@@ -655,7 +655,7 @@ namespace no_streaming
 
 		this->m_overlay.clear();
 
-		for (kotek::uint32_t face_index = 0;
+		for (KUN_KOTEK uint32_t face_index = 0;
 			 face_index < this->m_selected_brush.m_faces.size(); ++face_index)
 		{
 			if (selection == eZirconEditorSelectionMode::kFace &&
@@ -665,7 +665,7 @@ namespace no_streaming
 			}
 
 			const auto& face = this->m_selected_brush.m_faces[face_index];
-			for (kotek::uint8_t index = 0; index < face.m_vertex_count; ++index)
+			for (KUN_KOTEK uint8_t index = 0; index < face.m_vertex_count; ++index)
 			{
 				this->m_overlay.append_ribbon(
 					this->m_selected_brush.m_vertices[
@@ -709,7 +709,7 @@ namespace no_streaming
 				zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 
 			if (view.m_status ==
-					static_cast<kotek::uint32_t>(
+					static_cast<KUN_KOTEK uint32_t>(
 						eZirconCsgEvaluationStatus::kSuccess) ||
 				view.m_triangle_count)
 			{
@@ -721,11 +721,11 @@ namespace no_streaming
 				this->m_normal_scratch.resize(
 					view.m_triangle_count * 3);
 
-				for (kotek::uint32_t position_index = 0;
+				for (KUN_KOTEK uint32_t position_index = 0;
 					 position_index < view.m_position_count;
 					 ++position_index)
 				{
-					for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+					for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 					{
 						this->m_position_scratch
 							[position_index * 3 + axis] =
@@ -737,11 +737,11 @@ namespace no_streaming
 					}
 				}
 
-				for (kotek::uint32_t triangle_index = 0;
+				for (KUN_KOTEK uint32_t triangle_index = 0;
 					 triangle_index < view.m_triangle_count;
 					 ++triangle_index)
 				{
-					for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+					for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 					{
 						this->m_normal_scratch
 							[triangle_index * 3 + axis] =
@@ -773,7 +773,7 @@ namespace no_streaming
 				KOTEK_MESSAGE_WARNING(
 					"[editor_csg] compound {} rebuilt with "
 					"degradations: {} slivers, {} capacity drops",
-					static_cast<kotek::uint32_t>(view.m_compound_id),
+					static_cast<KUN_KOTEK uint32_t>(view.m_compound_id),
 					view.m_sliver_drop_count,
 					view.m_capacity_drop_count);
 			}
@@ -803,13 +803,13 @@ namespace no_streaming
 		zircon_factory* p_factory = p_world->get_factory();
 		zircon_ecs_context_t* p_context = p_world->get_ecs_context();
 
-		for (kotek::uint32_t slot = 0;
+		for (KUN_KOTEK uint32_t slot = 0;
 			 slot < this->m_pool.get_record_count(); ++slot)
 		{
 			if (this->m_pool.is_compound_live(slot) == false)
 				continue;
 
-			const kotek::entity_t compound_id{
+			const KUN_KOTEK entity_t compound_id{
 				this->m_pool.get_compound_id(slot)};
 
 			if (p_factory->is_valid_entity(p_context, compound_id) &&
@@ -827,10 +827,10 @@ namespace no_streaming
 		zircon_csg_editor_pool_dirty_span_t spans
 			[zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_DIRTY_SPANS];
 
-		const kotek::uint32_t span_count = this->m_pool.take_dirty_spans(
+		const KUN_KOTEK uint32_t span_count = this->m_pool.take_dirty_spans(
 			spans, zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_DIRTY_SPANS);
 
-		for (kotek::uint32_t span_index = 0; span_index < span_count;
+		for (KUN_KOTEK uint32_t span_index = 0; span_index < span_count;
 			 ++span_index)
 		{
 			const auto& span = spans[span_index];
@@ -842,7 +842,7 @@ namespace no_streaming
 				bgfx::update(this->m_index_buffer, span.m_offset,
 					bgfx::copy(
 						this->m_pool.get_index_shadow() + span.m_offset,
-						span.m_count * sizeof(kotek::uint32_t)));
+						span.m_count * sizeof(KUN_KOTEK uint32_t)));
 			}
 			else
 			{
@@ -859,18 +859,18 @@ namespace no_streaming
 		{
 			this->m_line_indices.clear();
 
-			const kotek::uint32_t* p_indices = this->m_pool.get_index_shadow();
-			const kotek::uint32_t index_count =
+			const KUN_KOTEK uint32_t* p_indices = this->m_pool.get_index_shadow();
+			const KUN_KOTEK uint32_t index_count =
 				this->m_pool.get_index_high_water();
 
 			this->m_line_indices.reserve(index_count * 2);
 
-			for (kotek::uint32_t triangle = 0; triangle + 2 < index_count;
+			for (KUN_KOTEK uint32_t triangle = 0; triangle + 2 < index_count;
 				 triangle += 3)
 			{
-				const kotek::uint32_t a = p_indices[triangle];
-				const kotek::uint32_t b = p_indices[triangle + 1];
-				const kotek::uint32_t c = p_indices[triangle + 2];
+				const KUN_KOTEK uint32_t a = p_indices[triangle];
+				const KUN_KOTEK uint32_t b = p_indices[triangle + 1];
+				const KUN_KOTEK uint32_t c = p_indices[triangle + 2];
 
 				this->m_line_indices.push_back(a);
 				this->m_line_indices.push_back(b);
@@ -884,7 +884,7 @@ namespace no_streaming
 			{
 				bgfx::update(this->m_line_index_buffer, 0,
 					bgfx::copy(this->m_line_indices.data(),
-						this->m_line_indices.size() * sizeof(kotek::uint32_t)));
+						this->m_line_indices.size() * sizeof(KUN_KOTEK uint32_t)));
 			}
 		}
 	}
@@ -920,14 +920,14 @@ namespace no_streaming
 		if (p_factory == nullptr || p_context == nullptr)
 			return false;
 
-		kotek::entity_t entity_ids
+		KUN_KOTEK entity_t entity_ids
 			[zircon_DEF_RENDER_PASS_EDITOR_CSG_MAX_ENTITY_SCAN_COUNT];
 
-		kotek::uint32_t entity_count = p_factory->get_all_entities(
+		KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 			p_context, p_world->get_entity_count_max_limit(), entity_ids,
 			zircon_DEF_RENDER_PASS_EDITOR_CSG_MAX_ENTITY_SCAN_COUNT);
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 			 entity_index < entity_count; ++entity_index)
 		{
 			if (p_factory->has_component(p_context,
@@ -952,9 +952,9 @@ namespace no_streaming
 				p_sdk_camera->get_camera();
 
 			const float* p_camera_view =
-				kotek::math::value_ptr(camera.get_view());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_view());
 			const float* p_camera_projection =
-				kotek::math::value_ptr(camera.get_projection());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_projection());
 
 			// the camera component is USER data (scene content): a
 			// default-constructed or corrupt camera (zero/NaN
@@ -998,7 +998,7 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_manager_main->GetFileSystem();
 
 		KOTEK_ASSERT(p_filesystem, "must be valid");
@@ -1055,10 +1055,10 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::static_path_t shader_path;
+		KUN_KOTEK static_path_t shader_path;
 
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_ShaderCache,
+		KUN_KOTEK KUN_CORE path_for(p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_ShaderCache,
 			"bgfx", shader_path);
 
 		shader_path /= p_dialect_directory;
@@ -1070,12 +1070,12 @@ namespace no_streaming
 		if (p_filesystem->Is_Exists(shader_path) == false)
 			return result;
 
-		kotek::uint8_t
+		KUN_KOTEK uint8_t
 			buffer[zircon_DEF_RENDER_PASS_EDITOR_CSG_SHADER_BIN_MAX_SIZE];
 
-		kotek::size_t blob_size = 0;
+		KUN_KOTEK size_t blob_size = 0;
 
-		bool read_status = kotek::core::read_file(p_filesystem,
+		bool read_status = KUN_KOTEK KUN_CORE read_file(p_filesystem,
 			shader_path, buffer, sizeof(buffer), blob_size);
 
 		if (read_status && blob_size)

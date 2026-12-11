@@ -14,8 +14,8 @@ namespace
 	// parse(string_view, error_code&, storage_ptr) overload
 	// ------------------------------------------------------------------
 
-	const kotek::json::value* gltf_json_find(
-		const kotek::json::object& object, const char* p_key) noexcept
+	const KUN_KOTEK KUN_JSON value* gltf_json_find(
+		const KUN_KOTEK KUN_JSON object& object, const char* p_key) noexcept
 	{
 		auto it = object.find(p_key);
 
@@ -28,27 +28,27 @@ namespace
 	// strict unsigned: doubles are rejected (indices/sizes must be
 	// integers), range-checked before the narrowing cast
 	bool gltf_json_to_u32(
-		const kotek::json::value& value, kotek::uint32_t& out) noexcept
+		const KUN_KOTEK KUN_JSON value& value, KUN_KOTEK uint32_t& out) noexcept
 	{
 		if (value.is_uint64())
 		{
-			const std::uint64_t data = value.as_uint64();
+			const KUN_KOTEK uint64_t data = value.as_uint64();
 
 			if (data > 0xffffffffull)
 				return false;
 
-			out = static_cast<kotek::uint32_t>(data);
+			out = static_cast<KUN_KOTEK uint32_t>(data);
 			return true;
 		}
 
 		if (value.is_int64())
 		{
-			const std::int64_t data = value.as_int64();
+			const KUN_KOTEK int64_t data = value.as_int64();
 
 			if (data < 0 || data > 0xffffffffll)
 				return false;
 
-			out = static_cast<kotek::uint32_t>(data);
+			out = static_cast<KUN_KOTEK uint32_t>(data);
 			return true;
 		}
 
@@ -56,7 +56,7 @@ namespace
 	}
 
 	bool gltf_json_to_f64(
-		const kotek::json::value& value, double& out) noexcept
+		const KUN_KOTEK KUN_JSON value& value, double& out) noexcept
 	{
 		if (value.is_double())
 		{
@@ -125,7 +125,7 @@ namespace
 			}
 		}
 
-		std::memcpy(p_out, result, sizeof(result));
+		KUN_KOTEK KUN_KTK memcpy(p_out, result, sizeof(result));
 	}
 
 	void gltf_mat4_transform_point(
@@ -194,42 +194,44 @@ namespace
 	// glTF payload plumbing
 	// ------------------------------------------------------------------
 
-	constexpr kotek::uint32_t _kGltfGlbMagic = 0x46546c67;  // "glTF"
-	constexpr kotek::uint32_t _kGltfGlbChunkJson = 0x4e4f534a; // "JSON"
-	constexpr kotek::uint32_t _kGltfGlbChunkBin = 0x004e4942;  // "BIN\0"
-
-	constexpr kotek::uint32_t _kGltfComponentFloat = 5126;
-	constexpr kotek::uint32_t _kGltfComponentU16 = 5123;
-	constexpr kotek::uint32_t _kGltfComponentU32 = 5125;
+	enum : KUN_KOTEK uint32_t
+	{
+		_kGltfGlbMagic = 0x46546c67,  // "glTF"
+		_kGltfGlbChunkJson = 0x4e4f534a, // "JSON"
+		_kGltfGlbChunkBin = 0x004e4942,  // "BIN\0"
+		_kGltfComponentFloat = 5126,
+		_kGltfComponentU16 = 5123,
+		_kGltfComponentU32 = 5125
+	};
 
 	struct gltf_buffer_view_t
 	{
-		const kotek::uint8_t* p_data;
-		kotek::uint32_t size;
+		const KUN_KOTEK uint8_t* p_data;
+		KUN_KOTEK uint32_t size;
 	};
 
 	struct gltf_buffers_t
 	{
 		gltf_buffer_view_t entries[zircon_DEF_GLTF_MAX_BUFFER_COUNT];
-		kotek::uint32_t count;
+		KUN_KOTEK uint32_t count;
 	};
 
 	// one accessor resolved to its first element with every range
 	// already validated against the real buffer sizes
 	struct gltf_accessor_info_t
 	{
-		const kotek::uint8_t* p_data;
-		kotek::uint32_t stride;
-		kotek::uint32_t count;
-		kotek::uint32_t component_type;
-		kotek::uint8_t component_count;
+		const KUN_KOTEK uint8_t* p_data;
+		KUN_KOTEK uint32_t stride;
+		KUN_KOTEK uint32_t count;
+		KUN_KOTEK uint32_t component_type;
+		KUN_KOTEK uint8_t component_count;
 	};
 
-	kotek::uint32_t gltf_accessor_element_size(
-		kotek::uint32_t component_type,
-		kotek::uint8_t component_count) noexcept
+	KUN_KOTEK uint32_t gltf_accessor_element_size(
+		KUN_KOTEK uint32_t component_type,
+		KUN_KOTEK uint8_t component_count) noexcept
 	{
-		kotek::uint32_t component_size = 0;
+		KUN_KOTEK uint32_t component_size = 0;
 
 		switch (component_type)
 		{
@@ -255,10 +257,10 @@ namespace
 
 	struct gltf_build_context_t
 	{
-		const kotek::json::value* p_accessors;    // json arrays
-		const kotek::json::value* p_buffer_views; // (nullptr when the key
-		const kotek::json::value* p_meshes;       //  is absent)
-		const kotek::json::value* p_materials;
+		const KUN_KOTEK KUN_JSON value* p_accessors;    // json arrays
+		const KUN_KOTEK KUN_JSON value* p_buffer_views; // (nullptr when the key
+		const KUN_KOTEK KUN_JSON value* p_meshes;       //  is absent)
+		const KUN_KOTEK KUN_JSON value* p_materials;
 		const gltf_buffers_t* p_buffers;
 		zircon_gltf_mesh_t* p_mesh;
 		// log-once flags ("unsupported: <feature>" is reported one time
@@ -282,8 +284,8 @@ namespace
 	// (all arithmetic in 64-bit so corrupt 32-bit fields can't wrap)
 	eZirconGltfLoadStatus gltf_resolve_accessor(
 		gltf_build_context_t& context,
-		kotek::uint32_t accessor_index,
-		kotek::uint8_t expected_component_count,
+		KUN_KOTEK uint32_t accessor_index,
+		KUN_KOTEK uint8_t expected_component_count,
 		gltf_accessor_info_t& out_info,
 		zircon_gltf_error_t& out_error) noexcept
 	{
@@ -294,7 +296,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::array& accessors =
+		const KUN_KOTEK KUN_JSON array& accessors =
 			context.p_accessors->as_array();
 
 		if (accessor_index >= accessors.size())
@@ -303,7 +305,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_AccessorOutOfRange;
 		}
 
-		const kotek::json::value& accessor = accessors[accessor_index];
+		const KUN_KOTEK KUN_JSON value& accessor = accessors[accessor_index];
 
 		if (accessor.is_object() == false)
 		{
@@ -311,25 +313,25 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::object& accessor_object = accessor.as_object();
+		const KUN_KOTEK KUN_JSON object& accessor_object = accessor.as_object();
 
-		kotek::uint32_t count = 0;
-		kotek::uint32_t component_type = 0;
-		kotek::uint32_t byte_offset = 0;
+		KUN_KOTEK uint32_t count = 0;
+		KUN_KOTEK uint32_t component_type = 0;
+		KUN_KOTEK uint32_t byte_offset = 0;
 
-		const kotek::json::value* p_count =
+		const KUN_KOTEK KUN_JSON value* p_count =
 			gltf_json_find(accessor_object, "count");
-		const kotek::json::value* p_component_type =
+		const KUN_KOTEK KUN_JSON value* p_component_type =
 			gltf_json_find(accessor_object, "componentType");
-		const kotek::json::value* p_type =
+		const KUN_KOTEK KUN_JSON value* p_type =
 			gltf_json_find(accessor_object, "type");
-		const kotek::json::value* p_byte_offset =
+		const KUN_KOTEK KUN_JSON value* p_byte_offset =
 			gltf_json_find(accessor_object, "byteOffset");
-		const kotek::json::value* p_buffer_view =
+		const KUN_KOTEK KUN_JSON value* p_buffer_view =
 			gltf_json_find(accessor_object, "bufferView");
-		const kotek::json::value* p_normalized =
+		const KUN_KOTEK KUN_JSON value* p_normalized =
 			gltf_json_find(accessor_object, "normalized");
-		const kotek::json::value* p_sparse =
+		const KUN_KOTEK KUN_JSON value* p_sparse =
 			gltf_json_find(accessor_object, "sparse");
 
 		if (p_count == nullptr || p_component_type == nullptr ||
@@ -361,30 +363,30 @@ namespace
 			}
 		}
 
-		kotek::uint8_t component_count = 0;
+		KUN_KOTEK uint8_t component_count = 0;
 
-		const kotek::json::string& type_string = p_type->as_string();
+		const KUN_KOTEK KUN_JSON string& type_string = p_type->as_string();
 
 		if (type_string.size() == 6 &&
-			std::memcmp(type_string.data(), "SCALAR", 6) == 0)
+			KUN_KOTEK KUN_KTK memcmp(type_string.data(), "SCALAR", 6) == 0)
 		{
 			component_count = 1;
 		}
 		else if (
 			type_string.size() == 4 &&
-			std::memcmp(type_string.data(), "VEC2", 4) == 0)
+			KUN_KOTEK KUN_KTK memcmp(type_string.data(), "VEC2", 4) == 0)
 		{
 			component_count = 2;
 		}
 		else if (
 			type_string.size() == 4 &&
-			std::memcmp(type_string.data(), "VEC3", 4) == 0)
+			KUN_KOTEK KUN_KTK memcmp(type_string.data(), "VEC3", 4) == 0)
 		{
 			component_count = 3;
 		}
 		else if (
 			type_string.size() == 4 &&
-			std::memcmp(type_string.data(), "VEC4", 4) == 0)
+			KUN_KOTEK KUN_KTK memcmp(type_string.data(), "VEC4", 4) == 0)
 		{
 			component_count = 4;
 		}
@@ -402,7 +404,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::uint32_t element_size =
+		const KUN_KOTEK uint32_t element_size =
 			gltf_accessor_element_size(component_type, component_count);
 
 		if (element_size == 0)
@@ -447,7 +449,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_Unsupported;
 		}
 
-		kotek::uint32_t buffer_view_index = 0;
+		KUN_KOTEK uint32_t buffer_view_index = 0;
 
 		if (gltf_json_to_u32(*p_buffer_view, buffer_view_index) == false)
 		{
@@ -462,7 +464,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::array& buffer_views =
+		const KUN_KOTEK KUN_JSON array& buffer_views =
 			context.p_buffer_views->as_array();
 
 		if (buffer_view_index >= buffer_views.size())
@@ -471,7 +473,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_AccessorOutOfRange;
 		}
 
-		const kotek::json::value& buffer_view =
+		const KUN_KOTEK KUN_JSON value& buffer_view =
 			buffer_views[buffer_view_index];
 
 		if (buffer_view.is_object() == false)
@@ -480,21 +482,21 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::object& buffer_view_object =
+		const KUN_KOTEK KUN_JSON object& buffer_view_object =
 			buffer_view.as_object();
 
-		kotek::uint32_t buffer_index = 0;
-		kotek::uint32_t view_byte_offset = 0;
-		kotek::uint32_t view_byte_length = 0;
-		kotek::uint32_t byte_stride = 0;
+		KUN_KOTEK uint32_t buffer_index = 0;
+		KUN_KOTEK uint32_t view_byte_offset = 0;
+		KUN_KOTEK uint32_t view_byte_length = 0;
+		KUN_KOTEK uint32_t byte_stride = 0;
 
-		const kotek::json::value* p_buffer_index =
+		const KUN_KOTEK KUN_JSON value* p_buffer_index =
 			gltf_json_find(buffer_view_object, "buffer");
-		const kotek::json::value* p_view_offset =
+		const KUN_KOTEK KUN_JSON value* p_view_offset =
 			gltf_json_find(buffer_view_object, "byteOffset");
-		const kotek::json::value* p_view_length =
+		const KUN_KOTEK KUN_JSON value* p_view_length =
 			gltf_json_find(buffer_view_object, "byteLength");
-		const kotek::json::value* p_byte_stride =
+		const KUN_KOTEK KUN_JSON value* p_byte_stride =
 			gltf_json_find(buffer_view_object, "byteStride");
 
 		if (p_buffer_index == nullptr || p_view_length == nullptr ||
@@ -530,7 +532,7 @@ namespace
 		}
 
 		// tightly packed when no stride is given
-		const kotek::uint32_t stride =
+		const KUN_KOTEK uint32_t stride =
 			byte_stride ? byte_stride : element_size;
 
 		if (stride < element_size)
@@ -543,9 +545,9 @@ namespace
 		const gltf_buffer_view_t& buffer =
 			context.p_buffers->entries[buffer_index];
 
-		const std::uint64_t view_begin = view_byte_offset;
-		const std::uint64_t view_end =
-			view_begin + static_cast<std::uint64_t>(view_byte_length);
+		const KUN_KOTEK uint64_t view_begin = view_byte_offset;
+		const KUN_KOTEK uint64_t view_end =
+			view_begin + static_cast<KUN_KOTEK uint64_t>(view_byte_length);
 
 		if (view_end > buffer.size)
 		{
@@ -554,10 +556,10 @@ namespace
 			return eZirconGltfLoadStatus::kError_AccessorOutOfRange;
 		}
 
-		const std::uint64_t accessor_begin =
-			view_begin + static_cast<std::uint64_t>(byte_offset);
-		const std::uint64_t accessor_span =
-			static_cast<std::uint64_t>(count - 1) * stride +
+		const KUN_KOTEK uint64_t accessor_begin =
+			view_begin + static_cast<KUN_KOTEK uint64_t>(byte_offset);
+		const KUN_KOTEK uint64_t accessor_span =
+			static_cast<KUN_KOTEK uint64_t>(count - 1) * stride +
 			element_size;
 
 		if (accessor_begin + accessor_span > view_end)
@@ -568,7 +570,7 @@ namespace
 		}
 
 		out_info.p_data = buffer.p_data +
-			static_cast<kotek::size_t>(accessor_begin);
+			static_cast<KUN_KOTEK size_t>(accessor_begin);
 		out_info.stride = stride;
 		out_info.count = count;
 		out_info.component_type = component_type;
@@ -577,26 +579,26 @@ namespace
 		return eZirconGltfLoadStatus::kSuccess;
 	}
 
-	float gltf_read_f32(const kotek::uint8_t* p_data) noexcept
+	float gltf_read_f32(const KUN_KOTEK uint8_t* p_data) noexcept
 	{
 		float result;
-		std::memcpy(&result, p_data, sizeof(result));
+		KUN_KOTEK KUN_KTK memcpy(&result, p_data, sizeof(result));
 		return result;
 	}
 
-	kotek::uint32_t gltf_read_index(
-		const kotek::uint8_t* p_data,
-		kotek::uint32_t component_type) noexcept
+	KUN_KOTEK uint32_t gltf_read_index(
+		const KUN_KOTEK uint8_t* p_data,
+		KUN_KOTEK uint32_t component_type) noexcept
 	{
 		if (component_type == _kGltfComponentU16)
 		{
-			kotek::uint16_t value;
-			std::memcpy(&value, p_data, sizeof(value));
+			KUN_KOTEK uint16_t value;
+			KUN_KOTEK KUN_KTK memcpy(&value, p_data, sizeof(value));
 			return value;
 		}
 
-		kotek::uint32_t value;
-		std::memcpy(&value, p_data, sizeof(value));
+		KUN_KOTEK uint32_t value;
+		KUN_KOTEK KUN_KTK memcpy(&value, p_data, sizeof(value));
 		return value;
 	}
 
@@ -625,17 +627,17 @@ namespace
 	// one submesh range carrying the node's flattened world transform
 	eZirconGltfLoadStatus gltf_decode_primitive(
 		gltf_build_context_t& context,
-		const kotek::json::object& primitive,
+		const KUN_KOTEK KUN_JSON object& primitive,
 		const float* p_world_matrix, bool& io_is_first_vertex,
 		zircon_gltf_error_t& out_error) noexcept
 	{
 		// mode: only TRIANGLES (4, the default) is in the lite scope
-		const kotek::json::value* p_mode =
+		const KUN_KOTEK KUN_JSON value* p_mode =
 			gltf_json_find(primitive, "mode");
 
 		if (p_mode)
 		{
-			kotek::uint32_t mode = 0;
+			KUN_KOTEK uint32_t mode = 0;
 
 			if (gltf_json_to_u32(*p_mode, mode) == false)
 			{
@@ -656,7 +658,7 @@ namespace
 			}
 		}
 
-		const kotek::json::value* p_attributes =
+		const KUN_KOTEK KUN_JSON value* p_attributes =
 			gltf_json_find(primitive, "attributes");
 
 		if (p_attributes == nullptr || p_attributes->is_object() == false)
@@ -666,13 +668,13 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::object& attributes = p_attributes->as_object();
+		const KUN_KOTEK KUN_JSON object& attributes = p_attributes->as_object();
 
-		const kotek::json::value* p_position =
+		const KUN_KOTEK KUN_JSON value* p_position =
 			gltf_json_find(attributes, "POSITION");
-		const kotek::json::value* p_normal =
+		const KUN_KOTEK KUN_JSON value* p_normal =
 			gltf_json_find(attributes, "NORMAL");
-		const kotek::json::value* p_texcoord =
+		const KUN_KOTEK KUN_JSON value* p_texcoord =
 			gltf_json_find(attributes, "TEXCOORD_0");
 
 		// a primitive without positions carries no geometry at all —
@@ -688,9 +690,9 @@ namespace
 			return eZirconGltfLoadStatus::kSuccess;
 		}
 
-		kotek::uint32_t position_accessor = 0;
-		kotek::uint32_t normal_accessor = 0;
-		kotek::uint32_t texcoord_accessor = 0;
+		KUN_KOTEK uint32_t position_accessor = 0;
+		KUN_KOTEK uint32_t normal_accessor = 0;
+		KUN_KOTEK uint32_t texcoord_accessor = 0;
 
 		if (gltf_json_to_u32(*p_position, position_accessor) == false)
 		{
@@ -801,12 +803,12 @@ namespace
 		gltf_accessor_info_t indices{};
 		bool has_indices = false;
 
-		const kotek::json::value* p_indices =
+		const KUN_KOTEK KUN_JSON value* p_indices =
 			gltf_json_find(primitive, "indices");
 
 		if (p_indices)
 		{
-			kotek::uint32_t indices_accessor = 0;
+			KUN_KOTEK uint32_t indices_accessor = 0;
 
 			if (gltf_json_to_u32(*p_indices, indices_accessor) == false)
 			{
@@ -838,7 +840,7 @@ namespace
 			has_indices = true;
 		}
 
-		const kotek::uint32_t index_count =
+		const KUN_KOTEK uint32_t index_count =
 			has_indices ? indices.count : positions.count;
 
 		if (index_count > zircon_DEF_GLTF_MAX_INDEX_COUNT ||
@@ -850,21 +852,21 @@ namespace
 			return eZirconGltfLoadStatus::kError_CapacityExceeded;
 		}
 
-		const kotek::uint32_t base_vertex = static_cast<
-			kotek::uint32_t>(context.p_mesh->m_vertices.size());
-		const kotek::uint32_t index_offset = static_cast<
-			kotek::uint32_t>(context.p_mesh->m_indices.size());
+		const KUN_KOTEK uint32_t base_vertex = static_cast<
+			KUN_KOTEK uint32_t>(context.p_mesh->m_vertices.size());
+		const KUN_KOTEK uint32_t index_offset = static_cast<
+			KUN_KOTEK uint32_t>(context.p_mesh->m_indices.size());
 
 		// vertices (zero-filled where an attribute is absent — the
 		// mesh flags report it)
-		for (kotek::uint32_t vertex_index = 0;
+		for (KUN_KOTEK uint32_t vertex_index = 0;
 			 vertex_index < positions.count; ++vertex_index)
 		{
 			zircon_gltf_vertex_t vertex{};
 
-			const kotek::uint8_t* p_position_element =
+			const KUN_KOTEK uint8_t* p_position_element =
 				positions.p_data +
-				static_cast<kotek::size_t>(vertex_index) *
+				static_cast<KUN_KOTEK size_t>(vertex_index) *
 					positions.stride;
 
 			vertex.m_position[0] = gltf_read_f32(p_position_element);
@@ -875,9 +877,9 @@ namespace
 
 			if (p_normal)
 			{
-				const kotek::uint8_t* p_normal_element =
+				const KUN_KOTEK uint8_t* p_normal_element =
 					normals.p_data +
-					static_cast<kotek::size_t>(vertex_index) *
+					static_cast<KUN_KOTEK size_t>(vertex_index) *
 						normals.stride;
 
 				vertex.m_normal[0] =
@@ -890,9 +892,9 @@ namespace
 
 			if (p_texcoord)
 			{
-				const kotek::uint8_t* p_texcoord_element =
+				const KUN_KOTEK uint8_t* p_texcoord_element =
 					texcoords.p_data +
-					static_cast<kotek::size_t>(vertex_index) *
+					static_cast<KUN_KOTEK size_t>(vertex_index) *
 						texcoords.stride;
 
 				vertex.m_texcoord[0] =
@@ -919,16 +921,16 @@ namespace
 
 		// indices (validated against the primitive's vertex range —
 		// corrupt indices are an error, never an OOB draw)
-		for (kotek::uint32_t index_index = 0; index_index < index_count;
+		for (KUN_KOTEK uint32_t index_index = 0; index_index < index_count;
 			 ++index_index)
 		{
-			kotek::uint32_t local_index = 0;
+			KUN_KOTEK uint32_t local_index = 0;
 
 			if (has_indices)
 			{
 				local_index = gltf_read_index(
 					indices.p_data +
-						static_cast<kotek::size_t>(index_index) *
+						static_cast<KUN_KOTEK size_t>(index_index) *
 							indices.stride,
 					indices.component_type);
 			}
@@ -954,7 +956,7 @@ namespace
 		// decoded until a material system exists)
 		zircon_gltf_submesh_t submesh{};
 
-		std::memcpy(submesh.m_world_matrix, p_world_matrix,
+		KUN_KOTEK KUN_KTK memcpy(submesh.m_world_matrix, p_world_matrix,
 			sizeof(submesh.m_world_matrix));
 
 		submesh.m_index_offset = index_offset;
@@ -965,28 +967,28 @@ namespace
 		submesh.m_base_color_factor[3] = 1.0f;
 		submesh.m_has_base_color_texture = false;
 
-		const kotek::json::value* p_material =
+		const KUN_KOTEK KUN_JSON value* p_material =
 			gltf_json_find(primitive, "material");
 
 		if (p_material && context.p_materials &&
 			context.p_materials->is_array())
 		{
-			kotek::uint32_t material_index = 0;
+			KUN_KOTEK uint32_t material_index = 0;
 
 			if (gltf_json_to_u32(*p_material, material_index) &&
 				material_index < context.p_materials->as_array().size())
 			{
-				const kotek::json::value& material =
+				const KUN_KOTEK KUN_JSON value& material =
 					context.p_materials->as_array()[material_index];
 
 				if (material.is_object())
 				{
-					const kotek::json::value* p_pbr = gltf_json_find(
+					const KUN_KOTEK KUN_JSON value* p_pbr = gltf_json_find(
 						material.as_object(), "pbrMetallicRoughness");
 
 					if (p_pbr && p_pbr->is_object())
 					{
-						const kotek::json::value* p_factor =
+						const KUN_KOTEK KUN_JSON value* p_factor =
 							gltf_json_find(p_pbr->as_object(),
 								"baseColorFactor");
 
@@ -1009,7 +1011,7 @@ namespace
 							}
 						}
 
-						const kotek::json::value* p_texture =
+						const KUN_KOTEK KUN_JSON value* p_texture =
 							gltf_json_find(p_pbr->as_object(),
 								"baseColorTexture");
 
@@ -1039,8 +1041,8 @@ namespace
 	// transform with the node's local TRS/matrix and decodes the node's
 	// mesh primitives under it
 	eZirconGltfLoadStatus gltf_walk_node(gltf_build_context_t& context,
-		const kotek::json::array& nodes, kotek::uint32_t node_index,
-		const float* p_parent_world, kotek::uint32_t depth,
+		const KUN_KOTEK KUN_JSON array& nodes, KUN_KOTEK uint32_t node_index,
+		const float* p_parent_world, KUN_KOTEK uint32_t depth,
 		bool& io_is_first_vertex,
 		zircon_gltf_error_t& out_error) noexcept
 	{
@@ -1059,7 +1061,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::value& node = nodes[node_index];
+		const KUN_KOTEK KUN_JSON value& node = nodes[node_index];
 
 		if (node.is_object() == false)
 		{
@@ -1067,11 +1069,11 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::object& node_object = node.as_object();
+		const KUN_KOTEK KUN_JSON object& node_object = node.as_object();
 
 		float local_matrix[16];
 
-		const kotek::json::value* p_matrix =
+		const KUN_KOTEK KUN_JSON value* p_matrix =
 			gltf_json_find(node_object, "matrix");
 
 		if (p_matrix)
@@ -1113,11 +1115,11 @@ namespace
 			float rotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 			float scale[3] = {1.0f, 1.0f, 1.0f};
 
-			const kotek::json::value* p_translation =
+			const KUN_KOTEK KUN_JSON value* p_translation =
 				gltf_json_find(node_object, "translation");
-			const kotek::json::value* p_rotation =
+			const KUN_KOTEK KUN_JSON value* p_rotation =
 				gltf_json_find(node_object, "rotation");
-			const kotek::json::value* p_scale =
+			const KUN_KOTEK KUN_JSON value* p_scale =
 				gltf_json_find(node_object, "scale");
 
 			if (p_translation)
@@ -1219,12 +1221,12 @@ namespace
 
 		gltf_mat4_multiply(local_matrix, p_parent_world, world_matrix);
 
-		const kotek::json::value* p_mesh_index =
+		const KUN_KOTEK KUN_JSON value* p_mesh_index =
 			gltf_json_find(node_object, "mesh");
 
 		if (p_mesh_index)
 		{
-			kotek::uint32_t mesh_index = 0;
+			KUN_KOTEK uint32_t mesh_index = 0;
 
 			if (gltf_json_to_u32(*p_mesh_index, mesh_index) == false)
 			{
@@ -1239,7 +1241,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::array& meshes =
+			const KUN_KOTEK KUN_JSON array& meshes =
 				context.p_meshes->as_array();
 
 			if (mesh_index >= meshes.size())
@@ -1248,7 +1250,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::value& mesh = meshes[mesh_index];
+			const KUN_KOTEK KUN_JSON value& mesh = meshes[mesh_index];
 
 			if (mesh.is_object() == false)
 			{
@@ -1256,7 +1258,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::value* p_primitives =
+			const KUN_KOTEK KUN_JSON value* p_primitives =
 				gltf_json_find(mesh.as_object(), "primitives");
 
 			if (p_primitives == nullptr ||
@@ -1267,13 +1269,13 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::array& primitives =
+			const KUN_KOTEK KUN_JSON array& primitives =
 				p_primitives->as_array();
 
-			for (kotek::uint32_t primitive_index = 0;
+			for (KUN_KOTEK uint32_t primitive_index = 0;
 				 primitive_index < primitives.size(); ++primitive_index)
 			{
-				const kotek::json::value& primitive =
+				const KUN_KOTEK KUN_JSON value& primitive =
 					primitives[primitive_index];
 
 				if (primitive.is_object() == false)
@@ -1293,7 +1295,7 @@ namespace
 			}
 		}
 
-		const kotek::json::value* p_children =
+		const KUN_KOTEK KUN_JSON value* p_children =
 			gltf_json_find(node_object, "children");
 
 		if (p_children)
@@ -1305,12 +1307,12 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::array& children = p_children->as_array();
+			const KUN_KOTEK KUN_JSON array& children = p_children->as_array();
 
-			for (kotek::uint32_t child_slot = 0;
+			for (KUN_KOTEK uint32_t child_slot = 0;
 				 child_slot < children.size(); ++child_slot)
 			{
-				kotek::uint32_t child_index = 0;
+				KUN_KOTEK uint32_t child_index = 0;
 
 				if (gltf_json_to_u32(
 						children[child_slot], child_index) == false)
@@ -1336,11 +1338,11 @@ namespace
 	// walks the default scene's root nodes (or, when no scenes array
 	// exists, every node no other node claims as a child)
 	eZirconGltfLoadStatus gltf_build_mesh_from_document(
-		const kotek::json::object& root, const gltf_buffers_t& buffers,
+		const KUN_KOTEK KUN_JSON object& root, const gltf_buffers_t& buffers,
 		zircon_gltf_mesh_t& out_mesh,
 		zircon_gltf_error_t& out_error) noexcept
 	{
-		const kotek::json::value* p_nodes =
+		const KUN_KOTEK KUN_JSON value* p_nodes =
 			gltf_json_find(root, "nodes");
 
 		if (p_nodes && p_nodes->is_array() == false)
@@ -1356,7 +1358,7 @@ namespace
 			return eZirconGltfLoadStatus::kSuccess;
 		}
 
-		const kotek::json::array& nodes = p_nodes->as_array();
+		const KUN_KOTEK KUN_JSON array& nodes = p_nodes->as_array();
 
 		if (nodes.size() > zircon_DEF_GLTF_MAX_NODE_COUNT)
 		{
@@ -1384,15 +1386,15 @@ namespace
 
 		bool is_first_vertex = true;
 
-		const kotek::json::value* p_scenes =
+		const KUN_KOTEK KUN_JSON value* p_scenes =
 			gltf_json_find(root, "scenes");
 
 		if (p_scenes && p_scenes->is_array() &&
 			p_scenes->as_array().empty() == false)
 		{
-			kotek::uint32_t scene_index = 0;
+			KUN_KOTEK uint32_t scene_index = 0;
 
-			const kotek::json::value* p_scene_index =
+			const KUN_KOTEK KUN_JSON value* p_scene_index =
 				gltf_json_find(root, "scene");
 
 			if (p_scene_index &&
@@ -1402,7 +1404,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::array& scenes = p_scenes->as_array();
+			const KUN_KOTEK KUN_JSON array& scenes = p_scenes->as_array();
 
 			if (scene_index >= scenes.size())
 			{
@@ -1411,7 +1413,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::value& scene = scenes[scene_index];
+			const KUN_KOTEK KUN_JSON value& scene = scenes[scene_index];
 
 			if (scene.is_object() == false)
 			{
@@ -1419,7 +1421,7 @@ namespace
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::value* p_root_nodes =
+			const KUN_KOTEK KUN_JSON value* p_root_nodes =
 				gltf_json_find(scene.as_object(), "nodes");
 
 			if (p_root_nodes)
@@ -1432,13 +1434,13 @@ namespace
 						kError_JsonMalformed;
 				}
 
-				const kotek::json::array& root_nodes =
+				const KUN_KOTEK KUN_JSON array& root_nodes =
 					p_root_nodes->as_array();
 
-				for (kotek::uint32_t root_slot = 0;
+				for (KUN_KOTEK uint32_t root_slot = 0;
 					 root_slot < root_nodes.size(); ++root_slot)
 				{
-					kotek::uint32_t root_index = 0;
+					KUN_KOTEK uint32_t root_index = 0;
 
 					if (gltf_json_to_u32(root_nodes[root_slot],
 							root_index) == false)
@@ -1464,15 +1466,15 @@ namespace
 			// references as a child
 			bool referenced[zircon_DEF_GLTF_MAX_NODE_COUNT] = {};
 
-			for (kotek::uint32_t node_index = 0;
+			for (KUN_KOTEK uint32_t node_index = 0;
 				 node_index < nodes.size(); ++node_index)
 			{
-				const kotek::json::value& node = nodes[node_index];
+				const KUN_KOTEK KUN_JSON value& node = nodes[node_index];
 
 				if (node.is_object() == false)
 					continue;
 
-				const kotek::json::value* p_children = gltf_json_find(
+				const KUN_KOTEK KUN_JSON value* p_children = gltf_json_find(
 					node.as_object(), "children");
 
 				if (p_children == nullptr ||
@@ -1483,7 +1485,7 @@ namespace
 
 				for (const auto& child : p_children->as_array())
 				{
-					kotek::uint32_t child_index = 0;
+					KUN_KOTEK uint32_t child_index = 0;
 
 					if (gltf_json_to_u32(child, child_index) &&
 						child_index < zircon_DEF_GLTF_MAX_NODE_COUNT)
@@ -1493,7 +1495,7 @@ namespace
 				}
 			}
 
-			for (kotek::uint32_t node_index = 0;
+			for (KUN_KOTEK uint32_t node_index = 0;
 				 node_index < nodes.size(); ++node_index)
 			{
 				if (referenced[node_index])
@@ -1514,7 +1516,7 @@ namespace
 	// logs the out-of-scope top-level features once per file and rejects
 	// the one extension class that makes the payload undecodable
 	eZirconGltfLoadStatus gltf_check_features(
-		const kotek::json::object& root,
+		const KUN_KOTEK KUN_JSON object& root,
 		zircon_gltf_error_t& out_error) noexcept
 	{
 		if (gltf_json_find(root, "skins"))
@@ -1530,7 +1532,7 @@ namespace
 			gltf_log_unsupported("images/textures");
 		}
 
-		const kotek::json::value* p_extensions_required =
+		const KUN_KOTEK KUN_JSON value* p_extensions_required =
 			gltf_json_find(root, "extensionsRequired");
 
 		if (p_extensions_required && p_extensions_required->is_array())
@@ -1541,16 +1543,16 @@ namespace
 				if (extension.is_string() == false)
 					continue;
 
-				const kotek::json::string& name =
+				const KUN_KOTEK KUN_JSON string& name =
 					extension.as_string();
 
 				// draco replaces the accessor payload — the base
 				// geometry is unreadable, this is a hard error
-				constexpr const char* _kDraco =
+				const char* const _kDraco =
 					"KHR_draco_mesh_compression";
 
-				if (name.size() == std::strlen(_kDraco) &&
-					std::memcmp(name.data(), _kDraco,
+				if (name.size() == KUN_KOTEK KUN_KTK strlen(_kDraco) &&
+					KUN_KOTEK KUN_KTK memcmp(name.data(), _kDraco,
 						name.size()) == 0)
 				{
 					gltf_set_error(out_error,
@@ -1569,10 +1571,10 @@ namespace
 	}
 
 	eZirconGltfLoadStatus gltf_check_asset_version(
-		const kotek::json::object& root,
+		const KUN_KOTEK KUN_JSON object& root,
 		zircon_gltf_error_t& out_error) noexcept
 	{
-		const kotek::json::value* p_asset =
+		const KUN_KOTEK KUN_JSON value* p_asset =
 			gltf_json_find(root, "asset");
 
 		if (p_asset == nullptr || p_asset->is_object() == false)
@@ -1581,7 +1583,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::value* p_version =
+		const KUN_KOTEK KUN_JSON value* p_version =
 			gltf_json_find(p_asset->as_object(), "version");
 
 		if (p_version == nullptr || p_version->is_string() == false)
@@ -1590,7 +1592,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::string& version = p_version->as_string();
+		const KUN_KOTEK KUN_JSON string& version = p_version->as_string();
 
 		// glTF 2.x only (the lite scope); "2.0" is the common spelling
 		if (version.size() < 3 || version.data()[0] != '2' ||
@@ -1607,7 +1609,7 @@ namespace
 	// root object to the mesh builder; the scratch resource feeds the
 	// DOM and grows by bounded allocation when the document outgrows it
 	eZirconGltfLoadStatus gltf_parse_and_build(const char* p_json_text,
-		kotek::size_t json_size, const gltf_buffers_t& buffers,
+		KUN_KOTEK size_t json_size, const gltf_buffers_t& buffers,
 		zircon_gltf_mesh_t& out_mesh,
 		zircon_gltf_error_t& out_error) noexcept
 	{
@@ -1620,13 +1622,13 @@ namespace
 
 		unsigned char dom_scratch[zircon_DEF_GLTF_JSON_DOM_SCRATCH_SIZE];
 
-		kotek::json::monotonic_resource resource(dom_scratch);
+		KUN_KOTEK KUN_JSON monotonic_resource resource(dom_scratch);
 
-		kotek::json::error_code parse_error;
+		KUN_KOTEK KUN_JSON error_code parse_error;
 
-		kotek::json::value document = kotek::json::parse(
-			kotek::json::string_view(p_json_text, json_size),
-			parse_error, kotek::json::storage_ptr(&resource));
+		KUN_KOTEK KUN_JSON value document = KUN_KOTEK KUN_JSON parse(
+			KUN_KOTEK KUN_JSON string_view(p_json_text, json_size),
+			parse_error, KUN_KOTEK KUN_JSON storage_ptr(&resource));
 
 		if (parse_error)
 		{
@@ -1643,7 +1645,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::object& root = document.as_object();
+		const KUN_KOTEK KUN_JSON object& root = document.as_object();
 
 		eZirconGltfLoadStatus status =
 			gltf_check_asset_version(root, out_error);
@@ -1660,20 +1662,20 @@ namespace
 			root, buffers, out_mesh, out_error);
 	}
 
-	kotek::uint32_t gltf_read_u32(const kotek::uint8_t* p_data) noexcept
+	KUN_KOTEK uint32_t gltf_read_u32(const KUN_KOTEK uint8_t* p_data) noexcept
 	{
-		kotek::uint32_t value;
-		std::memcpy(&value, p_data, sizeof(value));
+		KUN_KOTEK uint32_t value;
+		KUN_KOTEK KUN_KTK memcpy(&value, p_data, sizeof(value));
 		return value;
 	}
 
 	// splits a .glb container into its JSON and BIN chunks (every
 	// declared length checked against the real size — truncated
 	// containers are an error, never an overread)
-	eZirconGltfLoadStatus gltf_split_glb(const kotek::uint8_t* p_data,
-		kotek::size_t data_size, const kotek::uint8_t*& p_out_json,
-		kotek::uint32_t& out_json_size,
-		const kotek::uint8_t*& p_out_bin, kotek::uint32_t& out_bin_size,
+	eZirconGltfLoadStatus gltf_split_glb(const KUN_KOTEK uint8_t* p_data,
+		KUN_KOTEK size_t data_size, const KUN_KOTEK uint8_t*& p_out_json,
+		KUN_KOTEK uint32_t& out_json_size,
+		const KUN_KOTEK uint8_t*& p_out_bin, KUN_KOTEK uint32_t& out_bin_size,
 		zircon_gltf_error_t& out_error) noexcept
 	{
 		p_out_json = nullptr;
@@ -1699,7 +1701,7 @@ namespace
 			return eZirconGltfLoadStatus::kError_UnsupportedVersion;
 		}
 
-		const kotek::uint32_t declared_length =
+		const KUN_KOTEK uint32_t declared_length =
 			gltf_read_u32(p_data + 8);
 
 		if (declared_length > data_size)
@@ -1711,16 +1713,16 @@ namespace
 
 		// chunks walk the declared span; trailing bytes past it are
 		// ignored (tolerant of padded files)
-		std::uint64_t cursor = 12;
+		KUN_KOTEK uint64_t cursor = 12;
 
 		while (cursor + 8 <= declared_length)
 		{
-			const kotek::uint32_t chunk_length = gltf_read_u32(
-				p_data + static_cast<kotek::size_t>(cursor));
-			const kotek::uint32_t chunk_type = gltf_read_u32(
-				p_data + static_cast<kotek::size_t>(cursor) + 4);
+			const KUN_KOTEK uint32_t chunk_length = gltf_read_u32(
+				p_data + static_cast<KUN_KOTEK size_t>(cursor));
+			const KUN_KOTEK uint32_t chunk_type = gltf_read_u32(
+				p_data + static_cast<KUN_KOTEK size_t>(cursor) + 4);
 
-			if (static_cast<std::uint64_t>(chunk_length) >
+			if (static_cast<KUN_KOTEK uint64_t>(chunk_length) >
 				declared_length - (cursor + 8))
 			{
 				gltf_set_error(out_error,
@@ -1728,8 +1730,8 @@ namespace
 				return eZirconGltfLoadStatus::kError_BadContainer;
 			}
 
-			const kotek::uint8_t* p_chunk_data =
-				p_data + static_cast<kotek::size_t>(cursor) + 8;
+			const KUN_KOTEK uint8_t* p_chunk_data =
+				p_data + static_cast<KUN_KOTEK size_t>(cursor) + 8;
 
 			if (chunk_type == _kGltfGlbChunkJson && p_out_json == nullptr)
 			{
@@ -1746,7 +1748,7 @@ namespace
 			// chunk payloads are 4-byte aligned (padded), the length
 			// field does not count the padding
 			cursor += 8 +
-				((static_cast<std::uint64_t>(chunk_length) + 3) & ~3ull);
+				((static_cast<KUN_KOTEK uint64_t>(chunk_length) + 3) & ~3ull);
 		}
 
 		if (p_out_json == nullptr)
@@ -1760,14 +1762,14 @@ namespace
 
 	// the shared .glb tail: buffers[0] is the BIN chunk (a uri on it
 	// needs a file context the memory path doesn't have)
-	eZirconGltfLoadStatus gltf_load_glb_bytes(const kotek::uint8_t* p_data,
-		kotek::size_t data_size, zircon_gltf_mesh_t& out_mesh,
+	eZirconGltfLoadStatus gltf_load_glb_bytes(const KUN_KOTEK uint8_t* p_data,
+		KUN_KOTEK size_t data_size, zircon_gltf_mesh_t& out_mesh,
 		zircon_gltf_error_t& out_error) noexcept
 	{
-		const kotek::uint8_t* p_json = nullptr;
-		const kotek::uint8_t* p_bin = nullptr;
-		kotek::uint32_t json_size = 0;
-		kotek::uint32_t bin_size = 0;
+		const KUN_KOTEK uint8_t* p_json = nullptr;
+		const KUN_KOTEK uint8_t* p_bin = nullptr;
+		KUN_KOTEK uint32_t json_size = 0;
+		KUN_KOTEK uint32_t bin_size = 0;
 
 		eZirconGltfLoadStatus status = gltf_split_glb(p_data, data_size,
 			p_json, json_size, p_bin, bin_size, out_error);
@@ -1791,18 +1793,18 @@ namespace
 	}
 
 	bool gltf_has_extension(
-		const kotek::static_path_t& path, const char* p_extension,
-		kotek::size_t extension_length) noexcept
+		const KUN_KOTEK static_path_t& path, const char* p_extension,
+		KUN_KOTEK size_t extension_length) noexcept
 	{
 		const char* p_text = path.c_str();
-		const kotek::size_t text_length = std::strlen(p_text);
+		const KUN_KOTEK size_t text_length = KUN_KOTEK KUN_KTK strlen(p_text);
 
 		if (text_length < extension_length)
 			return false;
 
 		const char* p_suffix = p_text + (text_length - extension_length);
 
-		for (kotek::size_t index = 0; index < extension_length; ++index)
+		for (KUN_KOTEK size_t index = 0; index < extension_length; ++index)
 		{
 			char left = p_suffix[index];
 			char right = p_extension[index];
@@ -1823,15 +1825,15 @@ namespace
 	// assert anywhere on the read path), so the capacity check happens
 	// before the read and there is no existence/size TOCTOU pair
 	eZirconGltfLoadStatus gltf_read_file(
-		kotek::core::ktkIFileSystem* p_filesystem,
-		const kotek::static_path_t& path_to_file,
-		kotek::uint8_t* p_file_buffer,
-		kotek::size_t file_buffer_capacity, kotek::size_t& io_used,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+		const KUN_KOTEK static_path_t& path_to_file,
+		KUN_KOTEK uint8_t* p_file_buffer,
+		KUN_KOTEK size_t file_buffer_capacity, KUN_KOTEK size_t& io_used,
 		zircon_gltf_error_t& out_error) noexcept
 	{
-		kotek::size_t file_size = 0;
+		KUN_KOTEK size_t file_size = 0;
 
-		if (kotek::core::file_size(p_filesystem, path_to_file, file_size) ==
+		if (KUN_KOTEK KUN_CORE file_size(p_filesystem, path_to_file, file_size) ==
 			false)
 		{
 			gltf_set_error(out_error, "file does not exist");
@@ -1851,9 +1853,9 @@ namespace
 			return eZirconGltfLoadStatus::kError_FileRead;
 		}
 
-		kotek::size_t read_size = 0;
+		KUN_KOTEK size_t read_size = 0;
 
-		if (kotek::core::read_file(p_filesystem, path_to_file,
+		if (KUN_KOTEK KUN_CORE read_file(p_filesystem, path_to_file,
 				p_file_buffer + io_used, file_buffer_capacity - io_used,
 				read_size) == false)
 		{
@@ -1872,7 +1874,7 @@ namespace
 } // namespace
 
 eZirconGltfLoadStatus zircon_gltf_load_from_memory(const void* p_glb_data,
-	kotek::size_t data_size, zircon_gltf_mesh_t& out_mesh,
+	KUN_KOTEK size_t data_size, zircon_gltf_mesh_t& out_mesh,
 	zircon_gltf_error_t& out_error) noexcept
 {
 	out_mesh.m_vertices.clear();
@@ -1895,14 +1897,14 @@ eZirconGltfLoadStatus zircon_gltf_load_from_memory(const void* p_glb_data,
 	}
 
 	return gltf_load_glb_bytes(
-		static_cast<const kotek::uint8_t*>(p_glb_data), data_size,
+		static_cast<const KUN_KOTEK uint8_t*>(p_glb_data), data_size,
 		out_mesh, out_error);
 }
 
 eZirconGltfLoadStatus zircon_gltf_load_from_file(
-	kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& path_to_file,
-	kotek::uint8_t* p_file_buffer, kotek::size_t file_buffer_capacity,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& path_to_file,
+	KUN_KOTEK uint8_t* p_file_buffer, KUN_KOTEK size_t file_buffer_capacity,
 	zircon_gltf_mesh_t& out_mesh,
 	zircon_gltf_error_t& out_error) noexcept
 {
@@ -1926,7 +1928,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 		return eZirconGltfLoadStatus::kError_InvalidArguments;
 	}
 
-	kotek::size_t used = 0;
+	KUN_KOTEK size_t used = 0;
 
 	eZirconGltfLoadStatus status =
 		gltf_read_file(p_filesystem, path_to_file, p_file_buffer,
@@ -1953,7 +1955,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 	// DOM owns its strings, the text is not needed after the parse)
 	const char* p_json_text =
 		reinterpret_cast<const char*>(p_file_buffer);
-	const kotek::size_t json_size = used;
+	const KUN_KOTEK size_t json_size = used;
 
 	if (json_size > zircon_DEF_GLTF_JSON_CHUNK_MAX_SIZE)
 	{
@@ -1964,13 +1966,13 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 
 	unsigned char dom_scratch[zircon_DEF_GLTF_JSON_DOM_SCRATCH_SIZE];
 
-	kotek::json::monotonic_resource resource(dom_scratch);
+	KUN_KOTEK KUN_JSON monotonic_resource resource(dom_scratch);
 
-	kotek::json::error_code parse_error;
+	KUN_KOTEK KUN_JSON error_code parse_error;
 
-	kotek::json::value document = kotek::json::parse(
-		kotek::json::string_view(p_json_text, json_size), parse_error,
-		kotek::json::storage_ptr(&resource));
+	KUN_KOTEK KUN_JSON value document = KUN_KOTEK KUN_JSON parse(
+		KUN_KOTEK KUN_JSON string_view(p_json_text, json_size), parse_error,
+		KUN_KOTEK KUN_JSON storage_ptr(&resource));
 
 	if (parse_error)
 	{
@@ -1987,7 +1989,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 		return eZirconGltfLoadStatus::kError_JsonMalformed;
 	}
 
-	const kotek::json::object& root = document.as_object();
+	const KUN_KOTEK KUN_JSON object& root = document.as_object();
 
 	status = gltf_check_asset_version(root, out_error);
 
@@ -2005,7 +2007,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 	gltf_buffers_t buffers{};
 	buffers.count = 0;
 
-	const kotek::json::value* p_buffers =
+	const KUN_KOTEK KUN_JSON value* p_buffers =
 		gltf_json_find(root, "buffers");
 
 	if (p_buffers)
@@ -2016,7 +2018,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 			return eZirconGltfLoadStatus::kError_JsonMalformed;
 		}
 
-		const kotek::json::array& buffer_list = p_buffers->as_array();
+		const KUN_KOTEK KUN_JSON array& buffer_list = p_buffers->as_array();
 
 		if (buffer_list.size() > zircon_DEF_GLTF_MAX_BUFFER_COUNT)
 		{
@@ -2025,10 +2027,10 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 			return eZirconGltfLoadStatus::kError_CapacityExceeded;
 		}
 
-		for (kotek::uint32_t buffer_index = 0;
+		for (KUN_KOTEK uint32_t buffer_index = 0;
 			 buffer_index < buffer_list.size(); ++buffer_index)
 		{
-			const kotek::json::value& buffer = buffer_list[buffer_index];
+			const KUN_KOTEK KUN_JSON value& buffer = buffer_list[buffer_index];
 
 			if (buffer.is_object() == false)
 			{
@@ -2036,14 +2038,14 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 				return eZirconGltfLoadStatus::kError_JsonMalformed;
 			}
 
-			const kotek::json::object& buffer_object =
+			const KUN_KOTEK KUN_JSON object& buffer_object =
 				buffer.as_object();
 
-			kotek::uint32_t declared_byte_length = 0;
+			KUN_KOTEK uint32_t declared_byte_length = 0;
 
-			const kotek::json::value* p_byte_length =
+			const KUN_KOTEK KUN_JSON value* p_byte_length =
 				gltf_json_find(buffer_object, "byteLength");
-			const kotek::json::value* p_uri =
+			const KUN_KOTEK KUN_JSON value* p_uri =
 				gltf_json_find(buffer_object, "uri");
 
 			if (p_byte_length == nullptr ||
@@ -2062,13 +2064,13 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 				return eZirconGltfLoadStatus::kError_BufferMissing;
 			}
 
-			const kotek::json::string& uri = p_uri->as_string();
+			const KUN_KOTEK KUN_JSON string& uri = p_uri->as_string();
 
-			constexpr const char* _kDataUriPrefix = "data:";
+			const char* const _kDataUriPrefix = "data:";
 
-			if (uri.size() >= std::strlen(_kDataUriPrefix) &&
-				std::memcmp(uri.data(), _kDataUriPrefix,
-					std::strlen(_kDataUriPrefix)) == 0)
+			if (uri.size() >= KUN_KOTEK KUN_KTK strlen(_kDataUriPrefix) &&
+				KUN_KOTEK KUN_KTK memcmp(uri.data(), _kDataUriPrefix,
+					KUN_KOTEK KUN_KTK strlen(_kDataUriPrefix)) == 0)
 			{
 				gltf_set_error(out_error,
 					"base64 data-URIs are not supported");
@@ -2086,7 +2088,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 				return eZirconGltfLoadStatus::kError_BufferMissing;
 			}
 
-			kotek::static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
+			KUN_KOTEK static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 				uri_string;
 
 			if (uri.size() > uri_string.capacity())
@@ -2097,12 +2099,12 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 
 			uri_string.assign(uri.data(), uri.size());
 
-			kotek::static_path_t buffer_path =
+			KUN_KOTEK static_path_t buffer_path =
 				path_to_file.parent_path();
 
 			buffer_path /= uri_string.c_str();
 
-			const kotek::size_t buffer_offset = used;
+			const KUN_KOTEK size_t buffer_offset = used;
 
 			status = gltf_read_file(p_filesystem, buffer_path,
 				p_file_buffer, file_buffer_capacity, used, out_error);
@@ -2110,7 +2112,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 			if (status != eZirconGltfLoadStatus::kSuccess)
 				return status;
 
-			const kotek::size_t read_size = used - buffer_offset;
+			const KUN_KOTEK size_t read_size = used - buffer_offset;
 
 			if (declared_byte_length > read_size)
 			{
@@ -2122,7 +2124,7 @@ eZirconGltfLoadStatus zircon_gltf_load_from_file(
 			buffers.entries[buffer_index].p_data =
 				p_file_buffer + buffer_offset;
 			buffers.entries[buffer_index].size = static_cast<
-				kotek::uint32_t>(read_size);
+				KUN_KOTEK uint32_t>(read_size);
 			buffers.count = buffer_index + 1;
 		}
 	}

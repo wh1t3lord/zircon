@@ -1,16 +1,15 @@
 #include "zircon_world_manager.h"
 #include "zircon_world.h"
 
-constexpr kotek::uint8_t _kInvalidWorldID =
-	std::numeric_limits<kotek::uint8_t>::max();
+enum : KUN_KOTEK uint8_t
+{
+	_kInvalidWorldID = 0xFF
+};
 
-static_assert(
-	std::numeric_limits<kotek::uint8_t>::max() >
-		ZIRCON_DEF_MAX_WORLD_COUNT,
+static_assert(ZIRCON_DEF_MAX_WORLD_COUNT < 255,
 	"overflow are you sure that you need a such amount of "
 	"worlds? report to "
-	"developers https://github.com/wh1t3lord/zircon/issues"
-);
+	"developers https://github.com/wh1t3lord/zircon/issues");
 
 zircon_world_manager::zircon_world_manager(void) {}
 
@@ -54,9 +53,9 @@ void zircon_world_manager::shutdown(zircon_factory* p_factory)
 #endif
 }
 
-kotek::uint8_t zircon_world_manager::create_world(void) noexcept
+KUN_KOTEK uint8_t zircon_world_manager::create_world(void) noexcept
 {
-	kotek::uint8_t generated_world_id{};
+	KUN_KOTEK uint8_t generated_world_id{};
 
 	// todo: probably you have to make complex heuristic for
 	// generation but for keep architecture simplier let's
@@ -90,12 +89,12 @@ kotek::uint8_t zircon_world_manager::create_world(void) noexcept
 	return generated_world_id;
 }
 
-zircon_world* zircon_world_manager::get_world(kotek::uint8_t id
+zircon_world* zircon_world_manager::get_world(KUN_KOTEK uint8_t id
 ) const noexcept
 {
 #ifdef KOTEK_DEBUG
 	bool was_found{};
-	kotek::uint8_t duplicate{};
+	KUN_KOTEK uint8_t duplicate{};
 #endif
 
 	zircon_world* p_result{};
@@ -136,7 +135,7 @@ zircon_world* zircon_world_manager::get_world(kotek::uint8_t id
 }
 
 void zircon_world_manager::destroy_world(
-	kotek::uint8_t id, zircon_factory* p_factory
+	KUN_KOTEK uint8_t id, zircon_factory* p_factory
 )
 {
 	zircon_world* p_world = this->get_world(id);
@@ -145,7 +144,7 @@ void zircon_world_manager::destroy_world(
 	{
 		p_world->shutdown(p_factory);
 
-		auto it = std::find_if(
+		auto it = KUN_KOTEK KUN_KTK find_if(
 			this->m_worlds.begin(),
 			this->m_worlds.end(),
 			[id](const zircon_world* p_world) -> bool

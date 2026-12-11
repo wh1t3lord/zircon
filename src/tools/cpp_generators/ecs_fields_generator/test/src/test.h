@@ -8,8 +8,7 @@
 namespace kotek
 {
     class A {};
-    namespace ktk
-    {
+    KOTEK_BEGIN_NAMESPACE_KTK    {
         class B{};
         namespace groid
         {

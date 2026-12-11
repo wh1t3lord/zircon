@@ -60,7 +60,7 @@ namespace
 #ifdef KOTEK_USE_LOG_LIBRARY_SPDLOG
 	spdlog::logger* g_p_bcn_bake_logger = nullptr;
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
-	Core::ktkCustomLogger* g_p_bcn_bake_logger = nullptr;
+	KUN_CORE ktkCustomLogger* g_p_bcn_bake_logger = nullptr;
 #endif
 }
 
@@ -87,12 +87,12 @@ void Set_LoggerMsvcOutput(void*)
 
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
 
-Core::ktkCustomLogger* Get_LoggerMain()
+KUN_CORE ktkCustomLogger* Get_LoggerMain()
 {
 	return g_p_bcn_bake_logger;
 }
 
-Core::ktkCustomLogger* Get_LoggerMsvcOutput()
+KUN_CORE ktkCustomLogger* Get_LoggerMsvcOutput()
 {
 	return nullptr;
 }
@@ -100,7 +100,7 @@ Core::ktkCustomLogger* Get_LoggerMsvcOutput()
 void Set_LoggerMain(void* p_logger)
 {
 	g_p_bcn_bake_logger =
-		static_cast<Core::ktkCustomLogger*>(p_logger);
+		static_cast<KUN_CORE ktkCustomLogger*>(p_logger);
 }
 
 void Set_LoggerMsvcOutput(void*)

@@ -17,7 +17,7 @@ public:
 	zircon_component_animation(void);
 	~zircon_component_animation(void);
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -27,12 +27,12 @@ private:
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::json::value_from_tag&,
-	kotek::json::value& write_to, const zircon_component_animation& data)
+inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to, const zircon_component_animation& data)
 {
 	unsigned char p_storage_memory[1024];
-	kotek::json::static_resource storage(p_storage_memory);
-	kotek::json::object animation(&storage);
+	KUN_KOTEK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_JSON object animation(&storage);
 
 	animation[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_ANIMATION_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
@@ -41,8 +41,8 @@ inline void tag_invoke(const kotek::json::value_from_tag&,
 }
 
 inline zircon_component_animation tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_animation>&,
-	const kotek::json::value& read_from)
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_animation>&,
+	const KUN_KOTEK KUN_JSON value& read_from)
 {
 	auto data = read_from.as_object();
 

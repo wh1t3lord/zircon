@@ -23,22 +23,15 @@
 /// full-length names
 #define ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH 512
 
-/// the fixed json DOM memory of the config document (ktkResourceText's
-/// static_resource, no realloc). MEASURED (2026-09-05, task Z22): the
-/// 8 pre-localization keys sat just under the old 2048 — adding the two
-/// language keys threw bad_alloc mid-serialize (an uncaught boost::json
-/// exception = a message-less abort); 4096 covers the 10-key document
-/// (~0.7 KB serialized) including rehash peaks with >2x margin. When a
-/// future key outgrows this, raise the define — the failure mode is an
-/// abort, so measure before shipping a bigger config
-#define ZIRCON_DEF_CONFIG_JSON_MEMORY_SIZE 4096
-/// the PARSE leg of the config document: ktkResourceText's first
-/// template parameter is a separate static_resource the
-/// Create_FromMemory parser builds the DOM in (NOT the write leg
-/// above). MEASURED (2026-09-05, task Z22): the 8-key file parsed in
-/// 1024; the 10-key file's parse DOM exceeds 1024 and the exhaustion
-/// throw escapes the noexcept deserialize as a message-less abort;
-/// 2048 covers the 10-key parse with margin
+/// fixed JSON DOM storage for game_config.json (no realloc). The own-JSON
+/// backend stores values and object growth inline; the current 756-byte,
+/// 11-key document exceeds 7129 bytes during its 16-slot object growth.
+/// 16384 leaves headroom for the existing graphics-development fields.
+/// Raise only from a measured larger config; failure is deliberately loud.
+#define ZIRCON_DEF_CONFIG_JSON_MEMORY_SIZE 16384
+/// maximum serialized input bytes accepted by Create_FromMemory. Parsing
+/// writes directly into the final DOM storage above; this is no longer a
+/// second DOM allocation. The current document is 756 bytes.
 #define ZIRCON_DEF_CONFIG_JSON_PARSER_MEMORY_SIZE 2048
 
 // the translate functions return const char* (string literals, zero cost)
@@ -46,7 +39,7 @@
 const char* translate_zircon_sdk_features(eZirconSDKFeatures features);
 const char* translate_zircon_game_features(eZirconGameFeatures features);
 
-constexpr const char* kZirconConfig_FileName = "game_config.json";
+const char* const kZirconConfig_FileName = "game_config.json";
 
 // render-pass set keys (task Z3 P1): each value is a comma-separated list
 // of pass class names as registered in the generated
@@ -58,27 +51,27 @@ constexpr const char* kZirconConfig_FileName = "game_config.json";
 // (depth-tested over it, under the gizmo overlay); the gizmo (task Z3 P2e)
 // is a depth-test-off overlay between the CSG draw and imgui so the
 // handles always read over the scene
-constexpr const char* kZirconConfig_KeyRenderPassesEditor =
+const char* const kZirconConfig_KeyRenderPassesEditor =
 	"render_passes_editor";
-constexpr const char* kZirconConfig_KeyRenderPassesGame =
+const char* const kZirconConfig_KeyRenderPassesGame =
 	"render_passes_game";
-constexpr const char* kZirconConfig_DefaultRenderPassesEditor =
+const char* const kZirconConfig_DefaultRenderPassesEditor =
 	"no_streaming::zircon_render_graph_pass_editor_present_bgfx,"
 	"no_streaming::zircon_render_graph_pass_editor_grid_bgfx,"
 	"no_streaming::zircon_render_graph_pass_editor_csg_bgfx,"
 	"no_streaming::zircon_render_graph_pass_editor_gizmo_own_bgfx,"
 	"no_streaming::zircon_render_graph_pass_editor_imgui_bgfx";
-constexpr const char* kZirconConfig_DefaultRenderPassesGame =
+const char* const kZirconConfig_DefaultRenderPassesGame =
 	"no_streaming::zircon_render_graph_pass_present_bgfx,"
 	"no_streaming::zircon_render_graph_pass_model_static_bgfx";
 
 // passes whose interactive disable can remove the user's only way back to
 // the editor: ESC restores them through the renderer's recovery flags
-constexpr const char* kZirconConfig_RenderPassEditorPresentName =
+const char* const kZirconConfig_RenderPassEditorPresentName =
 	"no_streaming::zircon_render_graph_pass_editor_present_bgfx";
-constexpr const char* kZirconConfig_RenderPassEditorImguiName =
+const char* const kZirconConfig_RenderPassEditorImguiName =
 	"no_streaming::zircon_render_graph_pass_editor_imgui_bgfx";
-constexpr const char* kZirconConfig_RenderPassGamePresentName =
+const char* const kZirconConfig_RenderPassGamePresentName =
 	"no_streaming::zircon_render_graph_pass_present_bgfx";
 
 // the game pass pair of the GPU-driven A/B (task Z24 B1): the per-item
@@ -88,9 +81,9 @@ constexpr const char* kZirconConfig_RenderPassGamePresentName =
 // live (the renderer's frame-boundary rebuild), a scene.json
 // render_passes key pins either. These single-source names keep the
 // toggle and the tests spelling the same string
-constexpr const char* kZirconConfig_RenderPassGameModelStaticName =
+const char* const kZirconConfig_RenderPassGameModelStaticName =
 	"no_streaming::zircon_render_graph_pass_model_static_bgfx";
-constexpr const char* kZirconConfig_RenderPassGameModelStaticGpuDrivenName =
+const char* const kZirconConfig_RenderPassGameModelStaticGpuDrivenName =
 	"no_streaming::zircon_render_graph_pass_model_static_gpu_driven_bgfx";
 
 // the gizmo pair (tasks Z3 P2e/P2f): the two editor gizmo variants are
@@ -100,16 +93,16 @@ constexpr const char* kZirconConfig_RenderPassGameModelStaticGpuDrivenName =
 // default editor set above); the ImGuizmo variant is opt-in through the
 // window/config. These single-source names keep the window, the
 // imguizmo-hosting ui window and the tests spelling the same string
-constexpr const char* kZirconConfig_RenderPassEditorGizmoOwnName =
+const char* const kZirconConfig_RenderPassEditorGizmoOwnName =
 	"no_streaming::zircon_render_graph_pass_editor_gizmo_own_bgfx";
-constexpr const char* kZirconConfig_RenderPassEditorGizmoImguizmoName =
+const char* const kZirconConfig_RenderPassEditorGizmoImguizmoName =
 	"no_streaming::zircon_render_graph_pass_editor_gizmo_imguizmo_bgfx";
 
 // graphics-development mode (task Z3 P3a): the CLI override
 // (--graphics_development, folded into the config feature at boot) — the
 // persisted side is the kSDK_Feature_GraphicsDevelopment flag, written
 // through translate_zircon_sdk_features as "graphics_development"
-constexpr const char* kZirconConfig_ConsoleArg_GraphicsDevelopment =
+const char* const kZirconConfig_ConsoleArg_GraphicsDevelopment =
 	"--graphics_development";
 
 // the UI-press test harness (task Z17): "--ui_test=<name|all>" — runs the
@@ -117,7 +110,7 @@ constexpr const char* kZirconConfig_ConsoleArg_GraphicsDevelopment =
 // --editor_imgui boot, after the regular gtest suites; pair with
 // --kotek_frames=N as the safety cap (the harness stops the application
 // itself when the run finishes)
-constexpr const char* kZirconConfig_ConsoleArg_UiTest = "--ui_test=";
+const char kZirconConfig_ConsoleArg_UiTest[] = "--ui_test=";
 
 // the classic/nanite geometry-path toggle (task Z24 B3c): the persisted
 // selection of the RENDERER + pass-set pair — "classic" = the bgfx
@@ -129,10 +122,10 @@ constexpr const char* kZirconConfig_ConsoleArg_UiTest = "--ui_test=";
 // --render_nri_dx12 wins over the key when both are present (the
 // explicit user choice). 19 chars — under the config Write's 32-char
 // key truncation limit
-constexpr const char* kZirconConfig_KeyRenderGeometryPath =
+const char* const kZirconConfig_KeyRenderGeometryPath =
 	"render_geometry_path";
-constexpr const char* kZirconConfig_RenderGeometryPathClassic = "classic";
-constexpr const char* kZirconConfig_RenderGeometryPathNanite = "nanite";
+const char* const kZirconConfig_RenderGeometryPathClassic = "classic";
+const char* const kZirconConfig_RenderGeometryPathNanite = "nanite";
 /// the value's capacity (the longest value + NUL)
 #define ZIRCON_DEF_CONFIG_RENDER_GEOMETRY_PATH_MAX_LENGTH 16
 
@@ -142,9 +135,9 @@ constexpr const char* kZirconConfig_RenderGeometryPathNanite = "nanite";
 // loads. Default "en" (the ctor initializes it, an absent key keeps the
 // default); 28/26 chars — under the config Write's 32-char key
 // truncation limit, keep them there
-constexpr const char* kZirconConfig_KeyLocalizationEditorLanguage =
+const char* const kZirconConfig_KeyLocalizationEditorLanguage =
 	"localization_editor_language";
-constexpr const char* kZirconConfig_KeyLocalizationGameLanguage =
+const char* const kZirconConfig_KeyLocalizationGameLanguage =
 	"localization_game_language";
 
 class zircon_config
@@ -162,9 +155,9 @@ public:
 		for (const auto& entry : this->m_features_data_sdk)
 		{
 			if (entry.first == feature &&
-				std::holds_alternative<Type>(entry.second))
+				KUN_KOTEK KUN_KTK holds_alternative<Type>(entry.second))
 			{
-				return std::get<Type>(entry.second);
+				return KUN_KOTEK KUN_KTK get<Type>(entry.second);
 			}
 		}
 
@@ -176,12 +169,12 @@ public:
 	bool is_feature_enabled(eZirconSDKFeatures feature) const;
 	bool is_feature_enabled(eZirconGameFeatures feature) const;
 
-	void serialize(kotek::Core::ktkIFileSystem* p_filesystem) noexcept;
-	void deserialize(kotek::Core::ktkIFileSystem* p_filesystem) noexcept;
+	void serialize(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem) noexcept;
+	void deserialize(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem) noexcept;
 
 	bool is_current_session_editor(void) const;
 	void set_current_session(
-		kotek::uint8_t session_id, bool is_editor) noexcept;
+		KUN_KOTEK uint8_t session_id, bool is_editor) noexcept;
 
 	/// raw comma-separated pass-name lists (see the key constants above);
 	/// never empty in practice — constructed with the defaults and
@@ -226,35 +219,35 @@ private:
 
 private:
 	bool m_is_session_editor;
-	kotek::uint8_t m_current_session_id;
+	KUN_KOTEK uint8_t m_current_session_id;
 	eZirconGameFeatures m_features_game;
 	eZirconSDKFeatures m_features_sdk;
 
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		m_render_passes_editor;
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		m_render_passes_game;
 
 	// the localization instances' persisted language tags (task Z22) —
 	// same capacity as the manager's own member, so a value the manager
 	// accepted always fits here and vice versa
-	kotek::static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
 		m_localization_editor_language;
-	kotek::static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
 		m_localization_game_language;
 
 	// the persisted geometry-path selection (task Z24 B3c)
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_GEOMETRY_PATH_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_GEOMETRY_PATH_MAX_LENGTH>
 		m_render_geometry_path;
 
 	// the variant carries every non-bool feature value; the string
 	// alternative is a static_cstring_t so no value ever allocates
 	using zircon_feature_data_t =
-		kotek::ktk::variant<int, double, float,
-			kotek::static_cstring_t<ZIRCON_DEF_CONFIG_FEATURE_STRING_MAX_LENGTH>>;
+		KUN_KOTEK KUN_KTK static_variant<int, double, float,
+			KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_FEATURE_STRING_MAX_LENGTH>>;
 
-	kotek::static_vector_t<
-		kotek::ktk::pair<eZirconSDKFeatures, zircon_feature_data_t>,
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK KUN_KTK pair<eZirconSDKFeatures, zircon_feature_data_t>,
 		ZIRCON_DEF_CONFIG_MAX_FEATURE_DATA_COUNT>
 		m_features_data_sdk;
 };

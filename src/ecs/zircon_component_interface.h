@@ -7,7 +7,7 @@ class zircon_component_interface
 {
 public:
 	virtual ~zircon_component_interface(void) {}
-	virtual kotek::uint8_t get_component_type(void) const noexcept = 0;
+	virtual KUN_KOTEK uint8_t get_component_type(void) const noexcept = 0;
 };
 
 #include "zircon_ecs_auto_enum_components.h"

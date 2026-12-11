@@ -17,12 +17,12 @@ zircon_component_camera::zircon_component_camera(void) :
 	// 2026-09-04 black-editor + gizmo scale assert chain). Identity view
 	// + a sane default perspective here; the per-frame driver overwrites
 	// both for the editor camera anyway
-	m_view = kotek::ktk::math::mat4x4f_t(1.0f, 0.0f, 0.0f, 0.0f,
+	m_view = KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t(1.0f, 0.0f, 0.0f, 0.0f,
 		0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
 		0.0f, 1.0f);
 
-	m_projection = kotek::ktk::math::perspective(
-		kotek::ktk::math::convert_to_radians(m_fov), 4.0f / 3.0f,
+	m_projection = KUN_KOTEK KUN_KTK KUN_MATH perspective(
+		KUN_KOTEK KUN_KTK KUN_MATH convert_to_radians(m_fov), 4.0f / 3.0f,
 		m_plane_near, m_plane_far);
 }
 
@@ -48,14 +48,14 @@ void zircon_component_camera::set_pitch(float value) noexcept
 	this->m_pitch = value;
 }
 
-const kotek::ktk::math::quatf_t&
+const KUN_KOTEK KUN_KTK KUN_MATH quatf_t&
 zircon_component_camera::get_rotation_quaternion(void) const noexcept
 {
 	return this->m_rotation_quaternion;
 }
 
 void zircon_component_camera::set_rotation_quaternion(
-	const kotek::ktk::math::quatf_t& rotation
+	const KUN_KOTEK KUN_KTK KUN_MATH quatf_t& rotation
 ) noexcept
 {
 	this->m_rotation_quaternion = rotation;
@@ -97,66 +97,66 @@ void zircon_component_camera::set_field_of_view(float value
 	this->m_fov = value;
 }
 
-const kotek::ktk::math::vec3f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_camera::get_front(void) const noexcept
 {
 	return this->m_front;
 }
 
 void zircon_component_camera::set_front(
-	const kotek::ktk::math::vec3f_t& vector
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& vector
 ) noexcept
 {
 	this->m_front = vector;
 }
 
-const kotek::ktk::math::vec3f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_camera::get_up(void) const noexcept
 {
 	return this->m_up;
 }
 
 void zircon_component_camera::set_up(
-	const kotek::ktk::math::vec3f_t& vector
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& vector
 ) noexcept
 {
 	this->m_up = vector;
 }
 
-const kotek::ktk::math::vec3f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_camera::get_right(void) const noexcept
 {
 	return this->m_right;
 }
 
 void zircon_component_camera::set_right(
-	const kotek::ktk::math::vec3f_t& data
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& data
 ) noexcept
 {
 	this->m_right = data;
 }
 
-const kotek::ktk::math::mat4x4f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t&
 zircon_component_camera::get_view(void) const noexcept
 {
 	return this->m_view;
 }
 
 void zircon_component_camera::set_view(
-	const kotek::ktk::math::mat4x4f_t& matrix
+	const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t& matrix
 ) noexcept
 {
 	this->m_view = matrix;
 }
 
-const kotek::ktk::math::matrix4x4f&
+const KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f&
 zircon_component_camera::get_projection(void) const noexcept
 {
 	return this->m_projection;
 }
 
 void zircon_component_camera::set_projection(
-	const kotek::ktk::math::mat4x4f_t& matrix
+	const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t& matrix
 ) noexcept
 {
 	this->m_projection = matrix;
@@ -164,12 +164,12 @@ void zircon_component_camera::set_projection(
 
 /*
 void zircon_component_camera::draw_imgui(
-	kotek::Core::ktkMainManager* p_main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 ) noexcept
 {
 	if (p_main_manager)
 	{
-		kotek::core::ktkIImguiWrapper* p_wrapper_imgui =
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 			p_main_manager->Get_ImguiWrapper();
 
 		if (p_wrapper_imgui)
@@ -188,14 +188,14 @@ void zircon_component_camera::draw_imgui(
 					p_wrapper_imgui->Text(
 						"pitch: \n\t%.3f (deg) \n\t%.3f (rad)",
 						this->m_pitch,
-						kotek::ktk::math::convert_to_radians(
+						KUN_KOTEK KUN_KTK KUN_MATH convert_to_radians(
 							this->m_pitch
 						)
 					);
 					p_wrapper_imgui->Text(
 						"yaw: \n\t%.3f (deg) \n\t%.3f (rad)",
 						this->m_yaw,
-						kotek::ktk::math::convert_to_radians(
+						KUN_KOTEK KUN_KTK KUN_MATH convert_to_radians(
 							this->m_yaw
 						)
 					);
@@ -337,8 +337,8 @@ void zircon_component_camera::draw_imgui(
 						this->m_plane_near = 0.1f;
 						this->m_plane_far = 1000.0f;
 						this->m_projection =
-							kotek::ktk::math::perspective(
-								kotek::ktk::math::
+							KUN_KOTEK KUN_KTK KUN_MATH perspective(
+								KUN_KOTEK KUN_KTK KUN_MATH 
 									convert_to_radians(
 										this->m_fov
 									),
@@ -357,10 +357,10 @@ void zircon_component_camera::draw_imgui(
 	}
 }*/
 
-kotek::uint8_t zircon_component_camera::get_component_type(void
+KUN_KOTEK uint8_t zircon_component_camera::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_camera
 	);
 }

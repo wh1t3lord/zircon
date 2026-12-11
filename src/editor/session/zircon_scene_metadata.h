@@ -4,12 +4,12 @@
 
 /// @brief \~english file name of the level-metadata sibling inside a
 /// scene folder (data_user/sdk/scenes/<name>/scene.json)
-constexpr const char* kZirconSceneMetadata_FileName = "scene.json";
+const char* const kZirconSceneMetadata_FileName = "scene.json";
 
 /// @brief \~english json key of the scene's game render pass set (a
 /// comma-separated pass class-name list, the same spelling as the
 /// config keys render_passes_editor/render_passes_game)
-constexpr const char* kZirconSceneMetadata_KeyRenderPasses =
+const char* const kZirconSceneMetadata_KeyRenderPasses =
 	"render_passes";
 
 /// @brief \~english scene.json — the level-metadata sibling of the Z6
@@ -42,7 +42,7 @@ public:
 	/// asserts and writes nothing (an empty key would be
 	/// indistinguishable from a corrupt file on load)
 	static bool save_render_passes(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_scene_folder_path,
 		const char* p_comma_separated_names) noexcept;
 
@@ -52,9 +52,9 @@ public:
 	/// then falls back down the resolution chain. An overlong value
 	/// is a corrupt file: loud error + false
 	static bool load_render_passes(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_scene_folder_path,
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
 			out_list) noexcept;
 };

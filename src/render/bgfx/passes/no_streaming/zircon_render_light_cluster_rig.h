@@ -72,7 +72,7 @@ public:
 	// its cull/draw already)
 	void drive(bgfx::ViewId pass_id, const zircon_render_light_buffer& lights,
 		const float* p_planes_6x4, const float* p_view_projection_16,
-		kotek::uint32_t screen_width, kotek::uint32_t screen_height) noexcept;
+		KUN_KOTEK uint32_t screen_width, KUN_KOTEK uint32_t screen_height) noexcept;
 
 	// binds the six fragment-stage SRVs (stages 0..5, Access::Read) — call
 	// before the pass's draw submits EVERY frame it draws
@@ -80,12 +80,12 @@ public:
 
 	// ---- test/A-B seams (headless-readable state)
 	const float* get_cluster_info(void) const noexcept;
-	kotek::uint32_t get_gpu_assignment_count(void) const noexcept;
-	kotek::uint32_t get_gpu_dropped_count(void) const noexcept;
-	kotek::uint32_t get_cpu_assignment_count(void) const noexcept;
-	kotek::uint32_t get_cpu_dropped_count(void) const noexcept;
-	kotek::uint32_t get_tiles_x(void) const noexcept;
-	kotek::uint32_t get_tiles_y(void) const noexcept;
+	KUN_KOTEK uint32_t get_gpu_assignment_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_gpu_dropped_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_cpu_assignment_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_cpu_dropped_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_tiles_x(void) const noexcept;
+	KUN_KOTEK uint32_t get_tiles_y(void) const noexcept;
 	bool is_clustered_active(void) const noexcept;
 
 private:
@@ -110,32 +110,35 @@ private:
 	bgfx::UniformHandle m_uniform_bin_meta;
 	bgfx::UniformHandle m_uniform_cluster_info;
 
-	// the CPU mirror's output scratch (the A/B's cpu side — heap per the
-	// fixture rule: 32 KB of counts + 1 MB of indices at the shipped
-	// defines, allocated once at create, freed at destroy)
-	kotek::uint32_t* m_mirror_tile_counts;
-	kotek::uint32_t* m_mirror_tile_indices;
+	// the CPU mirror's bounded output scratch, owned inline by the rig
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+		ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES>
+		m_mirror_tile_counts;
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+		ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
+			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE>
+		m_mirror_tile_indices;
 
 	// the frame's cluster-info vec4 (the FS contract — u32 bit patterns
 	// memcpy'd into the float lanes)
 	float m_cluster_info[4];
 
 	// the stats readback state (the B1 discipline)
-	kotek::uint32_t m_stats_readback_values[2];
-	kotek::uint32_t m_stats_ready_frame;
+	KUN_KOTEK uint32_t m_stats_readback_values[2];
+	KUN_KOTEK uint32_t m_stats_ready_frame;
 	bool m_stats_readback_pending;
 	bool m_stats_warmup_done;
-	kotek::uint32_t m_gpu_assignment_count;
-	kotek::uint32_t m_gpu_dropped_count;
-	kotek::uint32_t m_cpu_assignment_count;
-	kotek::uint32_t m_cpu_dropped_count;
-	kotek::uint32_t m_tiles_x;
-	kotek::uint32_t m_tiles_y;
+	KUN_KOTEK uint32_t m_gpu_assignment_count;
+	KUN_KOTEK uint32_t m_gpu_dropped_count;
+	KUN_KOTEK uint32_t m_cpu_assignment_count;
+	KUN_KOTEK uint32_t m_cpu_dropped_count;
+	KUN_KOTEK uint32_t m_tiles_x;
+	KUN_KOTEK uint32_t m_tiles_y;
 	bool m_clustered_active;
 	bool m_first_readback_logged;
 	// the last logged pair for the rate-limited trace
-	kotek::uint32_t m_last_logged_assignments;
-	kotek::uint32_t m_last_logged_dropped;
+	KUN_KOTEK uint32_t m_last_logged_assignments;
+	KUN_KOTEK uint32_t m_last_logged_dropped;
 	// the over-tile-cap degradation's one-shot latch
 	bool m_is_warned_about_tile_cap;
 	// the log prefix distinguishing the two passes' rigs (a string literal

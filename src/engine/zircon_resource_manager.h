@@ -55,7 +55,7 @@ KOTEK_END_NAMESPACE_KOTEK
 	#define ZIRCON_DEF_UNIT_TEST_RESOURCE_MANAGER 1
 #endif
 
-using zircon_resource_id_t = kotek::uint16_t;
+using zircon_resource_id_t = KUN_KOTEK uint16_t;
 
 struct zircon_cache_resource_text_handle
 {
@@ -65,10 +65,10 @@ struct zircon_cache_resource_text_handle
 class zircon_static_cache_resource_text
 {
 public:
-	kotek::core::ktkResourceViewText
-	add(kotek::size_t file_length, unsigned char* p_data)
+	KUN_KOTEK KUN_CORE ktkResourceViewText
+	add(KUN_KOTEK size_t file_length, unsigned char* p_data)
 	{
-		kotek::core::ktkResourceViewText result;
+		KUN_KOTEK KUN_CORE ktkResourceViewText result;
 
 		if (file_length <=
 		    ZIRCON_DEF_RESOURCE_TEXT_JSON_TINY_FILE_LENGTH)
@@ -116,7 +116,7 @@ public:
 private:
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_TINY_AMOUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_tiny_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_TINY_AMOUNT>
 		cache_tiny_jsons;
@@ -124,7 +124,7 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_SMALL_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_small_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_SMALL_COUNT>
 		cache_small_jsons;
@@ -132,7 +132,7 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_MEDIUM_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_medium_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_MEDIUM_COUNT>
 		cache_medium_jsons;
@@ -140,7 +140,7 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_BIG_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_big_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_BIG_COUNT>
 		cache_big_jsons;
@@ -148,7 +148,7 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_LARGE_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_large_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_LARGE_COUNT>
 		cache_large_jsons;
@@ -156,7 +156,7 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_FAT_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_fat_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_FAT_COUNT>
 		cache_fat_jsons;
@@ -164,14 +164,14 @@ private:
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_MASS_COUNT > \
 	0
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_json_mass_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_STATIC_CACHE_RESOURCE_TEXT_MASS_COUNT>
 		cache_mass_jsons;
 #endif
 };
 
-enum class eZirconResourceType : kotek::ktk::uint8_t
+enum class eZirconResourceType : KUN_KOTEK KUN_KTK uint8_t
 {
 	kText,
 	kTexture,
@@ -187,7 +187,7 @@ enum class eZirconResourceType : kotek::ktk::uint8_t
 
 class zircon_resource_manager;
 
-constexpr zircon_resource_id_t _kZirconInvalidResourceID = -1;
+const zircon_resource_id_t _kZirconInvalidResourceID = -1;
 
 struct zircon_resource_desc_t
 {
@@ -213,7 +213,7 @@ struct zircon_resource_desc_t
 	eZirconResourceType type = eZirconResourceType::kUnknown;
 
 #ifdef KOTEK_DEBUG
-	kotek::static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
+	KUN_KOTEK static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 		debug_filename;
 #endif
 
@@ -265,7 +265,7 @@ class zircon_resource_manager
 {
 	struct zircon_async_load_request_t
 	{
-		kotek::static_path_t path;
+		KUN_KOTEK static_path_t path;
 		eZirconResourceLoadingFlags flags;
 		zircon_resource_id_t desc_id;
 		zircon_resource_t* p_resource;
@@ -277,28 +277,154 @@ class zircon_resource_manager
 			_kZirconInvalidResourceID;
 	};
 
-	struct zircon_shared_ptr_allocator_t
+	struct zircon_resource_allocation_header_t
 	{
-		zircon_shared_ptr_allocator_t() :
-			_resource{
-				_buf,
-				sizeof(_buf),
-				std::pmr::null_memory_resource()
-			},
-			allocator{&_resource}
+		KUN_KOTEK uint64_t size;
+		KUN_KOTEK uint64_t reserved;
+	};
+
+	struct zircon_resource_alloc_state_t
+	{
+		enum : KUN_KOTEK KUN_KTK size_t
+		{
+			k_buffer_size = ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT *
+				(sizeof(zircon_resource_t) + 64u)
+		};
+
+		void* allocate_bytes(KUN_KOTEK KUN_KTK size_t byte_count) noexcept
+		{
+			KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(mutex);
+			byte_count = (byte_count + 15u) & ~KUN_KOTEK KUN_KTK size_t(15u);
+
+			KUN_KOTEK uint16_t best = free_blocks.size();
+			for (KUN_KOTEK uint16_t i = 0; i < free_blocks.size(); ++i)
+			{
+				auto* p_header = reinterpret_cast<zircon_resource_allocation_header_t*>(
+					static_cast<unsigned char*>(free_blocks[i]) -
+					sizeof(zircon_resource_allocation_header_t));
+				if (p_header->size >= byte_count &&
+					(best == free_blocks.size() ||
+						p_header->size < reinterpret_cast<
+							zircon_resource_allocation_header_t*>(
+								static_cast<unsigned char*>(free_blocks[best]) -
+								sizeof(zircon_resource_allocation_header_t))->size))
+					best = i;
+			}
+
+			if (best != free_blocks.size())
+			{
+				void* p_result = free_blocks[best];
+				free_blocks[best] = free_blocks.back();
+				free_blocks.pop_back();
+				return p_result;
+			}
+
+			if (offset + sizeof(zircon_resource_allocation_header_t) + byte_count >
+				buffer.size())
+			{
+				KOTEK_ASSERT(false, "resource allocator capacity exhausted");
+				return nullptr;
+			}
+
+			auto* p_header = reinterpret_cast<zircon_resource_allocation_header_t*>(
+				buffer.data() + offset);
+			p_header->size = byte_count;
+			p_header->reserved = 0;
+			offset += static_cast<KUN_KOTEK uint32_t>(
+				sizeof(zircon_resource_allocation_header_t) + byte_count);
+			return p_header + 1;
+		}
+
+		void deallocate_bytes(void* p_memory) noexcept
+		{
+			if (!p_memory)
+				return;
+			KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(mutex);
+			KOTEK_ASSERT(free_blocks.size() < free_blocks.capacity(),
+				"resource allocator free-list overflow");
+			if (free_blocks.size() < free_blocks.capacity())
+				free_blocks.push_back(p_memory);
+		}
+
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+		__declspec(align(16))
+#else
+		alignas(16)
+#endif
+		KUN_KOTEK array_t<unsigned char, k_buffer_size> buffer;
+		KUN_KOTEK static_vector_t<void*,
+			ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT>
+			free_blocks;
+		KUN_KOTEK uint32_t offset{};
+		KUN_KOTEK mt::mutex_t mutex;
+	};
+
+	template<typename Type>
+	struct zircon_resource_allocator_t
+	{
+		using value_type = Type;
+		using pointer = Type*;
+		using const_pointer = const Type*;
+		using void_pointer = void*;
+		using const_void_pointer = const void*;
+		using size_type = KUN_KOTEK KUN_KTK size_t;
+		using difference_type = KUN_KOTEK KUN_KTK ptrdiff_t;
+
+		template<typename Other>
+		struct rebind
+		{
+			using other = zircon_resource_allocator_t<Other>;
+		};
+
+		zircon_resource_allocator_t(zircon_resource_alloc_state_t* p = nullptr) :
+			p_state(p)
 		{
 		}
 
-		~zircon_shared_ptr_allocator_t() {}
+		template<typename Other>
+		zircon_resource_allocator_t(
+			const zircon_resource_allocator_t<Other>& other) :
+			p_state(other.p_state)
+		{
+		}
 
-		std::pmr::monotonic_buffer_resource _resource;
-		// todo: kotek provide implementation for <= C++11
-		// polymorphic_allocator
-		std::pmr::polymorphic_allocator<zircon_resource_t>
-			allocator;
-		unsigned char _buf
-			[sizeof(zircon_resource_t) *
-		     ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT];
+		Type* allocate(KUN_KOTEK KUN_KTK size_t count) noexcept
+		{
+			return p_state ? static_cast<Type*>(
+				p_state->allocate_bytes(sizeof(Type) * count)) : nullptr;
+		}
+
+		void deallocate(Type* p_memory, KUN_KOTEK KUN_KTK size_t) noexcept
+		{
+			if (p_state)
+				p_state->deallocate_bytes(p_memory);
+		}
+
+		void destroy(Type* p_memory) noexcept
+		{
+			if (p_memory)
+				p_memory->~Type();
+		}
+
+		template<typename Other>
+		bool operator==(const zircon_resource_allocator_t<Other>& other) const noexcept
+		{
+			return p_state == other.p_state;
+		}
+
+		template<typename Other>
+		bool operator!=(const zircon_resource_allocator_t<Other>& other) const noexcept
+		{
+			return p_state != other.p_state;
+		}
+
+		zircon_resource_alloc_state_t* p_state;
+	};
+
+	struct zircon_shared_ptr_allocator_t
+	{
+		zircon_resource_alloc_state_t state;
+		zircon_resource_allocator_t<zircon_resource_t> allocator{&state};
 	};
 
 	struct zircon_dynamic_cache_desc_t
@@ -315,12 +441,12 @@ public:
 	zircon_resource_manager();
 	~zircon_resource_manager(void);
 
-	void initialize(kotek::Core::ktkMainManager* p_main_manager
+	void initialize(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 	);
 	void shutdown(void);
 
-	kotek::shared_ptr_t<zircon_resource_t> load(
-		const kotek::static_path_t& path,
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> load(
+		const KUN_KOTEK static_path_t& path,
 		eZirconResourceLoadingFlags flags,
 		eZirconResourceType override_type =
 			eZirconResourceType::kUnknown
@@ -346,8 +472,8 @@ public:
 	get_embedded_defaults(void) const noexcept;
 
 private:
-	kotek::shared_ptr_t<zircon_resource_t> make_request(
-		const kotek::static_path_t& path,
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> make_request(
+		const KUN_KOTEK static_path_t& path,
 		eZirconResourceLoadingFlags flags
 	);
 
@@ -358,7 +484,7 @@ private:
 	zircon_resource_id_t allocate_view() noexcept;
 
 	void load(
-		const kotek::static_path_t& path,
+		const KUN_KOTEK static_path_t& path,
 		eZirconResourceLoadingFlags flags,
 		zircon_resource_t* p_result,
 		eZirconResourceType override_type =
@@ -375,16 +501,16 @@ private:
 #endif
 
 	zircon_resource_id_t m_current_desc_index;
-	kotek::core::ktkIFileSystem* m_p_filesystem;
-	kotek::core::ktkIFrameworkConfig* m_p_config;
+	KUN_KOTEK KUN_CORE ktkIFileSystem* m_p_filesystem;
+	KUN_KOTEK KUN_CORE ktkIFrameworkConfig* m_p_config;
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
-	kotek::mt::thread_t m_worker_thread;
-	kotek::static_queue_t<
+	KUN_KOTEK mt::thread_t m_worker_thread;
+	KUN_KOTEK static_queue_t<
 		zircon_async_unload_request_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_MAX_QUEUE_LOADING_REQUESTS>
 		m_wt_queue_unload;
-	kotek::mt::mutex_t m_wt_queue_mutex;
-	kotek::mt::mutex_t m_wt_queue_mutex_unload;
+	KUN_KOTEK mt::mutex_t m_wt_queue_mutex;
+	KUN_KOTEK mt::mutex_t m_wt_queue_mutex_unload;
 #endif
 
 private:
@@ -392,24 +518,24 @@ private:
 	/// through caches (static or dynamic) and they formally
 	/// don't belong to resource manager since it is just
 	/// new/delete allocations and we just store them here
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		void*,
 		ZIRCON_DEF_RESOURCE_MANAGER_DYNAMIC_RESOURCE_COUNT>
 		m_dynamic_resources;
 
 	/// @brief storage for resources that has in description as
 	/// is_cached==false && is_temp == true
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_dynamic_cache_desc_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_DYNAMIC_RESOURCE_COUNT>
 		m_dynamic_cache;
 
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		uint16_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT>
 		m_resources_desc_free_indices;
 
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		uint16_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT>
 		m_resources_view_free_indices;
@@ -417,18 +543,18 @@ private:
 	zircon_shared_ptr_allocator_t m_allocator_shared_ptr;
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
-	kotek::static_queue_t<
+	KUN_KOTEK static_queue_t<
 		zircon_async_load_request_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_MAX_QUEUE_LOADING_REQUESTS>
 		m_wt_queue;
 #endif
 
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_view_handle_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT>
 		m_resources_view;
 
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_resource_desc_t,
 		ZIRCON_DEF_RESOURCE_MANAGER_RESOURCE_COUNT>
 		m_resources_desc;

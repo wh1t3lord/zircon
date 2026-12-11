@@ -65,6 +65,12 @@
 /// small blobs — 64 KB of headroom)
 #define ZIRCON_DEF_RENDER_PASS_MESHLET_CLUSTER_NRI_SHADER_MAX_SIZE \
 	(64u * 1024u)
+#define ZIRCON_DEF_NRI_MESHLET_PASS_MANIFEST_MAX_SIZE \
+	(zircon_meshlet_manifest_header_size + \
+		ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS * zircon_meshlet_manifest_level_size + \
+		ZIRCON_DEF_MESHLET_MAX_CLUSTERS_PER_SCENE * \
+			zircon_meshlet_manifest_record_size + \
+		ZIRCON_DEF_MESHLET_MAX_CLUSTERS_PER_SCENE * 4u)
 
 /// the v1 whole-hierarchy residency per draw (task Z24 B3c): the pass
 /// loads EVERY cluster of EVERY level into the pools up front — the boot
@@ -80,6 +86,13 @@
 /// triangle-soup expansion of ~139k LOD0-budget triangles across all
 /// levels at the 256-cluster cap; sized for the v1, raised by measurement
 #define ZIRCON_DEF_NRI_MESHLET_PASS_MAX_SOUP_VERTICES (1u << 20)
+#define ZIRCON_DEF_NRI_MESHLET_PASS_CLUSTER_BIN_MAX_SIZE \
+	(zircon_meshlet_cluster_header_size + \
+		(ZIRCON_DEF_MESHLET_MAX_VERTICES << \
+			(ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS - 1u)) * 3u * \
+			sizeof(zircon_meshlet_position_quant_t) + \
+		(ZIRCON_DEF_MESHLET_MAX_TRIANGLES << \
+			(ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS - 1u)) * 9u)
 
 /// position + normal + one nonzero cluster id (four bytes per vertex, no
 /// per-draw push constants and no second vertex stream)
@@ -126,43 +139,43 @@ namespace no_streaming
 		/// missing — the pass then records nothing (user data is not a
 		/// programmer error)
 		void Initialize_Nri(
-			kotek::core::ktkMainManager* p_main_manager) override;
+			KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) override;
 
 		void Record(
-			kotek::core::ktkIRenderFramePassContext* p_context) override;
+			KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context) override;
 
 		const char* Get_Name(void) const noexcept override;
 
 		/// \~english the test accessors (read-only views of the load)
 		bool is_ready(void) const noexcept;
-		kotek::uint32_t get_index_count(void) const noexcept;
-		kotek::uint32_t get_cluster_count(void) const noexcept;
-		kotek::uint32_t get_cpu_visible_count(void) const noexcept;
-		kotek::uint32_t get_gpu_visible_count(void) const noexcept;
-		kotek::core::ktkRenderGeometryBufferHandle get_vertex_buffer(
+		KUN_KOTEK uint32_t get_index_count(void) const noexcept;
+		KUN_KOTEK uint32_t get_cluster_count(void) const noexcept;
+		KUN_KOTEK uint32_t get_cpu_visible_count(void) const noexcept;
+		KUN_KOTEK uint32_t get_gpu_visible_count(void) const noexcept;
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle get_vertex_buffer(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryBufferHandle get_index_buffer(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle get_index_buffer(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryBufferHandle get_cluster_table(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle get_cluster_table(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryBufferHandle get_indirect_buffer(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle get_indirect_buffer(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryBufferHandle get_counter_buffer(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle get_counter_buffer(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryPipelineHandle get_pipeline(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle get_pipeline(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryPipelineHandle get_visibility_pipeline(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle get_visibility_pipeline(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryPipelineHandle get_cull_pipeline(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle get_cull_pipeline(
 			void) const noexcept;
-		kotek::core::ktkRenderGeometryPipelineHandle get_light_bin_pipeline(
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle get_light_bin_pipeline(
 			void) const noexcept;
 
 	private:
 		/// creates/resizes the R32Uint visibility surface and its D32 depth;
 		/// all three views are owned by this pass, never by the pipelines
-		bool ensure_render_targets(kotek::uint32_t width,
-			kotek::uint32_t height) noexcept;
+		bool ensure_render_targets(KUN_KOTEK uint32_t width,
+			KUN_KOTEK uint32_t height) noexcept;
 		void release_render_targets(void) noexcept;
 		/// \~english releases the created handles (dtor + re-init guard);
 		/// safe when the manager never arrived (the seam-less construction)
@@ -170,94 +183,100 @@ namespace no_streaming
 		/// world collection (or the deterministic empty-world fixture) then
 		/// clear+bin dispatches and the direct counter readback hop
 		void drive_light_binning(
-			kotek::core::ktkIRenderFramePassContext* p_context,
+			KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context,
 			const zircon_meshlet_cull_view_t& cull_view,
-			const kotek::ktk::math::matrix4x4f& view_projection,
-			kotek::uint32_t width, kotek::uint32_t height,
+			const KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f& view_projection,
+			KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
 			float out_cluster_info[4]) noexcept;
 
+		using shader_blob_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+			ZIRCON_DEF_RENDER_PASS_MESHLET_CLUSTER_NRI_SHADER_MAX_SIZE>;
+
 		/// \~english reads one compiled shader blob from
-		/// shader_cache/nri/dx12/ into a FRESH heap buffer (the caller
-		/// delete[]s it); false when the blob is missing or over the cap —
-		/// the expected pre-pipeline state, not an error
+		/// shader_cache/nri/dx12/ into caller-owned fixed storage
 		bool load_shader_blob(const char* p_file_name,
-			kotek::uint8_t*& p_out_blob,
-			kotek::uint32_t& out_size) noexcept;
+			shader_blob_t& out_blob,
+			KUN_KOTEK uint32_t& out_size) noexcept;
 
 	private:
-		kotek::core::ktkMainManager* m_p_main_manager{};
-		kotek::core::ktkIFileSystem* m_p_filesystem{};
-		kotek::core::ktkIRenderGeometryManager* m_p_geometry_manager{};
-		kotek::core::ktkRenderGeometryBufferHandle m_vertex_buffer{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_index_buffer{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_cluster_table{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_indirect_buffer{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_counter_buffer{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_readback_buffer{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryTextureHandle m_visibility_texture{
-			kotek::core::kInvalidRenderGeometryTextureHandle};
-		kotek::core::ktkRenderGeometryTextureHandle m_depth_texture{
-			kotek::core::kInvalidRenderGeometryTextureHandle};
-		kotek::core::ktkRenderGeometryTextureViewHandle m_visibility_rt_view{
-			kotek::core::kInvalidRenderGeometryTextureViewHandle};
-		kotek::core::ktkRenderGeometryTextureViewHandle m_visibility_shader_view{
-			kotek::core::kInvalidRenderGeometryTextureViewHandle};
-		kotek::core::ktkRenderGeometryTextureViewHandle m_depth_view{
-			kotek::core::kInvalidRenderGeometryTextureViewHandle};
-		kotek::core::ktkRenderGeometryPipelineHandle m_pipeline{
-			kotek::core::kInvalidRenderGeometryPipelineHandle};
-		kotek::core::ktkRenderGeometryPipelineHandle m_visibility_pipeline{
-			kotek::core::kInvalidRenderGeometryPipelineHandle};
-		kotek::core::ktkRenderGeometryPipelineHandle m_cull_pipeline{
-			kotek::core::kInvalidRenderGeometryPipelineHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_light_streams[4]{
-			kotek::core::kInvalidRenderGeometryBufferHandle,
-			kotek::core::kInvalidRenderGeometryBufferHandle,
-			kotek::core::kInvalidRenderGeometryBufferHandle,
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_light_tile_counts{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_light_tile_indices{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_light_bin_counters{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryBufferHandle m_light_stats_readback{
-			kotek::core::kInvalidRenderGeometryBufferHandle};
-		kotek::core::ktkRenderGeometryPipelineHandle m_light_bin_pipeline{
-			kotek::core::kInvalidRenderGeometryPipelineHandle};
+		KUN_KOTEK KUN_CORE ktkMainManager* m_p_main_manager{};
+		KUN_KOTEK KUN_CORE ktkIFileSystem* m_p_filesystem{};
+		KUN_KOTEK KUN_CORE ktkIRenderGeometryManager* m_p_geometry_manager{};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_vertex_buffer{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_index_buffer{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_cluster_table{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_indirect_buffer{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_counter_buffer{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_readback_buffer{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureHandle m_visibility_texture{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureHandle m_depth_texture{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewHandle m_visibility_rt_view{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewHandle m_visibility_shader_view{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewHandle m_depth_view{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle m_pipeline{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle m_visibility_pipeline{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle m_cull_pipeline{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_light_streams[4]{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle,
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle,
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle,
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_light_tile_counts{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_light_tile_indices{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_light_bin_counters{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle m_light_stats_readback{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle m_light_bin_pipeline{
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle};
 		zircon_render_light_buffer m_light_buffer{};
-		kotek::uint32_t* m_p_mirror_tile_counts{};
-		kotek::uint32_t* m_p_mirror_tile_indices{};
-		kotek::uint32_t m_gpu_light_assignments{};
-		kotek::uint32_t m_gpu_light_dropped{};
-		kotek::uint32_t m_cpu_light_assignments{};
-		kotek::uint32_t m_cpu_light_dropped{};
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES>
+			m_mirror_tile_counts;
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
+				ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE>
+			m_mirror_tile_indices;
+		KUN_KOTEK uint32_t m_gpu_light_assignments{};
+		KUN_KOTEK uint32_t m_gpu_light_dropped{};
+		KUN_KOTEK uint32_t m_cpu_light_assignments{};
+		KUN_KOTEK uint32_t m_cpu_light_dropped{};
 		bool m_light_readback_copied{};
 		bool m_light_ab_logged{};
 		bool m_light_warned_tile_cap{};
 		bool m_light_lists_are_srv{};
 		/// the pooled identity IB element count (= the soup vertex count)
-		kotek::uint32_t m_index_count{};
+		KUN_KOTEK uint32_t m_index_count{};
 		/// the loaded cluster count (the GPU table + the cull dispatch)
-		kotek::uint32_t m_cluster_count{};
-		kotek::uint32_t m_cpu_visible_count{};
-		kotek::uint32_t m_gpu_visible_count{};
-		kotek::uint32_t m_frame_counter{};
-		kotek::uint32_t m_target_width{};
-		kotek::uint32_t m_target_height{};
+		KUN_KOTEK uint32_t m_cluster_count{};
+		KUN_KOTEK uint32_t m_cpu_visible_count{};
+		KUN_KOTEK uint32_t m_gpu_visible_count{};
+		KUN_KOTEK uint32_t m_frame_counter{};
+		KUN_KOTEK uint32_t m_target_width{};
+		KUN_KOTEK uint32_t m_target_height{};
 		/// the hierarchy AABB (floats — the debug-orbit camera's frame)
 		float m_aabb_min[3]{};
 		float m_aabb_max[3]{};
-		/// the CPU mirror's reference: the uploaded GPU cluster table,
-		/// owned here (heap — sized to the loaded count), freed in
-		/// release_resources
-		zircon_meshlet_cull_layout::gpu_record_t* m_p_records{};
+		/// the CPU mirror's fixed-capacity reference of the GPU cluster table
+		KUN_KOTEK static_vector_t<zircon_meshlet_cull_layout::gpu_record_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS>
+			m_records;
 		bool m_is_ready{};
 		bool m_readback_copied{};
 		bool m_ab_logged{};

@@ -73,7 +73,7 @@ namespace no_streaming
 	// window maps them to labels); kept as a plain uint8_t-compatible
 	// enum so the POD state in zircon_editor_ui_state stays free of
 	// render headers
-	enum class eZirconRenderPassGizmoMode : kotek::uint8_t
+	enum class eZirconRenderPassGizmoMode : KUN_KOTEK uint8_t
 	{
 		kTranslate = 0,
 		kRotate,
@@ -83,7 +83,7 @@ namespace no_streaming
 	// handle priority classes (picking: a center hit beats a plane hit
 	// beats an axis hit regardless of ray length; the nearest ray length
 	// wins WITHIN a class)
-	enum class eZirconRenderPassGizmoHandleClass : kotek::uint8_t
+	enum class eZirconRenderPassGizmoHandleClass : KUN_KOTEK uint8_t
 	{
 		kCenter = 0,
 		kPlane,
@@ -91,7 +91,7 @@ namespace no_streaming
 	};
 
 	// the static mesh sections of the shared handle vertex/index buffer
-	enum class eZirconRenderPassGizmoMeshSection : kotek::uint8_t
+	enum class eZirconRenderPassGizmoMeshSection : KUN_KOTEK uint8_t
 	{
 		// cylinder + cone along +X, total length 1
 		kArrow = 0,
@@ -109,7 +109,7 @@ namespace no_streaming
 
 	// axis slots inside a handle descriptor; kAxisNone marks "no axis"
 	// (the center handles)
-	constexpr kotek::uint8_t zircon_kGizmoAxisNone = 3;
+	constexpr KUN_KOTEK uint8_t zircon_kGizmoAxisNone = 3;
 
 	struct zircon_render_pass_gizmo_drag_context_t;
 
@@ -122,7 +122,7 @@ namespace no_streaming
 	// draw: composes the handle's model matrix from the gizmo origin and
 	// the constant-screen-size scale (column-major, bx layout)
 	using zircon_gizmo_build_model_fn = void (*)(
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		const float* p_gizmo_origin, float gizmo_scale,
 		float* p_out_model) noexcept;
 
@@ -132,7 +132,7 @@ namespace no_streaming
 	using zircon_gizmo_intersect_fn = bool (*)(
 		const float* p_ray_origin, const float* p_ray_direction,
 		const float* p_gizmo_origin, float gizmo_scale,
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		float* p_out_ray_length) noexcept;
 
 	// apply: advances the drag from the current mouse ray; reads the
@@ -148,8 +148,8 @@ namespace no_streaming
 		eZirconRenderPassGizmoMode m_mode;
 		eZirconRenderPassGizmoHandleClass m_class;
 		eZirconRenderPassGizmoMeshSection m_mesh_section;
-		kotek::uint8_t m_axis_a;
-		kotek::uint8_t m_axis_b;
+		KUN_KOTEK uint8_t m_axis_a;
+		KUN_KOTEK uint8_t m_axis_b;
 		zircon_gizmo_build_model_fn m_pfn_build_model;
 		zircon_gizmo_intersect_fn m_pfn_intersect;
 		zircon_gizmo_apply_fn m_pfn_apply;
@@ -203,20 +203,20 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_gizmo_own_bgfx(void);
 		~zircon_render_graph_pass_editor_gizmo_own_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 		void OnDestroyResources() override;
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 		// --- the registered handle set (the "small static table" of the
 		// plan; 7 translate + 3 rotate + 4 scale handles)
-		static constexpr kotek::uint8_t kHandleCount = 14;
+		static constexpr KUN_KOTEK uint8_t kHandleCount = 14;
 		static const zircon_render_pass_gizmo_handle_t*
 		get_handles(void) noexcept;
 
@@ -310,9 +310,9 @@ namespace no_streaming
 		// transform position. False = nothing hit (the caller deselects)
 		static bool pick_entity(zircon_factory* p_factory,
 			zircon_ecs_context_t* p_context,
-			kotek::uint32_t entity_count_max_limit,
+			KUN_KOTEK uint32_t entity_count_max_limit,
 			const float* p_ray_origin, const float* p_ray_direction,
-			kotek::entity_t* p_out_entity) noexcept;
+			KUN_KOTEK entity_t* p_out_entity) noexcept;
 
 		// the drag-END commit (the exact shape the Z6 stress suite
 		// drives): the component currently holds the previewed final
@@ -329,7 +329,7 @@ namespace no_streaming
 			zircon_session_editor_manager* p_manager_session_editor,
 			zircon_factory* p_factory,
 			zircon_editor_command_history* p_history,
-			zircon_ecs_context_t* p_context, kotek::entity_t entity,
+			zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 			const float* p_start_position, const float* p_start_scale,
 			const float* p_start_rotation_quat) noexcept;
 
@@ -341,42 +341,42 @@ namespace no_streaming
 		// False when the chain breaks — the caller's drag teardown still
 		// ends the drag in that case
 		static bool cancel_drag_edit(zircon_factory* p_factory,
-			zircon_ecs_context_t* p_context, kotek::entity_t entity,
+			zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 			const float* p_start_position, const float* p_start_scale,
 			const float* p_start_rotation_quat) noexcept;
 
 		// --- the handle function implementations (registered in the
 		// table; public so the table can name them and the unit tests
 		// can pin them one by one)
-		static void build_model_along_axis(kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, const float* p_gizmo_origin,
+		static void build_model_along_axis(KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept;
-		static void build_model_ring(kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, const float* p_gizmo_origin,
+		static void build_model_ring(KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept;
-		static void build_model_center(kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, const float* p_gizmo_origin,
+		static void build_model_center(KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept;
-		static void build_model_quad(kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, const float* p_gizmo_origin,
+		static void build_model_quad(KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept;
 
 		static bool intersect_axis(const float* p_ray_origin,
 			const float* p_ray_direction, const float* p_gizmo_origin,
-			float gizmo_scale, kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, float* p_out_ray_length) noexcept;
+			float gizmo_scale, KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, float* p_out_ray_length) noexcept;
 		static bool intersect_ring(const float* p_ray_origin,
 			const float* p_ray_direction, const float* p_gizmo_origin,
-			float gizmo_scale, kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, float* p_out_ray_length) noexcept;
+			float gizmo_scale, KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, float* p_out_ray_length) noexcept;
 		static bool intersect_quad(const float* p_ray_origin,
 			const float* p_ray_direction, const float* p_gizmo_origin,
-			float gizmo_scale, kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, float* p_out_ray_length) noexcept;
+			float gizmo_scale, KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, float* p_out_ray_length) noexcept;
 		static bool intersect_center(const float* p_ray_origin,
 			const float* p_ray_direction, const float* p_gizmo_origin,
-			float gizmo_scale, kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, float* p_out_ray_length) noexcept;
+			float gizmo_scale, KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, float* p_out_ray_length) noexcept;
 
 		static void apply_translate_axis(
 			zircon_render_pass_gizmo_drag_context_t& context,
@@ -403,8 +403,8 @@ namespace no_streaming
 		// per-section draw ranges inside the shared static index buffer
 		struct mesh_section_range_t
 		{
-			kotek::uint32_t m_index_offset;
-			kotek::uint32_t m_index_count;
+			KUN_KOTEK uint32_t m_index_offset;
+			KUN_KOTEK uint32_t m_index_count;
 		};
 
 		// --- frame plumbing (all private, no test surface) ---
@@ -427,7 +427,7 @@ namespace no_streaming
 			zircon_factory* m_p_factory;
 			zircon_ecs_context_t* m_p_ecs_context;
 			zircon_component_transform* m_p_transform;
-			kotek::entity_t m_selected_entity;
+			KUN_KOTEK entity_t m_selected_entity;
 		};
 
 		frame_context_t resolve_frame_context(void) noexcept;
@@ -456,7 +456,7 @@ namespace no_streaming
 		bgfx::IndexBufferHandle m_index_buffer;
 		bgfx::VertexLayout m_layout;
 
-		mesh_section_range_t m_mesh_sections[static_cast<kotek::uint8_t>(
+		mesh_section_range_t m_mesh_sections[static_cast<KUN_KOTEK uint8_t>(
 			eZirconRenderPassGizmoMeshSection::kCount)];
 
 		eZirconRenderPassGizmoMode m_mode;

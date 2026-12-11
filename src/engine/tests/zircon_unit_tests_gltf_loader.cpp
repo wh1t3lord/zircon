@@ -37,20 +37,20 @@ namespace
 	// chunk/accessor alignment)
 	struct gltf_test_bin_t
 	{
-		kotek::array_t<kotek::uint8_t, 8192> data;
-		kotek::uint32_t size;
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> data;
+		KUN_KOTEK uint32_t size;
 
 		gltf_test_bin_t(void) : data{}, size{0} {}
 
-		kotek::uint32_t append(
-			const void* p_data, kotek::uint32_t length) noexcept
+		KUN_KOTEK uint32_t append(
+			const void* p_data, KUN_KOTEK uint32_t length) noexcept
 		{
 			while (this->size & 3)
 				this->data[this->size++] = 0;
 
-			const kotek::uint32_t offset = this->size;
+			const KUN_KOTEK uint32_t offset = this->size;
 
-			std::memcpy(
+			KUN_KOTEK KUN_KTK memcpy(
 				this->data.data() + this->size, p_data, length);
 
 			this->size += length;
@@ -60,9 +60,9 @@ namespace
 	};
 
 	void gltf_test_write_u32(
-		kotek::uint8_t* p_target, kotek::uint32_t value) noexcept
+		KUN_KOTEK uint8_t* p_target, KUN_KOTEK uint32_t value) noexcept
 	{
-		std::memcpy(p_target, &value, sizeof(value));
+		KUN_KOTEK KUN_KTK memcpy(p_target, &value, sizeof(value));
 	}
 
 	// binary fixture write: the kotek filesystem's byte overload is an
@@ -70,31 +70,31 @@ namespace
 	// (0x0A bytes in the payload would be CRLF-translated), so the
 	// fixture generator goes through the CRT directly
 	bool gltf_test_write_binary_file(const char* p_path,
-		const kotek::uint8_t* p_data, kotek::size_t size) noexcept
+		const KUN_KOTEK uint8_t* p_data, KUN_KOTEK size_t size) noexcept
 	{
-		FILE* p_file = std::fopen(p_path, "wb");
+		FILE* p_file = KUN_KOTEK KUN_KTK fopen(p_path, "wb");
 
 		if (p_file == nullptr)
 			return false;
 
-		const kotek::size_t written = std::fwrite(p_data, 1, size, p_file);
+		const KUN_KOTEK size_t written = KUN_KOTEK KUN_KTK fwrite(p_data, 1, size, p_file);
 
-		std::fclose(p_file);
+		KUN_KOTEK KUN_KTK fclose(p_file);
 
 		return written == size;
 	}
 
 	// assembles a .glb container (header + JSON chunk + optional BIN
 	// chunk) into caller storage; returns the container size
-	kotek::uint32_t gltf_test_build_glb(const char* p_json,
-		kotek::uint32_t json_length, const kotek::uint8_t* p_bin,
-		kotek::uint32_t bin_length, kotek::uint8_t* p_out,
-		kotek::uint32_t out_capacity) noexcept
+	KUN_KOTEK uint32_t gltf_test_build_glb(const char* p_json,
+		KUN_KOTEK uint32_t json_length, const KUN_KOTEK uint8_t* p_bin,
+		KUN_KOTEK uint32_t bin_length, KUN_KOTEK uint8_t* p_out,
+		KUN_KOTEK uint32_t out_capacity) noexcept
 	{
-		const kotek::uint32_t json_padded = (json_length + 3) & ~3u;
-		const kotek::uint32_t bin_padded = (bin_length + 3) & ~3u;
+		const KUN_KOTEK uint32_t json_padded = (json_length + 3) & ~3u;
+		const KUN_KOTEK uint32_t bin_padded = (bin_length + 3) & ~3u;
 
-		kotek::uint32_t total = 12 + 8 + json_padded;
+		KUN_KOTEK uint32_t total = 12 + 8 + json_padded;
 
 		if (p_bin)
 			total += 8 + bin_padded;
@@ -106,13 +106,13 @@ namespace
 		gltf_test_write_u32(p_out + 4, 2);
 		gltf_test_write_u32(p_out + 8, total);
 
-		kotek::uint32_t cursor = 12;
+		KUN_KOTEK uint32_t cursor = 12;
 
 		gltf_test_write_u32(p_out + cursor, json_length);
 		gltf_test_write_u32(p_out + cursor + 4, 0x4e4f534a); // "JSON"
 		cursor += 8;
 
-		std::memcpy(p_out + cursor, p_json, json_length);
+		KUN_KOTEK KUN_KTK memcpy(p_out + cursor, p_json, json_length);
 		cursor += json_length;
 
 		while (cursor & 3)
@@ -125,7 +125,7 @@ namespace
 				p_out + cursor + 4, 0x004e4942); // "BIN\0"
 			cursor += 8;
 
-			std::memcpy(p_out + cursor, p_bin, bin_length);
+			KUN_KOTEK KUN_KTK memcpy(p_out + cursor, p_bin, bin_length);
 			cursor += bin_length;
 
 			while (cursor & 3)
@@ -139,9 +139,9 @@ namespace
 	// per-quad uv) + 36 uint16 indices, positions/normals/uvs packed
 	// into ONE interleaved bufferView (stride 32) so the interleaved
 	// decode path is the one under test; returns the bin blob's size
-	kotek::uint32_t gltf_test_build_cube_bin(
-		gltf_test_bin_t& out_bin, kotek::uint32_t& out_indices_offset,
-		kotek::uint32_t& out_indices_length) noexcept
+	KUN_KOTEK uint32_t gltf_test_build_cube_bin(
+		gltf_test_bin_t& out_bin, KUN_KOTEK uint32_t& out_indices_offset,
+		KUN_KOTEK uint32_t& out_indices_length) noexcept
 	{
 		// per-vertex: position[3] normal[3] uv[2]
 		const float _kVertices[24][8] = {
@@ -177,14 +177,14 @@ namespace
 			{1.0f, 1.0f, -1.0f, 0.0f, 0.0f, -1.0f, 0.0f, 1.0f},
 		};
 
-		kotek::uint16_t indices[36];
+		KUN_KOTEK uint16_t indices[36];
 
-		for (kotek::uint8_t face_index = 0; face_index < 6; ++face_index)
+		for (KUN_KOTEK uint8_t face_index = 0; face_index < 6; ++face_index)
 		{
-			const kotek::uint16_t base =
-				static_cast<kotek::uint16_t>(face_index * 4);
-			const kotek::uint8_t index_offset =
-				static_cast<kotek::uint8_t>(face_index * 6);
+			const KUN_KOTEK uint16_t base =
+				static_cast<KUN_KOTEK uint16_t>(face_index * 4);
+			const KUN_KOTEK uint8_t index_offset =
+				static_cast<KUN_KOTEK uint8_t>(face_index * 6);
 
 			indices[index_offset + 0] = base;
 			indices[index_offset + 1] = base + 1;
@@ -194,7 +194,7 @@ namespace
 			indices[index_offset + 5] = base + 3;
 		}
 
-		const kotek::uint32_t vertices_offset =
+		const KUN_KOTEK uint32_t vertices_offset =
 			out_bin.append(_kVertices, sizeof(_kVertices));
 
 		// the cube builder always emits vertices first at offset 0
@@ -211,14 +211,14 @@ namespace
 	// malformed-fixture knob (a count past the bufferView's range must
 	// be caught by the accessor bounds checks)
 	void gltf_test_build_cube_json(
-		kotek::static_cstring_t<4096>& out_json,
-		kotek::uint32_t vertex_count, kotek::uint32_t indices_offset,
-		kotek::uint32_t indices_length,
-		kotek::uint32_t total_length) noexcept
+		KUN_KOTEK static_cstring_t<4096>& out_json,
+		KUN_KOTEK uint32_t vertex_count, KUN_KOTEK uint32_t indices_offset,
+		KUN_KOTEK uint32_t indices_length,
+		KUN_KOTEK uint32_t total_length) noexcept
 	{
-		kotek::array_t<char, 2048> text{};
+		KUN_KOTEK array_t<char, 2048> text{};
 
-		kotek::ktk::sprintf(text.data(), text.size(),
+		KUN_KOTEK KUN_KTK sprintf(text.data(), text.size(),
 			"{\"asset\":{\"version\":\"2.0\"},\"scene\":0,"
 			"\"scenes\":[{\"nodes\":[0]}],"
 			"\"nodes\":[{\"mesh\":0}],"
@@ -245,26 +245,26 @@ namespace
 	}
 
 	// the cube fixture as one .glb container
-	kotek::uint32_t gltf_test_make_cube_glb(kotek::uint8_t* p_out,
-		kotek::uint32_t out_capacity,
-		kotek::uint32_t position_count_override = 24,
+	KUN_KOTEK uint32_t gltf_test_make_cube_glb(KUN_KOTEK uint8_t* p_out,
+		KUN_KOTEK uint32_t out_capacity,
+		KUN_KOTEK uint32_t position_count_override = 24,
 		bool include_bin = true) noexcept
 	{
 		gltf_test_bin_t bin;
 
-		kotek::uint32_t indices_offset = 0;
-		kotek::uint32_t indices_length = 0;
+		KUN_KOTEK uint32_t indices_offset = 0;
+		KUN_KOTEK uint32_t indices_length = 0;
 
-		const kotek::uint32_t bin_size = gltf_test_build_cube_bin(
+		const KUN_KOTEK uint32_t bin_size = gltf_test_build_cube_bin(
 			bin, indices_offset, indices_length);
 
-		kotek::static_cstring_t<4096> json;
+		KUN_KOTEK static_cstring_t<4096> json;
 
 		gltf_test_build_cube_json(json, position_count_override,
 			indices_offset, indices_length, bin_size);
 
 		return gltf_test_build_glb(json.c_str(),
-			static_cast<kotek::uint32_t>(json.size()),
+			static_cast<KUN_KOTEK uint32_t>(json.size()),
 			include_bin ? bin.data.data() : nullptr, bin_size, p_out,
 			out_capacity);
 	}
@@ -272,8 +272,8 @@ namespace
 	// two translated nodes sharing one triangle mesh (parent at
 	// +5,0,0 with the mesh, its child at +0,3,0 with the same mesh) —
 	// uint32 indices, planar bufferViews, no normals/uvs
-	kotek::uint32_t gltf_test_make_two_node_glb(
-		kotek::uint8_t* p_out, kotek::uint32_t out_capacity) noexcept
+	KUN_KOTEK uint32_t gltf_test_make_two_node_glb(
+		KUN_KOTEK uint8_t* p_out, KUN_KOTEK uint32_t out_capacity) noexcept
 	{
 		const float _kPositions[3][3] = {
 			{0.0f, 0.0f, 0.0f},
@@ -281,18 +281,18 @@ namespace
 			{0.0f, 1.0f, 0.0f},
 		};
 
-		const kotek::uint32_t _kIndices[3] = {0, 1, 2};
+		const KUN_KOTEK uint32_t _kIndices[3] = {0, 1, 2};
 
 		gltf_test_bin_t bin;
 
-		const kotek::uint32_t positions_offset =
+		const KUN_KOTEK uint32_t positions_offset =
 			bin.append(_kPositions, sizeof(_kPositions));
-		const kotek::uint32_t indices_offset =
+		const KUN_KOTEK uint32_t indices_offset =
 			bin.append(_kIndices, sizeof(_kIndices));
 
-		kotek::array_t<char, 2048> text{};
+		KUN_KOTEK array_t<char, 2048> text{};
 
-		kotek::ktk::sprintf(text.data(), text.size(),
+		KUN_KOTEK KUN_KTK sprintf(text.data(), text.size(),
 			"{\"asset\":{\"version\":\"2.0\"},\"scene\":0,"
 			"\"scenes\":[{\"nodes\":[0]}],"
 			"\"nodes\":["
@@ -312,18 +312,18 @@ namespace
 			"\"buffers\":[{\"byteLength\":%u}]}",
 			positions_offset, indices_offset, bin.size);
 
-		kotek::static_cstring_t<2048> json;
+		KUN_KOTEK static_cstring_t<2048> json;
 
 		json.assign(text.data());
 
 		return gltf_test_build_glb(json.c_str(),
-			static_cast<kotek::uint32_t>(json.size()), bin.data.data(),
+			static_cast<KUN_KOTEK uint32_t>(json.size()), bin.data.data(),
 			bin.size, p_out, out_capacity);
 	}
 
 	// one triangle without an indices accessor (the sequential path)
-	kotek::uint32_t gltf_test_make_sequential_glb(
-		kotek::uint8_t* p_out, kotek::uint32_t out_capacity) noexcept
+	KUN_KOTEK uint32_t gltf_test_make_sequential_glb(
+		KUN_KOTEK uint8_t* p_out, KUN_KOTEK uint32_t out_capacity) noexcept
 	{
 		const float _kPositions[3][3] = {
 			{0.0f, 0.0f, 0.0f},
@@ -333,12 +333,12 @@ namespace
 
 		gltf_test_bin_t bin;
 
-		const kotek::uint32_t positions_offset =
+		const KUN_KOTEK uint32_t positions_offset =
 			bin.append(_kPositions, sizeof(_kPositions));
 
-		kotek::array_t<char, 2048> text{};
+		KUN_KOTEK array_t<char, 2048> text{};
 
-		kotek::ktk::sprintf(text.data(), text.size(),
+		KUN_KOTEK KUN_KTK sprintf(text.data(), text.size(),
 			"{\"asset\":{\"version\":\"2.0\"},\"scene\":0,"
 			"\"scenes\":[{\"nodes\":[0]}],"
 			"\"nodes\":[{\"mesh\":0}],"
@@ -351,12 +351,12 @@ namespace
 			"\"buffers\":[{\"byteLength\":%u}]}",
 			positions_offset, bin.size);
 
-		kotek::static_cstring_t<2048> json;
+		KUN_KOTEK static_cstring_t<2048> json;
 
 		json.assign(text.data());
 
 		return gltf_test_build_glb(json.c_str(),
-			static_cast<kotek::uint32_t>(json.size()), bin.data.data(),
+			static_cast<KUN_KOTEK uint32_t>(json.size()), bin.data.data(),
 			bin.size, p_out, out_capacity);
 	}
 
@@ -371,11 +371,11 @@ namespace
 
 TEST(Zircon_Game, GltfLoaderCubeGlbRoundtrip)
 {
-	kotek::array_t<kotek::uint8_t, 8192> glb{};
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-	const kotek::uint32_t glb_size =
+	const KUN_KOTEK uint32_t glb_size =
 		gltf_test_make_cube_glb(glb.data(),
-			static_cast<kotek::uint32_t>(glb.size()));
+			static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 	ASSERT_NE(glb_size, 0u);
 
@@ -416,7 +416,7 @@ TEST(Zircon_Game, GltfLoaderCubeGlbRoundtrip)
 	EXPECT_FLOAT_EQ(holder.mesh.m_vertices[20].m_normal[2], -1.0f);
 
 	// uint16 indices decode into canonical 32-bit values
-	for (kotek::uint32_t index_index = 0; index_index < 36;
+	for (KUN_KOTEK uint32_t index_index = 0; index_index < 36;
 		 ++index_index)
 	{
 		EXPECT_LT(holder.mesh.m_indices[index_index], 24u);
@@ -452,10 +452,10 @@ TEST(Zircon_Game, GltfLoaderCubeGlbRoundtrip)
 
 TEST(Zircon_Game, GltfLoaderTwoNodeHierarchyFlattened)
 {
-	kotek::array_t<kotek::uint8_t, 8192> glb{};
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-	const kotek::uint32_t glb_size = gltf_test_make_two_node_glb(
-		glb.data(), static_cast<kotek::uint32_t>(glb.size()));
+	const KUN_KOTEK uint32_t glb_size = gltf_test_make_two_node_glb(
+		glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 	ASSERT_NE(glb_size, 0u);
 
@@ -521,10 +521,10 @@ TEST(Zircon_Game, GltfLoaderTwoNodeHierarchyFlattened)
 
 TEST(Zircon_Game, GltfLoaderSequentialPrimitive)
 {
-	kotek::array_t<kotek::uint8_t, 8192> glb{};
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-	const kotek::uint32_t glb_size = gltf_test_make_sequential_glb(
-		glb.data(), static_cast<kotek::uint32_t>(glb.size()));
+	const KUN_KOTEK uint32_t glb_size = gltf_test_make_sequential_glb(
+		glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 	ASSERT_NE(glb_size, 0u);
 
@@ -556,32 +556,32 @@ TEST(Zircon_Game, GltfLoaderSequentialPrimitive)
 
 TEST(Zircon_Game, GltfLoaderGltfExternalBuffer)
 {
-	kotek::core::ktkFrameworkConfig config;
-	kotek::core::ktkFileSystem filesystem;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig config;
+	KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 	filesystem.Initialize(&config);
 
-	kotek::static_path_t gltf_path;
+	KUN_KOTEK static_path_t gltf_path;
 	filesystem.Make_Path(gltf_path,
-		kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests);
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests);
 
 	gltf_path /= "p2c_cube.gltf";
 
-	kotek::static_path_t bin_path = gltf_path.parent_path();
+	KUN_KOTEK static_path_t bin_path = gltf_path.parent_path();
 	bin_path /= "p2c_cube.bin";
 
 	// the same cube, split into a .gltf + its external buffer file
 	gltf_test_bin_t bin;
 
-	kotek::uint32_t indices_offset = 0;
-	kotek::uint32_t indices_length = 0;
+	KUN_KOTEK uint32_t indices_offset = 0;
+	KUN_KOTEK uint32_t indices_length = 0;
 
-	const kotek::uint32_t bin_size = gltf_test_build_cube_bin(
+	const KUN_KOTEK uint32_t bin_size = gltf_test_build_cube_bin(
 		bin, indices_offset, indices_length);
 
-	kotek::array_t<char, 2048> text{};
+	KUN_KOTEK array_t<char, 2048> text{};
 
-	kotek::ktk::sprintf(text.data(), text.size(),
+	KUN_KOTEK KUN_KTK sprintf(text.data(), text.size(),
 		"{\"asset\":{\"version\":\"2.0\"},\"scene\":0,"
 		"\"scenes\":[{\"nodes\":[0]}],"
 		"\"nodes\":[{\"mesh\":0}],"
@@ -604,17 +604,18 @@ TEST(Zircon_Game, GltfLoaderGltfExternalBuffer)
 		indices_offset, indices_length, bin_size);
 
 	bool write_status = filesystem.Write_File(
-		gltf_path, text.data(), std::strlen(text.data()));
+		gltf_path, text.data(), KUN_KOTEK KUN_KTK strlen(text.data()));
 
 	ASSERT_TRUE(write_status);
 
 	write_status = gltf_test_write_binary_file(
 		bin_path.c_str(), bin.data.data(), bin.size);
 
-	ASSERT_TRUE(write_status);
+	ASSERT_TRUE(write_status) << "binary fixture path: " << bin_path.c_str()
+							  << ", bytes: " << bin.size;
 
 	gltf_test_mesh_holder_t& holder = *new gltf_test_mesh_holder_t();
-	kotek::array_t<kotek::uint8_t, 16384> file_buffer{};
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t, 16384> file_buffer{};
 	zircon_gltf_error_t error;
 
 	eZirconGltfLoadStatus status = zircon_gltf_load_from_file(
@@ -649,10 +650,10 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// bad magic
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-		const kotek::uint32_t glb_size = gltf_test_make_cube_glb(
-			glb.data(), static_cast<kotek::uint32_t>(glb.size()));
+		const KUN_KOTEK uint32_t glb_size = gltf_test_make_cube_glb(
+			glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 		ASSERT_NE(glb_size, 0u);
 
@@ -667,10 +668,10 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// wrong container version
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-		const kotek::uint32_t glb_size = gltf_test_make_cube_glb(
-			glb.data(), static_cast<kotek::uint32_t>(glb.size()));
+		const KUN_KOTEK uint32_t glb_size = gltf_test_make_cube_glb(
+			glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 		ASSERT_NE(glb_size, 0u);
 
@@ -685,10 +686,10 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// truncated container (the declared length outlives the data)
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-		const kotek::uint32_t glb_size = gltf_test_make_cube_glb(
-			glb.data(), static_cast<kotek::uint32_t>(glb.size()));
+		const KUN_KOTEK uint32_t glb_size = gltf_test_make_cube_glb(
+			glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 		ASSERT_NE(glb_size, 0u);
 
@@ -700,14 +701,14 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// json that isn't
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
 		const char* _kBadJson = "{not json at all";
 
-		const kotek::uint32_t glb_size = gltf_test_build_glb(_kBadJson,
-			static_cast<kotek::uint32_t>(std::strlen(_kBadJson)),
+		const KUN_KOTEK uint32_t glb_size = gltf_test_build_glb(_kBadJson,
+			static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK strlen(_kBadJson)),
 			nullptr, 0, glb.data(),
-			static_cast<kotek::uint32_t>(glb.size()));
+			static_cast<KUN_KOTEK uint32_t>(glb.size()));
 
 		ASSERT_NE(glb_size, 0u);
 
@@ -719,10 +720,10 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// the BIN chunk is missing while the json references it
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-		const kotek::uint32_t glb_size = gltf_test_make_cube_glb(
-			glb.data(), static_cast<kotek::uint32_t>(glb.size()), 24,
+		const KUN_KOTEK uint32_t glb_size = gltf_test_make_cube_glb(
+			glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()), 24,
 			false);
 
 		ASSERT_NE(glb_size, 0u);
@@ -735,10 +736,10 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 	// an accessor count that runs past its bufferView
 	{
-		kotek::array_t<kotek::uint8_t, 8192> glb{};
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t, 8192> glb{};
 
-		const kotek::uint32_t glb_size = gltf_test_make_cube_glb(
-			glb.data(), static_cast<kotek::uint32_t>(glb.size()), 48);
+		const KUN_KOTEK uint32_t glb_size = gltf_test_make_cube_glb(
+			glb.data(), static_cast<KUN_KOTEK uint32_t>(glb.size()), 48);
 
 		ASSERT_NE(glb_size, 0u);
 
@@ -763,23 +764,23 @@ TEST(Zircon_Game, GltfLoaderMalformedGlb)
 
 TEST(Zircon_Game, GltfLoaderDataUriAndMissingBuffer)
 {
-	kotek::core::ktkFrameworkConfig config;
-	kotek::core::ktkFileSystem filesystem;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig config;
+	KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 	filesystem.Initialize(&config);
 
-	kotek::static_path_t tests_path;
+	KUN_KOTEK static_path_t tests_path;
 	filesystem.Make_Path(tests_path,
-		kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests);
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests);
 
 	gltf_test_mesh_holder_t& holder = *new gltf_test_mesh_holder_t();
-	kotek::array_t<kotek::uint8_t, 16384> file_buffer{};
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t, 16384> file_buffer{};
 	zircon_gltf_error_t error;
 
 	// a base64 data-URI buffer: out of the lite scope, logged and
 	// reported (never a crash)
 	{
-		kotek::static_path_t gltf_path = tests_path;
+		KUN_KOTEK static_path_t gltf_path = tests_path;
 		gltf_path /= "p2c_data_uri.gltf";
 
 		const char* _kJson =
@@ -788,7 +789,7 @@ TEST(Zircon_Game, GltfLoaderDataUriAndMissingBuffer)
 			"octet-stream;base64,AAAAAA==\"}]}";
 
 		bool write_status = filesystem.Write_File(gltf_path, _kJson,
-			std::strlen(_kJson));
+			KUN_KOTEK KUN_KTK strlen(_kJson));
 
 		ASSERT_TRUE(write_status);
 
@@ -801,7 +802,7 @@ TEST(Zircon_Game, GltfLoaderDataUriAndMissingBuffer)
 
 	// an external buffer that isn't on disk
 	{
-		kotek::static_path_t gltf_path = tests_path;
+		KUN_KOTEK static_path_t gltf_path = tests_path;
 		gltf_path /= "p2c_missing_bin.gltf";
 
 		const char* _kJson =
@@ -809,7 +810,7 @@ TEST(Zircon_Game, GltfLoaderDataUriAndMissingBuffer)
 			"\"byteLength\":4,\"uri\":\"p2c_no_such_file.bin\"}]}";
 
 		bool write_status = filesystem.Write_File(gltf_path, _kJson,
-			std::strlen(_kJson));
+			KUN_KOTEK KUN_KTK strlen(_kJson));
 
 		ASSERT_TRUE(write_status);
 
@@ -832,28 +833,28 @@ TEST(Zircon_Game, GltfGeometryComponentMeshNameSerialization)
 	#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 	zircon_component_geometry source;
 
-	source.set_geometry_type(kotek::core::eStaticGeometryType::kBox);
+	source.set_geometry_type(KUN_KOTEK KUN_CORE eStaticGeometryType::kBox);
 	source.set_mesh_name("p2c_cube.glb");
 	source.set_visible(false);
 
-	kotek::json::value state = kotek::json::value_from(source);
+	KUN_KOTEK KUN_JSON value state = KUN_KOTEK KUN_JSON value_from(source);
 
 	zircon_component_geometry restored =
-		kotek::json::value_to<zircon_component_geometry>(state);
+		KUN_KOTEK KUN_JSON value_to<zircon_component_geometry>(state);
 
 	EXPECT_STREQ(restored.get_mesh_name(), "p2c_cube.glb");
 	EXPECT_EQ(restored.get_geometry_type(),
-		kotek::core::eStaticGeometryType::kBox);
+		KUN_KOTEK KUN_CORE eStaticGeometryType::kBox);
 	EXPECT_FALSE(restored.is_visible());
 
 	// the default keeps the primitive path
 	zircon_component_geometry empty_source;
 
-	kotek::json::value empty_state =
-		kotek::json::value_from(empty_source);
+	KUN_KOTEK KUN_JSON value empty_state =
+		KUN_KOTEK KUN_JSON value_from(empty_source);
 
 	zircon_component_geometry empty_restored =
-		kotek::json::value_to<zircon_component_geometry>(empty_state);
+		KUN_KOTEK KUN_JSON value_to<zircon_component_geometry>(empty_state);
 
 	EXPECT_EQ(empty_restored.get_mesh_name()[0], '\0');
 	#endif
@@ -866,8 +867,8 @@ namespace
 	// zircon_unit_tests_game.cpp)
 	struct zircon_test_gltf_pass_env
 	{
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -889,7 +890,7 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItemsMeshName)
 	// one box-primitive entity (the fallback cube path) and one
 	// mesh-named entity (the glTF path — collection copies the name,
 	// no file is touched here)
-	kotek::entity_t entity_box = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_box = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_box,
 		eZirconComponentType::kzircon_component_transform);
@@ -904,9 +905,9 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItemsMeshName)
 	ASSERT_NE(p_box_geometry, nullptr);
 
 	p_box_geometry->set_geometry_type(
-		kotek::core::eStaticGeometryType::kBox);
+		KUN_KOTEK KUN_CORE eStaticGeometryType::kBox);
 
-	kotek::entity_t entity_mesh = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_mesh = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_mesh,
 		eZirconComponentType::kzircon_component_transform);
@@ -926,7 +927,7 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItemsMeshName)
 	zircon_render_pass_model_static_draw_item_t
 		draw_items[zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT];
 
-	kotek::uint32_t draw_count = no_streaming::
+	KUN_KOTEK uint32_t draw_count = no_streaming::
 		zircon_render_graph_pass_model_static_bgfx::collect_draw_items(
 			&env.factory, p_context,
 			env.world.get_entity_count_max_limit(), draw_items,
@@ -937,7 +938,7 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItemsMeshName)
 	bool found_box = false;
 	bool found_mesh = false;
 
-	for (kotek::uint32_t item_index = 0; item_index < draw_count;
+	for (KUN_KOTEK uint32_t item_index = 0; item_index < draw_count;
 		 ++item_index)
 	{
 		const zircon_render_pass_model_static_draw_item_t& item =

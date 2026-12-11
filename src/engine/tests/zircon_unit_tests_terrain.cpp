@@ -43,8 +43,8 @@ namespace
 	// boot dispatcher, no engine session needed
 	struct zircon_terrain_test_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -59,10 +59,10 @@ namespace
 	// rule (the console alone is ~1 MB of stack)
 	struct zircon_terrain_ecs_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -87,20 +87,19 @@ namespace
 		}
 	};
 
-	kotek::static_path_t terrain_make_tests_path(
-		kotek::core::ktkIFileSystem* p_fs, const char* p_name)
+	KUN_KOTEK static_path_t terrain_make_tests_path(
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs, const char* p_name)
 	{
-		kotek::static_path_t out;
+		KUN_KOTEK static_path_t out;
 		p_fs->Make_Path(
-			out, kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests);
+			out, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests);
 		out /= p_name;
 		return out;
 	}
 
-	void terrain_remove_file_quiet(const kotek::static_path_t& path)
+	void terrain_remove_file_quiet(const KUN_KOTEK static_path_t& path)
 	{
-		std::error_code ec;
-		std::filesystem::remove(std::filesystem::path(path.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(path.c_str());
 	}
 
 	// the known 4x4 u8 fixture: a ramp along +x (sample = x * 85 ->
@@ -108,19 +107,19 @@ namespace
 	// normals are then uniform (-2,3,0)/sqrt(13) everywhere and every
 	// value is pinned by hand
 	void terrain_write_fixture_4x4_u8(
-		kotek::core::ktkIFileSystem* p_fs, const char* p_name)
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs, const char* p_name)
 	{
-		kotek::uint8_t samples[16];
+		KUN_KOTEK uint8_t samples[16];
 
-		for (kotek::uint32_t y = 0; y < 4; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < 4; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < 4; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < 4; ++x)
 			{
-				samples[y * 4 + x] = static_cast<kotek::uint8_t>(x * 85);
+				samples[y * 4 + x] = static_cast<KUN_KOTEK uint8_t>(x * 85);
 			}
 		}
 
-		kotek::static_path_t path = terrain_make_tests_path(p_fs, p_name);
+		KUN_KOTEK static_path_t path = terrain_make_tests_path(p_fs, p_name);
 
 		ASSERT_TRUE(p_fs->Write_File(path, samples, sizeof(samples)));
 	}
@@ -148,13 +147,16 @@ namespace
 
 	// loads + builds the 4x4 ramp fixture into the pool; returns the
 	// chunk count (0 = the build failed — the asserting test fails)
-	kotek::uint32_t terrain_build_4x4_u8_into_pool(
-		kotek::core::ktkIFileSystem* p_fs, zircon_render_chunk_pool& pool,
+	KUN_KOTEK uint32_t terrain_build_4x4_u8_into_pool(
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs, zircon_render_chunk_pool& pool,
 		const char* p_name, const float* p_model_matrix_or_null)
 	{
 		// heap like the pool fixture (128 KB of file scratch)
-		kotek::uint8_t* p_file_scratch = new kotek::uint8_t[
-			zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES];
+		using file_scratch_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES>;
+	KUN_KOTEK unique_ptr_t<file_scratch_t> p_file_scratch_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) file_scratch_t());
+	auto* p_file_scratch = p_file_scratch_owner->data();
 
 		zircon_terrain_heightfield_view_t heightfield;
 
@@ -163,13 +165,13 @@ namespace
 			eZirconTerrainHeightmapFormat::kGray8, 4, 4, p_file_scratch,
 			zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES, heightfield);
 
-		kotek::uint32_t built = 0;
+		KUN_KOTEK uint32_t built = 0;
 
 		if (loaded)
 		{
 			zircon_model_static_vertex_t
 				vertex_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_VERTICES];
-			kotek::uint16_t
+			KUN_KOTEK uint16_t
 				index_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_INDICES];
 
 			built = zircon_terrain_build_chunks(pool, heightfield, 3.0f,
@@ -177,7 +179,7 @@ namespace
 				index_scratch);
 		}
 
-		delete[] p_file_scratch;
+		p_file_scratch_owner.reset();
 
 		return built;
 	}
@@ -197,11 +199,11 @@ TEST(Zircon_Game, TerrainStaticComponentJsonRoundTrip)
 	terrain.set_height_scale(25.5f);
 	terrain.set_heightmap_path("terrain/heightmaps/island.r16");
 
-	kotek::ktk::json::value serialized =
-		kotek::ktk::json::value_from(terrain);
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(terrain);
 
 	zircon_component_terrain_static restored =
-		kotek::ktk::json::value_to<zircon_component_terrain_static>(
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_terrain_static>(
 			serialized);
 
 	EXPECT_FALSE(restored.is_enabled());
@@ -247,7 +249,7 @@ TEST(Zircon_Game, TerrainStaticComponentRegisteredInFactory)
 					"zircon_component_terrain_static") ==
 		eZirconComponentType::kzircon_component_terrain_static);
 
-	kotek::entity_t entity = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity = env.factory.create_entity(p_context);
 
 	// the plain create/has path
 	ASSERT_TRUE(env.factory.create_component(p_context, entity,
@@ -263,7 +265,7 @@ TEST(Zircon_Game, TerrainStaticComponentRegisteredInFactory)
 
 	ASSERT_TRUE(p_terrain != nullptr);
 	EXPECT_EQ(p_terrain->get_component_type(),
-		static_cast<kotek::uint8_t>(
+		static_cast<KUN_KOTEK uint8_t>(
 			eZirconComponentType::kzircon_component_terrain_static));
 
 	// the scene-load shape: a configured descriptor round-trips through
@@ -275,10 +277,10 @@ TEST(Zircon_Game, TerrainStaticComponentRegisteredInFactory)
 		configured.set_height_scale(10.0f);
 		configured.set_heightmap_path("terrain/heightmaps/hill.r8");
 
-		kotek::ktk::json::value serialized =
-			kotek::ktk::json::value_from(configured);
+		KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+			KUN_KOTEK KUN_KTK KUN_JSON value_from(configured);
 
-		kotek::entity_t second = env.factory.create_entity(p_context);
+		KUN_KOTEK entity_t second = env.factory.create_entity(p_context);
 
 		ASSERT_TRUE(env.factory.create_component(p_context, second,
 			eZirconComponentType::kzircon_component_terrain_static,
@@ -322,8 +324,8 @@ TEST(Zircon_Game, TerrainHeightfieldLoadAndChunkBuild)
 	EXPECT_EQ(zircon_terrain_chunk_count_total(4, 4), 3u * 3u);
 
 	{
-		kotek::uint16_t begin = 0xffff;
-		kotek::uint16_t count = 0;
+		KUN_KOTEK uint16_t begin = 0xffff;
+		KUN_KOTEK uint16_t count = 0;
 
 		zircon_terrain_cell_quad_range(3, 3, 0, begin, count);
 		EXPECT_EQ(begin, 0);
@@ -347,7 +349,7 @@ TEST(Zircon_Game, TerrainHeightfieldLoadAndChunkBuild)
 	// the pool is ~2 MB of shadows/tables — heap per the fixture rule
 	zircon_render_chunk_pool& pool = *new zircon_render_chunk_pool();
 
-	const kotek::uint32_t built = terrain_build_4x4_u8_into_pool(
+	const KUN_KOTEK uint32_t built = terrain_build_4x4_u8_into_pool(
 		&env.filesystem, pool, "b5a_ramp_4x4.r8", nullptr);
 
 	ASSERT_EQ(built, 9u);
@@ -399,9 +401,9 @@ TEST(Zircon_Game, TerrainHeightfieldLoadAndChunkBuild)
 
 	// the ramp normal is uniform: dH/dx = (2/3)/1 m, dH/dz = 0 ->
 	// n = (-2/3, 1, 0)/sqrt(13/9) = (-2, 3, 0)/sqrt(13)
-	const float normal_scale = 1.0f / std::sqrt(13.0f);
+	const float normal_scale = 1.0f / KUN_KOTEK KUN_KTK sqrt(13.0f);
 
-	for (kotek::uint32_t vertex_index = 0; vertex_index < 4;
+	for (KUN_KOTEK uint32_t vertex_index = 0; vertex_index < 4;
 		 ++vertex_index)
 	{
 		EXPECT_NEAR(p_shadow[vertex_index].m_normal[0],
@@ -413,7 +415,7 @@ TEST(Zircon_Game, TerrainHeightfieldLoadAndChunkBuild)
 	}
 
 	// the up-facing winding: (v00,v01,v10) + (v10,v01,v11)
-	const kotek::uint16_t* p_indices = pool.get_index_shadow();
+	const KUN_KOTEK uint16_t* p_indices = pool.get_index_shadow();
 
 	EXPECT_EQ(p_indices[0], 0u);
 	EXPECT_EQ(p_indices[1], 2u);
@@ -444,8 +446,11 @@ TEST(Zircon_Game, TerrainHeightfieldGracefulRejections)
 	zircon_terrain_test_env& env = *new zircon_terrain_test_env();
 	env.initialize();
 
-	kotek::uint8_t* p_file_scratch = new kotek::uint8_t[
-		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES];
+	using file_scratch_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES>;
+	KUN_KOTEK unique_ptr_t<file_scratch_t> p_file_scratch_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) file_scratch_t());
+	auto* p_file_scratch = p_file_scratch_owner->data();
 	zircon_terrain_heightfield_view_t heightfield;
 
 	// a missing heightmap: false + the designed loud-absence (no fault)
@@ -458,9 +463,9 @@ TEST(Zircon_Game, TerrainHeightfieldGracefulRejections)
 
 	// a size mismatch IS the headerless format's integrity check
 	{
-		const kotek::uint8_t junk[15] = {};
+		const KUN_KOTEK uint8_t junk[15] = {};
 
-		kotek::static_path_t wrong_size_path =
+		KUN_KOTEK static_path_t wrong_size_path =
 			terrain_make_tests_path(&env.filesystem, "b5a_wrong_size.r8");
 
 		ASSERT_TRUE(
@@ -479,7 +484,7 @@ TEST(Zircon_Game, TerrainHeightfieldGracefulRejections)
 	EXPECT_FALSE(zircon_terrain_load_heightfield(&env.filesystem,
 		terrain_make_tests_path(&env.filesystem, "b5a_never_read.r8"),
 		eZirconTerrainHeightmapFormat::kGray8,
-		static_cast<kotek::uint16_t>(zircon_DEF_TERRAIN_MAX_RESOLUTION + 1),
+		static_cast<KUN_KOTEK uint16_t>(zircon_DEF_TERRAIN_MAX_RESOLUTION + 1),
 		4, p_file_scratch, zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES,
 		heightfield));
 
@@ -507,7 +512,7 @@ TEST(Zircon_Game, TerrainHeightfieldGracefulRejections)
 
 		zircon_model_static_vertex_t
 			vertex_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_VERTICES];
-		kotek::uint16_t
+		KUN_KOTEK uint16_t
 			index_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_INDICES];
 
 		EXPECT_EQ(zircon_terrain_build_chunks(pool, heightfield, 3.0f,
@@ -534,7 +539,7 @@ TEST(Zircon_Game, TerrainHeightfieldGracefulRejections)
 		delete &pool;
 	}
 
-	delete[] p_file_scratch;
+	p_file_scratch_owner.reset();
 
 	env.shutdown();
 	delete &env;
@@ -552,20 +557,20 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 	// a deterministic non-planar 5x5 field (a center hill — normals vary
 	// per vertex, so a per-chunk stencil would diverge at the seams)
 	{
-		kotek::uint8_t samples[25];
+		KUN_KOTEK uint8_t samples[25];
 
-		for (kotek::uint32_t y = 0; y < 5; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < 5; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < 5; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < 5; ++x)
 			{
-				const kotek::uint32_t dx = x < 2 ? 2 - x : x - 2;
-				const kotek::uint32_t dy = y < 2 ? 2 - y : y - 2;
-				samples[y * 5 + x] = static_cast<kotek::uint8_t>(
+				const KUN_KOTEK uint32_t dx = x < 2 ? 2 - x : x - 2;
+				const KUN_KOTEK uint32_t dy = y < 2 ? 2 - y : y - 2;
+				samples[y * 5 + x] = static_cast<KUN_KOTEK uint8_t>(
 					255 - (dx + dy) * 60);
 			}
 		}
 
-		kotek::static_path_t path =
+		KUN_KOTEK static_path_t path =
 			terrain_make_tests_path(&env.filesystem, "b5a_hill_5x5.r8");
 
 		ASSERT_TRUE(env.filesystem.Write_File(path, samples, sizeof(samples)));
@@ -573,8 +578,11 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 
 	zircon_render_chunk_pool& pool = *new zircon_render_chunk_pool();
 
-	kotek::uint8_t* p_file_scratch = new kotek::uint8_t[
-		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES];
+	using file_scratch_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES>;
+	KUN_KOTEK unique_ptr_t<file_scratch_t> p_file_scratch_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) file_scratch_t());
+	auto* p_file_scratch = p_file_scratch_owner->data();
 	zircon_terrain_heightfield_view_t heightfield;
 
 	ASSERT_TRUE(zircon_terrain_load_heightfield(&env.filesystem,
@@ -584,7 +592,7 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 
 	zircon_model_static_vertex_t
 		vertex_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_VERTICES];
-	kotek::uint16_t
+	KUN_KOTEK uint16_t
 		index_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_INDICES];
 
 	ASSERT_EQ(zircon_terrain_build_chunks(pool, heightfield, 4.0f, 4.0f,
@@ -602,31 +610,31 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 	float reference_positions[25][3] = {};
 	float reference_normals[25][3] = {};
 
-	for (kotek::uint32_t chunk = 0; chunk < 16; ++chunk)
+	for (KUN_KOTEK uint32_t chunk = 0; chunk < 16; ++chunk)
 	{
-		const kotek::uint16_t cell_x =
-			static_cast<kotek::uint16_t>(chunk % 4);
-		const kotek::uint16_t cell_y =
-			static_cast<kotek::uint16_t>(chunk / 4);
+		const KUN_KOTEK uint16_t cell_x =
+			static_cast<KUN_KOTEK uint16_t>(chunk % 4);
+		const KUN_KOTEK uint16_t cell_y =
+			static_cast<KUN_KOTEK uint16_t>(chunk / 4);
 
-		for (kotek::uint32_t local = 0; local < 4; ++local)
+		for (KUN_KOTEK uint32_t local = 0; local < 4; ++local)
 		{
-			const kotek::uint16_t texel_x = static_cast<kotek::uint16_t>(
-				cell_x + static_cast<kotek::uint16_t>(local % 2));
-			const kotek::uint16_t texel_y = static_cast<kotek::uint16_t>(
-				cell_y + static_cast<kotek::uint16_t>(local / 2));
-			const kotek::uint32_t texel = texel_y * 5 + texel_x;
+			const KUN_KOTEK uint16_t texel_x = static_cast<KUN_KOTEK uint16_t>(
+				cell_x + static_cast<KUN_KOTEK uint16_t>(local % 2));
+			const KUN_KOTEK uint16_t texel_y = static_cast<KUN_KOTEK uint16_t>(
+				cell_y + static_cast<KUN_KOTEK uint16_t>(local / 2));
+			const KUN_KOTEK uint32_t texel = texel_y * 5 + texel_x;
 
 			const zircon_model_static_vertex_t& vertex =
 				p_shadow[p_ranges[chunk].m_vertex_offset + local];
 
 			if (texel_seen[texel])
 			{
-				EXPECT_TRUE(std::memcmp(vertex.m_position,
+				EXPECT_TRUE(KUN_KOTEK KUN_KTK memcmp(vertex.m_position,
 								reference_positions[texel],
 								sizeof(float) * 3) == 0)
 					<< "position seam mismatch at texel " << texel;
-				EXPECT_TRUE(std::memcmp(vertex.m_normal,
+				EXPECT_TRUE(KUN_KOTEK KUN_KTK memcmp(vertex.m_normal,
 								reference_normals[texel],
 								sizeof(float) * 3) == 0)
 					<< "normal seam mismatch at texel " << texel;
@@ -634,9 +642,9 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 			else
 			{
 				texel_seen[texel] = true;
-				std::memcpy(reference_positions[texel], vertex.m_position,
+				KUN_KOTEK KUN_KTK memcpy(reference_positions[texel], vertex.m_position,
 					sizeof(float) * 3);
-				std::memcpy(reference_normals[texel], vertex.m_normal,
+				KUN_KOTEK KUN_KTK memcpy(reference_normals[texel], vertex.m_normal,
 					sizeof(float) * 3);
 			}
 		}
@@ -644,7 +652,7 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 
 	// every texel of the 5x5 lattice was covered exactly once as a
 	// reference (the chunks tile the lattice completely)
-	for (kotek::uint32_t texel = 0; texel < 25; ++texel)
+	for (KUN_KOTEK uint32_t texel = 0; texel < 25; ++texel)
 	{
 		EXPECT_TRUE(texel_seen[texel]);
 	}
@@ -657,7 +665,7 @@ TEST(Zircon_Game, TerrainChunkSeamsSharedVertices)
 	terrain_remove_file_quiet(
 		terrain_make_tests_path(&env.filesystem, "b5a_hill_5x5.r8"));
 
-	delete[] p_file_scratch;
+	p_file_scratch_owner.reset();
 
 	delete &pool;
 
@@ -685,7 +693,7 @@ TEST(Zircon_Game, TerrainChunkPoolCullIntegration)
 	float planes[24];
 	terrain_build_test_planes(planes);
 
-	kotek::uint32_t visible_ids[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
+	KUN_KOTEK uint32_t visible_ids[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
 
 	// the terrain spans [-1.5, 1.5] x [0, 2] x [-1.5, 1.5] around the
 	// origin — the look-at point: every chunk visible
@@ -716,13 +724,13 @@ TEST(Zircon_Game, TerrainChunkPoolCullIntegration)
 		EXPECT_FLOAT_EQ(p_bounds[9].m_aabb_min[0], 998.5f);
 		EXPECT_FLOAT_EQ(p_bounds[9].m_aabb_max[0], 999.5f);
 
-		kotek::uint32_t visible_after =
+		KUN_KOTEK uint32_t visible_after =
 			pool.cull_chunks_against_frustum(planes, visible_ids,
 				zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS);
 
 		EXPECT_EQ(visible_after, 9u);
 
-		for (kotek::uint32_t i = 0; i < visible_after; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < visible_after; ++i)
 		{
 			EXPECT_LT(visible_ids[i], 9u);
 		}
@@ -769,29 +777,32 @@ TEST(Zircon_Game, TerrainHeightmapU16LE)
 	// 4x4 u16-LE: a ramp along +x of 0, 21845, 43690, 65535 (thirds of
 	// the full range — heights 0, s/3, 2s/3, s)
 	{
-		kotek::uint8_t bytes[32];
+		KUN_KOTEK uint8_t bytes[32];
 
-		for (kotek::uint32_t y = 0; y < 4; ++y)
+		for (KUN_KOTEK uint32_t y = 0; y < 4; ++y)
 		{
-			for (kotek::uint32_t x = 0; x < 4; ++x)
+			for (KUN_KOTEK uint32_t x = 0; x < 4; ++x)
 			{
-				const kotek::uint16_t sample =
-					static_cast<kotek::uint16_t>(x * 21845);
+				const KUN_KOTEK uint16_t sample =
+					static_cast<KUN_KOTEK uint16_t>(x * 21845);
 				bytes[(y * 4 + x) * 2] =
-					static_cast<kotek::uint8_t>(sample & 0xff);
+					static_cast<KUN_KOTEK uint8_t>(sample & 0xff);
 				bytes[(y * 4 + x) * 2 + 1] =
-					static_cast<kotek::uint8_t>(sample >> 8);
+					static_cast<KUN_KOTEK uint8_t>(sample >> 8);
 			}
 		}
 
-		kotek::static_path_t path =
+		KUN_KOTEK static_path_t path =
 			terrain_make_tests_path(&env.filesystem, "b5a_ramp_4x4.r16");
 
 		ASSERT_TRUE(env.filesystem.Write_File(path, bytes, sizeof(bytes)));
 	}
 
-	kotek::uint8_t* p_file_scratch = new kotek::uint8_t[
-		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES];
+	using file_scratch_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		zircon_DEF_TERRAIN_HEIGHTFIELD_MAX_BYTES>;
+	KUN_KOTEK unique_ptr_t<file_scratch_t> p_file_scratch_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) file_scratch_t());
+	auto* p_file_scratch = p_file_scratch_owner->data();
 	zircon_terrain_heightfield_view_t heightfield;
 
 	ASSERT_TRUE(zircon_terrain_load_heightfield(&env.filesystem,
@@ -814,7 +825,7 @@ TEST(Zircon_Game, TerrainHeightmapU16LE)
 
 	zircon_model_static_vertex_t
 		vertex_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_VERTICES];
-	kotek::uint16_t
+	KUN_KOTEK uint16_t
 		index_scratch[zircon_DEF_TERRAIN_CHUNK_MAX_INDICES];
 
 	ASSERT_EQ(zircon_terrain_build_chunks(pool, heightfield, 3.0f, 3.0f,
@@ -836,7 +847,7 @@ TEST(Zircon_Game, TerrainHeightmapU16LE)
 	terrain_remove_file_quiet(
 		terrain_make_tests_path(&env.filesystem, "b5a_ramp_4x4.r16"));
 
-	delete[] p_file_scratch;
+	p_file_scratch_owner.reset();
 
 	delete &pool;
 

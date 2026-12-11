@@ -24,29 +24,29 @@ class zircon_component_input : public zircon_component_interface
 
 public:
 	zircon_component_input(void);
-	zircon_component_input(const kotek::core::ktkIInput* p_manager);
+	zircon_component_input(const KUN_KOTEK KUN_CORE ktkIInput* p_manager);
 	~zircon_component_input(void);
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
 
-	void set_input_type(kotek::enum_base_t type) noexcept;
-	kotek::enum_base_t get_input_type(void) const noexcept;
+	void set_input_type(KUN_KOTEK enum_base_t type) noexcept;
+	KUN_KOTEK enum_base_t get_input_type(void) const noexcept;
 
-	kotek::enum_base_t get_input_type_previous(void) const noexcept;
+	KUN_KOTEK enum_base_t get_input_type_previous(void) const noexcept;
 
 	bool is_key_holding(
-		kotek::core::eInputAllKeys key, unsigned char frames = 16) const;
-	bool is_key_pressed(kotek::core::eInputAllKeys key) const;
-	bool is_key_released(kotek::core::eInputAllKeys key) const;
+		KUN_KOTEK KUN_CORE eInputAllKeys key, unsigned char frames = 16) const;
+	bool is_key_pressed(KUN_KOTEK KUN_CORE eInputAllKeys key) const;
+	bool is_key_released(KUN_KOTEK KUN_CORE eInputAllKeys key) const;
 
 	float get_sensetivity(void) const;
 	void set_sensetivity(float sensentivity);
 
-	float get_delta_x(kotek::core::eInputControllerType type) const;
-	float get_delta_y(kotek::core::eInputControllerType type) const;
+	float get_delta_x(KUN_KOTEK KUN_CORE eInputControllerType type) const;
+	float get_delta_y(KUN_KOTEK KUN_CORE eInputControllerType type) const;
 
 	bool is_invert_mouse_axis_x(void) const;
 	bool is_invert_mouse_axis_y(void) const;
@@ -56,25 +56,25 @@ public:
 
 private:
 	// for deffered initialization of component
-	void register_input(const kotek::core::ktkIInput* p_input_manager);
+	void register_input(const KUN_KOTEK KUN_CORE ktkIInput* p_input_manager);
 
 private:
 	bool m_is_enabled;
 	bool m_is_invert_mouse_axis_x;
 	bool m_is_invert_mouse_axis_y;
 	float m_sensetivity;
-	kotek::enum_base_t m_input_type;
-	kotek::enum_base_t m_input_type_previous;
-	const kotek::core::ktkIInput* m_p_input_manager;
+	KUN_KOTEK enum_base_t m_input_type;
+	KUN_KOTEK enum_base_t m_input_type_previous;
+	const KUN_KOTEK KUN_CORE ktkIInput* m_p_input_manager;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::json::value_from_tag&,
-	kotek::json::value& write_to, const zircon_component_input& data)
+inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to, const zircon_component_input& data)
 {
 	unsigned char p_storage_memory[1024];
-	kotek::json::static_resource storage(p_storage_memory);
-	kotek::json::object input(&storage);
+	KUN_KOTEK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_JSON object input(&storage);
 
 	input[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
@@ -83,8 +83,8 @@ inline void tag_invoke(const kotek::json::value_from_tag&,
 }
 
 inline zircon_component_input tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_input>&,
-	const kotek::json::value& read_from)
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_input>&,
+	const KUN_KOTEK KUN_JSON value& read_from)
 {
 	auto input = read_from.as_object();
 

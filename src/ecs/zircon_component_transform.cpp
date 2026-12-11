@@ -10,46 +10,46 @@ zircon_component_transform::zircon_component_transform(void) :
 
 zircon_component_transform::~zircon_component_transform(void) {}
 
-const kotek::ktk::math::vec3f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_transform::get_position(void) const noexcept
 {
 	return this->m_position;
 }
 
-kotek::ktk::math::vec3f_t&
+KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_transform::get_position(void) noexcept
 {
 	return this->m_position;
 }
 
 void zircon_component_transform::set_position(
-	const kotek::ktk::math::vec3f_t& pos
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& pos
 ) noexcept
 {
 	this->m_position = pos;
 }
 
-const kotek::ktk::math::vec3f_t&
+const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t&
 zircon_component_transform::get_scale(void) const noexcept
 {
 	return this->m_scale;
 }
 
 void zircon_component_transform::set_scale(
-	const kotek::ktk::math::vec3f_t& scale
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& scale
 ) noexcept
 {
 	this->m_scale = scale;
 }
 
-const kotek::ktk::math::quatf_t&
+const KUN_KOTEK KUN_KTK KUN_MATH quatf_t&
 zircon_component_transform::get_rotation(void) const noexcept
 {
 	return this->m_rotation;
 }
 
 void zircon_component_transform::set_rotation(
-	const kotek::ktk::math::quatf_t& rot
+	const KUN_KOTEK KUN_KTK KUN_MATH quatf_t& rot
 ) noexcept
 {
 	this->m_rotation = rot;
@@ -57,10 +57,10 @@ void zircon_component_transform::set_rotation(
 /*
 
 void zircon_component_transform::draw_imgui(
-	kotek::Core::ktkMainManager* main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* main_manager
 ) noexcept
 {
-	kotek::Core::ktkIImguiWrapper* p_wrapper_imgui =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 		main_manager->Get_ImguiWrapper();
 
 	if (p_wrapper_imgui)
@@ -130,11 +130,11 @@ void zircon_component_transform::draw_imgui(
 	}
 }*/
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_transform::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_transform
 	);
 }

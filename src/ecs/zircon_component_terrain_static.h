@@ -44,7 +44,7 @@
 
 /// the heightmap sample encoding (the component stores the value as the
 /// enum's underlying u8)
-enum class eZirconTerrainHeightmapFormat : kotek::uint8_t
+enum class eZirconTerrainHeightmapFormat : KUN_KOTEK uint8_t
 {
 	/// one u8 per sample, height = value/255 * height_scale
 	kGray8 = 0,
@@ -59,7 +59,7 @@ public:
 	zircon_component_terrain_static();
 	~zircon_component_terrain_static();
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -71,10 +71,10 @@ public:
 
 	// the heightmap's sample grid in texels per side (both must be >= 2
 	// for a build; 0 = unconfigured)
-	kotek::uint16_t get_resolution_x(void) const noexcept;
-	kotek::uint16_t get_resolution_y(void) const noexcept;
+	KUN_KOTEK uint16_t get_resolution_x(void) const noexcept;
+	KUN_KOTEK uint16_t get_resolution_y(void) const noexcept;
 	void set_resolution(
-		kotek::uint16_t resolution_x, kotek::uint16_t resolution_y) noexcept;
+		KUN_KOTEK uint16_t resolution_x, KUN_KOTEK uint16_t resolution_y) noexcept;
 
 	// the terrain's world footprint in meters (the full width/depth the
 	// heightmap stretches over)
@@ -92,30 +92,30 @@ public:
 private:
 	bool m_is_enabled;
 	eZirconTerrainHeightmapFormat m_heightmap_format;
-	kotek::uint16_t m_resolution_x;
-	kotek::uint16_t m_resolution_y;
+	KUN_KOTEK uint16_t m_resolution_x;
+	KUN_KOTEK uint16_t m_resolution_y;
 	float m_world_size_x;
 	float m_world_size_z;
 	float m_height_scale;
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		zircon_DEF_COMPONENT_TERRAIN_STATIC_HEIGHTMAP_PATH_MAX_LENGTH>
 		m_heightmap_path;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to,
+inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 	const zircon_component_terrain_static& data)
 {
 	unsigned char p_storage_memory[2048];
 
-	kotek::ktk::json::static_resource storage(p_storage_memory);
-	kotek::ktk::json::object terrain(&storage);
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_KTK KUN_JSON object terrain(&storage);
 
 	terrain[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
 	terrain[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_HEIGHTMAP_FORMAT] =
-		static_cast<kotek::enum_base_t>(data.get_heightmap_format());
+		static_cast<KUN_KOTEK enum_base_t>(data.get_heightmap_format());
 	terrain[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_RESOLUTION_X] =
 		data.get_resolution_x();
 	terrain[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_RESOLUTION_Y] =
@@ -133,8 +133,8 @@ inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
 }
 
 inline zircon_component_terrain_static tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_terrain_static>&,
-	const kotek::ktk::json::value& read_from)
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_terrain_static>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from)
 {
 	auto terrain = read_from.as_object();
 
@@ -148,14 +148,14 @@ inline zircon_component_terrain_static tag_invoke(
 		static_cast<eZirconTerrainHeightmapFormat>(
 			terrain
 				.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_HEIGHTMAP_FORMAT)
-				.to_number<kotek::enum_base_t>()));
+				.to_number<KUN_KOTEK enum_base_t>()));
 	result.set_resolution(
 		terrain
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_RESOLUTION_X)
-			.to_number<kotek::uint16_t>(),
+			.to_number<KUN_KOTEK uint16_t>(),
 		terrain
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_RESOLUTION_Y)
-			.to_number<kotek::uint16_t>());
+			.to_number<KUN_KOTEK uint16_t>());
 	result.set_world_size(
 		terrain
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_WORLD_SIZE_X)

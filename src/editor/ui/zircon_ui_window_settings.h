@@ -4,7 +4,7 @@ class zircon_config;
 class zircon_localization_manager;
 class zircon_ui_test_widget_registry;
 
-class zircon_editor_ui_window_settings : public kotek::Core::ktkISDKUIElement
+class zircon_editor_ui_window_settings : public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_settings(zircon_config* p_config,
@@ -14,7 +14,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::Core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 
 	int Get_ID(void) const override;
 	void Show(void) override;

@@ -3,9 +3,9 @@
 #include "../../ecs/zircon_factory.h"
 #include "../../core/zircon_session_editor_interface.h"
 
-constexpr const char* _kJournalFileNameWithExtension =
+const char* const _kJournalFileNameWithExtension =
 	"history.zjrnl";
-constexpr const char* _kSnapshotFileNameWithExtension =
+const char* const _kSnapshotFileNameWithExtension =
 	"history.zsnap";
 
 zircon_editor_command_history::zircon_editor_command_history(
@@ -21,7 +21,7 @@ zircon_editor_command_history::zircon_editor_command_history(
 	m_pool_next_victim_slot{},
 	m_pending_slot{zircon_DEF_COMMAND_HISTORY_INVALID_POOL_SLOT}
 {
-	for (kotek::size_t i = 0;
+	for (KUN_KOTEK size_t i = 0;
 	     i < this->m_pool_commands.size();
 	     ++i)
 	{
@@ -43,7 +43,7 @@ zircon_editor_command_history::~zircon_editor_command_history(
 
 void zircon_editor_command_history::initialize(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	const char* p_streaming_folder_name
 )
 {
@@ -80,7 +80,7 @@ void zircon_editor_command_history::initialize(
 
 	this->m_p_filesystem->Make_Path(
 		path_to_file,
-		kotek::core::eFolderIndex::
+		KUN_KOTEK KUN_CORE eFolderIndex::
 			kFolderIndex_DataUser_SDK_Scenes
 	);
 
@@ -105,7 +105,7 @@ void zircon_editor_command_history::initialize(
 	{
 		this->m_p_filesystem->Create_Directory(
 			this->m_path_to_streaming_folder.c_str(),
-			kotek::core::eFolderVisibilityType::kVisible
+			KUN_KOTEK KUN_CORE eFolderVisibilityType::kVisible
 		);
 	}
 
@@ -178,8 +178,8 @@ void zircon_editor_command_history::initialize(
 				node.m_snapshot_compressed_size = 0;
 				node.m_snapshot_raw_size = 0;
 
-				const kotek::uint32_t new_node_id =
-					static_cast<kotek::uint32_t>(
+				const KUN_KOTEK uint32_t new_node_id =
+					static_cast<KUN_KOTEK uint32_t>(
 						this->m_nodes.size()
 					);
 
@@ -216,10 +216,10 @@ void zircon_editor_command_history::initialize(
 		// re-attach snapshot records to their nodes
 		this->m_journal.read_all_snapshot_headers(
 			[this](
-				kotek::uint32_t node_id,
-				kotek::uint64_t offset,
-				kotek::uint32_t compressed_size,
-				kotek::uint32_t raw_size
+				KUN_KOTEK uint32_t node_id,
+				KUN_KOTEK uint64_t offset,
+				KUN_KOTEK uint32_t compressed_size,
+				KUN_KOTEK uint32_t raw_size
 			)
 			{
 				if (node_id < this->m_nodes.size())
@@ -246,7 +246,7 @@ void zircon_editor_command_history::initialize(
 
 void zircon_editor_command_history::shutdown(void)
 {
-	for (kotek::size_t i = 0;
+	for (KUN_KOTEK size_t i = 0;
 	     i < this->m_pool_commands.size();
 	     ++i)
 	{
@@ -261,8 +261,8 @@ void zircon_editor_command_history::shutdown(void)
 
 	if (this->m_is_scratch_in_use)
 	{
-		kotek::core::ktkISDKRedoUndo* p_command =
-			reinterpret_cast<kotek::core::ktkISDKRedoUndo*>(
+		KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
+			reinterpret_cast<KUN_KOTEK KUN_CORE ktkISDKRedoUndo*>(
 				this->m_scratch_storage
 			);
 		p_command->~ktkISDKRedoUndo();
@@ -283,7 +283,7 @@ void zircon_editor_command_history::shutdown(void)
 }
 
 void zircon_editor_command_history::ExecuteCommand(
-	kotek::core::ktkISDKRedoUndo* p_command
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command
 )
 {
 	KOTEK_ASSERT(
@@ -293,8 +293,8 @@ void zircon_editor_command_history::ExecuteCommand(
 	if (p_command == nullptr)
 		return;
 
-	const kotek::uint32_t command_type =
-		static_cast<kotek::uint32_t>(
+	const KUN_KOTEK uint32_t command_type =
+		static_cast<KUN_KOTEK uint32_t>(
 			p_command->GetCommandType()
 		);
 
@@ -351,20 +351,20 @@ void zircon_editor_command_history::ExecuteCommand(
 		return;
 	}
 
-	const kotek::uint32_t recorded_entity_id =
-		static_cast<kotek::uint32_t>(
+	const KUN_KOTEK uint32_t recorded_entity_id =
+		static_cast<KUN_KOTEK uint32_t>(
 			p_command->GetEntityID().id
 		);
 
 	zircon_command_journal_entry_header entry_header{};
-	entry_header.m_node_id = static_cast<kotek::uint32_t>(
+	entry_header.m_node_id = static_cast<KUN_KOTEK uint32_t>(
 		this->m_nodes.size()
 	);
 	entry_header.m_parent_node_id = this->m_cursor_node_id;
 	entry_header.m_command_type = command_type;
 	entry_header.m_entity_id = recorded_entity_id;
 	entry_header.m_payload_size =
-		static_cast<kotek::uint32_t>(writer.get_offset());
+		static_cast<KUN_KOTEK uint32_t>(writer.get_offset());
 
 	zircon_command_journal_locator locator{};
 
@@ -400,8 +400,8 @@ void zircon_editor_command_history::ExecuteCommand(
 	node.m_snapshot_compressed_size = 0;
 	node.m_snapshot_raw_size = 0;
 
-	const kotek::uint32_t new_node_id =
-		static_cast<kotek::uint32_t>(this->m_nodes.size());
+	const KUN_KOTEK uint32_t new_node_id =
+		static_cast<KUN_KOTEK uint32_t>(this->m_nodes.size());
 
 	this->m_nodes[this->m_cursor_node_id]
 		.m_preferred_child_node_id = new_node_id;
@@ -442,7 +442,7 @@ void zircon_editor_command_history::Undo()
 	zircon_history_tree_node& node =
 		this->m_nodes[this->m_cursor_node_id];
 
-	kotek::core::ktkISDKRedoUndo* p_command =
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
 		this->get_command_for_node(this->m_cursor_node_id);
 
 	if (p_command == nullptr)
@@ -462,13 +462,13 @@ void zircon_editor_command_history::Undo()
 		return;
 	}
 
-	const kotek::uint32_t recorded_id = node.m_entity_id;
-	const kotek::uint32_t live_id =
+	const KUN_KOTEK uint32_t recorded_id = node.m_entity_id;
+	const KUN_KOTEK uint32_t live_id =
 		this->translate_entity_id(recorded_id);
 
 	if (live_id != recorded_id)
 	{
-		p_command->SetEntityID(kotek::entity_t{live_id});
+		p_command->SetEntityID(KUN_KOTEK entity_t{live_id});
 	}
 
 	p_command->Undo();
@@ -477,8 +477,8 @@ void zircon_editor_command_history::Undo()
 	// chain link so every recorded alias of it resolves to the new
 	// incarnation (the command itself may report a stale alias when
 	// it was reconstructed from the journal)
-	const kotek::uint32_t live_id_after =
-		static_cast<kotek::uint32_t>(p_command->GetEntityID().id);
+	const KUN_KOTEK uint32_t live_id_after =
+		static_cast<KUN_KOTEK uint32_t>(p_command->GetEntityID().id);
 
 	if (live_id_after != live_id &&
 	    live_id_after != 0 &&
@@ -486,8 +486,8 @@ void zircon_editor_command_history::Undo()
 	        zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
 	{
 		this->update_dependent_commands(
-			kotek::entity_t{live_id},
-			kotek::entity_t{live_id_after}
+			KUN_KOTEK entity_t{live_id},
+			KUN_KOTEK entity_t{live_id_after}
 		);
 	}
 
@@ -502,7 +502,7 @@ void zircon_editor_command_history::Undo()
 
 void zircon_editor_command_history::Redo()
 {
-	const kotek::uint32_t child_node_id =
+	const KUN_KOTEK uint32_t child_node_id =
 		this->m_nodes[this->m_cursor_node_id]
 			.m_preferred_child_node_id;
 
@@ -531,9 +531,9 @@ bool zircon_editor_command_history::is_changed() const noexcept
 	return this->m_is_changed;
 }
 
-kotek::core::ktkISDKRedoUndo*
+KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 zircon_editor_command_history::get_command_at_slot(
-	kotek::uint8_t slot_index) const noexcept
+	KUN_KOTEK uint8_t slot_index) const noexcept
 {
 	return slot_index < this->m_pool_commands.size()
 		? this->m_pool_commands[slot_index]
@@ -541,8 +541,8 @@ zircon_editor_command_history::get_command_at_slot(
 }
 
 void zircon_editor_command_history::update_dependent_commands(
-	kotek::entity_t id_what_will_be_deleted,
-	kotek::entity_t id_that_replaces_what_will_be_deleted
+	KUN_KOTEK entity_t id_what_will_be_deleted,
+	KUN_KOTEK entity_t id_that_replaces_what_will_be_deleted
 ) noexcept
 {
 	if (id_what_will_be_deleted.id ==
@@ -552,19 +552,19 @@ void zircon_editor_command_history::update_dependent_commands(
 	}
 
 	this->set_entity_reincarnation(
-		static_cast<kotek::uint32_t>(id_what_will_be_deleted.id),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(id_what_will_be_deleted.id),
+		static_cast<KUN_KOTEK uint32_t>(
 			id_that_replaces_what_will_be_deleted.id
 		)
 	);
 
 	// fix the live pool so that pending commands reference the
 	// new live id
-	for (kotek::size_t i = 0;
+	for (KUN_KOTEK size_t i = 0;
 	     i < this->m_pool_commands.size();
 	     ++i)
 	{
-		kotek::core::ktkISDKRedoUndo* p_command =
+		KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
 			this->m_pool_commands[i];
 
 		if (p_command)
@@ -582,12 +582,12 @@ void zircon_editor_command_history::update_dependent_commands(
 
 unsigned char*
 zircon_editor_command_history::allocate_memory_for_command(
-	kotek::size_t size_of_class, const char* p_debug_type_name
+	KUN_KOTEK size_t size_of_class, const char* p_debug_type_name
 ) noexcept
 {
 	KOTEK_ASSERT(
 		size_of_class != 0 &&
-			size_of_class != kotek::size_t(-1),
+			size_of_class != KUN_KOTEK size_t(-1),
 		"you can't pass a invalid size!"
 	);
 	KOTEK_ASSERT(
@@ -599,7 +599,7 @@ zircon_editor_command_history::allocate_memory_for_command(
 		zircon_DEF_COMMAND_INSTANCE_STORAGE_SIZE
 	);
 
-	const kotek::uint32_t slot_index =
+	const KUN_KOTEK uint32_t slot_index =
 		this->m_pool_next_victim_slot;
 
 	this->m_pool_next_victim_slot =
@@ -608,7 +608,7 @@ zircon_editor_command_history::allocate_memory_for_command(
 
 	this->evict_pool_slot(slot_index);
 
-	std::memset(
+	KUN_KOTEK KUN_KTK memset(
 		this->m_pool_storage[slot_index],
 		0,
 		zircon_DEF_COMMAND_INSTANCE_STORAGE_SIZE
@@ -619,50 +619,50 @@ zircon_editor_command_history::allocate_memory_for_command(
 	return this->m_pool_storage[slot_index];
 }
 
-kotek::size_t
+KUN_KOTEK size_t
 zircon_editor_command_history::get_current_index(void) const
 {
 	return this->m_cursor_node_id;
 }
 
-kotek::ptrdiff_t
+KUN_KOTEK ptrdiff_t
 zircon_editor_command_history::get_cursor_index(void) const
 {
-	return static_cast<kotek::ptrdiff_t>(
+	return static_cast<KUN_KOTEK ptrdiff_t>(
 		this->m_cursor_node_id
 	);
 }
 
-kotek::uint64_t
+KUN_KOTEK uint64_t
 zircon_editor_command_history::get_total_recorded_commands(void
 ) const noexcept
 {
 	return this->m_nodes.empty()
 		? 0
-		: static_cast<kotek::uint64_t>(this->m_nodes.size() - 1);
+		: static_cast<KUN_KOTEK uint64_t>(this->m_nodes.size() - 1);
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_editor_command_history::get_cursor_node_id(void
 ) const noexcept
 {
 	return this->m_cursor_node_id;
 }
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_editor_command_history::get_live_entity_id(
-	kotek::entity_t recorded_id
+	KUN_KOTEK entity_t recorded_id
 ) const noexcept
 {
-	kotek::entity_t result;
+	KUN_KOTEK entity_t result;
 	result.id = this->translate_entity_id(
-		static_cast<kotek::uint32_t>(recorded_id.id)
+		static_cast<KUN_KOTEK uint32_t>(recorded_id.id)
 	);
 
 	return result;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_editor_command_history::get_entity_watermark(void
 ) const noexcept
 {
@@ -670,7 +670,7 @@ zircon_editor_command_history::get_entity_watermark(void
 }
 
 bool zircon_editor_command_history::restore_node(
-	kotek::uint32_t node_id
+	KUN_KOTEK uint32_t node_id
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -695,13 +695,15 @@ bool zircon_editor_command_history::restore_node(
 		return false;
 	}
 
-	// build the path root..target (stored target-first)
-	kotek::hybrid_vector_t<
-		kotek::uint32_t,
-		zircon_DEF_COMMAND_HISTORY_PATH_INLINE_COUNT>
-		path;
+	// build the path root..target (stored target-first). The static
+	// container lives on the heap because a deep history can exceed the
+	// process's stack budget; its storage is still fixed-capacity.
+	using restore_path_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+		zircon_DEF_COMMAND_HISTORY_MAX_NODE_COUNT>;
+	KUN_KOTEK unique_ptr_t<restore_path_t> p_path(new restore_path_t());
+	auto& path = *p_path;
 
-	for (kotek::uint32_t current = node_id; current !=
+	for (KUN_KOTEK uint32_t current = node_id; current !=
 	     zircon_DEF_COMMAND_HISTORY_ROOT_NODE_ID;
 	     current = this->m_nodes[current].m_parent_node_id)
 	{
@@ -712,7 +714,7 @@ bool zircon_editor_command_history::restore_node(
 	// target itself)
 	int snapshot_path_index = -1;
 
-	for (kotek::size_t i = 0; i < path.size(); ++i)
+	for (KUN_KOTEK size_t i = 0; i < path.size(); ++i)
 	{
 		if (this->m_nodes[path[i]].m_snapshot_offset != 0)
 		{
@@ -741,8 +743,11 @@ bool zircon_editor_command_history::restore_node(
 			snapshot_node.m_snapshot_raw_size
 		);
 
-		kotek::hybrid_vector_t<unsigned char, 4096>
-			snapshot_data;
+		using snapshot_data_t = KUN_KOTEK static_vector_t<unsigned char,
+			zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE>;
+		KUN_KOTEK unique_ptr_t<snapshot_data_t> p_snapshot_data(
+			new snapshot_data_t());
+		auto& snapshot_data = *p_snapshot_data;
 		snapshot_data.resize(
 			snapshot_node.m_snapshot_raw_size
 		);
@@ -800,19 +805,19 @@ bool zircon_editor_command_history::restore_node(
 
 bool zircon_editor_command_history::
 	get_serialized_component_by_entity_and_component_type_id(
-		kotek::ktk::json::value&
+		KUN_KOTEK KUN_KTK KUN_JSON value&
 			constructed_value_on_stack_based_on_placement_new_memory,
-		kotek::entity_t id,
+		KUN_KOTEK entity_t id,
 		eZirconComponentType type_id
 	)
 {
-	constexpr kotek::uint32_t delete_entity_command_type =
-		static_cast<kotek::uint32_t>(
-			kotek::core::eConsoleCommandIndex::
+	const KUN_KOTEK uint32_t delete_entity_command_type =
+		static_cast<KUN_KOTEK uint32_t>(
+			KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				kConsoleCommand_SDK_DeleteEntity
 		);
 
-	kotek::uint32_t current = this->m_cursor_node_id;
+	KUN_KOTEK uint32_t current = this->m_cursor_node_id;
 
 	while (current != zircon_DEF_COMMAND_HISTORY_ROOT_NODE_ID)
 	{
@@ -821,7 +826,7 @@ bool zircon_editor_command_history::
 
 		if (node.m_command_type == delete_entity_command_type &&
 		    node.m_entity_id ==
-		        static_cast<kotek::uint32_t>(id.id))
+		        static_cast<KUN_KOTEK uint32_t>(id.id))
 		{
 			zircon_command_journal_entry_header header{};
 
@@ -847,17 +852,17 @@ bool zircon_editor_command_history::
 			if (status == false)
 				return false;
 
-			const kotek::uint32_t component_count =
+			const KUN_KOTEK uint32_t component_count =
 				reader.read_u32(&status);
 
 			if (status == false)
 				return false;
 
-			for (kotek::uint32_t i = 0;
+			for (KUN_KOTEK uint32_t i = 0;
 			     i < component_count;
 			     ++i)
 			{
-				const kotek::uint32_t component_type =
+				const KUN_KOTEK uint32_t component_type =
 					reader.read_u32(&status);
 
 				if (status == false)
@@ -874,14 +879,14 @@ bool zircon_editor_command_history::
 					return false;
 
 				if (component_type ==
-				    static_cast<kotek::uint32_t>(type_id))
+				    static_cast<KUN_KOTEK uint32_t>(type_id))
 				{
-					kotek::ktk::json::error_code
+					KUN_KOTEK KUN_KTK KUN_JSON error_code
 						parse_error;
 
-					kotek::ktk::json::value parsed =
-						kotek::ktk::json::parse(
-							kotek::cstring_view_t(
+					KUN_KOTEK KUN_KTK KUN_JSON value parsed =
+						KUN_KOTEK KUN_KTK KUN_JSON parse(
+							KUN_KOTEK cstring_view_t(
 								state_buffer,
 								strlen(state_buffer)
 							),
@@ -913,20 +918,20 @@ bool zircon_editor_command_history::
 }
 
 void zircon_editor_command_history::set_snapshot_interval(
-	kotek::uint32_t interval
+	KUN_KOTEK uint32_t interval
 ) noexcept
 {
 	this->m_snapshot_interval = interval;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_editor_command_history::get_snapshot_interval(void
 ) const noexcept
 {
 	return this->m_snapshot_interval;
 }
 
-kotek::uint64_t
+KUN_KOTEK uint64_t
 zircon_editor_command_history::get_journal_file_size(
 	void
 ) noexcept
@@ -934,7 +939,7 @@ zircon_editor_command_history::get_journal_file_size(
 	return this->m_journal.get_journal_file_size();
 }
 
-kotek::uint64_t
+KUN_KOTEK uint64_t
 zircon_editor_command_history::get_snapshot_file_size(
 	void
 ) noexcept
@@ -958,7 +963,7 @@ zircon_editor_command_history::get_command_registry(
 	return this->m_command_registry;
 }
 
-kotek::uint64_t
+KUN_KOTEK uint64_t
 zircon_editor_command_history::get_journal_raw_entry_bytes(
 	void
 ) const noexcept
@@ -966,16 +971,16 @@ zircon_editor_command_history::get_journal_raw_entry_bytes(
 	return this->m_journal.get_total_raw_entry_bytes();
 }
 
-kotek::uint64_t
+KUN_KOTEK uint64_t
 zircon_editor_command_history::get_total_snapshot_count(void
 ) const noexcept
 {
 	return this->m_total_snapshot_count;
 }
 
-kotek::core::ktkISDKRedoUndo*
+KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 zircon_editor_command_history::get_command_for_node(
-	kotek::uint32_t node_id
+	KUN_KOTEK uint32_t node_id
 ) noexcept
 {
 	const zircon_history_tree_node& node =
@@ -997,9 +1002,9 @@ zircon_editor_command_history::get_command_for_node(
 	return this->reconstruct_command(node_id);
 }
 
-kotek::core::ktkISDKRedoUndo*
+KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 zircon_editor_command_history::reconstruct_command(
-	kotek::uint32_t node_id
+	KUN_KOTEK uint32_t node_id
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -1048,7 +1053,7 @@ zircon_editor_command_history::reconstruct_command(
 		p_factory = p_world->get_factory();
 	}
 
-	kotek::core::ktkISDKRedoUndo* p_command =
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
 		p_type_info->m_p_create(
 			this->m_scratch_storage,
 			this->m_p_manager_session_editor,
@@ -1098,7 +1103,7 @@ zircon_editor_command_history::reconstruct_command(
 }
 
 void zircon_editor_command_history::release_scratch_command(
-	kotek::core::ktkISDKRedoUndo* p_command
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command
 ) noexcept
 {
 	if (p_command == nullptr)
@@ -1119,10 +1124,10 @@ void zircon_editor_command_history::release_scratch_command(
 }
 
 void zircon_editor_command_history::execute_node(
-	kotek::uint32_t node_id
+	KUN_KOTEK uint32_t node_id
 ) noexcept
 {
-	kotek::core::ktkISDKRedoUndo* p_command =
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
 		this->get_command_for_node(node_id);
 
 	if (p_command == nullptr)
@@ -1134,9 +1139,9 @@ void zircon_editor_command_history::execute_node(
 		return;
 	}
 
-	const kotek::uint32_t recorded_id =
+	const KUN_KOTEK uint32_t recorded_id =
 		this->m_nodes[node_id].m_entity_id;
-	const kotek::uint32_t live_id =
+	const KUN_KOTEK uint32_t live_id =
 		this->translate_entity_id(recorded_id);
 
 	KOTEK_TRACE(
@@ -1149,7 +1154,7 @@ void zircon_editor_command_history::execute_node(
 
 	if (live_id != recorded_id)
 	{
-		p_command->SetEntityID(kotek::entity_t{live_id});
+		p_command->SetEntityID(KUN_KOTEK entity_t{live_id});
 	}
 
 	p_command->Execute();
@@ -1158,8 +1163,8 @@ void zircon_editor_command_history::execute_node(
 	// chain link so every recorded alias of it resolves to the new
 	// incarnation (the command itself may report a stale alias when
 	// it was reconstructed from the journal)
-	const kotek::uint32_t live_id_after =
-		static_cast<kotek::uint32_t>(p_command->GetEntityID().id);
+	const KUN_KOTEK uint32_t live_id_after =
+		static_cast<KUN_KOTEK uint32_t>(p_command->GetEntityID().id);
 
 	if (live_id_after != live_id &&
 	    live_id_after != 0 &&
@@ -1167,8 +1172,8 @@ void zircon_editor_command_history::execute_node(
 	        zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
 	{
 		this->update_dependent_commands(
-			kotek::entity_t{live_id},
-			kotek::entity_t{live_id_after}
+			KUN_KOTEK entity_t{live_id},
+			KUN_KOTEK entity_t{live_id_after}
 		);
 	}
 
@@ -1179,16 +1184,16 @@ void zircon_editor_command_history::execute_node(
 	this->take_snapshot_if_needed(node_id);
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_editor_command_history::translate_entity_id(
-	kotek::uint32_t recorded_id
+	KUN_KOTEK uint32_t recorded_id
 ) const noexcept
 {
-	kotek::uint32_t result = recorded_id;
+	KUN_KOTEK uint32_t result = recorded_id;
 
 	if (recorded_id < this->m_entity_id_translation.size())
 	{
-		const kotek::uint32_t translated =
+		const KUN_KOTEK uint32_t translated =
 			this->m_entity_id_translation[recorded_id];
 
 		if (translated !=
@@ -1202,15 +1207,15 @@ zircon_editor_command_history::translate_entity_id(
 	// chain values strictly increase (pico_ecs hands out fresh ids
 	// and never recycles while zircon does not flush the destroy
 	// queue), so the walk always terminates
-	kotek::uint32_t guard = 0;
-	const kotek::uint32_t guard_limit =
-		static_cast<kotek::uint32_t>(
+	KUN_KOTEK uint32_t guard = 0;
+	const KUN_KOTEK uint32_t guard_limit =
+		static_cast<KUN_KOTEK uint32_t>(
 			this->m_entity_reincarnation.size()
 		) + 16;
 
 	while (result < this->m_entity_reincarnation.size())
 	{
-		const kotek::uint32_t next =
+		const KUN_KOTEK uint32_t next =
 			this->m_entity_reincarnation[result];
 
 		if (next ==
@@ -1236,7 +1241,7 @@ zircon_editor_command_history::translate_entity_id(
 }
 
 void zircon_editor_command_history::set_entity_reincarnation(
-	kotek::uint32_t live_id, kotek::uint32_t next_id
+	KUN_KOTEK uint32_t live_id, KUN_KOTEK uint32_t next_id
 ) noexcept
 {
 	if (live_id == 0)
@@ -1265,7 +1270,7 @@ void zircon_editor_command_history::set_entity_reincarnation(
 }
 
 void zircon_editor_command_history::set_entity_translation(
-	kotek::uint32_t recorded_id, kotek::uint32_t live_id
+	KUN_KOTEK uint32_t recorded_id, KUN_KOTEK uint32_t live_id
 ) noexcept
 {
 	if (recorded_id == 0)
@@ -1294,8 +1299,8 @@ void zircon_editor_command_history::set_entity_translation(
 }
 
 void zircon_editor_command_history::observe_entity_id(
-	kotek::core::ktkISDKRedoUndo* p_command,
-	kotek::uint32_t recorded_id
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command,
+	KUN_KOTEK uint32_t recorded_id
 ) noexcept
 {
 	KOTEK_ASSERT(p_command, "must be a valid command");
@@ -1303,8 +1308,8 @@ void zircon_editor_command_history::observe_entity_id(
 	if (p_command == nullptr)
 		return;
 
-	const kotek::uint32_t live_id =
-		static_cast<kotek::uint32_t>(
+	const KUN_KOTEK uint32_t live_id =
+		static_cast<KUN_KOTEK uint32_t>(
 			p_command->GetEntityID().id
 		);
 
@@ -1315,10 +1320,10 @@ void zircon_editor_command_history::observe_entity_id(
 }
 
 void zircon_editor_command_history::evict_pool_slot(
-	kotek::uint32_t slot_index
+	KUN_KOTEK uint32_t slot_index
 ) noexcept
 {
-	kotek::core::ktkISDKRedoUndo* p_command =
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* p_command =
 		this->m_pool_commands[slot_index];
 
 	if (p_command)
@@ -1327,7 +1332,7 @@ void zircon_editor_command_history::evict_pool_slot(
 		this->m_pool_commands[slot_index] = nullptr;
 	}
 
-	const kotek::uint32_t evicted_node_id =
+	const KUN_KOTEK uint32_t evicted_node_id =
 		this->m_pool_node_ids[slot_index];
 
 	if (evicted_node_id !=
@@ -1343,7 +1348,7 @@ void zircon_editor_command_history::evict_pool_slot(
 }
 
 void zircon_editor_command_history::take_snapshot_if_needed(
-	kotek::uint32_t node_id
+	KUN_KOTEK uint32_t node_id
 ) noexcept
 {
 	if (this->m_snapshot_interval == 0)
@@ -1363,17 +1368,20 @@ void zircon_editor_command_history::take_snapshot_if_needed(
 	    p_world->get_ecs_context() == nullptr)
 		return;
 
-	kotek::hybrid_vector_t<unsigned char, 4096> world_state;
+	using world_state_t = KUN_KOTEK static_vector_t<unsigned char,
+		zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE>;
+	KUN_KOTEK unique_ptr_t<world_state_t> p_world_state(new world_state_t());
+	auto& world_state = *p_world_state;
 
 	this->capture_world_state(p_world, world_state);
 
-	kotek::uint64_t offset{};
-	kotek::uint32_t compressed_size{};
+	KUN_KOTEK uint64_t offset{};
+	KUN_KOTEK uint32_t compressed_size{};
 
 	if (this->m_journal.append_snapshot(
 			node_id,
 			world_state.data(),
-			static_cast<kotek::uint32_t>(world_state.size()),
+			static_cast<KUN_KOTEK uint32_t>(world_state.size()),
 			offset,
 			compressed_size
 		))
@@ -1381,7 +1389,7 @@ void zircon_editor_command_history::take_snapshot_if_needed(
 		node.m_snapshot_offset = offset;
 		node.m_snapshot_compressed_size = compressed_size;
 		node.m_snapshot_raw_size =
-			static_cast<kotek::uint32_t>(world_state.size());
+			static_cast<KUN_KOTEK uint32_t>(world_state.size());
 
 		++this->m_total_snapshot_count;
 	}
@@ -1411,7 +1419,8 @@ zircon_editor_command_history::get_current_world(void) noexcept
 
 void zircon_editor_command_history::capture_world_state(
 	zircon_world* p_world,
-	kotek::hybrid_vector_t<unsigned char, 4096>& output
+	KUN_KOTEK static_vector_t<unsigned char,
+		zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE>& output
 ) noexcept
 {
 	output.clear();
@@ -1432,7 +1441,7 @@ void zircon_editor_command_history::capture_world_state(
 		return;
 
 	auto append_u32 =
-		[&output](kotek::uint32_t value)
+		[&output](KUN_KOTEK uint32_t value)
 	{
 		const unsigned char* p_bytes =
 			reinterpret_cast<const unsigned char*>(&value);
@@ -1443,24 +1452,27 @@ void zircon_editor_command_history::capture_world_state(
 
 	// live entities come out ordered by their (dense) id, so the
 	// serialization is canonical
-	kotek::hybrid_vector_t<kotek::entity_t, 1024> entities;
+	using entity_list_t = KUN_KOTEK static_vector_t<KUN_KOTEK entity_t,
+		zircon_DEF_COMMAND_HISTORY_MAX_ENTITY_ID_COUNT>;
+	KUN_KOTEK unique_ptr_t<entity_list_t> p_entities(new entity_list_t());
+	auto& entities = *p_entities;
 	entities.resize(this->m_entity_watermark + 16);
 
-	const kotek::uint32_t entity_count =
+	const KUN_KOTEK uint32_t entity_count =
 		p_factory->get_all_entities(
 			p_context,
 			this->m_entity_watermark + 16,
 			entities.data(),
-			static_cast<kotek::uint32_t>(entities.size())
+			static_cast<KUN_KOTEK uint32_t>(entities.size())
 		);
 
 	entities.resize(entity_count);
 
 	append_u32(entity_count);
 
-	for (const kotek::entity_t& entity : entities)
+	for (const KUN_KOTEK entity_t& entity : entities)
 	{
-		kotek::uint32_t component_count = 0;
+		KUN_KOTEK uint32_t component_count = 0;
 
 		for (int i = 0;
 		     i < static_cast<int>(eZirconComponentType::kunknown);
@@ -1476,7 +1488,7 @@ void zircon_editor_command_history::capture_world_state(
 			}
 		}
 
-		append_u32(static_cast<kotek::uint32_t>(entity.id));
+		append_u32(static_cast<KUN_KOTEK uint32_t>(entity.id));
 		append_u32(component_count);
 
 		for (int i = 0;
@@ -1506,10 +1518,10 @@ void zircon_editor_command_history::capture_world_state(
 
 			const auto state_string = serialized_state.text();
 
-			append_u32(static_cast<kotek::uint32_t>(
+			append_u32(static_cast<KUN_KOTEK uint32_t>(
 				component_type
 			));
-			append_u32(static_cast<kotek::uint32_t>(
+			append_u32(static_cast<KUN_KOTEK uint32_t>(
 				state_string.size()
 			));
 
@@ -1530,7 +1542,7 @@ void zircon_editor_command_history::capture_world_state(
 bool zircon_editor_command_history::apply_world_state(
 	zircon_world* p_world,
 	const unsigned char* p_data,
-	kotek::uint32_t data_size
+	KUN_KOTEK uint32_t data_size
 ) noexcept
 {
 	KOTEK_ASSERT(p_world, "must be a valid world");
@@ -1558,30 +1570,30 @@ bool zircon_editor_command_history::apply_world_state(
 
 	bool status{};
 
-	const kotek::uint32_t entity_count =
+	const KUN_KOTEK uint32_t entity_count =
 		reader.read_u32(&status);
 
 	if (status == false)
 		return false;
 
-	for (kotek::uint32_t i = 0; i < entity_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < entity_count; ++i)
 	{
-		const kotek::uint32_t snapshot_live_id =
+		const KUN_KOTEK uint32_t snapshot_live_id =
 			reader.read_u32(&status);
-		const kotek::uint32_t component_count =
+		const KUN_KOTEK uint32_t component_count =
 			reader.read_u32(&status);
 
 		if (status == false)
 			return false;
 
-		kotek::entity_t new_entity =
+		KUN_KOTEK entity_t new_entity =
 			p_factory->create_entity(p_context);
 
-		if (static_cast<kotek::uint32_t>(new_entity.id) >
+		if (static_cast<KUN_KOTEK uint32_t>(new_entity.id) >
 		    this->m_entity_watermark)
 		{
 			this->m_entity_watermark =
-				static_cast<kotek::uint32_t>(new_entity.id);
+				static_cast<KUN_KOTEK uint32_t>(new_entity.id);
 		}
 
 		// chain rebinding: journal entries may reference ANY
@@ -1592,13 +1604,13 @@ bool zircon_editor_command_history::apply_world_state(
 		// the snapshot's incarnation forward and rebind every link
 		// to the fresh entity
 		{
-			const kotek::uint32_t fresh_id =
-				static_cast<kotek::uint32_t>(new_entity.id);
+			const KUN_KOTEK uint32_t fresh_id =
+				static_cast<KUN_KOTEK uint32_t>(new_entity.id);
 
-			kotek::uint32_t chain_walker = snapshot_live_id;
-			kotek::uint32_t chain_guard = 0;
-			const kotek::uint32_t chain_guard_limit =
-				static_cast<kotek::uint32_t>(
+			KUN_KOTEK uint32_t chain_walker = snapshot_live_id;
+			KUN_KOTEK uint32_t chain_guard = 0;
+			const KUN_KOTEK uint32_t chain_guard_limit =
+				static_cast<KUN_KOTEK uint32_t>(
 					this->m_entity_reincarnation.size()
 				) + 16;
 
@@ -1606,7 +1618,7 @@ bool zircon_editor_command_history::apply_world_state(
 			           zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID &&
 			       chain_walker != fresh_id)
 			{
-				kotek::uint32_t next =
+				KUN_KOTEK uint32_t next =
 					zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID;
 
 				if (chain_walker <
@@ -1636,11 +1648,11 @@ bool zircon_editor_command_history::apply_world_state(
 			}
 		}
 
-		for (kotek::uint32_t j = 0; j < component_count; ++j)
+		for (KUN_KOTEK uint32_t j = 0; j < component_count; ++j)
 		{
-			const kotek::uint32_t component_type =
+			const KUN_KOTEK uint32_t component_type =
 				reader.read_u32(&status);
-			const kotek::uint32_t state_size =
+			const KUN_KOTEK uint32_t state_size =
 				reader.read_u32(&status);
 
 			if (status == false)
@@ -1689,11 +1701,11 @@ bool zircon_editor_command_history::apply_world_state(
 			if (p_component == nullptr)
 				continue;
 
-			kotek::ktk::json::error_code parse_error;
+			KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
 
-			kotek::ktk::json::value component_state =
-				kotek::ktk::json::parse(
-					kotek::cstring_view_t(
+			KUN_KOTEK KUN_KTK KUN_JSON value component_state =
+				KUN_KOTEK KUN_KTK KUN_JSON parse(
+					KUN_KOTEK cstring_view_t(
 						state_buffer, state_size
 					),
 					parse_error
@@ -1713,7 +1725,7 @@ bool zircon_editor_command_history::apply_world_state(
 				"[history]: snapshot restore component {} for "
 				"entity {}: [{}]",
 				component_type,
-				static_cast<kotek::uint32_t>(new_entity.id),
+				static_cast<KUN_KOTEK uint32_t>(new_entity.id),
 				state_buffer
 			);
 
@@ -1742,18 +1754,21 @@ void zircon_editor_command_history::destroy_all_entities(
 	if (p_factory == nullptr || p_context == nullptr)
 		return;
 
-	kotek::hybrid_vector_t<kotek::entity_t, 1024> entities;
+	using entity_list_t = KUN_KOTEK static_vector_t<KUN_KOTEK entity_t,
+		zircon_DEF_COMMAND_HISTORY_MAX_ENTITY_ID_COUNT>;
+	KUN_KOTEK unique_ptr_t<entity_list_t> p_entities(new entity_list_t());
+	auto& entities = *p_entities;
 	entities.resize(this->m_entity_watermark + 16);
 
-	const kotek::uint32_t entity_count =
+	const KUN_KOTEK uint32_t entity_count =
 		p_factory->get_all_entities(
 			p_context,
 			this->m_entity_watermark + 16,
 			entities.data(),
-			static_cast<kotek::uint32_t>(entities.size())
+			static_cast<KUN_KOTEK uint32_t>(entities.size())
 		);
 
-	for (kotek::uint32_t i = 0; i < entity_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < entity_count; ++i)
 	{
 		p_factory->destroy_entity(p_context, entities[i]);
 	}

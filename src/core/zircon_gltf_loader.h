@@ -22,7 +22,7 @@ KOTEK_END_NAMESPACE_KOTEK
 // is bounds-checked against the real buffer sizes: malformed or truncated
 // input yields an error status, never a crash.
 //
-// The JSON chunk is parsed through the backend-agnostic kotek::json DOM
+// The JSON chunk is parsed through the backend-agnostic KUN_KOTEK json DOM
 // API (compiles against BOTH the boost backend and KOTEK_JSON_LIBRARY=
 // KOTEK_OWN); the binary payload is decoded directly. A streaming-JSON
 // upgrade is a documented later optimization — glTF JSON chunks are
@@ -46,7 +46,7 @@ KOTEK_END_NAMESPACE_KOTEK
 #define zircon_DEF_GLTF_JSON_DOM_SCRATCH_SIZE 32768
 #define zircon_DEF_GLTF_ERROR_MESSAGE_MAX_LENGTH 128
 
-enum class eZirconGltfLoadStatus : kotek::uint8_t
+enum class eZirconGltfLoadStatus : KUN_KOTEK uint8_t
 {
 	kSuccess = 0,
 	// null pointers / zero sizes passed by the caller
@@ -91,23 +91,23 @@ struct zircon_gltf_vertex_t
 struct zircon_gltf_submesh_t
 {
 	float m_world_matrix[16];
-	kotek::uint32_t m_index_offset;
-	kotek::uint32_t m_index_count;
+	KUN_KOTEK uint32_t m_index_offset;
+	KUN_KOTEK uint32_t m_index_count;
 	float m_base_color_factor[4];
 	bool m_has_base_color_texture;
 };
 
 struct zircon_gltf_mesh_t
 {
-	kotek::static_vector_t<zircon_gltf_vertex_t,
+	KUN_KOTEK static_vector_t<zircon_gltf_vertex_t,
 		zircon_DEF_GLTF_MAX_VERTEX_COUNT>
 		m_vertices;
 	// canonical 32-bit indices regardless of the source encoding
 	// (uint16/uint32 accessors both decode into this)
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		zircon_DEF_GLTF_MAX_INDEX_COUNT>
 		m_indices;
-	kotek::static_vector_t<zircon_gltf_submesh_t,
+	KUN_KOTEK static_vector_t<zircon_gltf_submesh_t,
 		zircon_DEF_GLTF_MAX_SUBMESH_COUNT>
 		m_submeshes;
 	// over world-transformed positions of every decoded primitive
@@ -120,13 +120,13 @@ struct zircon_gltf_mesh_t
 };
 
 using zircon_gltf_error_t =
-	kotek::static_cstring_t<zircon_DEF_GLTF_ERROR_MESSAGE_MAX_LENGTH>;
+	KUN_KOTEK static_cstring_t<zircon_DEF_GLTF_ERROR_MESSAGE_MAX_LENGTH>;
 
 // decodes a .glb container held in memory (JSON + BIN chunks; external
 // buffers cannot resolve without a file context and fail with
 // kError_Unsupported / kError_BufferMissing)
 eZirconGltfLoadStatus zircon_gltf_load_from_memory(
-	const void* p_glb_data, kotek::size_t data_size,
+	const void* p_glb_data, KUN_KOTEK size_t data_size,
 	zircon_gltf_mesh_t& out_mesh,
 	zircon_gltf_error_t& out_error) noexcept;
 
@@ -139,8 +139,8 @@ eZirconGltfLoadStatus zircon_gltf_load_from_memory(
 // on caller-buffer overflows, so this function never forwards such
 // inputs to it.
 eZirconGltfLoadStatus zircon_gltf_load_from_file(
-	kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& path_to_file,
-	kotek::uint8_t* p_file_buffer, kotek::size_t file_buffer_capacity,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& path_to_file,
+	KUN_KOTEK uint8_t* p_file_buffer, KUN_KOTEK size_t file_buffer_capacity,
 	zircon_gltf_mesh_t& out_mesh,
 	zircon_gltf_error_t& out_error) noexcept;

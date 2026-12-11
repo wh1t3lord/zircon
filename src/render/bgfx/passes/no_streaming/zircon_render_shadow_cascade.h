@@ -109,7 +109,7 @@ struct zircon_shadow_cascade_set_t
 	// selection thresholds: cascade i covers (split_far[i-1], split_far[i]]
 	// of the camera's view-space z (cascade 0 starts at the camera near)
 	float m_split_far[ZIRCON_DEF_SHADOW_CASCADE_COUNT];
-	kotek::uint8_t m_cascade_count;
+	KUN_KOTEK uint8_t m_cascade_count;
 };
 
 class zircon_render_shadow_cascade
@@ -137,7 +137,7 @@ public:
 	// split[0] = near, split[count] = far, interior i = lambda * (n *
 	// (f/n)^(i/count)) + (1 - lambda) * (n + (f - n) * i/count)
 	static void compute_split_distances(float near_z, float far_z,
-		kotek::uint8_t cascade_count, float lambda,
+		KUN_KOTEK uint8_t cascade_count, float lambda,
 		float* p_out_splits /* count + 1 */) noexcept;
 
 	// extracts near/far from a standard perspective projection with [0,1]
@@ -177,7 +177,7 @@ public:
 	// degenerate (empty) axis is widened to one texel first
 	static void snap_ortho_to_texels(float& io_min_x, float& io_max_x,
 		float& io_min_y, float& io_max_y,
-		kotek::uint32_t shadow_map_size) noexcept;
+		KUN_KOTEK uint32_t shadow_map_size) noexcept;
 
 	// the camera frustum's 8 world corners via the inverse
 	// view-projection: entries 0..3 are the near-plane corners at ndc
@@ -196,7 +196,7 @@ public:
 	// tests drive the SAME code with their own constants
 	static bool compute_cascades(const float* p_camera_view_16,
 		const float* p_camera_proj_16, const float* p_light_dir_from_xyz,
-		kotek::uint32_t shadow_map_size, kotek::uint8_t cascade_count,
+		KUN_KOTEK uint32_t shadow_map_size, KUN_KOTEK uint8_t cascade_count,
 		float split_lambda, float caster_depth_margin,
 		zircon_shadow_cascade_set_t& out_set) noexcept;
 
@@ -206,9 +206,9 @@ public:
 	// the cascade of a fragment by its camera view-space z: the first
 	// cascade whose far boundary is >= view_z; cascade_count = the
 	// fragment is past the last cascade (the FS answers factor 1.0)
-	static kotek::uint8_t select_cascade(float view_z,
+	static KUN_KOTEK uint8_t select_cascade(float view_z,
 		const float* p_split_far_per_cascade,
-		kotek::uint8_t cascade_count) noexcept;
+		KUN_KOTEK uint8_t cascade_count) noexcept;
 
 	// world -> the cascade's light-space texel + depth: clip through the
 	// cascade VP, the perspective divide, ndc -> uv (x: ndc*0.5+0.5; y:
@@ -217,7 +217,7 @@ public:
 	// uv * map_size = texel space, depth = ndc z. false = the point is on
 	// or behind the light's eye plane (w <= 0 — the caller lights it)
 	static bool world_to_light_texel(const float* p_cascade_view_proj_16,
-		const float* p_world_xyz, kotek::uint32_t shadow_map_size,
+		const float* p_world_xyz, KUN_KOTEK uint32_t shadow_map_size,
 		float* p_out_texel_xy, float& out_depth) noexcept;
 
 	// one tap's compare: lit iff receiver - bias <= stored (the [0,1]
@@ -231,6 +231,6 @@ public:
 	// floor(texel) + {-1,0,1}^2 clamped to the map edge, each compared
 	// through compare_shadow_depth, averaged (the FS's exact loop)
 	static float sample_shadow_pcf_3x3(const float* p_depth_layer,
-		kotek::uint32_t shadow_map_size, float texel_x, float texel_y,
+		KUN_KOTEK uint32_t shadow_map_size, float texel_x, float texel_y,
 		float receiver_depth, float bias) noexcept;
 };

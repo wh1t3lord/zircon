@@ -37,7 +37,7 @@ public:
 	zircon_component_csg(void);
 	~zircon_component_csg(void);
 
-	kotek::uint8_t get_component_type(void
+	KUN_KOTEK uint8_t get_component_type(void
 	) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
@@ -47,19 +47,19 @@ public:
 	// compound cap is 128 and the scans are per edit, not per frame).
 	// add: false + a loud warning on the capacity guard or a duplicate
 	// (a duplicate id is a caller error, never stored twice).
-	bool add_primitive_entity(kotek::entity_t id) noexcept;
-	bool remove_primitive_entity(kotek::entity_t id) noexcept;
-	bool has_primitive_entity(kotek::entity_t id) const noexcept;
-	const kotek::static_vector_t<kotek::entity_t,
+	bool add_primitive_entity(KUN_KOTEK entity_t id) noexcept;
+	bool remove_primitive_entity(KUN_KOTEK entity_t id) noexcept;
+	bool has_primitive_entity(KUN_KOTEK entity_t id) const noexcept;
+	const KUN_KOTEK static_vector_t<KUN_KOTEK entity_t,
 		ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND>&
 	get_primitive_entities(void) const noexcept;
-	kotek::uint32_t get_primitive_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_primitive_count(void) const noexcept;
 
 	// the dirty flag (u8 — a GENERATION counter since task Z25 A2,
 	// not a level: every mark_dirty() bumps it so a re-edit while
 	// the flag is still set stays observable as a new edit; nonzero
 	// = dirty is the whole contract)
-	kotek::uint8_t is_dirty(void) const noexcept;
+	KUN_KOTEK uint8_t is_dirty(void) const noexcept;
 	void mark_dirty(void) noexcept;
 	void clear_dirty(void) noexcept;
 
@@ -70,38 +70,38 @@ public:
 	) noexcept;
 	// the evaluation seam: records the counts, bumps the generation,
 	// marks the handle valid
-	void record_evaluation(kotek::uint32_t vertex_count,
-		kotek::uint32_t triangle_count) noexcept;
+	void record_evaluation(KUN_KOTEK uint32_t vertex_count,
+		KUN_KOTEK uint32_t triangle_count) noexcept;
 	void mark_evaluation_failed(void) noexcept;
 
 private:
 	bool m_is_enabled;
-	kotek::static_vector_t<kotek::entity_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK entity_t,
 		ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND>
 		m_primitive_entities;
-	kotek::uint8_t m_is_dirty;
+	KUN_KOTEK uint8_t m_is_dirty;
 	zircon_csg_mesh_handle_t m_mesh_handle;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 inline void tag_invoke(
-	const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to,
+	const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 	const zircon_component_csg& data
 )
 {
 	unsigned char p_storage_memory[4096];
 
-	kotek::ktk::json::static_resource storage(p_storage_memory);
-	kotek::ktk::json::object compound(&storage);
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_KTK KUN_JSON object compound(&storage);
 
 	compound[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
 
 	{
-		kotek::ktk::json::array entities(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array entities(&storage);
 
-		for (kotek::entity_t entity : data.get_primitive_entities())
+		for (KUN_KOTEK entity_t entity : data.get_primitive_entities())
 		{
 			entities.push_back(entity.id);
 		}
@@ -117,7 +117,7 @@ inline void tag_invoke(
 	{
 		const zircon_csg_mesh_handle_t& handle = data.get_mesh_handle();
 
-		kotek::ktk::json::array mesh_handle(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array mesh_handle(&storage);
 
 		mesh_handle.push_back(handle.m_vertex_count);
 		mesh_handle.push_back(handle.m_triangle_count);
@@ -132,8 +132,8 @@ inline void tag_invoke(
 }
 
 inline zircon_component_csg tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_csg>&,
-	const kotek::ktk::json::value& read_from
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_csg>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from
 )
 {
 	auto compound = read_from.as_object();
@@ -153,17 +153,17 @@ inline zircon_component_csg tag_invoke(
 
 		for (const auto& entity_value : entities)
 		{
-			kotek::entity_t entity{
-				entity_value.to_number<kotek::uint64_t>()};
+			KUN_KOTEK entity_t entity{
+				entity_value.to_number<KUN_KOTEK uint64_t>()};
 
 			result.add_primitive_entity(entity);
 		}
 	}
 
 	{
-		const kotek::uint8_t is_dirty =
+		const KUN_KOTEK uint8_t is_dirty =
 			compound.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_FIELD_M_IS_DIRTY)
-				.to_number<kotek::uint8_t>();
+				.to_number<KUN_KOTEK uint8_t>();
 
 		if (is_dirty)
 		{
@@ -183,12 +183,12 @@ inline zircon_component_csg tag_invoke(
 		zircon_csg_mesh_handle_t handle;
 
 		handle.m_vertex_count =
-			mesh_handle[0].to_number<kotek::uint32_t>();
+			mesh_handle[0].to_number<KUN_KOTEK uint32_t>();
 		handle.m_triangle_count =
-			mesh_handle[1].to_number<kotek::uint32_t>();
+			mesh_handle[1].to_number<KUN_KOTEK uint32_t>();
 		handle.m_generation =
-			mesh_handle[2].to_number<kotek::uint32_t>();
-		handle.m_state = mesh_handle[3].to_number<kotek::uint8_t>();
+			mesh_handle[2].to_number<KUN_KOTEK uint32_t>();
+		handle.m_state = mesh_handle[3].to_number<KUN_KOTEK uint8_t>();
 
 		result.set_mesh_handle(handle);
 	}

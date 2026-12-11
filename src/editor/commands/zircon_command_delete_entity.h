@@ -10,16 +10,16 @@ class zircon_world;
 class zircon_session_editor_manager_interface;
 struct zircon_ecs_context_t;
 
-enum eZirconComponentType;
+enum eZirconComponentType : KUN_KOTEK enum_base_t;
 
 /// @brief \~english one captured component state of a deleted
 /// entity: type + byte range inside the command's states buffer
 struct zircon_delete_entity_component_state_entry
 {
-	kotek::uint16_t m_component_type;
-	kotek::uint16_t m_state_offset;
-	kotek::uint16_t m_state_size;
-	kotek::uint16_t m_reserved;
+	KUN_KOTEK uint16_t m_component_type;
+	KUN_KOTEK uint16_t m_state_offset;
+	KUN_KOTEK uint16_t m_state_size;
+	KUN_KOTEK uint16_t m_reserved;
 };
 
 /// @brief \~english deletes an entity; its inverse data (component
@@ -30,14 +30,14 @@ struct zircon_delete_entity_component_state_entry
 /// degrades to a warning instead of an exception (the old design had
 /// the same class of limit, see the old 4096 bytes json buffer)
 class zircon_command_delete_entity
-	: public kotek::core::ktkISDKRedoUndo,
+	: public KUN_KOTEK KUN_CORE ktkISDKRedoUndo,
 	  public zircon_interface_command_delta
 {
 public:
 	zircon_command_delete_entity(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t entity_to_delete
+		KUN_KOTEK entity_t entity_to_delete
 	);
 
 	~zircon_command_delete_entity();
@@ -46,14 +46,14 @@ public:
 	void Undo(void) override;
 	const char* GetName() override;
 
-	kotek::entity_t GetEntityID(void) const noexcept override;
-	void SetEntityID(kotek::entity_t id) noexcept override;
+	KUN_KOTEK entity_t GetEntityID(void) const noexcept override;
+	void SetEntityID(KUN_KOTEK entity_t id) noexcept override;
 
-	kotek::enum_base_t GetCommandType() noexcept override;
+	KUN_KOTEK enum_base_t GetCommandType() noexcept override;
 
 	/// @brief \~english deprecated file serialization from the old
 	/// streaming design, the journal uses Serialize_Delta instead
-	kotek::size_t Serialize(kotek::core::ktkFileHandleType file
+	KUN_KOTEK size_t Serialize(KUN_KOTEK KUN_CORE ktkFileHandleType file
 	) noexcept override;
 
 	/// @brief \~english delta = entity id + per component
@@ -74,19 +74,19 @@ private:
 	) noexcept;
 
 private:
-	kotek::entity_t m_entity_created;
-	kotek::entity_t m_entity_previous_id;
+	KUN_KOTEK entity_t m_entity_created;
+	KUN_KOTEK entity_t m_entity_previous_id;
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;
 	zircon_factory* m_p_factory;
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		eZirconComponentType,
 		zircon_DEF_MAXIMUM_ENTITY_COMPONENTS_COUNT>
 		m_components;
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_delete_entity_component_state_entry,
 		zircon_DEF_MAXIMUM_ENTITY_COMPONENTS_COUNT>
 		m_states_index;
-	kotek::uint32_t m_states_used;
+	KUN_KOTEK uint32_t m_states_used;
 	unsigned char m_states_buffer
 		[zircon_DEF_COMMAND_DELETE_ENTITY_STATE_BUFFER_SIZE];
 };

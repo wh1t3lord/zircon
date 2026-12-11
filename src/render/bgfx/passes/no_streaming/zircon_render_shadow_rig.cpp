@@ -41,7 +41,7 @@ void zircon_render_shadow_rig::create(const char* p_log_tag) noexcept
 	KOTEK_ASSERT(bgfx::isValid(this->m_depth_array),
 		"failed to create the shadow cascade depth array!");
 
-	for (kotek::uint8_t cascade = 0;
+	for (KUN_KOTEK uint8_t cascade = 0;
 		 cascade < ZIRCON_DEF_SHADOW_CASCADE_COUNT; ++cascade)
 	{
 		bgfx::Attachment attachment;
@@ -79,9 +79,9 @@ void zircon_render_shadow_rig::create(const char* p_log_tag) noexcept
 		"{} shadow rig created: {} cascade layers of {}x{} D32F (the CSM sun "
 		"path — spot/point atlases deferred)",
 		this->m_p_log_tag,
-		static_cast<kotek::uint32_t>(ZIRCON_DEF_SHADOW_CASCADE_COUNT),
-		static_cast<kotek::uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
-		static_cast<kotek::uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE));
+		static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_SHADOW_CASCADE_COUNT),
+		static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
+		static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE));
 }
 
 void zircon_render_shadow_rig::set_depth_program(
@@ -146,7 +146,7 @@ void zircon_render_shadow_rig::render_cascades(
 	const zircon_render_chunk_pool& pool,
 	bgfx::DynamicVertexBufferHandle vertex_pool,
 	bgfx::DynamicIndexBufferHandle index_pool,
-	kotek::uint32_t caster_light_index) noexcept
+	KUN_KOTEK uint32_t caster_light_index) noexcept
 {
 	if (this->is_shadow_ready() == false ||
 		cascades.m_cascade_count == 0)
@@ -161,7 +161,7 @@ void zircon_render_shadow_rig::render_cascades(
 	// per cascade: cull the pool against the cascade VP's frustum (the
 	// SAME B1 AABB statics — the scope's contract) and draw the visible
 	// chunks depth-only into the cascade's layer
-	for (kotek::uint8_t cascade = 0; cascade < cascades.m_cascade_count;
+	for (KUN_KOTEK uint8_t cascade = 0; cascade < cascades.m_cascade_count;
 		 ++cascade)
 	{
 		const bgfx::ViewId view_id = static_cast<bgfx::ViewId>(
@@ -179,7 +179,7 @@ void zircon_render_shadow_rig::render_cascades(
 		zircon_render_chunk_pool::extract_frustum_planes(
 			cascades.m_cascade_view_proj[cascade], this->m_cascade_planes);
 
-		const kotek::uint32_t caster_count =
+		const KUN_KOTEK uint32_t caster_count =
 			pool.cull_chunks_against_frustum(this->m_cascade_planes,
 				this->m_visible_ids,
 				zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS);
@@ -189,7 +189,7 @@ void zircon_render_shadow_rig::render_cascades(
 
 		const zircon_chunk_ranges_t* p_ranges = pool.get_ranges();
 
-		for (kotek::uint32_t caster = 0; caster < caster_count; ++caster)
+		for (KUN_KOTEK uint32_t caster = 0; caster < caster_count; ++caster)
 		{
 			const zircon_chunk_ranges_t& ranges =
 				p_ranges[this->m_visible_ids[caster]];
@@ -206,7 +206,7 @@ void zircon_render_shadow_rig::render_cascades(
 
 			// depth only: no color writes, no culling (double-sided
 			// casters; the bias handles acne)
-			constexpr kotek::uint64_t _kState =
+			constexpr KUN_KOTEK uint64_t _kState =
 				BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS;
 
 			bgfx::setState(_kState);
@@ -225,7 +225,7 @@ void zircon_render_shadow_rig::render_cascades(
 	{
 		float split_far[4] = {FLT_MAX, FLT_MAX, FLT_MAX, FLT_MAX};
 
-		for (kotek::uint8_t cascade = 0;
+		for (KUN_KOTEK uint8_t cascade = 0;
 			 cascade < cascades.m_cascade_count; ++cascade)
 		{
 			split_far[cascade] = cascades.m_split_far[cascade];
@@ -240,14 +240,14 @@ void zircon_render_shadow_rig::render_cascades(
 
 		// the integer lanes ride as u32 BIT PATTERNS (the B1/B5b meta
 		// discipline — the shader asuints them)
-		const kotek::uint32_t cascade_count_bits = cascades.m_cascade_count;
+		const KUN_KOTEK uint32_t cascade_count_bits = cascades.m_cascade_count;
 
-		std::memcpy(&this->m_shadow_meta[0], &cascade_count_bits,
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&this->m_shadow_meta[0], &cascade_count_bits,
+			sizeof(KUN_KOTEK uint32_t));
 		this->m_shadow_meta[1] = inv_map_size;
 		this->m_shadow_meta[2] = ZIRCON_DEF_SHADOW_DEPTH_BIAS;
-		std::memcpy(&this->m_shadow_meta[3], &caster_light_index,
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&this->m_shadow_meta[3], &caster_light_index,
+			sizeof(KUN_KOTEK uint32_t));
 
 		bgfx::setUniform(this->m_uniform_meta, this->m_shadow_meta);
 	}
@@ -258,9 +258,9 @@ void zircon_render_shadow_rig::render_cascades(
 			"{} shadow cascades active: {} x {}x{} D32F layers, caster = "
 			"light table index {} (split lambda {}, splits far {}/{}/{}/{} m)",
 			this->m_p_log_tag,
-			static_cast<kotek::uint32_t>(cascades.m_cascade_count),
-			static_cast<kotek::uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
-			static_cast<kotek::uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
+			static_cast<KUN_KOTEK uint32_t>(cascades.m_cascade_count),
+			static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
+			static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_SHADOW_MAP_SIZE),
 			caster_light_index,
 			static_cast<double>(ZIRCON_DEF_SHADOW_CASCADE_SPLIT_LAMBDA),
 			static_cast<double>(cascades.m_split_far[0]),
@@ -323,7 +323,7 @@ const float* zircon_render_shadow_rig::get_shadow_meta(
 	return this->m_shadow_meta;
 }
 
-kotek::uint32_t zircon_render_shadow_rig::get_caster_light_index(
+KUN_KOTEK uint32_t zircon_render_shadow_rig::get_caster_light_index(
 	void) const noexcept
 {
 	return this->m_caster_light_index;
@@ -336,16 +336,16 @@ void zircon_render_shadow_rig::install_view_order(void) noexcept
 	// main draw), then the natural order. bgfx's inverse remap assumes a
 	// bijection, so the array covers EVERY position of the touched range
 	// (see the header)
-	kotek::uint32_t position = 0;
+	KUN_KOTEK uint32_t position = 0;
 
-	for (kotek::uint8_t cascade = 0;
+	for (KUN_KOTEK uint8_t cascade = 0;
 		 cascade < ZIRCON_DEF_SHADOW_CASCADE_COUNT; ++cascade)
 	{
 		this->m_view_order[position++] = static_cast<bgfx::ViewId>(
 			ZIRCON_DEF_SHADOW_FIRST_VIEW_ID + cascade);
 	}
 
-	for (kotek::uint32_t view = 0; view < ZIRCON_DEF_SHADOW_FIRST_VIEW_ID;
+	for (KUN_KOTEK uint32_t view = 0; view < ZIRCON_DEF_SHADOW_FIRST_VIEW_ID;
 		 ++view)
 	{
 		this->m_view_order[position++] = static_cast<bgfx::ViewId>(view);

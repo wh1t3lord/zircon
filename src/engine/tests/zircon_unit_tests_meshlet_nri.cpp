@@ -39,8 +39,8 @@ namespace
 	// engine session needed
 	struct meshlet_nri_test_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -58,8 +58,8 @@ namespace
 	struct synthetic_cluster_bin
 	{
 		// a 2x2 quad in the XY plane welded at 4 vertices, z = 0.5
-		static constexpr kotek::uint32_t k_vertex_count = 4;
-		static constexpr kotek::uint32_t k_triangle_count = 2;
+		static constexpr KUN_KOTEK uint32_t k_vertex_count = 4;
+		static constexpr KUN_KOTEK uint32_t k_triangle_count = 2;
 		static constexpr double k_aabb_min[3] = {-1.0, -1.0, 0.5};
 		static constexpr double k_aabb_max[3] = {1.0, 1.0, 0.5};
 
@@ -68,10 +68,10 @@ namespace
 			{-1.0, -1.0, 0.5}, {1.0, -1.0, 0.5}, {-1.0, 1.0, 0.5},
 			{1.0, 1.0, 0.5}};
 
-		static constexpr kotek::uint8_t k_indices[2][3] = {{0, 1, 3},
+		static constexpr KUN_KOTEK uint8_t k_indices[2][3] = {{0, 1, 3},
 			{0, 3, 2}};
 
-		static constexpr kotek::uint32_t size_bytes(void)
+		static constexpr KUN_KOTEK uint32_t size_bytes(void)
 		{
 			return zircon_meshlet_cluster_header_size +
 				k_vertex_count * 3u * 2u + // u16 positions
@@ -80,9 +80,9 @@ namespace
 				k_triangle_count * 2u; // u16 materials
 		}
 
-		static void build(kotek::uint8_t* p_out)
+		static void build(KUN_KOTEK uint8_t* p_out)
 		{
-			std::memcpy(p_out, zircon_meshlet_cluster_magic, 4);
+			KUN_KOTEK KUN_KTK memcpy(p_out, zircon_meshlet_cluster_magic, 4);
 			zircon_csg_bake_store_u32(
 				p_out + 4, k_vertex_count);
 			zircon_csg_bake_store_u32(
@@ -90,15 +90,15 @@ namespace
 			zircon_csg_bake_store_u32(p_out + 12, 1u); // u8 at LOD0
 			zircon_csg_bake_store_u32(p_out + 16, 0u); // reserved
 
-			kotek::uint8_t* p_cursor = p_out +
+			KUN_KOTEK uint8_t* p_cursor = p_out +
 				zircon_meshlet_cluster_header_size;
 
-			for (kotek::uint32_t vertex = 0; vertex < k_vertex_count;
+			for (KUN_KOTEK uint32_t vertex = 0; vertex < k_vertex_count;
 				 ++vertex)
 			{
 				for (int axis = 0; axis < 3; ++axis)
 				{
-					const kotek::uint16_t quant =
+					const KUN_KOTEK uint16_t quant =
 						zircon_meshlet_quantize_position(
 							k_positions[vertex][axis], k_aabb_min[axis],
 							k_aabb_max[axis] - k_aabb_min[axis]);
@@ -111,7 +111,7 @@ namespace
 			// both triangles face +z
 			const double normal[3] = {0.0, 0.0, 1.0};
 
-			for (kotek::uint32_t triangle = 0;
+			for (KUN_KOTEK uint32_t triangle = 0;
 				 triangle < k_triangle_count; ++triangle)
 			{
 				zircon_csg_bake_encode_normal_oct_u8(
@@ -119,7 +119,7 @@ namespace
 				p_cursor += 2;
 			}
 
-			for (kotek::uint32_t triangle = 0;
+			for (KUN_KOTEK uint32_t triangle = 0;
 				 triangle < k_triangle_count; ++triangle)
 			{
 				for (int corner = 0; corner < 3; ++corner)
@@ -129,7 +129,7 @@ namespace
 				}
 			}
 
-			for (kotek::uint32_t triangle = 0;
+			for (KUN_KOTEK uint32_t triangle = 0;
 				 triangle < k_triangle_count; ++triangle)
 			{
 				zircon_csg_bake_store_u16(p_cursor, 7u); // a material id
@@ -142,12 +142,12 @@ namespace
 	// soup vertex float layout [pos.xyz | normal.xyz] and the identity IB
 	TEST(Zircon_NriMeshlet, ClusterReadLayoutPins)
 	{
-		kotek::uint8_t bin[synthetic_cluster_bin::size_bytes()]{};
+		KUN_KOTEK uint8_t bin[synthetic_cluster_bin::size_bytes()]{};
 		synthetic_cluster_bin::build(bin);
 
 		float vb[zircon_meshlet_read_vb_capacity_floats(
 			synthetic_cluster_bin::k_triangle_count)]{};
-		kotek::uint32_t
+		KUN_KOTEK uint32_t
 			ib[zircon_meshlet_read_ib_capacity(
 				synthetic_cluster_bin::k_triangle_count)]{};
 
@@ -173,7 +173,7 @@ namespace
 		// dequantizes to the bound exactly)
 		const double bound = zircon_meshlet_position_error_bound(2.0);
 
-		for (kotek::uint32_t soup_vertex = 0; soup_vertex < 6u;
+		for (KUN_KOTEK uint32_t soup_vertex = 0; soup_vertex < 6u;
 			 ++soup_vertex)
 		{
 			const float* p_vertex =
@@ -183,9 +183,9 @@ namespace
 			// the corner this soup vertex carries (the identity
 			// expansion): triangle t = soup_vertex / 3, corner index from
 			// the baked table
-			const kotek::uint32_t triangle = soup_vertex / 3u;
-			const kotek::uint32_t corner = soup_vertex % 3u;
-			const kotek::uint32_t welded =
+			const KUN_KOTEK uint32_t triangle = soup_vertex / 3u;
+			const KUN_KOTEK uint32_t corner = soup_vertex % 3u;
+			const KUN_KOTEK uint32_t welded =
 				synthetic_cluster_bin::k_indices[triangle][corner];
 
 			for (int axis = 0; axis < 3; ++axis)
@@ -209,11 +209,11 @@ namespace
 	// past the buffer — every guard returns false
 	TEST(Zircon_NriMeshlet, ClusterReadRejectsSkew)
 	{
-		kotek::uint8_t bin[synthetic_cluster_bin::size_bytes()]{};
+		KUN_KOTEK uint8_t bin[synthetic_cluster_bin::size_bytes()]{};
 		synthetic_cluster_bin::build(bin);
 
 		float vb[zircon_meshlet_read_vb_capacity_floats(2)]{};
-		kotek::uint32_t ib[zircon_meshlet_read_ib_capacity(2)]{};
+		KUN_KOTEK uint32_t ib[zircon_meshlet_read_ib_capacity(2)]{};
 		zircon_meshlet_cluster_content_t content{};
 
 		// a truncated bin
@@ -258,11 +258,11 @@ namespace
 	TEST(Zircon_NriMeshlet, ManifestParsePins)
 	{
 		// one LOD0 cluster record, minimal manifest
-		kotek::uint8_t manifest[zircon_meshlet_manifest_header_size +
+		KUN_KOTEK uint8_t manifest[zircon_meshlet_manifest_header_size +
 			zircon_meshlet_manifest_level_size +
 			zircon_meshlet_manifest_record_size]{};
 
-		std::memcpy(manifest, zircon_meshlet_manifest_magic, 8);
+		KUN_KOTEK KUN_KTK memcpy(manifest, zircon_meshlet_manifest_magic, 8);
 		zircon_csg_bake_store_u32(manifest + 12, 1u); // levels
 		zircon_csg_bake_store_u32(manifest + 16, 1u); // clusters
 		zircon_csg_bake_store_u32(manifest + 20, 12u); // mesh triangles
@@ -271,7 +271,7 @@ namespace
 		zircon_csg_bake_store_u32(manifest + 32, 0u); // level 0 first
 		zircon_csg_bake_store_u32(manifest + 36, 1u); // level 0 count
 
-		kotek::uint8_t* p_record = manifest + 40;
+		KUN_KOTEK uint8_t* p_record = manifest + 40;
 		zircon_csg_bake_store_u32(p_record + 0, 12u); // triangles
 		zircon_csg_bake_store_u32(p_record + 4, 8u); // vertices
 		zircon_csg_bake_store_u32(p_record + 16, 0u); // error f32 bits
@@ -281,7 +281,7 @@ namespace
 		zircon_csg_bake_store_u16(p_record + 84, 0u);
 		zircon_csg_bake_store_u16(p_record + 86, 3u);
 
-		const kotek::size_t manifest_size = sizeof(manifest);
+		const KUN_KOTEK size_t manifest_size = sizeof(manifest);
 
 		zircon_meshlet_read_manifest_header_t header{};
 
@@ -291,8 +291,8 @@ namespace
 		EXPECT_EQ(header.m_cluster_count_total, 1u);
 		EXPECT_EQ(header.m_mesh_triangle_count, 12u);
 
-		kotek::uint32_t first = 99;
-		kotek::uint32_t count = 99;
+		KUN_KOTEK uint32_t first = 99;
+		KUN_KOTEK uint32_t count = 99;
 
 		ASSERT_TRUE(zircon_meshlet_read_level_range(
 			manifest, manifest_size, 0u, first, count));
@@ -364,21 +364,26 @@ namespace
 		meshlet_nri_test_env* p_env = new meshlet_nri_test_env{};
 		p_env->initialize();
 
-		kotek::static_path_t root_path;
+		KUN_KOTEK static_path_t root_path;
 		p_env->filesystem.Make_Path(
-			root_path, kotek::core::eFolderIndex::kFolderIndex_DataGame);
+			root_path, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
 
-		kotek::static_path_t manifest_path = root_path;
+		KUN_KOTEK static_path_t manifest_path = root_path;
 		manifest_path /= "models/meshlets/boot/manifest.bin";
 
-		kotek::size_t manifest_size = 0;
+		KUN_KOTEK size_t manifest_size = 0;
 
 		ASSERT_TRUE(p_env->filesystem.Get_FileSize(
 			manifest_path, manifest_size));
 
-		kotek::uint8_t* p_manifest =
-			new kotek::uint8_t[manifest_size + 1];
-		kotek::size_t manifest_read_size = manifest_size + 1;
+		using manifest_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MANIFEST_MAX_SIZE>;
+		KUN_KOTEK unique_ptr_t<manifest_t> p_manifest_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) manifest_t());
+		ASSERT_NE(p_manifest_owner, nullptr);
+		p_manifest_owner->resize(manifest_size);
+		KUN_KOTEK uint8_t* p_manifest = p_manifest_owner->data();
+		KUN_KOTEK size_t manifest_read_size = manifest_size + 1;
 
 		ASSERT_TRUE(p_env->filesystem.Read_File(
 			manifest_path, p_manifest, manifest_read_size));
@@ -403,19 +408,24 @@ namespace
 		EXPECT_DOUBLE_EQ(record.m_aabb_min[0], -1.0);
 		EXPECT_DOUBLE_EQ(record.m_aabb_max[2], 1.0);
 
-		delete[] p_manifest;
+		p_manifest_owner.reset();
 
-		kotek::static_path_t cluster_path = root_path;
+		KUN_KOTEK static_path_t cluster_path = root_path;
 		cluster_path /= "models/meshlets/boot/lod_0/cluster_0.bin";
 
-		kotek::size_t cluster_size = 0;
+		KUN_KOTEK size_t cluster_size = 0;
 
 		ASSERT_TRUE(p_env->filesystem.Get_FileSize(
 			cluster_path, cluster_size));
 
-		kotek::uint8_t* p_cluster =
-			new kotek::uint8_t[cluster_size + 1];
-		kotek::size_t cluster_read_size = cluster_size + 1;
+		using cluster_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_CLUSTER_BIN_MAX_SIZE>;
+		KUN_KOTEK unique_ptr_t<cluster_t> p_cluster_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) cluster_t());
+		ASSERT_NE(p_cluster_owner, nullptr);
+		p_cluster_owner->resize(cluster_size);
+		KUN_KOTEK uint8_t* p_cluster = p_cluster_owner->data();
+		KUN_KOTEK size_t cluster_read_size = cluster_size + 1;
 
 		ASSERT_TRUE(p_env->filesystem.Read_File(
 			cluster_path, p_cluster, cluster_read_size));
@@ -423,7 +433,7 @@ namespace
 
 		float vb[zircon_meshlet_read_vb_capacity_floats(
 			zircon_meshlet_max_tris_for_level(0u))]{};
-		kotek::uint32_t
+		KUN_KOTEK uint32_t
 			ib[zircon_meshlet_read_ib_capacity(
 				zircon_meshlet_max_tris_for_level(0u))]{};
 
@@ -438,7 +448,7 @@ namespace
 				zircon_meshlet_max_tris_for_level(0u)),
 			content));
 
-		delete[] p_cluster;
+		p_cluster_owner.reset();
 
 		// the unit cube: 12 triangles, 8 welded corners, 36 soup
 		// vertices; every soup position is a cube corner (coords in
@@ -448,7 +458,7 @@ namespace
 		EXPECT_EQ(content.m_soup_vertex_count, 36u);
 		EXPECT_EQ(content.m_index_count, 36u);
 
-		for (kotek::uint32_t soup_vertex = 0; soup_vertex < 36u;
+		for (KUN_KOTEK uint32_t soup_vertex = 0; soup_vertex < 36u;
 			 ++soup_vertex)
 		{
 			const float* p_vertex =
@@ -468,7 +478,7 @@ namespace
 
 			for (int axis = 0; axis < 3; ++axis)
 			{
-				if (std::fabs(std::fabs(p_vertex[3 + axis]) - 1.0f) <
+				if (KUN_KOTEK KUN_KTK fabs(KUN_KOTEK KUN_KTK fabs(p_vertex[3 + axis]) - 1.0f) <
 					0.02f)
 				{
 					EXPECT_EQ(dominant_axis, -1);
@@ -483,53 +493,92 @@ namespace
 		delete p_env;
 	}
 
-	// the NRI passlib registry + the lifecycle seam: the meshlet pass
-	// joins the present pass, both create/destroy through the library,
-	// the initialize hook survives a null manager (the inert-without-
-	// content contract — the boot's missing-content path)
+	// Both session registries create real passes through the same lifecycle
+	// seam; editor aliases share the proven recording implementations.
 	TEST(Zircon_NriMeshlet, PasslibRegistryAndLifecycle)
 	{
-		EXPECT_EQ(zircon_nri_passlib_get_count(), 2u);
+		EXPECT_EQ(zircon_nri_passlib_get_count(), 4u);
 		EXPECT_STREQ(zircon_nri_passlib_get_name(0u),
 			no_streaming::kZircon_RenderGraphPassPresentNri_Name);
 		EXPECT_STREQ(zircon_nri_passlib_get_name(1u),
 			no_streaming::kZircon_RenderGraphPassMeshletClusterNri_Name);
-		EXPECT_EQ(zircon_nri_passlib_get_name(2u), nullptr);
+		EXPECT_STREQ(zircon_nri_passlib_get_name(2u),
+			no_streaming::kZircon_RenderGraphPassEditorPresentNri_Name);
+		EXPECT_STREQ(zircon_nri_passlib_get_name(3u),
+			no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name);
+		EXPECT_EQ(zircon_nri_passlib_get_name(4u), nullptr);
 
-		// the built-in default set drives BOTH passes, present first
-		// (the clear opens the frame; the meshlet draws on top)
-		EXPECT_NE(std::strstr(kZircon_NriPasslib_DefaultGamePasses,
-					  no_streaming::
-						  kZircon_RenderGraphPassMeshletClusterNri_Name),
+		EXPECT_NE(KUN_KOTEK KUN_KTK strstr(kZircon_NriPasslib_DefaultGamePasses,
+					  no_streaming::kZircon_RenderGraphPassMeshletClusterNri_Name),
+			nullptr);
+		EXPECT_NE(KUN_KOTEK KUN_KTK strstr(kZircon_NriPasslib_DefaultEditorPasses,
+					  no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name),
 			nullptr);
 
-		kotek::core::ktkIRenderFramePass* p_present =
+		KUN_KOTEK KUN_CORE ktkIRenderFramePass* p_present =
 			zircon_nri_passlib_create(
 				no_streaming::kZircon_RenderGraphPassPresentNri_Name);
-		kotek::core::ktkIRenderFramePass* p_meshlet =
+		KUN_KOTEK KUN_CORE ktkIRenderFramePass* p_meshlet =
 			zircon_nri_passlib_create(
 				no_streaming::kZircon_RenderGraphPassMeshletClusterNri_Name);
+		KUN_KOTEK KUN_CORE ktkIRenderFramePass* p_editor_present =
+			zircon_nri_passlib_create(
+				no_streaming::kZircon_RenderGraphPassEditorPresentNri_Name);
+		KUN_KOTEK KUN_CORE ktkIRenderFramePass* p_editor_model =
+			zircon_nri_passlib_create(
+				no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name);
 
 		ASSERT_NE(p_present, nullptr);
 		ASSERT_NE(p_meshlet, nullptr);
-
+		ASSERT_NE(p_editor_present, nullptr);
+		ASSERT_NE(p_editor_model, nullptr);
 		EXPECT_STREQ(p_present->Get_Name(),
 			no_streaming::kZircon_RenderGraphPassPresentNri_Name);
 		EXPECT_STREQ(p_meshlet->Get_Name(),
 			no_streaming::kZircon_RenderGraphPassMeshletClusterNri_Name);
+		EXPECT_STREQ(p_editor_present->Get_Name(),
+			no_streaming::kZircon_RenderGraphPassEditorPresentNri_Name);
+		EXPECT_STREQ(p_editor_model->Get_Name(),
+			no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name);
 
-		// the lifecycle hook with NO manager: loud-inert, never a crash
-		// (the boot's missing-content/backend path is this call with a
-		// manager whose services are absent)
 		zircon_nri_passlib_initialize(p_meshlet, nullptr);
-
-		// a foreign pass object never receives the hook
+		zircon_nri_passlib_initialize(p_editor_model, nullptr);
 		zircon_nri_passlib_initialize(nullptr, nullptr);
-
 		EXPECT_EQ(zircon_nri_passlib_create("no_such_pass"), nullptr);
 
 		zircon_nri_passlib_destroy(p_present);
 		zircon_nri_passlib_destroy(p_meshlet);
+		zircon_nri_passlib_destroy(p_editor_present);
+		zircon_nri_passlib_destroy(p_editor_model);
+	}
+
+	TEST(Zircon_NriMeshlet, PassLibraryManagerStaticFallback)
+	{
+		zircon_nri_pass_library_manager manager;
+		manager.Initialize(false, &zircon_nri_passlib_get_count,
+			&zircon_nri_passlib_get_name, &zircon_nri_passlib_create,
+			&zircon_nri_passlib_initialize, &zircon_nri_passlib_destroy);
+
+		EXPECT_FALSE(manager.is_shared_library_active());
+		EXPECT_EQ(manager.Get_Count(), 4u);
+		EXPECT_STREQ(manager.Get_Name(2u),
+			no_streaming::kZircon_RenderGraphPassEditorPresentNri_Name);
+
+		auto* p_game = manager.Create(
+			no_streaming::kZircon_RenderGraphPassPresentNri_Name, nullptr);
+		auto* p_editor = manager.Create(
+			no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name,
+			nullptr);
+		ASSERT_NE(p_game, nullptr);
+		ASSERT_NE(p_editor, nullptr);
+		EXPECT_STREQ(p_game->Get_Name(),
+			no_streaming::kZircon_RenderGraphPassPresentNri_Name);
+		EXPECT_STREQ(p_editor->Get_Name(),
+			no_streaming::kZircon_RenderGraphPassEditorModelStaticNri_Name);
+
+		manager.Destroy(p_game);
+		manager.Destroy(p_editor);
+		manager.Shutdown();
 	}
 
 	// ---- task Z24 B3c: the cull/LOD logic as pure C++ statics (the
@@ -681,17 +730,17 @@ namespace
 		command.m_base_vertex = -7; // the int32 lane, negative legal
 		command.m_start_instance = 42u;
 
-		kotek::uint8_t bytes[20]{};
-		std::memcpy(bytes, &command, sizeof(command));
+		KUN_KOTEK uint8_t bytes[20]{};
+		KUN_KOTEK KUN_KTK memcpy(bytes, &command, sizeof(command));
 
 		// the five u32 lanes, little-endian
-		const kotek::uint32_t expected[5] = {372u, 1u, 108u,
-			static_cast<kotek::uint32_t>(-7), 42u};
+		const KUN_KOTEK uint32_t expected[5] = {372u, 1u, 108u,
+			static_cast<KUN_KOTEK uint32_t>(-7), 42u};
 
 		for (int lane = 0; lane < 5; ++lane)
 		{
-			kotek::uint32_t value = 0;
-			std::memcpy(&value, bytes + lane * 4, 4);
+			KUN_KOTEK uint32_t value = 0;
+			KUN_KOTEK KUN_KTK memcpy(&value, bytes + lane * 4, 4);
 			EXPECT_EQ(value, expected[lane]) << "command lane " << lane;
 		}
 	}
@@ -719,30 +768,30 @@ namespace
 		record.m_start_index = 72u;
 		record.m_reserved = 0u;
 
-		kotek::uint8_t bytes[64]{};
-		std::memcpy(bytes, &record, sizeof(record));
+		KUN_KOTEK uint8_t bytes[64]{};
+		KUN_KOTEK KUN_KTK memcpy(bytes, &record, sizeof(record));
 
 		// the float lanes
 		float value = 0.0f;
-		std::memcpy(&value, bytes + 0, 4);
+		KUN_KOTEK KUN_KTK memcpy(&value, bytes + 0, 4);
 		EXPECT_FLOAT_EQ(value, -1.0f); // aabb_min.x
-		std::memcpy(&value, bytes + 12, 4);
+		KUN_KOTEK KUN_KTK memcpy(&value, bytes + 12, 4);
 		EXPECT_FLOAT_EQ(value, 2.0f); // cone_cutoff in the w lane
-		std::memcpy(&value, bytes + 28, 4);
+		KUN_KOTEK KUN_KTK memcpy(&value, bytes + 28, 4);
 		EXPECT_FLOAT_EQ(value, 0.0f); // error_metric in the w lane
-		std::memcpy(&value, bytes + 44, 4);
+		KUN_KOTEK KUN_KTK memcpy(&value, bytes + 44, 4);
 		EXPECT_FLOAT_EQ(value,
 			ZIRCON_DEF_MESHLET_CULL_NO_PARENT_ERROR); // parent error
 
 		// the draw offsets
-		kotek::uint32_t word = 0;
-		std::memcpy(&word, bytes + 48, 4);
+		KUN_KOTEK uint32_t word = 0;
+		KUN_KOTEK KUN_KTK memcpy(&word, bytes + 48, 4);
 		EXPECT_EQ(word, 36u);
-		std::memcpy(&word, bytes + 52, 4);
+		KUN_KOTEK KUN_KTK memcpy(&word, bytes + 52, 4);
 		EXPECT_EQ(word, 72u);
-		std::memcpy(&word, bytes + 56, 4);
+		KUN_KOTEK KUN_KTK memcpy(&word, bytes + 56, 4);
 		EXPECT_EQ(word, 72u);
-		std::memcpy(&word, bytes + 60, 4);
+		KUN_KOTEK KUN_KTK memcpy(&word, bytes + 60, 4);
 		EXPECT_EQ(word, 0u);
 	}
 
@@ -821,7 +870,7 @@ namespace
 
 		zircon_meshlet_cull_layout::indirect_command_t commands[6]{};
 
-		const kotek::uint32_t visible_count =
+		const KUN_KOTEK uint32_t visible_count =
 			zircon_meshlet_cull_compact(records, 6u, view, commands,
 				6u);
 
@@ -859,7 +908,7 @@ namespace
 
 		ktk_filesystem_path path_to_file;
 		p_env->filesystem.Make_Path(
-			path_to_file, kotek::core::eFolderIndex::kFolderIndex_DataUser);
+			path_to_file, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 		path_to_file /= kZirconConfig_FileName;
 
 		if (p_env->filesystem.Is_Exists(path_to_file) == false)
@@ -870,8 +919,8 @@ namespace
 							"needs the real file to preserve";
 		}
 
-		kotek::array_t<unsigned char, 2048> backup{};
-		kotek::ktk::size_t backup_size = backup.size();
+		KUN_KOTEK array_t<unsigned char, 2048> backup{};
+		KUN_KOTEK KUN_KTK size_t backup_size = backup.size();
 		unsigned char* p_backup_data = backup.data();
 
 		ASSERT_TRUE(p_env->filesystem.Read_File(

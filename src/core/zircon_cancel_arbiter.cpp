@@ -40,7 +40,7 @@ bool zircon_cancel_arbiter::register_consumer(
 
 	// keep the registry sorted by priority: one bubble pass from the
 	// back over at most 16 PODs — cheaper than any ordered structure
-	for (kotek::size_t index = this->m_consumers.size() - 1;
+	for (KUN_KOTEK size_t index = this->m_consumers.size() - 1;
 	     index > 0 &&
 	     this->m_consumers[index].priority <
 		     this->m_consumers[index - 1].priority;
@@ -90,8 +90,8 @@ void zircon_cancel_arbiter::clear(void) noexcept
 	this->m_consumers.clear();
 }
 
-kotek::uint8_t zircon_cancel_arbiter::get_consumer_count(
+KUN_KOTEK uint8_t zircon_cancel_arbiter::get_consumer_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(this->m_consumers.size());
+	return static_cast<KUN_KOTEK uint8_t>(this->m_consumers.size());
 }

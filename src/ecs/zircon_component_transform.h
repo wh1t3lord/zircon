@@ -19,49 +19,49 @@ public:
 	zircon_component_transform(void);
 	~zircon_component_transform(void);
 
-	const kotek::math::vec3f_t& get_position(void) const noexcept;
-	kotek::math::vec3f_t& get_position(void) noexcept;
-	void set_position(const kotek::math::vec3f_t& pos) noexcept;
+	const KUN_KOTEK KUN_MATH vec3f_t& get_position(void) const noexcept;
+	KUN_KOTEK KUN_MATH vec3f_t& get_position(void) noexcept;
+	void set_position(const KUN_KOTEK KUN_MATH vec3f_t& pos) noexcept;
 
-	const kotek::math::vec3f_t& get_scale(void) const noexcept;
-	void set_scale(const kotek::math::vec3f_t& scale) noexcept;
+	const KUN_KOTEK KUN_MATH vec3f_t& get_scale(void) const noexcept;
+	void set_scale(const KUN_KOTEK KUN_MATH vec3f_t& scale) noexcept;
 
-	const kotek::math::quatf_t& get_rotation(void) const noexcept;
-	void set_rotation(const kotek::math::quatf_t& rot) noexcept;
+	const KUN_KOTEK KUN_MATH quatf_t& get_rotation(void) const noexcept;
+	void set_rotation(const KUN_KOTEK KUN_MATH quatf_t& rot) noexcept;
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
 
 private:
 	bool m_is_enabled;
-	kotek::math::vec3f_t m_position;
-	kotek::math::vec3f_t m_scale;
-	kotek::math::quatf_t m_rotation;
+	KUN_KOTEK KUN_MATH vec3f_t m_position;
+	KUN_KOTEK KUN_MATH vec3f_t m_scale;
+	KUN_KOTEK KUN_MATH quatf_t m_rotation;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::json::value_from_tag&,
-	kotek::json::value& write_to, const zircon_component_transform& data)
+inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to, const zircon_component_transform& data)
 {
-	kotek::json::object info;
+	KUN_KOTEK KUN_JSON object info;
 
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_POSITION] =
-		kotek::json::value_from(data.get_position());
+		KUN_KOTEK KUN_JSON value_from(data.get_position());
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_SCALE] =
-		kotek::json::value_from(data.get_scale());
+		KUN_KOTEK KUN_JSON value_from(data.get_scale());
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_ROTATION] =
-		kotek::json::value_from(data.get_rotation());
+		KUN_KOTEK KUN_JSON value_from(data.get_rotation());
 
 	write_to = info;
 }
 
 inline zircon_component_transform tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_transform>&,
-	const kotek::json::value& read_from)
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_transform>&,
+	const KUN_KOTEK KUN_JSON value& read_from)
 {
 	auto data = read_from.as_object();
 
@@ -71,9 +71,9 @@ inline zircon_component_transform tag_invoke(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_IS_ENABLED)
 			.as_bool());
 
-	result.set_position(kotek::json::value_to<kotek::math::vec3f_t>(
+	result.set_position(KUN_KOTEK KUN_JSON value_to<KUN_KOTEK KUN_MATH vec3f_t>(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_POSITION)));
-	result.set_scale(kotek::json::value_to<kotek::math::vec3f_t>(
+	result.set_scale(KUN_KOTEK KUN_JSON value_to<KUN_KOTEK KUN_MATH vec3f_t>(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_SCALE)));
 
 	// NOTE: the quaternion is parsed manually through the mutable
@@ -86,7 +86,7 @@ inline zircon_component_transform tag_invoke(
 			data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TRANSFORM_FIELD_M_ROTATION)
 				.as_array();
 
-		kotek::math::quatf_t rotation;
+		KUN_KOTEK KUN_MATH quatf_t rotation;
 
 		rotation.x() = static_cast<float>(
 			rotation_array[0].as_double()

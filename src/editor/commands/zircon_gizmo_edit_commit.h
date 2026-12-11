@@ -22,6 +22,6 @@ bool zircon_gizmo_commit_transform_drag_edit(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory,
 	zircon_editor_command_history_interface* p_history,
-	zircon_ecs_context_t* p_context, kotek::entity_t entity,
+	zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 	const float* p_start_position, const float* p_start_scale,
 	const float* p_start_rotation_quat) noexcept;

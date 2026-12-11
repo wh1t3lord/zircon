@@ -43,7 +43,7 @@ KOTEK_END_NAMESPACE_KOTEK
 /// travels to the GPU table as the params.z lane's bits — the shaders'
 /// kZirconLightType_* constants in zircon_core.slang mirror these values,
 /// keep them in sync)
-enum class eZirconLightType : kotek::uint8_t
+enum class eZirconLightType : KUN_KOTEK uint8_t
 {
 	/// the sun-like infinite light: direction only, no attenuation; the
 	/// binning assigns it to EVERY tile
@@ -61,7 +61,7 @@ public:
 	zircon_component_light();
 	~zircon_component_light();
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -71,7 +71,7 @@ public:
 
 	// the light's linear rgb (the intensity multiplies it at collection —
 	// the GPU stream carries the premultiplied color)
-	float get_color(kotek::uint8_t channel) const noexcept;
+	float get_color(KUN_KOTEK uint8_t channel) const noexcept;
 	void set_color(float r, float g, float b) noexcept;
 
 	// the brightness multiplier (>= 0; 0 = a dark but present light)
@@ -110,27 +110,27 @@ private:
 	// the u8 flag word (rule 9: smallest types); bit 0 = casts_shadow
 	// (see is_shadow_caster). Serialized; an absent json key keeps the
 	// default (the B5b-era content contract)
-	kotek::uint8_t m_flags;
+	KUN_KOTEK uint8_t m_flags;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to, const zircon_component_light& data)
+inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to, const zircon_component_light& data)
 {
 	unsigned char p_storage_memory[2048];
 
-	kotek::ktk::json::static_resource storage(p_storage_memory);
-	kotek::ktk::json::object light(&storage);
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_KTK KUN_JSON object light(&storage);
 
 	light[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_LIGHT_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
 	light[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_LIGHT_FIELD_M_LIGHT_TYPE] =
-		static_cast<kotek::enum_base_t>(data.get_light_type());
+		static_cast<KUN_KOTEK enum_base_t>(data.get_light_type());
 
 	{
-		kotek::ktk::json::array color(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array color(&storage);
 
-		for (kotek::uint8_t channel = 0; channel < 3; ++channel)
+		for (KUN_KOTEK uint8_t channel = 0; channel < 3; ++channel)
 		{
 			color.push_back(
 				static_cast<double>(data.get_color(channel)));
@@ -154,8 +154,8 @@ inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
 }
 
 inline zircon_component_light tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_light>&,
-	const kotek::ktk::json::value& read_from)
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_light>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from)
 {
 	auto light = read_from.as_object();
 
@@ -168,7 +168,7 @@ inline zircon_component_light tag_invoke(
 	result.set_light_type(static_cast<eZirconLightType>(
 		light
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_LIGHT_FIELD_M_LIGHT_TYPE)
-			.to_number<kotek::enum_base_t>()));
+			.to_number<KUN_KOTEK enum_base_t>()));
 
 	{
 		const auto& color =

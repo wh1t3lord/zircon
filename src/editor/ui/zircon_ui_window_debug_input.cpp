@@ -13,7 +13,7 @@ void zircon_editor_ui_window_debug_input::Initialize(void) {}
 void zircon_editor_ui_window_debug_input::Shutdown(void) {}
 
 void zircon_editor_ui_window_debug_input::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (!p_main_manager)
 		return;
@@ -38,10 +38,10 @@ void zircon_editor_ui_window_debug_input::Draw(
 		if (p_wrapper_imgui->Begin("Debug -> Input"))
 		{
 			p_input->WriteKeyAsStringToBuffer_IfPressed(
-				kotek::core::eInputControllerType::kControllerKeyboard,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerKeyboard,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 			p_input->WriteKeyAsStringToBuffer_IfPressed(
-				kotek::core::eInputControllerType::kControllerMouse,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerMouse,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 
 			p_wrapper_imgui->Text("Pressed: [%s]", this->m_state_keys_buffer.data());
@@ -51,11 +51,11 @@ void zircon_editor_ui_window_debug_input::Draw(
 			p_wrapper_imgui->Separator();
 
 			p_input->WriteKeyAsStringToBuffer_IfHolding(
-				kotek::core::eInputControllerType::kControllerKeyboard,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerKeyboard,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 
 			p_input->WriteKeyAsStringToBuffer_IfHolding(
-				kotek::core::eInputControllerType::kControllerMouse,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerMouse,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 
 			p_wrapper_imgui->Text("Holding: [%s]", this->m_state_keys_buffer.data());
@@ -65,10 +65,10 @@ void zircon_editor_ui_window_debug_input::Draw(
 			p_wrapper_imgui->Separator();
 
 			p_input->WriteKeyAsStringToBuffer_IfReleased(
-				kotek::core::eInputControllerType::kControllerKeyboard,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerKeyboard,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 			p_input->WriteKeyAsStringToBuffer_IfReleased(
-				kotek::core::eInputControllerType::kControllerMouse,
+				KUN_KOTEK KUN_CORE eInputControllerType::kControllerMouse,
 				this->m_state_keys_buffer.data(), this->m_state_keys_buffer.size());
 
 			p_wrapper_imgui->Text("Release: [%s]", this->m_state_keys_buffer.data());

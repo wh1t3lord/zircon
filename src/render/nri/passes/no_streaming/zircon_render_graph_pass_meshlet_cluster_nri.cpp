@@ -28,39 +28,39 @@ namespace no_streaming
 	{
 		if (this->m_p_geometry_manager)
 		{
-			const kotek::core::ktkRenderGeometryTextureViewHandle views[] = {
+			const KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewHandle views[] = {
 				this->m_visibility_shader_view, this->m_visibility_rt_view,
 				this->m_depth_view};
-			for (kotek::uint32_t index = 0; index < 3u; ++index)
+			for (KUN_KOTEK uint32_t index = 0; index < 3u; ++index)
 			{
 				if (views[index] !=
-					kotek::core::kInvalidRenderGeometryTextureViewHandle)
+					KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle)
 				{
 					this->m_p_geometry_manager->Destroy_Texture_View(views[index]);
 				}
 			}
 
 			if (this->m_visibility_texture !=
-				kotek::core::kInvalidRenderGeometryTextureHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle)
 			{
 				this->m_p_geometry_manager->Destroy_Texture(
 					this->m_visibility_texture);
 			}
 			if (this->m_depth_texture !=
-				kotek::core::kInvalidRenderGeometryTextureHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle)
 			{
 				this->m_p_geometry_manager->Destroy_Texture(this->m_depth_texture);
 			}
 		}
 
 		this->m_visibility_texture =
-			kotek::core::kInvalidRenderGeometryTextureHandle;
-		this->m_depth_texture = kotek::core::kInvalidRenderGeometryTextureHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle;
+		this->m_depth_texture = KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle;
 		this->m_visibility_rt_view =
-			kotek::core::kInvalidRenderGeometryTextureViewHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 		this->m_visibility_shader_view =
-			kotek::core::kInvalidRenderGeometryTextureViewHandle;
-		this->m_depth_view = kotek::core::kInvalidRenderGeometryTextureViewHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle;
+		this->m_depth_view = KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 		this->m_target_width = 0;
 		this->m_target_height = 0;
 		this->m_targets_need_initial_transition = false;
@@ -72,7 +72,7 @@ namespace no_streaming
 		if (this->m_p_geometry_manager == nullptr)
 			return;
 
-		const kotek::core::ktkRenderGeometryBufferHandle buffers[] = {
+		const KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle buffers[] = {
 			this->m_vertex_buffer, this->m_index_buffer,
 			this->m_cluster_table, this->m_indirect_buffer,
 			this->m_counter_buffer, this->m_readback_buffer,
@@ -81,69 +81,69 @@ namespace no_streaming
 			this->m_light_tile_counts, this->m_light_tile_indices,
 			this->m_light_bin_counters, this->m_light_stats_readback};
 
-		for (kotek::uint32_t index = 0; index < 13u; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < 13u; ++index)
 		{
 			if (buffers[index] !=
-				kotek::core::kInvalidRenderGeometryBufferHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle)
 			{
 				this->m_p_geometry_manager->Destroy_Buffer(buffers[index]);
 			}
 		}
 
-		this->m_vertex_buffer = kotek::core::kInvalidRenderGeometryBufferHandle;
-		this->m_index_buffer = kotek::core::kInvalidRenderGeometryBufferHandle;
-		this->m_cluster_table = kotek::core::kInvalidRenderGeometryBufferHandle;
+		this->m_vertex_buffer = KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
+		this->m_index_buffer = KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
+		this->m_cluster_table = KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_indirect_buffer =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_counter_buffer =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_readback_buffer =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
-		for (kotek::uint32_t index = 0; index < 4u; ++index)
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
+		for (KUN_KOTEK uint32_t index = 0; index < 4u; ++index)
 		{
 			this->m_light_streams[index] =
-				kotek::core::kInvalidRenderGeometryBufferHandle;
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		}
 		this->m_light_tile_counts =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_light_tile_indices =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_light_bin_counters =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		this->m_light_stats_readback =
-			kotek::core::kInvalidRenderGeometryBufferHandle;
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 
-		if (this->m_pipeline != kotek::core::kInvalidRenderGeometryPipelineHandle)
+		if (this->m_pipeline != KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle)
 		{
 			this->m_p_geometry_manager->Destroy_Pipeline(this->m_pipeline);
-			this->m_pipeline = kotek::core::kInvalidRenderGeometryPipelineHandle;
+			this->m_pipeline = KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 
 		if (this->m_visibility_pipeline !=
-			kotek::core::kInvalidRenderGeometryPipelineHandle)
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle)
 		{
 			this->m_p_geometry_manager->Destroy_Pipeline(
 				this->m_visibility_pipeline);
 			this->m_visibility_pipeline =
-				kotek::core::kInvalidRenderGeometryPipelineHandle;
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 
 		if (this->m_cull_pipeline !=
-			kotek::core::kInvalidRenderGeometryPipelineHandle)
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle)
 		{
 			this->m_p_geometry_manager->Destroy_Pipeline(
 				this->m_cull_pipeline);
 			this->m_cull_pipeline =
-				kotek::core::kInvalidRenderGeometryPipelineHandle;
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 
 		if (this->m_light_bin_pipeline !=
-			kotek::core::kInvalidRenderGeometryPipelineHandle)
+			KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle)
 		{
 			this->m_p_geometry_manager->Destroy_Pipeline(
 				this->m_light_bin_pipeline);
 			this->m_light_bin_pipeline =
-				kotek::core::kInvalidRenderGeometryPipelineHandle;
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 
 		this->release_render_targets();
@@ -165,16 +165,13 @@ namespace no_streaming
 		this->m_light_lists_are_srv = false;
 		this->m_light_buffer.clear();
 
-		delete[] this->m_p_records;
-		this->m_p_records = nullptr;
-		delete[] this->m_p_mirror_tile_counts;
-		this->m_p_mirror_tile_counts = nullptr;
-		delete[] this->m_p_mirror_tile_indices;
-		this->m_p_mirror_tile_indices = nullptr;
+		this->m_records.clear();
+		this->m_mirror_tile_counts.clear();
+		this->m_mirror_tile_indices.clear();
 	}
 
 	bool zircon_render_graph_pass_meshlet_cluster_nri::ensure_render_targets(
-		kotek::uint32_t width, kotek::uint32_t height) noexcept
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 	{
 		if (width == 0 || height == 0)
 			return false;
@@ -182,33 +179,33 @@ namespace no_streaming
 		if (this->m_target_width == width &&
 			this->m_target_height == height &&
 			this->m_visibility_shader_view !=
-				kotek::core::kInvalidRenderGeometryTextureViewHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle)
 		{
 			return true;
 		}
 
 		this->release_render_targets();
 
-		kotek::core::ktkRenderGeometryTextureDesc visibility_desc{};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureDesc visibility_desc{};
 		visibility_desc.m_width = width;
 		visibility_desc.m_height = height;
 		visibility_desc.m_color_format =
-			kotek::core::eRenderGeometryColorFormat::kR32Uint;
+			KUN_KOTEK KUN_CORE eRenderGeometryColorFormat::kR32Uint;
 		this->m_visibility_texture =
 			this->m_p_geometry_manager->Create_Texture(visibility_desc);
 
-		kotek::core::ktkRenderGeometryTextureDesc depth_desc{};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureDesc depth_desc{};
 		depth_desc.m_width = width;
 		depth_desc.m_height = height;
 		depth_desc.m_depth_format =
-			kotek::core::eRenderGeometryDepthFormat::kD32Float;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthFormat::kD32Float;
 		this->m_depth_texture =
 			this->m_p_geometry_manager->Create_Texture(depth_desc);
 
 		if (this->m_visibility_texture ==
-				kotek::core::kInvalidRenderGeometryTextureHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle ||
 			this->m_depth_texture ==
-				kotek::core::kInvalidRenderGeometryTextureHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureHandle)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] visibility/depth texture creation failed");
@@ -216,35 +213,35 @@ namespace no_streaming
 			return false;
 		}
 
-		kotek::core::ktkRenderGeometryTextureViewDesc visibility_view{};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewDesc visibility_view{};
 		visibility_view.m_texture = this->m_visibility_texture;
 		visibility_view.m_type =
-			kotek::core::eRenderGeometryTextureViewType::kRenderTarget;
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureViewType::kRenderTarget;
 		visibility_view.m_color_format =
-			kotek::core::eRenderGeometryColorFormat::kR32Uint;
+			KUN_KOTEK KUN_CORE eRenderGeometryColorFormat::kR32Uint;
 		this->m_visibility_rt_view =
 			this->m_p_geometry_manager->Create_Texture_View(visibility_view);
 
 		visibility_view.m_type =
-			kotek::core::eRenderGeometryTextureViewType::kShaderResource;
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureViewType::kShaderResource;
 		this->m_visibility_shader_view =
 			this->m_p_geometry_manager->Create_Texture_View(visibility_view);
 
-		kotek::core::ktkRenderGeometryTextureViewDesc depth_view{};
+		KUN_KOTEK KUN_CORE ktkRenderGeometryTextureViewDesc depth_view{};
 		depth_view.m_texture = this->m_depth_texture;
 		depth_view.m_type =
-			kotek::core::eRenderGeometryTextureViewType::kDepthStencil;
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureViewType::kDepthStencil;
 		depth_view.m_depth_format =
-			kotek::core::eRenderGeometryDepthFormat::kD32Float;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthFormat::kD32Float;
 		this->m_depth_view =
 			this->m_p_geometry_manager->Create_Texture_View(depth_view);
 
 		if (this->m_visibility_rt_view ==
-				kotek::core::kInvalidRenderGeometryTextureViewHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle ||
 			this->m_visibility_shader_view ==
-				kotek::core::kInvalidRenderGeometryTextureViewHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle ||
 			this->m_depth_view ==
-				kotek::core::kInvalidRenderGeometryTextureViewHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryTextureViewHandle)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] visibility/depth view creation failed");
@@ -263,7 +260,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_meshlet_cluster_nri::Initialize_Nri(
-		kotek::core::ktkMainManager* p_main_manager)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 	{
 		this->release_resources();
 
@@ -290,20 +287,20 @@ namespace no_streaming
 		// ---- the manifest read through the filesystem dispatcher (the
 		// chunk-pool load's shape: content lives under data_game (the
 		// house folder doctrine), packs-first, cwd-independent)
-		kotek::static_path_t root_path;
+		KUN_KOTEK static_path_t root_path;
 		this->m_p_filesystem->Make_Path(
-			root_path, kotek::core::eFolderIndex::kFolderIndex_DataGame);
+			root_path, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
 
-		kotek::static_cstring_t<64> manifest_relative;
+		KUN_KOTEK static_cstring_t<64> manifest_relative;
 		manifest_relative = "models/meshlets/";
 		manifest_relative +=
 			ZIRCON_DEF_RENDER_PASS_MESHLET_CLUSTER_NRI_SCENE;
 		manifest_relative += "/manifest.bin";
 
-		kotek::static_path_t manifest_path = root_path;
+		KUN_KOTEK static_path_t manifest_path = root_path;
 		manifest_path /= manifest_relative.c_str();
 
-		kotek::size_t manifest_size = 0;
+		KUN_KOTEK size_t manifest_size = 0;
 
 		if (this->m_p_filesystem->Get_FileSize(
 				manifest_path, manifest_size) == false)
@@ -332,14 +329,17 @@ namespace no_streaming
 				"[nri meshlet] the manifest size {} is outside the "
 				"format's bounds — corrupt content, the pass records "
 				"nothing",
-				static_cast<kotek::uint32_t>(manifest_size));
+				static_cast<KUN_KOTEK uint32_t>(manifest_size));
 
 			return;
 		}
 
-		kotek::uint8_t* p_manifest =
-			new kotek::uint8_t[manifest_size + 1];
-		kotek::size_t manifest_read_size = manifest_size + 1;
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MANIFEST_MAX_SIZE>
+			manifest;
+		manifest.resize(manifest_size);
+		KUN_KOTEK uint8_t* p_manifest = manifest.data();
+		KUN_KOTEK size_t manifest_read_size = manifest_size + 1;
 
 		const bool is_manifest_read = this->m_p_filesystem->Read_File(
 			manifest_path, p_manifest, manifest_read_size);
@@ -350,10 +350,10 @@ namespace no_streaming
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] the manifest read failed ({} of {} "
 				"bytes) — the pass records nothing",
-				static_cast<kotek::uint32_t>(manifest_read_size),
-				static_cast<kotek::uint32_t>(manifest_size));
+				static_cast<KUN_KOTEK uint32_t>(manifest_read_size),
+				static_cast<KUN_KOTEK uint32_t>(manifest_size));
 
-			delete[] p_manifest;
+			manifest.clear();
 			return;
 		}
 
@@ -367,7 +367,7 @@ namespace no_streaming
 				"meshlet manifest — the pass records nothing",
 				manifest_path.c_str());
 
-			delete[] p_manifest;
+			manifest.clear();
 			return;
 		}
 
@@ -382,20 +382,20 @@ namespace no_streaming
 				manifest_header.m_cluster_count_total,
 				ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS);
 
-			delete[] p_manifest;
+			manifest.clear();
 			return;
 		}
 
 		// the whole-hierarchy soup budget: every level re-groups the same
 		// geometry (the B3a placeholder), the soup expansion costs 3
 		// vertices per triangle per level
-		kotek::uint64_t total_soup_vertices = 0;
+		KUN_KOTEK uint64_t total_soup_vertices = 0;
 
-		for (kotek::uint32_t level = 0;
+		for (KUN_KOTEK uint32_t level = 0;
 			 level < manifest_header.m_lod_level_count; ++level)
 		{
-			kotek::uint32_t first = 0;
-			kotek::uint32_t count = 0;
+			KUN_KOTEK uint32_t first = 0;
+			KUN_KOTEK uint32_t count = 0;
 
 			if (zircon_meshlet_read_level_range(p_manifest, manifest_size,
 					level, first, count) == false)
@@ -404,11 +404,11 @@ namespace no_streaming
 					"[nri meshlet] the manifest's level {} range is "
 					"invalid — the pass records nothing", level);
 
-				delete[] p_manifest;
+				manifest.clear();
 				return;
 			}
 
-			for (kotek::uint32_t member = 0; member < count; ++member)
+			for (KUN_KOTEK uint32_t member = 0; member < count; ++member)
 			{
 				zircon_meshlet_cluster_t record{};
 
@@ -420,7 +420,7 @@ namespace no_streaming
 						"is invalid — the pass records nothing",
 						first + member);
 
-					delete[] p_manifest;
+					manifest.clear();
 					return;
 				}
 
@@ -434,32 +434,59 @@ namespace no_streaming
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] the hierarchy needs {} soup vertices, the "
 				"v1 pool cap is {} — the pass records nothing",
-				static_cast<kotek::uint32_t>(total_soup_vertices),
+				static_cast<KUN_KOTEK uint32_t>(total_soup_vertices),
 				ZIRCON_DEF_NRI_MESHLET_PASS_MAX_SOUP_VERTICES);
 
-			delete[] p_manifest;
+			manifest.clear();
 			return;
 		}
 
 		// ---- the heap pools + the GPU table scratch (the fixture rule:
 		// ~megabytes never live on the stack; the uploads are
 		// synchronous, so the scratch dies at the end of this call)
-		const kotek::uint32_t cluster_count =
+		const KUN_KOTEK uint32_t cluster_count =
 			manifest_header.m_cluster_count_total;
-		const kotek::uint32_t soup_vertex_count =
-			static_cast<kotek::uint32_t>(total_soup_vertices);
+		const KUN_KOTEK uint32_t soup_vertex_count =
+			static_cast<KUN_KOTEK uint32_t>(total_soup_vertices);
 
-		float* p_pool_vb = new (std::nothrow)
-			float[static_cast<kotek::size_t>(total_soup_vertices) *
-				ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_FLOATS]{};
-		kotek::uint32_t* p_pool_ib = new (std::nothrow)
-			kotek::uint32_t[static_cast<kotek::size_t>(
-				total_soup_vertices)]{};
+		using pool_vb_t = KUN_KOTEK static_vector_t<float,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_SOUP_VERTICES *
+				ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_FLOATS>;
+		using pool_ib_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_SOUP_VERTICES>;
+		using record_table_t = KUN_KOTEK static_vector_t<
+			zircon_meshlet_cull_layout::gpu_record_t,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS>;
+		using parent_errors_t = KUN_KOTEK static_vector_t<float,
+			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS>;
+
+		KUN_KOTEK unique_ptr_t<pool_vb_t> p_pool_vb_storage(
+			new (KUN_KOTEK KUN_KTK nothrow) pool_vb_t());
+		KUN_KOTEK unique_ptr_t<pool_ib_t> p_pool_ib_storage(
+			new (KUN_KOTEK KUN_KTK nothrow) pool_ib_t());
+		KUN_KOTEK unique_ptr_t<record_table_t> p_records_storage(
+			new (KUN_KOTEK KUN_KTK nothrow) record_table_t());
+		KUN_KOTEK unique_ptr_t<parent_errors_t> p_parent_errors_storage(
+			new (KUN_KOTEK KUN_KTK nothrow) parent_errors_t());
+
+		if (p_pool_vb_storage && p_pool_ib_storage && p_records_storage &&
+			p_parent_errors_storage)
+		{
+			p_pool_vb_storage->resize(static_cast<KUN_KOTEK size_t>(
+				total_soup_vertices) * ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_FLOATS);
+			p_pool_ib_storage->resize(
+				static_cast<KUN_KOTEK size_t>(total_soup_vertices));
+			p_records_storage->resize(cluster_count);
+			p_parent_errors_storage->resize(cluster_count);
+		}
+
+		float* p_pool_vb = p_pool_vb_storage ? p_pool_vb_storage->data() : nullptr;
+		KUN_KOTEK uint32_t* p_pool_ib =
+			p_pool_ib_storage ? p_pool_ib_storage->data() : nullptr;
 		zircon_meshlet_cull_layout::gpu_record_t* p_records =
-			new (std::nothrow) zircon_meshlet_cull_layout::gpu_record_t[
-				cluster_count]{};
-		float* p_parent_errors = new (std::nothrow)
-			float[cluster_count];
+			p_records_storage ? p_records_storage->data() : nullptr;
+		float* p_parent_errors =
+			p_parent_errors_storage ? p_parent_errors_storage->data() : nullptr;
 
 		if (p_pool_vb == nullptr || p_pool_ib == nullptr ||
 			p_records == nullptr || p_parent_errors == nullptr)
@@ -468,17 +495,17 @@ namespace no_streaming
 				"[nri meshlet] the heap pool allocation failed — the "
 				"pass records nothing");
 
-			delete[] p_pool_vb;
-			delete[] p_pool_ib;
-			delete[] p_records;
-			delete[] p_parent_errors;
-			delete[] p_manifest;
+			p_pool_vb_storage.reset();
+			p_pool_ib_storage.reset();
+			p_records_storage.reset();
+			p_parent_errors_storage.reset();
+			manifest.clear();
 			return;
 		}
 
 		// every cluster starts parent-less; the link walk below installs
 		// the real parent errors
-		for (kotek::uint32_t index = 0; index < cluster_count; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < cluster_count; ++index)
 		{
 			p_parent_errors[index] =
 				ZIRCON_DEF_MESHLET_CULL_NO_PARENT_ERROR;
@@ -486,22 +513,22 @@ namespace no_streaming
 
 		// ---- the cluster load: every level, every cluster, level-major
 		// order — the bins dequantize straight into the pooled slices
-		kotek::uint32_t soup_cursor = 0;
+		KUN_KOTEK uint32_t soup_cursor = 0;
 		bool is_load_failed = false;
 
-		for (kotek::uint32_t level = 0;
+		for (KUN_KOTEK uint32_t level = 0;
 			 level < manifest_header.m_lod_level_count && !is_load_failed;
 			 ++level)
 		{
-			kotek::uint32_t first = 0;
-			kotek::uint32_t count = 0;
+			KUN_KOTEK uint32_t first = 0;
+			KUN_KOTEK uint32_t count = 0;
 
 			zircon_meshlet_read_level_range(p_manifest, manifest_size,
 				level, first, count);
 
-			for (kotek::uint32_t member = 0; member < count; ++member)
+			for (KUN_KOTEK uint32_t member = 0; member < count; ++member)
 			{
-				const kotek::uint32_t cluster_index = first + member;
+				const KUN_KOTEK uint32_t cluster_index = first + member;
 
 				zircon_meshlet_cluster_t record{};
 
@@ -523,10 +550,10 @@ namespace no_streaming
 					break;
 				}
 
-				kotek::static_path_t cluster_path = root_path;
+				KUN_KOTEK static_path_t cluster_path = root_path;
 				cluster_path /= entry_name;
 
-				kotek::size_t cluster_size = 0;
+				KUN_KOTEK size_t cluster_size = 0;
 
 				if (this->m_p_filesystem->Get_FileSize(
 						cluster_path, cluster_size) == false)
@@ -540,16 +567,20 @@ namespace no_streaming
 					break;
 				}
 
-				kotek::uint8_t* p_cluster_bin =
-					new (std::nothrow) kotek::uint8_t[cluster_size + 1];
-
-				if (p_cluster_bin == nullptr)
+				if (cluster_size > ZIRCON_DEF_NRI_MESHLET_PASS_CLUSTER_BIN_MAX_SIZE)
 				{
+					KOTEK_MESSAGE_ERROR("[nri meshlet] cluster bin exceeds fixed capacity");
 					is_load_failed = true;
 					break;
 				}
 
-				kotek::size_t cluster_read_size = cluster_size + 1;
+				KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+					ZIRCON_DEF_NRI_MESHLET_PASS_CLUSTER_BIN_MAX_SIZE>
+					cluster_bin;
+				cluster_bin.resize(cluster_size);
+				KUN_KOTEK uint8_t* p_cluster_bin = cluster_bin.data();
+
+				KUN_KOTEK size_t cluster_read_size = cluster_size + 1;
 
 				const bool is_cluster_read = this->m_p_filesystem->Read_File(
 					cluster_path, p_cluster_bin, cluster_read_size);
@@ -560,19 +591,19 @@ namespace no_streaming
 					KOTEK_MESSAGE_ERROR(
 						"[nri meshlet] the cluster read failed ({} of "
 						"{} bytes) — the pass records nothing",
-						static_cast<kotek::uint32_t>(cluster_read_size),
-						static_cast<kotek::uint32_t>(cluster_size));
+						static_cast<KUN_KOTEK uint32_t>(cluster_read_size),
+						static_cast<KUN_KOTEK uint32_t>(cluster_size));
 
-					delete[] p_cluster_bin;
+					cluster_bin.clear();
 					is_load_failed = true;
 					break;
 				}
 
 				float* p_slice_vb =
 					p_pool_vb +
-					static_cast<kotek::size_t>(soup_cursor) *
+					static_cast<KUN_KOTEK size_t>(soup_cursor) *
 						ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_FLOATS;
-				kotek::uint32_t* p_slice_ib = p_pool_ib + soup_cursor;
+				KUN_KOTEK uint32_t* p_slice_ib = p_pool_ib + soup_cursor;
 
 				zircon_meshlet_cluster_content_t content{};
 
@@ -589,26 +620,26 @@ namespace no_streaming
 						"— the pass records nothing",
 						cluster_path.c_str());
 
-					delete[] p_cluster_bin;
+					cluster_bin.clear();
 					is_load_failed = true;
 					break;
 				}
 
-				delete[] p_cluster_bin;
+				cluster_bin.clear();
 
 				// Expand the reader's six-float vertices IN PLACE, back to
 				// front, and append the nonzero cluster id. The allocation
 				// already reserves the seventh float for every soup vertex.
-				const kotek::uint32_t visibility_id = cluster_index + 1u;
-				for (kotek::uint32_t cursor = content.m_soup_vertex_count;
+				const KUN_KOTEK uint32_t visibility_id = cluster_index + 1u;
+				for (KUN_KOTEK uint32_t cursor = content.m_soup_vertex_count;
 					 cursor > 0; --cursor)
 				{
-					const kotek::uint32_t vertex = cursor - 1u;
+					const KUN_KOTEK uint32_t vertex = cursor - 1u;
 					float* p_destination = p_slice_vb +
-						static_cast<kotek::size_t>(vertex) *
+						static_cast<KUN_KOTEK size_t>(vertex) *
 							ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_FLOATS;
 					const float* p_source = p_slice_vb +
-						static_cast<kotek::size_t>(vertex) *
+						static_cast<KUN_KOTEK size_t>(vertex) *
 							ZIRCON_DEF_MESHLET_READ_VERTEX_STRIDE_FLOATS;
 					// destination > source: copying components backwards is
 					// the overlap-safe memmove discipline without a std call
@@ -618,7 +649,7 @@ namespace no_streaming
 					{
 						p_destination[component] = p_source[component];
 					}
-					kotek::ktk::memory::memcpy(p_destination +
+					KUN_KOTEK KUN_KTK memory::memcpy(p_destination +
 							ZIRCON_DEF_MESHLET_READ_VERTEX_STRIDE_FLOATS,
 						&visibility_id, sizeof(visibility_id));
 				}
@@ -656,11 +687,11 @@ namespace no_streaming
 				"nothing",
 				soup_vertex_count, soup_cursor);
 
-			delete[] p_pool_vb;
-			delete[] p_pool_ib;
-			delete[] p_records;
-			delete[] p_parent_errors;
-			delete[] p_manifest;
+			p_pool_vb_storage.reset();
+			p_pool_ib_storage.reset();
+			p_records_storage.reset();
+			p_parent_errors_storage.reset();
+			manifest.clear();
 			return;
 		}
 
@@ -668,16 +699,16 @@ namespace no_streaming
 		// global link table rides right after the cluster records) — the
 		// cut predicate needs the child's PARENT error, inverted once
 		// here
-		const kotek::uint64_t link_table_offset =
-			static_cast<kotek::uint64_t>(
+		const KUN_KOTEK uint64_t link_table_offset =
+			static_cast<KUN_KOTEK uint64_t>(
 				zircon_meshlet_manifest_header_size) +
-			static_cast<kotek::uint64_t>(
+			static_cast<KUN_KOTEK uint64_t>(
 				manifest_header.m_lod_level_count) *
 				zircon_meshlet_manifest_level_size +
-			static_cast<kotek::uint64_t>(cluster_count) *
+			static_cast<KUN_KOTEK uint64_t>(cluster_count) *
 				zircon_meshlet_manifest_record_size;
 
-		for (kotek::uint32_t cluster_index = 0; cluster_index < cluster_count;
+		for (KUN_KOTEK uint32_t cluster_index = 0; cluster_index < cluster_count;
 			 ++cluster_index)
 		{
 			zircon_meshlet_cluster_t record{};
@@ -689,18 +720,18 @@ namespace no_streaming
 				continue;
 			}
 
-			for (kotek::uint32_t child = 0; child < record.m_child_count;
+			for (KUN_KOTEK uint32_t child = 0; child < record.m_child_count;
 				 ++child)
 			{
-				const kotek::uint64_t link_offset =
+				const KUN_KOTEK uint64_t link_offset =
 					link_table_offset +
-					static_cast<kotek::uint64_t>(
+					static_cast<KUN_KOTEK uint64_t>(
 						record.m_first_child_link + child) * 4u;
 
 				if (link_offset + 4u > manifest_size)
 					continue;
 
-				const kotek::uint32_t child_index =
+				const KUN_KOTEK uint32_t child_index =
 					zircon_csg_bake_load_u32(p_manifest + link_offset);
 
 				if (child_index < cluster_count)
@@ -710,7 +741,7 @@ namespace no_streaming
 			}
 		}
 
-		for (kotek::uint32_t cluster_index = 0; cluster_index < cluster_count;
+		for (KUN_KOTEK uint32_t cluster_index = 0; cluster_index < cluster_count;
 			 ++cluster_index)
 		{
 			p_records[cluster_index].m_cone_axis[3] =
@@ -724,7 +755,7 @@ namespace no_streaming
 			this->m_aabb_max[axis] = p_records[0].m_aabb_max[axis];
 		}
 
-		for (kotek::uint32_t cluster_index = 1; cluster_index < cluster_count;
+		for (KUN_KOTEK uint32_t cluster_index = 1; cluster_index < cluster_count;
 			 ++cluster_index)
 		{
 			for (int axis = 0; axis < 3; ++axis)
@@ -745,133 +776,131 @@ namespace no_streaming
 			}
 		}
 
-		delete[] p_parent_errors;
-		delete[] p_manifest;
+		p_parent_errors_storage.reset();
+		manifest.clear();
 
 		// ---- the buffers through the geometry seam (uploads are
 		// immediate — readable from the first submitted frame)
-		const kotek::uint32_t vb_size_bytes =
+		const KUN_KOTEK uint32_t vb_size_bytes =
 			soup_vertex_count * ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_BYTES;
-		const kotek::uint32_t ib_size_bytes =
-			soup_vertex_count * sizeof(kotek::uint32_t);
-		const kotek::uint32_t table_size_bytes =
+		const KUN_KOTEK uint32_t ib_size_bytes =
+			soup_vertex_count * sizeof(KUN_KOTEK uint32_t);
+		const KUN_KOTEK uint32_t table_size_bytes =
 			cluster_count *
-			static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint32_t>(
 				sizeof(zircon_meshlet_cull_layout::gpu_record_t));
-		const kotek::uint32_t indirect_size_bytes =
+		const KUN_KOTEK uint32_t indirect_size_bytes =
 			cluster_count *
-			static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint32_t>(
 				sizeof(zircon_meshlet_cull_layout::indirect_command_t));
 
 		this->m_vertex_buffer = this->m_p_geometry_manager->Create_Buffer(
 			vb_size_bytes,
-			kotek::core::eRenderGeometryBufferUsage::kVertex);
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kVertex);
 
 		this->m_index_buffer = this->m_p_geometry_manager->Create_Buffer(
-			ib_size_bytes, kotek::core::eRenderGeometryBufferUsage::kIndex);
+			ib_size_bytes, KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kIndex);
 
 		this->m_cluster_table = this->m_p_geometry_manager->Create_Buffer(
 			table_size_bytes,
-			kotek::core::eRenderGeometryBufferUsage::kShaderRead);
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kShaderRead);
 
 		this->m_indirect_buffer = this->m_p_geometry_manager->Create_Buffer(
 			indirect_size_bytes,
-			kotek::core::eRenderGeometryBufferUsage::kStorage |
-				kotek::core::eRenderGeometryBufferUsage::kIndirect |
-				kotek::core::eRenderGeometryBufferUsage::kDevice);
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kStorage |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kIndirect |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kDevice);
 
 		this->m_counter_buffer = this->m_p_geometry_manager->Create_Buffer(
 			4u,
-			kotek::core::eRenderGeometryBufferUsage::kStorage |
-				kotek::core::eRenderGeometryBufferUsage::kIndirect |
-				kotek::core::eRenderGeometryBufferUsage::kDevice);
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kStorage |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kIndirect |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kDevice);
 
 		this->m_readback_buffer = this->m_p_geometry_manager->Create_Buffer(
-			4u, kotek::core::eRenderGeometryBufferUsage::kReadback);
+			4u, KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kReadback);
 
-		for (kotek::uint32_t stream = 0; stream < 4u; ++stream)
+		for (KUN_KOTEK uint32_t stream = 0; stream < 4u; ++stream)
 		{
 			this->m_light_streams[stream] =
 				this->m_p_geometry_manager->Create_Buffer(
 					ZIRCON_DEF_LIGHT_MAX_COUNT *
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							sizeof(zircon_light_stream_record_t)),
-					kotek::core::eRenderGeometryBufferUsage::kShaderRead);
+					KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kShaderRead);
 		}
 		this->m_light_tile_counts = this->m_p_geometry_manager->Create_Buffer(
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
-				static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t)),
-			kotek::core::eRenderGeometryBufferUsage::kStorage |
-				kotek::core::eRenderGeometryBufferUsage::kShaderRead |
-				kotek::core::eRenderGeometryBufferUsage::kDevice);
+				static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t)),
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kStorage |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kShaderRead |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kDevice);
 		this->m_light_tile_indices = this->m_p_geometry_manager->Create_Buffer(
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
 				ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE *
-				static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t)),
-			kotek::core::eRenderGeometryBufferUsage::kStorage |
-				kotek::core::eRenderGeometryBufferUsage::kShaderRead |
-				kotek::core::eRenderGeometryBufferUsage::kDevice);
+				static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t)),
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kStorage |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kShaderRead |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kDevice);
 		this->m_light_bin_counters = this->m_p_geometry_manager->Create_Buffer(
-			2u * static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t)),
-			kotek::core::eRenderGeometryBufferUsage::kStorage |
-				kotek::core::eRenderGeometryBufferUsage::kDevice);
+			2u * static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t)),
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kStorage |
+				KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kDevice);
 		this->m_light_stats_readback = this->m_p_geometry_manager->Create_Buffer(
-			2u * static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t)),
-			kotek::core::eRenderGeometryBufferUsage::kReadback);
+			2u * static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t)),
+			KUN_KOTEK KUN_CORE eRenderGeometryBufferUsage::kReadback);
 
-		this->m_p_mirror_tile_counts = new (std::nothrow)
-			kotek::uint32_t[ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES]{};
-		this->m_p_mirror_tile_indices = new (std::nothrow)
-			kotek::uint32_t[ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
-				ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE]{};
+		this->m_mirror_tile_counts.resize(this->m_mirror_tile_counts.capacity());
+		this->m_mirror_tile_indices.resize(this->m_mirror_tile_indices.capacity());
 
 		if (this->m_vertex_buffer ==
-				kotek::core::kInvalidRenderGeometryBufferHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle ||
 			this->m_index_buffer ==
-				kotek::core::kInvalidRenderGeometryBufferHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle ||
 			this->m_cluster_table ==
-				kotek::core::kInvalidRenderGeometryBufferHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle ||
 			this->m_indirect_buffer ==
-				kotek::core::kInvalidRenderGeometryBufferHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle ||
 			this->m_counter_buffer ==
-				kotek::core::kInvalidRenderGeometryBufferHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle ||
 			this->m_readback_buffer ==
-				kotek::core::kInvalidRenderGeometryBufferHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] a buffer creation failed — the pass "
 				"records nothing");
 
-			delete[] p_pool_vb;
-			delete[] p_pool_ib;
-			delete[] p_records;
+			p_pool_vb_storage.reset();
+			p_pool_ib_storage.reset();
+			p_records_storage.reset();
 			this->release_resources();
 			return;
 		}
 
 		bool are_light_buffers_valid =
-			this->m_p_mirror_tile_counts && this->m_p_mirror_tile_indices &&
+			this->m_mirror_tile_counts.size() == this->m_mirror_tile_counts.capacity() &&
+			this->m_mirror_tile_indices.size() == this->m_mirror_tile_indices.capacity() &&
 			this->m_light_tile_counts !=
-				kotek::core::kInvalidRenderGeometryBufferHandle &&
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle &&
 			this->m_light_tile_indices !=
-				kotek::core::kInvalidRenderGeometryBufferHandle &&
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle &&
 			this->m_light_bin_counters !=
-				kotek::core::kInvalidRenderGeometryBufferHandle &&
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle &&
 			this->m_light_stats_readback !=
-				kotek::core::kInvalidRenderGeometryBufferHandle;
-		for (kotek::uint32_t stream = 0; stream < 4u; ++stream)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
+		for (KUN_KOTEK uint32_t stream = 0; stream < 4u; ++stream)
 		{
 			are_light_buffers_valid = are_light_buffers_valid &&
 				this->m_light_streams[stream] !=
-					kotek::core::kInvalidRenderGeometryBufferHandle;
+					KUN_KOTEK KUN_CORE kInvalidRenderGeometryBufferHandle;
 		}
 		if (are_light_buffers_valid == false)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] a light buffer/allocation failed — inert");
-			delete[] p_pool_vb;
-			delete[] p_pool_ib;
-			delete[] p_records;
+			p_pool_vb_storage.reset();
+			p_pool_ib_storage.reset();
+			p_records_storage.reset();
 			this->release_resources();
 			return;
 		}
@@ -895,76 +924,69 @@ namespace no_streaming
 				"[nri meshlet] a buffer upload failed — the pass "
 				"records nothing");
 
-			delete[] p_pool_vb;
-			delete[] p_pool_ib;
-			delete[] p_records;
+			p_pool_vb_storage.reset();
+			p_pool_ib_storage.reset();
+			p_records_storage.reset();
 			this->release_resources();
 			return;
 		}
 
-		delete[] p_pool_vb;
-		delete[] p_pool_ib;
-		// p_records ownership moves to the member — it is the CPU
-		// mirror's reference for the frame classification, freed in
-		// release_resources
-		this->m_p_records = p_records;
+		p_pool_vb_storage.reset();
+		p_pool_ib_storage.reset();
+		// retain the CPU mirror in the pass's fixed table after the upload
+		this->m_records.resize(cluster_count);
+		KUN_KOTEK KUN_KTK memcpy(this->m_records.data(), p_records,
+			table_size_bytes);
 
 		// ---- four pipelines over THREE compute/fragment shader stages:
 		// shared VS + visibility FS + clustered forward FS, plus cull and
 		// light-binning compute. Both graphics pipelines share the VS blob.
-		kotek::uint8_t* p_vertex_blob = nullptr;
-		kotek::uint8_t* p_pixel_blob = nullptr;
-		kotek::uint8_t* p_visibility_blob = nullptr;
-		kotek::uint8_t* p_cull_blob = nullptr;
-		kotek::uint8_t* p_light_bin_blob = nullptr;
-		kotek::uint32_t vertex_blob_size = 0;
-		kotek::uint32_t pixel_blob_size = 0;
-		kotek::uint32_t visibility_blob_size = 0;
-		kotek::uint32_t cull_blob_size = 0;
-		kotek::uint32_t light_bin_blob_size = 0;
+		shader_blob_t vertex_blob;
+		shader_blob_t pixel_blob;
+		shader_blob_t visibility_blob;
+		shader_blob_t cull_blob;
+		shader_blob_t light_bin_blob;
+		KUN_KOTEK uint32_t vertex_blob_size = 0;
+		KUN_KOTEK uint32_t pixel_blob_size = 0;
+		KUN_KOTEK uint32_t visibility_blob_size = 0;
+		KUN_KOTEK uint32_t cull_blob_size = 0;
+		KUN_KOTEK uint32_t light_bin_blob_size = 0;
 
 		if (this->load_shader_blob("meshlet_cluster.vs.dxil",
-				p_vertex_blob, vertex_blob_size) == false ||
+				vertex_blob, vertex_blob_size) == false ||
 			this->load_shader_blob("meshlet_cluster.fs.dxil",
-				p_pixel_blob, pixel_blob_size) == false ||
+				pixel_blob, pixel_blob_size) == false ||
 			this->load_shader_blob("meshlet_cluster_visibility.fs.dxil",
-				p_visibility_blob, visibility_blob_size) == false ||
+				visibility_blob, visibility_blob_size) == false ||
 			this->load_shader_blob("meshlet_cluster_cull.cs.dxil",
-				p_cull_blob, cull_blob_size) == false ||
+				cull_blob, cull_blob_size) == false ||
 			this->load_shader_blob("light_cluster_bin.cs.dxil",
-				p_light_bin_blob, light_bin_blob_size) == false)
+				light_bin_blob, light_bin_blob_size) == false)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] the shader blobs (shader_cache/nri/dx12/"
 				"meshlet_cluster*.dxil + light_cluster_bin.cs.dxil) are "
 				"missing or oversized — build zircon_shaders first");
-
-			delete[] p_vertex_blob;
-			delete[] p_pixel_blob;
-			delete[] p_visibility_blob;
-			delete[] p_cull_blob;
-			delete[] p_light_bin_blob;
-
 			this->release_resources();
 			return;
 		}
 
-		const kotek::core::ktkRenderGeometryVertexAttributeDesc
+		const KUN_KOTEK KUN_CORE ktkRenderGeometryVertexAttributeDesc
 			attributes[3] = {
 				{"POSITION", 0u,
-					kotek::core::eRenderGeometryVertexFormat::kFloat3, 0u},
+					KUN_KOTEK KUN_CORE eRenderGeometryVertexFormat::kFloat3, 0u},
 				{"NORMAL", 0u,
-					kotek::core::eRenderGeometryVertexFormat::kFloat3, 12u},
+					KUN_KOTEK KUN_CORE eRenderGeometryVertexFormat::kFloat3, 12u},
 				{"TEXCOORD", 0u,
-					kotek::core::eRenderGeometryVertexFormat::kUint1,
+					KUN_KOTEK KUN_CORE eRenderGeometryVertexFormat::kUint1,
 					ZIRCON_DEF_MESHLET_READ_VERTEX_STRIDE_BYTES},
 			};
 
-		kotek::core::ktkRenderGeometryPipelineDesc pipeline_desc{};
-		pipeline_desc.m_vertex_shader.m_p_bytecode = p_vertex_blob;
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineDesc pipeline_desc{};
+		pipeline_desc.m_vertex_shader.m_p_bytecode = vertex_blob.data();
 		pipeline_desc.m_vertex_shader.m_size_bytes = vertex_blob_size;
 		pipeline_desc.m_vertex_shader.m_p_entry_point = "vs_main";
-		pipeline_desc.m_pixel_shader.m_p_bytecode = p_pixel_blob;
+		pipeline_desc.m_pixel_shader.m_p_bytecode = pixel_blob.data();
 		pipeline_desc.m_pixel_shader.m_size_bytes = pixel_blob_size;
 		pipeline_desc.m_pixel_shader.m_p_entry_point = "fs_main";
 		pipeline_desc.m_p_attributes = attributes;
@@ -972,14 +994,14 @@ namespace no_streaming
 		pipeline_desc.m_vertex_stride_bytes =
 			ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_BYTES;
 		pipeline_desc.m_color_format =
-			kotek::core::eRenderGeometryColorFormat::kRGBA8Unorm;
+			KUN_KOTEK KUN_CORE eRenderGeometryColorFormat::kRGBA8Unorm;
 		pipeline_desc.m_depth_format =
-			kotek::core::eRenderGeometryDepthFormat::kD32Float;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthFormat::kD32Float;
 		pipeline_desc.m_depth_compare =
-			kotek::core::eRenderGeometryDepthCompareOp::kEqual;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthCompareOp::kEqual;
 		pipeline_desc.m_depth_write = false;
 		pipeline_desc.m_shader_resource_count = 1u; // visibility at t0
-		const kotek::uint32_t light_strides[6] = {16u, 16u, 16u, 16u, 4u, 4u};
+		const KUN_KOTEK uint32_t light_strides[6] = {16u, 16u, 16u, 16u, 4u, 4u};
 		pipeline_desc.m_structured_buffer_count = 6u; // light streams at t1..t6
 		pipeline_desc.m_p_structured_buffer_strides = light_strides;
 		pipeline_desc.m_push_constant_bytes =
@@ -988,16 +1010,16 @@ namespace no_streaming
 		this->m_pipeline = this->m_p_geometry_manager->Create_Pipeline(
 			pipeline_desc);
 
-		kotek::core::ktkRenderGeometryPipelineDesc visibility_desc =
+		KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineDesc visibility_desc =
 			pipeline_desc;
-		visibility_desc.m_pixel_shader.m_p_bytecode = p_visibility_blob;
+		visibility_desc.m_pixel_shader.m_p_bytecode = visibility_blob.data();
 		visibility_desc.m_pixel_shader.m_size_bytes = visibility_blob_size;
 		visibility_desc.m_color_format =
-			kotek::core::eRenderGeometryColorFormat::kR32Uint;
+			KUN_KOTEK KUN_CORE eRenderGeometryColorFormat::kR32Uint;
 		visibility_desc.m_depth_format =
-			kotek::core::eRenderGeometryDepthFormat::kD32Float;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthFormat::kD32Float;
 		visibility_desc.m_depth_compare =
-			kotek::core::eRenderGeometryDepthCompareOp::kLess;
+			KUN_KOTEK KUN_CORE eRenderGeometryDepthCompareOp::kLess;
 		visibility_desc.m_depth_write = true;
 		visibility_desc.m_shader_resource_count = 0u;
 		visibility_desc.m_structured_buffer_count = 0u;
@@ -1005,8 +1027,8 @@ namespace no_streaming
 		this->m_visibility_pipeline =
 			this->m_p_geometry_manager->Create_Pipeline(visibility_desc);
 
-		kotek::core::ktkRenderGeometryComputePipelineDesc cull_desc{};
-		cull_desc.m_compute_shader.m_p_bytecode = p_cull_blob;
+		KUN_KOTEK KUN_CORE ktkRenderGeometryComputePipelineDesc cull_desc{};
+		cull_desc.m_compute_shader.m_p_bytecode = cull_blob.data();
 		cull_desc.m_compute_shader.m_size_bytes = cull_blob_size;
 		cull_desc.m_compute_shader.m_p_entry_point = "cs_main";
 		cull_desc.m_storage_buffer_count = 3u; // table + commands + counter
@@ -1017,8 +1039,8 @@ namespace no_streaming
 		this->m_cull_pipeline =
 			this->m_p_geometry_manager->Create_Compute_Pipeline(cull_desc);
 
-		kotek::core::ktkRenderGeometryComputePipelineDesc light_desc{};
-		light_desc.m_compute_shader.m_p_bytecode = p_light_bin_blob;
+		KUN_KOTEK KUN_CORE ktkRenderGeometryComputePipelineDesc light_desc{};
+		light_desc.m_compute_shader.m_p_bytecode = light_bin_blob.data();
 		light_desc.m_compute_shader.m_size_bytes = light_bin_blob_size;
 		light_desc.m_compute_shader.m_p_entry_point = "cs_main";
 		light_desc.m_storage_buffer_count = 6u;
@@ -1029,21 +1051,14 @@ namespace no_streaming
 		this->m_light_bin_pipeline =
 			this->m_p_geometry_manager->Create_Compute_Pipeline(light_desc);
 
-		// the backend copied what it needed during creation
-		delete[] p_vertex_blob;
-		delete[] p_pixel_blob;
-		delete[] p_visibility_blob;
-		delete[] p_cull_blob;
-		delete[] p_light_bin_blob;
-
 		if (this->m_pipeline ==
-				kotek::core::kInvalidRenderGeometryPipelineHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle ||
 			this->m_visibility_pipeline ==
-				kotek::core::kInvalidRenderGeometryPipelineHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle ||
 			this->m_cull_pipeline ==
-				kotek::core::kInvalidRenderGeometryPipelineHandle ||
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle ||
 			this->m_light_bin_pipeline ==
-				kotek::core::kInvalidRenderGeometryPipelineHandle)
+				KUN_KOTEK KUN_CORE kInvalidRenderGeometryPipelineHandle)
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[nri meshlet] a pipeline creation failed — the pass "
@@ -1070,13 +1085,13 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_meshlet_cluster_nri::drive_light_binning(
-		kotek::core::ktkIRenderFramePassContext* p_context,
+		KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context,
 		const zircon_meshlet_cull_view_t& cull_view,
-		const kotek::ktk::math::matrix4x4f& view_projection,
-		kotek::uint32_t width, kotek::uint32_t height,
+		const KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f& view_projection,
+		KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
 		float out_cluster_info[4]) noexcept
 	{
-		for (kotek::uint32_t lane = 0; lane < 4u; ++lane)
+		for (KUN_KOTEK uint32_t lane = 0; lane < 4u; ++lane)
 			out_cluster_info[lane] = 0.0f;
 
 		// The previous frame's fragment SRVs return to UAV before any early
@@ -1084,15 +1099,15 @@ namespace no_streaming
 		if (this->m_light_lists_are_srv)
 		{
 			p_context->Barrier_Buffer(this->m_light_tile_counts,
-				kotek::core::eRenderGeometryBarrierAccess::kShaderRead,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierStage::kAll,
-				kotek::core::eRenderGeometryBarrierStage::kCompute);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kShaderRead,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kAll,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 			p_context->Barrier_Buffer(this->m_light_tile_indices,
-				kotek::core::eRenderGeometryBarrierAccess::kShaderRead,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierStage::kAll,
-				kotek::core::eRenderGeometryBarrierStage::kCompute);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kShaderRead,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kAll,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 			this->m_light_lists_are_srv = false;
 		}
 
@@ -1105,7 +1120,7 @@ namespace no_streaming
 				p_game_manager->get_session_game_manager();
 			if (p_sessions)
 			{
-				for (kotek::uint8_t id = 0;
+				for (KUN_KOTEK uint8_t id = 0;
 					 id < ZIRCON_DEF_SESSION_GAME_MANAGER_MAX_SESSION_COUNT; ++id)
 				{
 					zircon_session_game* p_session = p_sessions->get_session(id);
@@ -1118,7 +1133,7 @@ namespace no_streaming
 			}
 		}
 
-		kotek::uint32_t light_count = this->m_light_buffer.collect_from_world(
+		KUN_KOTEK uint32_t light_count = this->m_light_buffer.collect_from_world(
 			p_world && p_world->is_initialized() ? p_world->get_factory()
 				: nullptr,
 			p_world && p_world->is_initialized() ? p_world->get_ecs_context()
@@ -1141,8 +1156,8 @@ namespace no_streaming
 		}
 #endif
 
-		kotek::uint32_t tiles_x = 0;
-		kotek::uint32_t tiles_y = 0;
+		KUN_KOTEK uint32_t tiles_x = 0;
+		KUN_KOTEK uint32_t tiles_y = 0;
 		const bool grid_fits = zircon_render_light_buffer::derive_tile_grid(
 			width, height, ZIRCON_DEF_LIGHT_CLUSTER_TILE_PIXELS, tiles_x, tiles_y);
 		if (grid_fits == false)
@@ -1160,29 +1175,29 @@ namespace no_streaming
 		if (light_count == 0)
 			return;
 
-		const kotek::uint32_t tile_total = tiles_x * tiles_y;
-		const kotek::uint32_t tile_pixels =
+		const KUN_KOTEK uint32_t tile_total = tiles_x * tiles_y;
+		const KUN_KOTEK uint32_t tile_pixels =
 			ZIRCON_DEF_LIGHT_CLUSTER_TILE_PIXELS;
-		const kotek::uint32_t max_per_tile =
+		const KUN_KOTEK uint32_t max_per_tile =
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE;
-		const kotek::uint32_t active = 1u;
-		kotek::ktk::memory::memcpy(out_cluster_info + 0, &tiles_x,
+		const KUN_KOTEK uint32_t active = 1u;
+		KUN_KOTEK KUN_KTK memory::memcpy(out_cluster_info + 0, &tiles_x,
 			sizeof(tiles_x));
-		kotek::ktk::memory::memcpy(out_cluster_info + 1, &active,
+		KUN_KOTEK KUN_KTK memory::memcpy(out_cluster_info + 1, &active,
 			sizeof(active));
-		kotek::ktk::memory::memcpy(out_cluster_info + 2, &tile_pixels,
+		KUN_KOTEK KUN_KTK memory::memcpy(out_cluster_info + 2, &tile_pixels,
 			sizeof(tile_pixels));
-		kotek::ktk::memory::memcpy(out_cluster_info + 3, &max_per_tile,
+		KUN_KOTEK KUN_KTK memory::memcpy(out_cluster_info + 3, &max_per_tile,
 			sizeof(max_per_tile));
 
 		// Upload the four read-only streams (positions/directions/colors/params).
-		const kotek::uint32_t stream_bytes = light_count *
-			static_cast<kotek::uint32_t>(sizeof(zircon_light_stream_record_t));
+		const KUN_KOTEK uint32_t stream_bytes = light_count *
+			static_cast<KUN_KOTEK uint32_t>(sizeof(zircon_light_stream_record_t));
 		const zircon_light_stream_record_t* stream_data[4] = {
 			this->m_light_buffer.get_positions(),
 			this->m_light_buffer.get_directions(),
 			this->m_light_buffer.get_colors(), this->m_light_buffer.get_params()};
-		for (kotek::uint32_t stream = 0; stream < 4u; ++stream)
+		for (KUN_KOTEK uint32_t stream = 0; stream < 4u; ++stream)
 		{
 			if (this->m_p_geometry_manager->Upload_Buffer(
 					this->m_light_streams[stream], 0, stream_data[stream],
@@ -1195,16 +1210,17 @@ namespace no_streaming
 		}
 
 		// The serial mirror proves the GPU's assignments and drops.
-		kotek::ktk::memory::memset(this->m_p_mirror_tile_counts, 0,
-			tile_total * sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memory::memset(this->m_mirror_tile_counts.data(), 0,
+			tile_total * sizeof(KUN_KOTEK uint32_t));
 		zircon_light_bin_stats_t cpu_stats{};
 		zircon_render_light_buffer::bin_lights(
 			this->m_light_buffer.get_positions(),
 			this->m_light_buffer.get_directions(), this->m_light_buffer.get_params(),
 			light_count, cull_view.m_planes,
-			kotek::ktk::math::value_ptr(view_projection), width, height,
+			KUN_KOTEK KUN_KTK KUN_MATH value_ptr(view_projection), width, height,
 			tile_pixels, tiles_x, tiles_y, max_per_tile,
-			this->m_p_mirror_tile_counts, this->m_p_mirror_tile_indices, cpu_stats);
+			this->m_mirror_tile_counts.data(), this->m_mirror_tile_indices.data(),
+			cpu_stats);
 
 		struct light_bin_params_t
 		{
@@ -1217,16 +1233,16 @@ namespace no_streaming
 				ZIRCON_DEF_NRI_MESHLET_PASS_LIGHT_BIN_PARAMS_BYTES,
 			"the light-binning push block must stay 192 bytes");
 		light_bin_params_t params{};
-		kotek::ktk::memory::memcpy(params.m_planes, cull_view.m_planes,
+		KUN_KOTEK KUN_KTK memory::memcpy(params.m_planes, cull_view.m_planes,
 			sizeof(params.m_planes));
-		kotek::ktk::memory::memcpy(params.m_view_projection,
-			kotek::ktk::math::value_ptr(view_projection),
+		KUN_KOTEK KUN_KTK memory::memcpy(params.m_view_projection,
+			KUN_KOTEK KUN_KTK KUN_MATH value_ptr(view_projection),
 			sizeof(params.m_view_projection));
 		params.m_screen_meta[0] = static_cast<float>(width);
 		params.m_screen_meta[1] = static_cast<float>(height);
-		kotek::ktk::memory::memcpy(&params.m_screen_meta[2], &tiles_x,
+		KUN_KOTEK KUN_KTK memory::memcpy(&params.m_screen_meta[2], &tiles_x,
 			sizeof(tiles_x));
-		kotek::ktk::memory::memcpy(&params.m_screen_meta[3], &tiles_y,
+		KUN_KOTEK KUN_KTK memory::memcpy(&params.m_screen_meta[3], &tiles_y,
 			sizeof(tiles_y));
 
 		p_context->Set_Compute_Pipeline(this->m_light_bin_pipeline);
@@ -1237,21 +1253,21 @@ namespace no_streaming
 		p_context->Set_Compute_Structured_Buffer(2u, this->m_light_streams[3], 0u,
 			stream_bytes, 16u);
 		p_context->Set_Compute_Structured_Buffer(3u, this->m_light_tile_counts, 0u,
-			tile_total * sizeof(kotek::uint32_t), 4u);
+			tile_total * sizeof(KUN_KOTEK uint32_t), 4u);
 		p_context->Set_Compute_Structured_Buffer(4u, this->m_light_tile_indices, 0u,
-			tile_total * max_per_tile * sizeof(kotek::uint32_t), 4u);
+			tile_total * max_per_tile * sizeof(KUN_KOTEK uint32_t), 4u);
 		p_context->Set_Compute_Structured_Buffer(5u, this->m_light_bin_counters, 0u,
-			2u * sizeof(kotek::uint32_t), 4u);
+			2u * sizeof(KUN_KOTEK uint32_t), 4u);
 
-		for (kotek::uint32_t mode = 0; mode < 2u; ++mode)
+		for (KUN_KOTEK uint32_t mode = 0; mode < 2u; ++mode)
 		{
-			kotek::ktk::memory::memcpy(&params.m_bin_meta[0], &light_count,
+			KUN_KOTEK KUN_KTK memory::memcpy(&params.m_bin_meta[0], &light_count,
 				sizeof(light_count));
-			kotek::ktk::memory::memcpy(&params.m_bin_meta[1], &mode,
+			KUN_KOTEK KUN_KTK memory::memcpy(&params.m_bin_meta[1], &mode,
 				sizeof(mode));
-			kotek::ktk::memory::memcpy(&params.m_bin_meta[2], &tile_pixels,
+			KUN_KOTEK KUN_KTK memory::memcpy(&params.m_bin_meta[2], &tile_pixels,
 				sizeof(tile_pixels));
-			kotek::ktk::memory::memcpy(&params.m_bin_meta[3], &max_per_tile,
+			KUN_KOTEK KUN_KTK memory::memcpy(&params.m_bin_meta[3], &max_per_tile,
 				sizeof(max_per_tile));
 			p_context->Set_Compute_Push_Constants(&params, sizeof(params));
 			p_context->Dispatch(mode == 0u ? (tile_total + 63u) / 64u
@@ -1260,15 +1276,15 @@ namespace no_streaming
 
 		// The forward fragment stage consumes the lists as SRVs.
 		p_context->Barrier_Buffer(this->m_light_tile_counts,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierAccess::kShaderRead,
-			kotek::core::eRenderGeometryBarrierStage::kCompute,
-			kotek::core::eRenderGeometryBarrierStage::kAll);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kShaderRead,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kAll);
 		p_context->Barrier_Buffer(this->m_light_tile_indices,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierAccess::kShaderRead,
-			kotek::core::eRenderGeometryBarrierStage::kCompute,
-			kotek::core::eRenderGeometryBarrierStage::kAll);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kShaderRead,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kAll);
 		this->m_light_lists_are_srv = true;
 
 		// Direct buffer readback — no stats image and no mode-2 permutation.
@@ -1277,23 +1293,23 @@ namespace no_streaming
 			this->m_cpu_light_assignments = cpu_stats.m_assignment_count;
 			this->m_cpu_light_dropped = cpu_stats.m_dropped_count;
 			p_context->Barrier_Buffer(this->m_light_bin_counters,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierAccess::kCopySource,
-				kotek::core::eRenderGeometryBarrierStage::kCompute,
-				kotek::core::eRenderGeometryBarrierStage::kCopy);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kCopySource,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCopy);
 			p_context->Copy_Buffer(this->m_light_stats_readback, 0u,
-				this->m_light_bin_counters, 0u, 2u * sizeof(kotek::uint32_t));
+				this->m_light_bin_counters, 0u, 2u * sizeof(KUN_KOTEK uint32_t));
 			p_context->Barrier_Buffer(this->m_light_bin_counters,
-				kotek::core::eRenderGeometryBarrierAccess::kCopySource,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierStage::kCopy,
-				kotek::core::eRenderGeometryBarrierStage::kCompute);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kCopySource,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCopy,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 			this->m_light_readback_copied = true;
 		}
 		else if (this->m_light_ab_logged == false &&
 			this->m_frame_counter >= ZIRCON_DEF_NRI_MESHLET_PASS_READBACK_FRAME)
 		{
-			kotek::uint32_t values[2]{};
+			KUN_KOTEK uint32_t values[2]{};
 			if (this->m_p_geometry_manager->Read_Buffer(
 					this->m_light_stats_readback, 0u, values, sizeof(values)))
 			{
@@ -1314,7 +1330,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_meshlet_cluster_nri::Record(
-		kotek::core::ktkIRenderFramePassContext* p_context)
+		KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context)
 	{
 		KOTEK_ASSERT(p_context,
 			"the NRI meshlet pass needs a valid frame pass context");
@@ -1335,7 +1351,7 @@ namespace no_streaming
 			this->m_aabb_max[1] - this->m_aabb_min[1],
 			this->m_aabb_max[2] - this->m_aabb_min[2]};
 
-		const float radius = 0.5f * std::sqrt(extent[0] * extent[0] +
+		const float radius = 0.5f * KUN_KOTEK KUN_KTK sqrt(extent[0] * extent[0] +
 			extent[1] * extent[1] + extent[2] * extent[2]);
 
 		const float orbit_direction[3] = {0.7071f, 0.55f, 0.7071f};
@@ -1345,15 +1361,15 @@ namespace no_streaming
 			center[1] + orbit_direction[1] * (radius * 2.5f + 0.5f),
 			center[2] + orbit_direction[2] * (radius * 2.5f + 0.5f)};
 
-		kotek::ktk::math::matrix4x4f view =
-			kotek::ktk::math::look_at(kotek::ktk::math::vector3f(
+		KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f view =
+			KUN_KOTEK KUN_KTK KUN_MATH look_at(KUN_KOTEK KUN_KTK KUN_MATH vector3f(
 										  eye[0], eye[1], eye[2]),
-				kotek::ktk::math::vector3f(
+				KUN_KOTEK KUN_KTK KUN_MATH vector3f(
 					center[0], center[1], center[2]),
-				kotek::ktk::math::vector3f(0.0f, 1.0f, 0.0f));
+				KUN_KOTEK KUN_KTK KUN_MATH vector3f(0.0f, 1.0f, 0.0f));
 
-		kotek::uint32_t width = p_context->Get_Back_Buffer_Width();
-		kotek::uint32_t height = p_context->Get_Back_Buffer_Height();
+		KUN_KOTEK uint32_t width = p_context->Get_Back_Buffer_Width();
+		KUN_KOTEK uint32_t height = p_context->Get_Back_Buffer_Height();
 
 		if (width == 0 || height == 0)
 			return;
@@ -1369,15 +1385,15 @@ namespace no_streaming
 			static_cast<float>(width) / static_cast<float>(height);
 
 		const float fov_y =
-			kotek::ktk::math::convert_to_radians(60.0f);
+			KUN_KOTEK KUN_KTK KUN_MATH convert_to_radians(60.0f);
 
-		kotek::ktk::math::matrix4x4f projection =
-			kotek::ktk::math::perspective(
+		KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f projection =
+			KUN_KOTEK KUN_KTK KUN_MATH perspective(
 				fov_y, aspect,
 				(radius * 0.05f > 0.01f) ? radius * 0.05f : 0.01f,
 				radius * 20.0f + 100.0f);
 
-		const kotek::ktk::math::matrix4x4f view_projection =
+		const KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f view_projection =
 			projection * view;
 
 		// ---- the cull view (the push-constant block, the kernel's exact
@@ -1385,14 +1401,14 @@ namespace no_streaming
 		zircon_meshlet_cull_view_t cull_view{};
 
 		zircon_meshlet_cull_extract_frustum_planes(
-			kotek::ktk::math::value_ptr(view_projection),
+			KUN_KOTEK KUN_KTK KUN_MATH value_ptr(view_projection),
 			cull_view.m_planes);
 
 		cull_view.m_camera_position[0] = eye[0];
 		cull_view.m_camera_position[1] = eye[1];
 		cull_view.m_camera_position[2] = eye[2];
 		cull_view.m_proj_scale =
-			0.5f * static_cast<float>(height) / std::tan(0.5f * fov_y);
+			0.5f * static_cast<float>(height) / KUN_KOTEK KUN_KTK tan(0.5f * fov_y);
 		cull_view.m_error_threshold =
 			ZIRCON_DEF_NRI_MESHLET_LOD_ERROR_THRESHOLD;
 
@@ -1400,7 +1416,7 @@ namespace no_streaming
 			mirror_commands[ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS]{};
 
 		this->m_cpu_visible_count = zircon_meshlet_cull_compact(
-			this->m_p_records, this->m_cluster_count, cull_view,
+			this->m_records.data(), this->m_cluster_count, cull_view,
 			mirror_commands,
 			ZIRCON_DEF_NRI_MESHLET_PASS_MAX_CLUSTERS);
 
@@ -1408,12 +1424,12 @@ namespace no_streaming
 		p_context->Set_Compute_Pipeline(this->m_cull_pipeline);
 		p_context->Set_Compute_Storage_Buffer(0u, this->m_cluster_table, 0u,
 			this->m_cluster_count *
-				static_cast<kotek::uint32_t>(
+				static_cast<KUN_KOTEK uint32_t>(
 					sizeof(zircon_meshlet_cull_layout::gpu_record_t)));
 		p_context->Set_Compute_Storage_Buffer(1u, this->m_indirect_buffer,
 			0u,
 			this->m_cluster_count *
-				static_cast<kotek::uint32_t>(
+				static_cast<KUN_KOTEK uint32_t>(
 					sizeof(zircon_meshlet_cull_layout::indirect_command_t)));
 		p_context->Set_Compute_Storage_Buffer(2u, this->m_counter_buffer,
 			0u, 4u);
@@ -1444,25 +1460,25 @@ namespace no_streaming
 		// the meta lanes: x/y carry INTEGER BITS (the kernel reads them
 		// through asuint — the memcpy discipline, the B1 lesson), z/w
 		// are real floats
-		std::memcpy(&params.m_meta[0], &this->m_cluster_count,
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&params.m_meta[0], &this->m_cluster_count,
+			sizeof(KUN_KOTEK uint32_t));
 		params.m_meta[2] = cull_view.m_proj_scale;
 		params.m_meta[3] = cull_view.m_error_threshold;
 
-		kotek::uint32_t kernel_mode = 0u; // clear
-		std::memcpy(&params.m_meta[1], &kernel_mode,
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK uint32_t kernel_mode = 0u; // clear
+		KUN_KOTEK KUN_KTK memcpy(&params.m_meta[1], &kernel_mode,
+			sizeof(KUN_KOTEK uint32_t));
 
 		p_context->Set_Compute_Push_Constants(&params, sizeof(params));
 		p_context->Dispatch(1u, 1u, 1u);
 
 		kernel_mode = 1u; // cull
-		std::memcpy(&params.m_meta[1], &kernel_mode,
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&params.m_meta[1], &kernel_mode,
+			sizeof(KUN_KOTEK uint32_t));
 
 		p_context->Set_Compute_Push_Constants(&params, sizeof(params));
 
-		const kotek::uint32_t group_count =
+		const KUN_KOTEK uint32_t group_count =
 			(this->m_cluster_count + 63u) / 64u;
 
 		p_context->Dispatch(group_count, 1u, 1u);
@@ -1476,8 +1492,8 @@ namespace no_streaming
 				ZIRCON_DEF_NRI_MESHLET_PASS_GRAPHICS_PARAMS_BYTES,
 			"the draw root block must stay 80 bytes");
 		graphics_params_t graphics_params{};
-		kotek::ktk::memory::memcpy(graphics_params.m_view_projection,
-			kotek::ktk::math::value_ptr(view_projection),
+		KUN_KOTEK KUN_KTK memory::memcpy(graphics_params.m_view_projection,
+			KUN_KOTEK KUN_KTK KUN_MATH value_ptr(view_projection),
 			sizeof(graphics_params.m_view_projection));
 		this->drive_light_binning(p_context, cull_view, view_projection, width,
 			height, graphics_params.m_cluster_info);
@@ -1485,15 +1501,15 @@ namespace no_streaming
 		// ---- the access-kind change: the GPU-written storage becomes
 		// the draw's indirect arguments (both buffers)
 		p_context->Barrier_Buffer(this->m_indirect_buffer,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierAccess::kIndirectArgument,
-			kotek::core::eRenderGeometryBarrierStage::kCompute,
-			kotek::core::eRenderGeometryBarrierStage::kIndirect);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kIndirectArgument,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kIndirect);
 		p_context->Barrier_Buffer(this->m_counter_buffer,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierAccess::kIndirectArgument,
-			kotek::core::eRenderGeometryBarrierStage::kCompute,
-			kotek::core::eRenderGeometryBarrierStage::kIndirect);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kIndirectArgument,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kIndirect);
 
 		// The visibility texture returns from SRV to color attachment every
 		// frame; depth stays in its attachment layout after initial creation.
@@ -1501,14 +1517,14 @@ namespace no_streaming
 			this->m_targets_need_initial_transition;
 		p_context->Barrier_Texture(this->m_visibility_texture,
 			is_initial_target_transition
-				? kotek::core::eRenderGeometryTextureBarrierLayout::kUndefined
-				: kotek::core::eRenderGeometryTextureBarrierLayout::kShaderResource,
-			kotek::core::eRenderGeometryTextureBarrierLayout::kColorAttachment);
+				? KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kUndefined
+				: KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kShaderResource,
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kColorAttachment);
 		if (is_initial_target_transition)
 		{
 			p_context->Barrier_Texture(this->m_depth_texture,
-				kotek::core::eRenderGeometryTextureBarrierLayout::kUndefined,
-				kotek::core::eRenderGeometryTextureBarrierLayout::kDepthAttachment);
+				KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kUndefined,
+				KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kDepthAttachment);
 			this->m_targets_need_initial_transition = false;
 		}
 
@@ -1519,10 +1535,10 @@ namespace no_streaming
 			p_context->Set_Vertex_Buffer(this->m_vertex_buffer, 0u,
 				ZIRCON_DEF_NRI_MESHLET_PASS_VERTEX_STRIDE_BYTES, 0u);
 			p_context->Set_Index_Buffer(this->m_index_buffer, 0u,
-				kotek::core::eRenderGeometryIndexFormat::kUint32);
+				KUN_KOTEK KUN_CORE eRenderGeometryIndexFormat::kUint32);
 			p_context->Draw_Indexed_Indirect(this->m_indirect_buffer, 0u,
 				this->m_cluster_count,
-				static_cast<kotek::uint32_t>(
+				static_cast<KUN_KOTEK uint32_t>(
 					sizeof(zircon_meshlet_cull_layout::indirect_command_t)),
 				this->m_counter_buffer, 0u);
 		};
@@ -1542,8 +1558,8 @@ namespace no_streaming
 		// rejects overlapping fragments from the same cluster that an id-only
 		// visibility buffer cannot distinguish.
 		p_context->Barrier_Texture(this->m_visibility_texture,
-			kotek::core::eRenderGeometryTextureBarrierLayout::kColorAttachment,
-			kotek::core::eRenderGeometryTextureBarrierLayout::kShaderResource);
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kColorAttachment,
+			KUN_KOTEK KUN_CORE eRenderGeometryTextureBarrierLayout::kShaderResource);
 		p_context->Begin_Render_Pass_With_Back_Buffer_Depth(this->m_depth_view);
 		p_context->Set_Pipeline(this->m_pipeline);
 		p_context->Set_Graphics_Shader_Resource(
@@ -1551,13 +1567,13 @@ namespace no_streaming
 
 		// Every declared light SRV is initialized every frame, including the
 		// zero-light fallback (the STATIC-descriptor rule).
-		constexpr kotek::uint32_t light_stream_bytes =
+		constexpr KUN_KOTEK uint32_t light_stream_bytes =
 			ZIRCON_DEF_LIGHT_MAX_COUNT *
-			static_cast<kotek::uint32_t>(sizeof(zircon_light_stream_record_t));
-		constexpr kotek::uint32_t tile_count_bytes =
+			static_cast<KUN_KOTEK uint32_t>(sizeof(zircon_light_stream_record_t));
+		constexpr KUN_KOTEK uint32_t tile_count_bytes =
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
-			static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t));
-		constexpr kotek::uint32_t tile_index_bytes = tile_count_bytes *
+			static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t));
+		constexpr KUN_KOTEK uint32_t tile_index_bytes = tile_count_bytes *
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE;
 		p_context->Set_Graphics_Structured_Buffer(
 			0u, this->m_light_streams[0], 0u, light_stream_bytes, 16u);
@@ -1576,15 +1592,15 @@ namespace no_streaming
 
 		// ---- restore the storage state for the next frame's dispatches
 		p_context->Barrier_Buffer(this->m_indirect_buffer,
-			kotek::core::eRenderGeometryBarrierAccess::kIndirectArgument,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierStage::kIndirect,
-			kotek::core::eRenderGeometryBarrierStage::kCompute);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kIndirectArgument,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kIndirect,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 		p_context->Barrier_Buffer(this->m_counter_buffer,
-			kotek::core::eRenderGeometryBarrierAccess::kIndirectArgument,
-			kotek::core::eRenderGeometryBarrierAccess::kStorage,
-			kotek::core::eRenderGeometryBarrierStage::kIndirect,
-			kotek::core::eRenderGeometryBarrierStage::kCompute);
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kIndirectArgument,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kIndirect,
+			KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 
 		// ---- the one-shot A/B readback (the B1 discipline, NRI form):
 		// frame 0 copies the counter to the readback heap right after
@@ -1596,23 +1612,23 @@ namespace no_streaming
 			this->m_readback_copied = true;
 
 			p_context->Barrier_Buffer(this->m_counter_buffer,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierAccess::kCopySource,
-				kotek::core::eRenderGeometryBarrierStage::kCompute,
-				kotek::core::eRenderGeometryBarrierStage::kCopy);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kCopySource,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCopy);
 			p_context->Copy_Buffer(this->m_readback_buffer, 0u,
 				this->m_counter_buffer, 0u, 4u);
 			p_context->Barrier_Buffer(this->m_counter_buffer,
-				kotek::core::eRenderGeometryBarrierAccess::kCopySource,
-				kotek::core::eRenderGeometryBarrierAccess::kStorage,
-				kotek::core::eRenderGeometryBarrierStage::kCopy,
-				kotek::core::eRenderGeometryBarrierStage::kCompute);
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kCopySource,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierAccess::kStorage,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCopy,
+				KUN_KOTEK KUN_CORE eRenderGeometryBarrierStage::kCompute);
 		}
 		else if (this->m_ab_logged == false &&
 			this->m_frame_counter >=
 				ZIRCON_DEF_NRI_MESHLET_PASS_READBACK_FRAME)
 		{
-			kotek::uint32_t gpu_visible_count = 0u;
+			KUN_KOTEK uint32_t gpu_visible_count = 0u;
 
 			if (this->m_p_geometry_manager->Read_Buffer(
 					this->m_readback_buffer, 0u, &gpu_visible_count,
@@ -1649,19 +1665,19 @@ namespace no_streaming
 	}
 
 	bool zircon_render_graph_pass_meshlet_cluster_nri::load_shader_blob(
-		const char* p_file_name, kotek::uint8_t*& p_out_blob,
-		kotek::uint32_t& out_size) noexcept
+		const char* p_file_name, shader_blob_t& out_blob,
+		KUN_KOTEK uint32_t& out_size) noexcept
 	{
-		p_out_blob = nullptr;
+		out_blob.clear();
 		out_size = 0;
 
 		if (p_file_name == nullptr)
 			return false;
 
-		kotek::static_path_t shader_path;
+		KUN_KOTEK static_path_t shader_path;
 
-		kotek::core::path_for(this->m_p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_ShaderCache,
+		KUN_KOTEK KUN_CORE path_for(this->m_p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_ShaderCache,
 			"nri", shader_path);
 
 		shader_path /= "dx12";
@@ -1673,35 +1689,27 @@ namespace no_streaming
 		if (this->m_p_filesystem->Is_Exists(shader_path) == false)
 			return false;
 
-		kotek::size_t file_size = 0;
+		KUN_KOTEK size_t file_size = 0;
 
 		if (this->m_p_filesystem->Get_FileSize(shader_path, file_size) ==
 				false ||
-			file_size == 0 ||
-			file_size >
-				ZIRCON_DEF_RENDER_PASS_MESHLET_CLUSTER_NRI_SHADER_MAX_SIZE)
+			file_size == 0 || file_size > out_blob.capacity())
 		{
 			return false;
 		}
 
-		kotek::uint8_t* p_blob = new (std::nothrow)
-			kotek::uint8_t[file_size];
+		out_blob.resize(file_size);
+		KUN_KOTEK size_t read_size = file_size;
 
-		if (p_blob == nullptr)
-			return false;
-
-		kotek::size_t read_size = file_size;
-
-		if (kotek::core::read_file(this->m_p_filesystem, shader_path,
-				p_blob, file_size, read_size) == false ||
+		if (KUN_KOTEK KUN_CORE read_file(this->m_p_filesystem, shader_path,
+				out_blob.data(), file_size, read_size) == false ||
 			read_size != file_size)
 		{
-			delete[] p_blob;
+			out_blob.clear();
 			return false;
 		}
 
-		p_out_blob = p_blob;
-		out_size = static_cast<kotek::uint32_t>(read_size);
+		out_size = static_cast<KUN_KOTEK uint32_t>(read_size);
 
 		return true;
 	}
@@ -1712,91 +1720,91 @@ namespace no_streaming
 		return this->m_is_ready;
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		zircon_render_graph_pass_meshlet_cluster_nri::get_index_count(
 			void) const noexcept
 	{
 		return this->m_index_count;
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		zircon_render_graph_pass_meshlet_cluster_nri::get_cluster_count(
 			void) const noexcept
 	{
 		return this->m_cluster_count;
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		zircon_render_graph_pass_meshlet_cluster_nri::get_cpu_visible_count(
 			void) const noexcept
 	{
 		return this->m_cpu_visible_count;
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		zircon_render_graph_pass_meshlet_cluster_nri::get_gpu_visible_count(
 			void) const noexcept
 	{
 		return this->m_gpu_visible_count;
 	}
 
-	kotek::core::ktkRenderGeometryBufferHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_vertex_buffer(
 			void) const noexcept
 	{
 		return this->m_vertex_buffer;
 	}
 
-	kotek::core::ktkRenderGeometryBufferHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_index_buffer(
 			void) const noexcept
 	{
 		return this->m_index_buffer;
 	}
 
-	kotek::core::ktkRenderGeometryBufferHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_cluster_table(
 			void) const noexcept
 	{
 		return this->m_cluster_table;
 	}
 
-	kotek::core::ktkRenderGeometryBufferHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_indirect_buffer(
 			void) const noexcept
 	{
 		return this->m_indirect_buffer;
 	}
 
-	kotek::core::ktkRenderGeometryBufferHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryBufferHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_counter_buffer(
 			void) const noexcept
 	{
 		return this->m_counter_buffer;
 	}
 
-	kotek::core::ktkRenderGeometryPipelineHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_pipeline(
 			void) const noexcept
 	{
 		return this->m_pipeline;
 	}
 
-	kotek::core::ktkRenderGeometryPipelineHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_visibility_pipeline(
 			void) const noexcept
 	{
 		return this->m_visibility_pipeline;
 	}
 
-	kotek::core::ktkRenderGeometryPipelineHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_light_bin_pipeline(
 			void) const noexcept
 	{
 		return this->m_light_bin_pipeline;
 	}
 
-	kotek::core::ktkRenderGeometryPipelineHandle
+	KUN_KOTEK KUN_CORE ktkRenderGeometryPipelineHandle
 		zircon_render_graph_pass_meshlet_cluster_nri::get_cull_pipeline(
 			void) const noexcept
 	{

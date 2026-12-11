@@ -36,7 +36,7 @@ public:
 	zircon_component_csg_primitive(void);
 	~zircon_component_csg_primitive(void);
 
-	kotek::uint8_t get_component_type(void
+	KUN_KOTEK uint8_t get_component_type(void
 	) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
@@ -45,34 +45,34 @@ public:
 	eZirconCsgPrimitiveType get_primitive_type(void) const noexcept;
 	void set_primitive_type(eZirconCsgPrimitiveType type) noexcept;
 
-	kotek::uint8_t get_operation_flags(void) const noexcept;
-	void set_operation_flags(kotek::uint8_t flags) noexcept;
+	KUN_KOTEK uint8_t get_operation_flags(void) const noexcept;
+	void set_operation_flags(KUN_KOTEK uint8_t flags) noexcept;
 	bool is_subtractive(void) const noexcept;
 	void set_subtractive(bool status) noexcept;
 
-	kotek::uint16_t get_material_id(void) const noexcept;
-	void set_material_id(kotek::uint16_t id) noexcept;
+	KUN_KOTEK uint16_t get_material_id(void) const noexcept;
+	void set_material_id(KUN_KOTEK uint16_t id) noexcept;
 
 	// the scalar accessors (per axis / quat component — the configured
 	// precision; the axis/component index is a programmer contract)
-	zircon_csg_scalar_t get_dimension(kotek::uint8_t axis
+	zircon_csg_scalar_t get_dimension(KUN_KOTEK uint8_t axis
 	) const noexcept;
 	void set_dimension(
-		kotek::uint8_t axis, zircon_csg_scalar_t value) noexcept;
+		KUN_KOTEK uint8_t axis, zircon_csg_scalar_t value) noexcept;
 	void set_dimensions(zircon_csg_scalar_t x, zircon_csg_scalar_t y,
 		zircon_csg_scalar_t z) noexcept;
 
-	zircon_csg_scalar_t get_position_axis(kotek::uint8_t axis
+	zircon_csg_scalar_t get_position_axis(KUN_KOTEK uint8_t axis
 	) const noexcept;
 	void set_position_axis(
-		kotek::uint8_t axis, zircon_csg_scalar_t value) noexcept;
+		KUN_KOTEK uint8_t axis, zircon_csg_scalar_t value) noexcept;
 	void set_position(zircon_csg_scalar_t x, zircon_csg_scalar_t y,
 		zircon_csg_scalar_t z) noexcept;
 
-	zircon_csg_scalar_t get_rotation_component(kotek::uint8_t component
+	zircon_csg_scalar_t get_rotation_component(KUN_KOTEK uint8_t component
 	) const noexcept;
 	void set_rotation_component(
-		kotek::uint8_t component, zircon_csg_scalar_t value) noexcept;
+		KUN_KOTEK uint8_t component, zircon_csg_scalar_t value) noexcept;
 	void set_rotation(zircon_csg_scalar_t x, zircon_csg_scalar_t y,
 		zircon_csg_scalar_t z, zircon_csg_scalar_t w) noexcept;
 
@@ -110,37 +110,37 @@ public:
 private:
 	bool m_is_enabled;
 	eZirconCsgPrimitiveType m_primitive_type;
-	kotek::uint8_t m_operation_flags;
-	kotek::uint16_t m_material_id;
+	KUN_KOTEK uint8_t m_operation_flags;
+	KUN_KOTEK uint16_t m_material_id;
 	zircon_csg_scalar_t m_dimensions[3];
 	zircon_csg_scalar_t m_position[3];
 	zircon_csg_scalar_t m_rotation[4]; // quat x, y, z, w
 	bool m_use_custom_brush{false};
-	zircon_csg_brush_t<zircon_csg_scalar_t> m_custom_brush{};
+	zircon_csg_brush_t<zircon_csg_scalar_t> m_custom_brush;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 inline void tag_invoke(
-	const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to,
+	const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 	const zircon_component_csg_primitive& data
 )
 {
 	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 
-	kotek::array_t<unsigned char, ZIRCON_DEF_CSG_JSON_STORAGE_SIZE>
+	KUN_KOTEK array_t<unsigned char, ZIRCON_DEF_CSG_JSON_STORAGE_SIZE>
 		p_storage_memory{};
 
-	kotek::ktk::json::static_resource storage(
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(
 		p_storage_memory.data(), p_storage_memory.size());
-	kotek::ktk::json::object primitive(&storage);
+	KUN_KOTEK KUN_KTK KUN_JSON object primitive(&storage);
 
 	primitive
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_IS_ENABLED] =
 			data.is_enabled();
 	primitive
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_PRIMITIVE_TYPE] =
-			static_cast<kotek::enum_base_t>(data.get_primitive_type());
+			static_cast<KUN_KOTEK enum_base_t>(data.get_primitive_type());
 	primitive
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_OPERATION_FLAGS] =
 			data.get_operation_flags();
@@ -149,9 +149,9 @@ inline void tag_invoke(
 			data.get_material_id();
 
 	{
-		kotek::ktk::json::array dimensions(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array dimensions(&storage);
 
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		{
 			dimensions.push_back(
 				traits_t::to_double(data.get_dimension(axis)));
@@ -159,13 +159,13 @@ inline void tag_invoke(
 
 		primitive
 			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_DIMENSIONS] =
-				dimensions;
+				std::move(dimensions);
 	}
 
 	{
-		kotek::ktk::json::array position(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array position(&storage);
 
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		{
 			position.push_back(
 				traits_t::to_double(data.get_position_axis(axis)));
@@ -173,13 +173,13 @@ inline void tag_invoke(
 
 		primitive
 			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_POSITION] =
-				position;
+				std::move(position);
 	}
 
 	{
-		kotek::ktk::json::array rotation(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array rotation(&storage);
 
-		for (kotek::uint8_t component = 0; component < 4; ++component)
+		for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 		{
 			rotation.push_back(traits_t::to_double(
 				data.get_rotation_component(component)));
@@ -187,7 +187,7 @@ inline void tag_invoke(
 
 		primitive
 			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_ROTATION] =
-				rotation;
+				std::move(rotation);
 	}
 
 	primitive
@@ -199,59 +199,59 @@ inline void tag_invoke(
 	// a missing custom-brush object
 	{
 		const auto& source = data.get_custom_brush();
-		kotek::ktk::json::object custom(&storage);
-		kotek::ktk::json::array planes(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON object custom(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array planes(&storage);
 
 		for (const auto& plane : source.m_planes)
 		{
-			kotek::ktk::json::array row(&storage);
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			KUN_KOTEK KUN_KTK KUN_JSON array row(&storage);
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				row.push_back(traits_t::to_double(plane.m_normal.m[axis]));
 			row.push_back(traits_t::to_double(plane.m_dist));
-			planes.push_back(row);
+			planes.push_back(std::move(row));
 		}
 
-		kotek::ktk::json::array vertices(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array vertices(&storage);
 		for (const auto& vertex : source.m_vertices)
 		{
-			kotek::ktk::json::array row(&storage);
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			KUN_KOTEK KUN_KTK KUN_JSON array row(&storage);
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				row.push_back(traits_t::to_double(vertex.m[axis]));
-			vertices.push_back(row);
+			vertices.push_back(std::move(row));
 		}
 
-		kotek::ktk::json::array faces(&storage);
+		KUN_KOTEK KUN_KTK KUN_JSON array faces(&storage);
 		for (const auto& face : source.m_faces)
 		{
-			kotek::ktk::json::array row(&storage);
+			KUN_KOTEK KUN_KTK KUN_JSON array row(&storage);
 			row.push_back(face.m_vertex_start);
 			row.push_back(face.m_vertex_count);
 			row.push_back(face.m_plane_index);
-			faces.push_back(row);
+			faces.push_back(std::move(row));
 		}
 
 		// null is the canonical empty table: it is smaller and, unlike an
 		// empty array, cannot be mistaken for a numeric row by generic JSON
 		// field editors or malformed user input
 		if (planes.empty()) custom["p"] = nullptr;
-		else custom["p"] = planes;
+		else custom["p"] = std::move(planes);
 		if (vertices.empty()) custom["v"] = nullptr;
-		else custom["v"] = vertices;
+		else custom["v"] = std::move(vertices);
 		if (faces.empty()) custom["f"] = nullptr;
-		else custom["f"] = faces;
+		else custom["f"] = std::move(faces);
 		custom["m"] = source.m_material_id;
 		primitive
 			[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_CUSTOM_BRUSH] =
-				custom;
+				std::move(custom);
 	}
 
 	write_to = primitive;
 }
 
 inline zircon_component_csg_primitive tag_invoke(
-	const kotek::ktk::json::value_to_tag<
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<
 		zircon_component_csg_primitive>&,
-	const kotek::ktk::json::value& read_from
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from
 )
 {
 	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
@@ -270,19 +270,19 @@ inline zircon_component_csg_primitive tag_invoke(
 		primitive
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_PRIMITIVE_TYPE
 	        )
-			.to_number<kotek::enum_base_t>()
+			.to_number<KUN_KOTEK enum_base_t>()
 	));
 	result.set_operation_flags(
 		primitive
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_OPERATION_FLAGS
 	        )
-			.to_number<kotek::uint8_t>()
+			.to_number<KUN_KOTEK uint8_t>()
 	);
 	result.set_material_id(
 		primitive
 			.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CSG_PRIMITIVE_FIELD_M_MATERIAL_ID
 	        )
-			.to_number<kotek::uint16_t>()
+			.to_number<KUN_KOTEK uint16_t>()
 	);
 
 	{
@@ -292,7 +292,7 @@ inline zircon_component_csg_primitive tag_invoke(
 	            )
 				.as_array();
 
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		{
 			result.set_dimension(axis,
 				traits_t::from_double(
@@ -307,7 +307,7 @@ inline zircon_component_csg_primitive tag_invoke(
 	            )
 				.as_array();
 
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		{
 			result.set_position_axis(axis,
 				traits_t::from_double(
@@ -322,7 +322,7 @@ inline zircon_component_csg_primitive tag_invoke(
 	            )
 				.as_array();
 
-		for (kotek::uint8_t component = 0; component < 4; ++component)
+		for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 		{
 			result.set_rotation_component(component,
 				traits_t::from_double(
@@ -348,7 +348,7 @@ inline zircon_component_csg_primitive tag_invoke(
 					continue;
 				const auto& row = row_value.as_array();
 				zircon_csg_plane_t<zircon_csg_scalar_t> plane;
-				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				{
 					plane.m_normal.m[axis] = traits_t::from_double(
 						row[axis].to_number<double>());
@@ -380,14 +380,14 @@ inline zircon_component_csg_primitive tag_invoke(
 					continue;
 				const auto& row = row_value.as_array();
 				brush.m_faces.push_back(zircon_csg_face_t{
-					row[0].to_number<kotek::uint16_t>(),
-					row[1].to_number<kotek::uint8_t>(),
-					row[2].to_number<kotek::uint8_t>()});
+					row[0].to_number<KUN_KOTEK uint16_t>(),
+					row[1].to_number<KUN_KOTEK uint8_t>(),
+					row[2].to_number<KUN_KOTEK uint8_t>()});
 			}
 		}
 
 		if (custom.at("m").is_number())
-			brush.m_material_id = custom.at("m").to_number<kotek::uint16_t>();
+			brush.m_material_id = custom.at("m").to_number<KUN_KOTEK uint16_t>();
 	}
 
 	result.set_custom_brush(brush, use_custom);

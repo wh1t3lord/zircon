@@ -28,16 +28,16 @@ void zircon_render_csg_editor_pool::clear(void) noexcept
 }
 
 bool zircon_render_csg_editor_pool::upsert_compound_mesh(
-	kotek::uint64_t compound_id,
+	KUN_KOTEK uint64_t compound_id,
 	const float* p_positions_xyz,
-	kotek::uint32_t position_count,
+	KUN_KOTEK uint32_t position_count,
 	const float* p_normals_xyz_per_triangle,
-	const kotek::uint32_t* p_indices,
-	kotek::uint32_t triangle_count
+	const KUN_KOTEK uint32_t* p_indices,
+	KUN_KOTEK uint32_t triangle_count
 ) noexcept
 {
-	const kotek::uint32_t vertex_need = triangle_count * 3;
-	const kotek::uint32_t index_need = triangle_count * 3;
+	const KUN_KOTEK uint32_t vertex_need = triangle_count * 3;
+	const KUN_KOTEK uint32_t index_need = triangle_count * 3;
 
 	if (vertex_need > zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_VERTICES ||
 		index_need > zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_INDICES)
@@ -45,7 +45,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 		KOTEK_MESSAGE_ERROR(
 			"[csg_pool] upsert: compound {} needs {} vertices / "
 			"{} indices, beyond the pool caps",
-			static_cast<kotek::uint32_t>(compound_id),
+			static_cast<KUN_KOTEK uint32_t>(compound_id),
 			vertex_need,
 			index_need);
 		return false;
@@ -75,7 +75,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 		return false;
 	}
 
-	const kotek::uint32_t existing_slot =
+	const KUN_KOTEK uint32_t existing_slot =
 		this->find_compound_slot(compound_id);
 
 	if (existing_slot != this->m_compound_ids.size())
@@ -84,8 +84,8 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 	// the amortized defrag trigger: a failed fit with enough TOTAL
 	// free space defragments once, then the allocation retries (the
 	// chunk-pool contract)
-	kotek::uint32_t vertex_offset = 0;
-	kotek::uint32_t index_offset = 0;
+	KUN_KOTEK uint32_t vertex_offset = 0;
+	KUN_KOTEK uint32_t index_offset = 0;
 
 	bool is_fit = this->m_vertex_allocator.allocate(
 		vertex_need, vertex_offset);
@@ -103,7 +103,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 		KOTEK_MESSAGE_ERROR(
 			"[csg_pool] vertex pool overflow: compound {} needs "
 			"{} vertices, {} free in total",
-			static_cast<kotek::uint32_t>(compound_id),
+			static_cast<KUN_KOTEK uint32_t>(compound_id),
 			vertex_need,
 			this->m_vertex_allocator.get_free_total());
 		return false;
@@ -127,7 +127,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 		KOTEK_MESSAGE_ERROR(
 			"[csg_pool] index pool overflow: compound {} needs "
 			"{} indices, {} free in total",
-			static_cast<kotek::uint32_t>(compound_id),
+			static_cast<KUN_KOTEK uint32_t>(compound_id),
 			index_need,
 			this->m_index_allocator.get_free_total());
 		return false;
@@ -137,7 +137,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 	// array is the evaluation's WELDED set — every index looks it
 	// up; the normal is the triangle's flat normal; the color is the
 	// neutral modulator until the material system lands)
-	const kotek::uint32_t kColor =
+	const KUN_KOTEK uint32_t kColor =
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_VERTEX_COLOR_ABGR;
 
 	if (this->m_vertex_shadow.size() < vertex_offset + vertex_need)
@@ -146,17 +146,17 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 	if (this->m_index_shadow.size() < index_offset + index_need)
 		this->m_index_shadow.resize(index_offset + index_need);
 
-	for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+	for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 		 ++triangle)
 	{
 		const float* p_triangle_normal =
 			p_normals_xyz_per_triangle + triangle * 3;
 
-		for (kotek::uint8_t corner = 0; corner < 3; ++corner)
+		for (KUN_KOTEK uint8_t corner = 0; corner < 3; ++corner)
 		{
-			const kotek::uint32_t soup_vertex =
+			const KUN_KOTEK uint32_t soup_vertex =
 				triangle * 3 + corner;
-			const kotek::uint32_t position_index =
+			const KUN_KOTEK uint32_t position_index =
 				p_indices[triangle * 3 + corner];
 
 			if (position_index >= position_count)
@@ -201,7 +201,7 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 
 	if (existing_slot != this->m_compound_ids.size())
 	{
-		kotek::uint32_t* p_ranges =
+		KUN_KOTEK uint32_t* p_ranges =
 			&this->m_ranges[existing_slot * 4];
 		p_ranges[0] = vertex_offset;
 		p_ranges[1] = vertex_need;
@@ -241,15 +241,15 @@ bool zircon_render_csg_editor_pool::upsert_compound_mesh(
 }
 
 bool zircon_render_csg_editor_pool::remove_compound(
-	kotek::uint64_t compound_id) noexcept
+	KUN_KOTEK uint64_t compound_id) noexcept
 {
-	const kotek::uint32_t slot = this->find_compound_slot(compound_id);
+	const KUN_KOTEK uint32_t slot = this->find_compound_slot(compound_id);
 
 	if (slot == this->m_compound_ids.size())
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg_pool] remove: unknown compound {}",
-			static_cast<kotek::uint32_t>(compound_id));
+			static_cast<KUN_KOTEK uint32_t>(compound_id));
 		return false;
 	}
 
@@ -263,20 +263,20 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 	// vertices: relocate every live span towards zero
 	zircon_pool_range_allocator::relocation_t vertex_moves
 		[zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS];
-	kotek::uint32_t vertex_new_end = 0;
+	KUN_KOTEK uint32_t vertex_new_end = 0;
 
-	const kotek::uint32_t vertex_move_count =
+	const KUN_KOTEK uint32_t vertex_move_count =
 		this->m_vertex_allocator.compute_defrag_relocations(
 			vertex_moves,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS,
 			vertex_new_end);
 
-	for (kotek::uint32_t move_index = 0;
+	for (KUN_KOTEK uint32_t move_index = 0;
 		 move_index < vertex_move_count; ++move_index)
 	{
 		const auto& move = vertex_moves[move_index];
 
-		std::memmove(
+		KUN_KOTEK KUN_KTK memmove(
 			this->m_vertex_shadow.data() + move.m_new_offset,
 			this->m_vertex_shadow.data() + move.m_old_offset,
 			move.m_count *
@@ -288,23 +288,23 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 	// single draw)
 	zircon_pool_range_allocator::relocation_t index_moves
 		[zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS];
-	kotek::uint32_t index_new_end = 0;
+	KUN_KOTEK uint32_t index_new_end = 0;
 
-	const kotek::uint32_t index_move_count =
+	const KUN_KOTEK uint32_t index_move_count =
 		this->m_index_allocator.compute_defrag_relocations(
 			index_moves,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS,
 			index_new_end);
 
-	for (kotek::uint32_t move_index = 0;
+	for (KUN_KOTEK uint32_t move_index = 0;
 		 move_index < index_move_count; ++move_index)
 	{
 		const auto& move = index_moves[move_index];
 
-		std::memmove(
+		KUN_KOTEK KUN_KTK memmove(
 			this->m_index_shadow.data() + move.m_new_offset,
 			this->m_index_shadow.data() + move.m_old_offset,
-			move.m_count * sizeof(kotek::uint32_t));
+			move.m_count * sizeof(KUN_KOTEK uint32_t));
 	}
 
 	this->m_vertex_allocator.apply_defrag_layout(vertex_new_end);
@@ -315,15 +315,15 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 	// the allocator emits one entry per segment, not per record),
 	// so each record finds the entry CONTAINING its old offset and
 	// shifts by that entry's delta
-	for (kotek::uint32_t slot = 0; slot < this->m_compound_ids.size();
+	for (KUN_KOTEK uint32_t slot = 0; slot < this->m_compound_ids.size();
 		 ++slot)
 	{
 		if (this->m_live_flags[slot] == 0)
 			continue;
 
-		kotek::uint32_t* p_ranges = &this->m_ranges[slot * 4];
+		KUN_KOTEK uint32_t* p_ranges = &this->m_ranges[slot * 4];
 
-		for (kotek::uint32_t move_index = 0;
+		for (KUN_KOTEK uint32_t move_index = 0;
 			 move_index < vertex_move_count; ++move_index)
 		{
 			const auto& move = vertex_moves[move_index];
@@ -337,7 +337,7 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 			}
 		}
 
-		for (kotek::uint32_t move_index = 0;
+		for (KUN_KOTEK uint32_t move_index = 0;
 			 move_index < index_move_count; ++move_index)
 		{
 			const auto& move = index_moves[move_index];
@@ -356,11 +356,11 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 	// the old high water)
 	if (this->m_index_high_water > index_new_end)
 	{
-		kotek::ktk::memory::memset(
+		KUN_KOTEK KUN_KTK memory::memset(
 			this->m_index_shadow.data() + index_new_end,
 			0,
 			(this->m_index_high_water - index_new_end) *
-				sizeof(kotek::uint32_t));
+				sizeof(KUN_KOTEK uint32_t));
 	}
 
 	this->m_vertex_high_water = vertex_new_end;
@@ -371,9 +371,9 @@ void zircon_render_csg_editor_pool::defrag_pools(void) noexcept
 	this->m_is_full_upload_pending = true;
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::take_dirty_spans(
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::take_dirty_spans(
 	zircon_csg_editor_pool_dirty_span_t* p_out_spans,
-	kotek::uint32_t out_capacity) noexcept
+	KUN_KOTEK uint32_t out_capacity) noexcept
 {
 	if (p_out_spans == nullptr || out_capacity == 0)
 	{
@@ -382,7 +382,7 @@ kotek::uint32_t zircon_render_csg_editor_pool::take_dirty_spans(
 		return 0;
 	}
 
-	kotek::uint32_t written = 0;
+	KUN_KOTEK uint32_t written = 0;
 
 	if (this->m_is_full_upload_pending)
 	{
@@ -412,10 +412,10 @@ kotek::uint32_t zircon_render_csg_editor_pool::take_dirty_spans(
 	return written;
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::find_compound_slot(
-	kotek::uint64_t compound_id) const noexcept
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::find_compound_slot(
+	KUN_KOTEK uint64_t compound_id) const noexcept
 {
-	for (kotek::uint32_t slot = 0; slot < this->m_compound_ids.size();
+	for (KUN_KOTEK uint32_t slot = 0; slot < this->m_compound_ids.size();
 		 ++slot)
 	{
 		if (this->m_compound_ids[slot] == compound_id)
@@ -427,8 +427,8 @@ kotek::uint32_t zircon_render_csg_editor_pool::find_compound_slot(
 
 void zircon_render_csg_editor_pool::append_dirty_span(
 	bool is_index_pool,
-	kotek::uint32_t offset,
-	kotek::uint32_t count) noexcept
+	KUN_KOTEK uint32_t offset,
+	KUN_KOTEK uint32_t count) noexcept
 {
 	if (count == 0)
 		return;
@@ -442,27 +442,27 @@ void zircon_render_csg_editor_pool::append_dirty_span(
 	}
 
 	this->m_dirty_spans.push_back(
-		{offset, count, static_cast<kotek::uint8_t>(
+		{offset, count, static_cast<KUN_KOTEK uint8_t>(
 				is_index_pool ? 1 : 0)});
 }
 
 void zircon_render_csg_editor_pool::release_ranges(
-	kotek::uint32_t slot) noexcept
+	KUN_KOTEK uint32_t slot) noexcept
 {
 	if (slot >= this->m_compound_ids.size() ||
 		this->m_live_flags[slot] == 0)
 		return;
 
-	kotek::uint32_t* p_ranges = &this->m_ranges[slot * 4];
+	KUN_KOTEK uint32_t* p_ranges = &this->m_ranges[slot * 4];
 
 	// the freed index span re-reads as degenerate triangles; the
 	// vertex span stays (unreferenced bytes nobody reads)
 	if (p_ranges[3])
 	{
-		kotek::ktk::memory::memset(
+		KUN_KOTEK KUN_KTK memory::memset(
 			this->m_index_shadow.data() + p_ranges[2],
 			0,
-			p_ranges[3] * sizeof(kotek::uint32_t));
+			p_ranges[3] * sizeof(KUN_KOTEK uint32_t));
 
 		this->append_dirty_span(true, p_ranges[2], p_ranges[3]);
 	}
@@ -481,8 +481,8 @@ void zircon_render_csg_editor_pool::release_ranges(
 	}
 }
 
-kotek::uint64_t zircon_render_csg_editor_pool::get_compound_id(
-	kotek::uint32_t slot) const noexcept
+KUN_KOTEK uint64_t zircon_render_csg_editor_pool::get_compound_id(
+	KUN_KOTEK uint32_t slot) const noexcept
 {
 	if (slot >= this->m_compound_ids.size())
 		return 0;
@@ -491,7 +491,7 @@ kotek::uint64_t zircon_render_csg_editor_pool::get_compound_id(
 }
 
 bool zircon_render_csg_editor_pool::is_compound_live(
-	kotek::uint32_t slot) const noexcept
+	KUN_KOTEK uint32_t slot) const noexcept
 {
 	if (slot >= this->m_live_flags.size())
 		return false;
@@ -499,13 +499,13 @@ bool zircon_render_csg_editor_pool::is_compound_live(
 	return this->m_live_flags[slot] != 0;
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::get_record_count(
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::get_record_count(
 	void) const noexcept
 {
 	return this->m_compound_ids.size();
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::get_live_compound_count(
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::get_live_compound_count(
 	void) const noexcept
 {
 	return this->m_live_compound_count;
@@ -517,30 +517,30 @@ zircon_render_csg_editor_pool::get_vertex_shadow(void) const noexcept
 	return this->m_vertex_shadow.data();
 }
 
-const kotek::uint32_t*
+const KUN_KOTEK uint32_t*
 zircon_render_csg_editor_pool::get_index_shadow(void) const noexcept
 {
 	return this->m_index_shadow.data();
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::get_vertex_high_water(
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::get_vertex_high_water(
 	void) const noexcept
 {
 	return this->m_vertex_high_water;
 }
 
-kotek::uint32_t zircon_render_csg_editor_pool::get_index_high_water(
+KUN_KOTEK uint32_t zircon_render_csg_editor_pool::get_index_high_water(
 	void) const noexcept
 {
 	return this->m_index_high_water;
 }
 
 void zircon_render_csg_editor_pool::get_record_ranges(
-	kotek::uint32_t slot,
-	kotek::uint32_t& out_vertex_offset,
-	kotek::uint32_t& out_vertex_count,
-	kotek::uint32_t& out_index_offset,
-	kotek::uint32_t& out_index_count) const noexcept
+	KUN_KOTEK uint32_t slot,
+	KUN_KOTEK uint32_t& out_vertex_offset,
+	KUN_KOTEK uint32_t& out_vertex_count,
+	KUN_KOTEK uint32_t& out_index_offset,
+	KUN_KOTEK uint32_t& out_index_count) const noexcept
 {
 	out_vertex_offset = 0;
 	out_vertex_count = 0;
@@ -550,7 +550,7 @@ void zircon_render_csg_editor_pool::get_record_ranges(
 	if (slot >= this->m_compound_ids.size())
 		return;
 
-	const kotek::uint32_t* p_ranges = &this->m_ranges[slot * 4];
+	const KUN_KOTEK uint32_t* p_ranges = &this->m_ranges[slot * 4];
 
 	out_vertex_offset = p_ranges[0];
 	out_vertex_count = p_ranges[1];

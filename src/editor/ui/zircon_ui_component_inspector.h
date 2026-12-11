@@ -8,7 +8,7 @@ class zircon_session_editor_manager_interface;
 class zircon_ui_test_widget_registry;
 
 class zircon_editor_ui_window_component_inspector
-	: public kotek::core::ktkISDKUIElement
+	: public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_component_inspector(
@@ -21,7 +21,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::Core::ktkMainManager* p_main_manager
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 	) override;
 
 	int Get_ID(void) const override;
@@ -32,16 +32,16 @@ public:
 
 private:
 	bool HasComponent(
-		eZirconComponentType component_type, kotek::entity_t id
+		eZirconComponentType component_type, KUN_KOTEK entity_t id
 	) noexcept;
 
 	void update_modal_windows(
-		kotek::core::ktkIImguiWrapper* p_wrapper_imgui
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui
 	);
 
 private:
 	bool m_is_show_window;
-	kotek::uint32_t m_current_item_name;
+	KUN_KOTEK uint32_t m_current_item_name;
 	zircon_editor_ui_state_interface* m_p_manager_sdk_ui;
 	zircon_factory* m_p_factory;
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;

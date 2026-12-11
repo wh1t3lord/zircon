@@ -2,13 +2,14 @@
 #include "zircon_session_game.h"
 #include "../../core/zircon_config.h"
 
-static_assert(std::numeric_limits<kotek::uint8_t>::max() >
-		ZIRCON_DEF_SESSION_GAME_MANAGER_MAX_SESSION_COUNT,
+static_assert(ZIRCON_DEF_SESSION_GAME_MANAGER_MAX_SESSION_COUNT < 255,
 	"overflow, too much sessions, are you even sure you need it ? report to "
 	"developers https://github.com/wh1t3lord/zircon/issues");
 
-constexpr kotek::uint8_t _kInvalidSessionID =
-	std::numeric_limits<kotek::uint8_t>::max();
+enum : KUN_KOTEK uint8_t
+{
+	_kInvalidSessionID = 0xFF
+};
 
 zircon_session_game_manager::zircon_session_game_manager(void) :
 	m_current_session_id{_kInvalidSessionID}, m_p_main_manager{}
@@ -23,7 +24,7 @@ zircon_session_game_manager::~zircon_session_game_manager(void)
 }
 
 void zircon_session_game_manager::initialize(
-	zircon_config* p_config, kotek::core::ktkMainManager* p_main_manager)
+	zircon_config* p_config, KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	KOTEK_ASSERT(
 		p_main_manager, "you have to pass a valid instance of main manager!");
@@ -33,9 +34,9 @@ void zircon_session_game_manager::initialize(
 	this->m_p_config = p_config;
 }
 
-kotek::uint8_t zircon_session_game_manager::create_session(void)
+KUN_KOTEK uint8_t zircon_session_game_manager::create_session(void)
 {
-	kotek::uint8_t generated_session_id{};
+	KUN_KOTEK uint8_t generated_session_id{};
 
 	// todo: probably you have to make complex heuristic for generation but for
 	// keep architecture simplier let's define as like this
@@ -73,11 +74,11 @@ kotek::uint8_t zircon_session_game_manager::create_session(void)
 	return generated_session_id;
 }
 
-zircon_session_game* zircon_session_game_manager::get_session(kotek::uint8_t id)
+zircon_session_game* zircon_session_game_manager::get_session(KUN_KOTEK uint8_t id)
 {
 #ifdef KOTEK_DEBUG
 	bool was_found{};
-	kotek::uint8_t duplicate{};
+	KUN_KOTEK uint8_t duplicate{};
 #endif
 
 	zircon_session_game* p_result{};
@@ -114,14 +115,14 @@ zircon_session_game* zircon_session_game_manager::get_session(kotek::uint8_t id)
 	return p_result;
 }
 
-void zircon_session_game_manager::destroy_session(kotek::uint8_t id)
+void zircon_session_game_manager::destroy_session(KUN_KOTEK uint8_t id)
 {
 #ifdef KOTEK_DEBUG
 	bool was_found{};
-	kotek::uint8_t has_duplicate{};
+	KUN_KOTEK uint8_t has_duplicate{};
 #endif
 
-	kotek::uint8_t index{};
+	KUN_KOTEK uint8_t index{};
 	for (zircon_session_game* p_session : this->m_sessions)
 	{
 		if (p_session)
@@ -199,14 +200,14 @@ void zircon_session_game_manager::update(void)
 	}
 }
 
-kotek::uint8_t zircon_session_game_manager::get_current_session_id(
+KUN_KOTEK uint8_t zircon_session_game_manager::get_current_session_id(
 	void) const noexcept
 {
 	return this->m_current_session_id;
 }
 
 void zircon_session_game_manager::set_current_session_id(
-	kotek::uint8_t session_id) noexcept
+	KUN_KOTEK uint8_t session_id) noexcept
 {
 	this->m_current_session_id = session_id;
 }

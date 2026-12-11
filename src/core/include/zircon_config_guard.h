@@ -28,3 +28,10 @@
 #if !defined(KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS)
 	#error "[zircon]: embedded configuration required — KOTEK_STD_LIBRARY_STATIC_CONTAINERS must be ON, see zircon/AGENTS.md task Z12"
 #endif
+
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	// Keep the bgfx-shaped zircon API while its implementation is Sokol.
+	// This macro intentionally appears AFTER the shared PCH, so bx/bgfx
+	// headers are never pulled into native v120 translation units.
+	#define KOTEK_USE_BGFX
+#endif

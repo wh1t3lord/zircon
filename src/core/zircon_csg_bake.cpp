@@ -18,39 +18,41 @@ namespace
 {
 	// the maximum chunk-entry payload: header + the capped vertex /
 	// index / triangle tables (see the format banner)
-	constexpr kotek::uint32_t k_chunk_scratch_size =
-		zircon_csg_bake_chunk_header_size +
-		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3 *
-			sizeof(zircon_csg_bake_position_quant_t) +
-		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 2 +
-		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 3 *
-			sizeof(kotek::uint32_t) +
-		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK *
-			sizeof(kotek::uint16_t);
+	enum : KUN_KOTEK uint32_t
+	{
+		k_chunk_scratch_size = zircon_csg_bake_chunk_header_size +
+			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3 *
+				sizeof(zircon_csg_bake_position_quant_t) +
+			ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 2 +
+			ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 3 *
+				sizeof(KUN_KOTEK uint32_t) +
+			ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK *
+				sizeof(KUN_KOTEK uint16_t)
+	};
 
 	// one grid cell's bucket into the shared triangle-order array
 	struct bake_cell_t
 	{
-		kotek::int32_t m_cell_x;
-		kotek::int32_t m_cell_y;
-		kotek::int32_t m_cell_z;
-		kotek::uint32_t m_triangle_start; // into m_triangle_order
-		kotek::uint32_t m_triangle_count;
+		KUN_KOTEK int32_t m_cell_x;
+		KUN_KOTEK int32_t m_cell_y;
+		KUN_KOTEK int32_t m_cell_z;
+		KUN_KOTEK uint32_t m_triangle_start; // into m_triangle_order
+		KUN_KOTEK uint32_t m_triangle_count;
 	};
 
 	// the per-chunk manifest record while the bake accumulates it
 	struct bake_record_t
 	{
-		kotek::uint32_t m_compound_index;
-		kotek::uint32_t m_chunk_index;
-		kotek::int32_t m_cell[3];
-		kotek::uint32_t m_welded_vertex_count;
-		kotek::uint32_t m_index_count;
-		kotek::uint32_t m_triangle_count;
-		kotek::uint16_t m_material_id_first;
+		KUN_KOTEK uint32_t m_compound_index;
+		KUN_KOTEK uint32_t m_chunk_index;
+		KUN_KOTEK int32_t m_cell[3];
+		KUN_KOTEK uint32_t m_welded_vertex_count;
+		KUN_KOTEK uint32_t m_index_count;
+		KUN_KOTEK uint32_t m_triangle_count;
+		KUN_KOTEK uint16_t m_material_id_first;
 		double m_aabb_min[3];
 		double m_aabb_max[3];
-		kotek::uint64_t m_entry_name_hash;
+		KUN_KOTEK uint64_t m_entry_name_hash;
 	};
 
 	// the whole bake state, heap-allocated per bake call (no statics)
@@ -61,82 +63,83 @@ namespace
 
 		// the evaluated mesh converted to double (the exact boundary —
 		// to_double is exact for every precision mode)
-		kotek::static_vector_t<double,
+		KUN_KOTEK static_vector_t<double,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3>
 			m_positions;
-		kotek::static_vector_t<double,
+		KUN_KOTEK static_vector_t<double,
 			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION * 3>
 			m_normals;
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_INDICES_PER_EVALUATION>
 			m_indices;
-		kotek::static_vector_t<kotek::uint16_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION>
 			m_materials;
 
 		// the cell buckets (the counting sort over triangles)
-		kotek::static_vector_t<bake_cell_t,
+		KUN_KOTEK static_vector_t<bake_cell_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_COMPOUND>
 			m_cells;
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION>
 			m_triangle_order;
 
 		// the per-chunk welded-vertex remap (generation-stamped: the
 		// 65536-entry table is NOT cleared between chunks — an entry is
 		// valid only when its stamp equals the current generation)
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 			m_remap_new_index;
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 			m_remap_generation;
-		kotek::uint32_t m_remap_generation_counter;
+		KUN_KOTEK uint32_t m_remap_generation_counter;
 
 		// the current chunk's welded vertex list (mesh indices,
 		// first-use order — the deterministic emission order)
-		kotek::static_vector_t<kotek::uint32_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 			m_chunk_vertices;
 
 		// the chunk-entry bin scratch (reused per chunk)
-		kotek::static_vector_t<kotek::uint8_t, k_chunk_scratch_size>
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t, k_chunk_scratch_size>
 			m_chunk_scratch;
 
 		// the manifest accumulator (header + records)
-		kotek::static_vector_t<kotek::uint8_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
 			zircon_csg_bake_manifest_header_size +
 				ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE *
 				zircon_csg_bake_manifest_record_size>
 			m_manifest;
-		kotek::static_vector_t<bake_record_t,
+		KUN_KOTEK static_vector_t<bake_record_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE>
 			m_records;
 
 		// the material table (sorted distinct ids) + the json text
-		kotek::static_vector_t<kotek::uint16_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_MATERIALS>
 			m_materials_sorted;
-		kotek::static_vector_t<char,
+		KUN_KOTEK static_vector_t<char,
 			ZIRCON_DEF_CSG_BAKE_MATERIALS_JSON_MAX_SIZE>
 			m_materials_json;
 
 		// the entry table + the stable name storage (the encoder keeps
 		// the name pointers until the write returns) + the payload
 		// arena (the byte store the chunk bins are appended to)
-		kotek::static_vector_t<kotek::static_cstring_t<
+		KUN_KOTEK static_vector_t<KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE + 2>
 			m_entry_names;
-		kotek::static_vector_t<kotek::core::kpack_writer_entry_t,
+		KUN_KOTEK static_vector_t<KUN_KOTEK KUN_CORE kpack_writer_entry_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE + 2>
 			m_entries;
-		kotek::uint8_t* m_p_payload;
-		kotek::uint32_t m_payload_used;
+		KUN_KOTEK array_t<KUN_KOTEK uint8_t,
+			ZIRCON_DEF_CSG_BAKE_MAX_TOTAL_PAYLOAD>
+			m_payload;
+		KUN_KOTEK uint32_t m_payload_used;
 
 		bake_context_t(void) :
 			m_remap_generation_counter{0},
-			m_p_payload{nullptr},
 			m_payload_used{0}
 		{
 			m_remap_new_index.resize(
@@ -144,16 +147,13 @@ namespace
 			m_remap_generation.resize(
 				ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION);
 
-			for (kotek::uint32_t& stamp : m_remap_generation)
+			for (KUN_KOTEK uint32_t& stamp : m_remap_generation)
 			{
 				stamp = 0u;
 			}
-
-			m_p_payload = new kotek::uint8_t
-				[ZIRCON_DEF_CSG_BAKE_MAX_TOTAL_PAYLOAD];
 		}
 
-		~bake_context_t(void) { delete[] this->m_p_payload; }
+		~bake_context_t(void) = default;
 
 		bake_context_t(const bake_context_t&) = delete;
 		bake_context_t& operator=(const bake_context_t&) = delete;
@@ -161,12 +161,12 @@ namespace
 
 	// u32 -> decimal append (hand-rolled: deterministic, locale-free,
 	// no CRT formatting behind the engine's back)
-	void bake_append_u32(kotek::static_cstring_t<
+	void bake_append_u32(KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>& out_string,
-		kotek::uint32_t value) noexcept
+		KUN_KOTEK uint32_t value) noexcept
 	{
 		char digits[10];
-		kotek::uint32_t count = 0;
+		KUN_KOTEK uint32_t count = 0;
 
 		do
 		{
@@ -183,10 +183,10 @@ namespace
 	}
 
 	// "csg/<scene>/compound_<compound>/chunk_<chunk>.bin"
-	void bake_build_entry_name(kotek::static_cstring_t<
+	void bake_build_entry_name(KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>& out_name,
-		const char* p_scene_name, kotek::uint32_t compound_index,
-		kotek::uint32_t chunk_index) noexcept
+		const char* p_scene_name, KUN_KOTEK uint32_t compound_index,
+		KUN_KOTEK uint32_t chunk_index) noexcept
 	{
 		out_name.assign("csg/");
 		out_name += p_scene_name;
@@ -203,7 +203,7 @@ namespace
 		if (p_scene_name == nullptr || p_scene_name[0] == '\0')
 			return false;
 
-		kotek::uint32_t length = 0;
+		KUN_KOTEK uint32_t length = 0;
 
 		while (p_scene_name[length] != '\0')
 		{
@@ -231,15 +231,15 @@ namespace
 	// the table is <= 4096 and inserts happen per triangle — binary
 	// search + shift-insert)
 	bool bake_insert_material(bake_context_t& context,
-		kotek::uint16_t material_id) noexcept
+		KUN_KOTEK uint16_t material_id) noexcept
 	{
-		kotek::uint32_t low = 0;
-		kotek::uint32_t high =
-			static_cast<kotek::uint32_t>(context.m_materials_sorted.size());
+		KUN_KOTEK uint32_t low = 0;
+		KUN_KOTEK uint32_t high =
+			static_cast<KUN_KOTEK uint32_t>(context.m_materials_sorted.size());
 
 		while (low < high)
 		{
-			const kotek::uint32_t middle = (low + high) / 2;
+			const KUN_KOTEK uint32_t middle = (low + high) / 2;
 
 			if (context.m_materials_sorted[middle] < material_id)
 				low = middle + 1;
@@ -272,12 +272,12 @@ namespace
 	// is capped small (256)
 	void bake_sort_cells(bake_context_t& context) noexcept
 	{
-		for (kotek::uint32_t index = 1;
+		for (KUN_KOTEK uint32_t index = 1;
 			 index < context.m_cells.size(); ++index)
 		{
 			const bake_cell_t key = context.m_cells[index];
 
-			kotek::uint32_t position = index;
+			KUN_KOTEK uint32_t position = index;
 
 			while (position > 0)
 			{
@@ -307,8 +307,8 @@ namespace
 	// the compound is skipped (the loud warning already emitted)
 	bool bake_prepare_compound(bake_context_t& context,
 		const zircon_csg_bake_compound_input_t& input,
-		kotek::uint32_t compound_index,
-		kotek::uint32_t& out_triangle_count) noexcept
+		KUN_KOTEK uint32_t compound_index,
+		KUN_KOTEK uint32_t& out_triangle_count) noexcept
 	{
 		out_triangle_count = 0;
 
@@ -333,14 +333,14 @@ namespace
 			KOTEK_MESSAGE_WARNING(
 				"[csg_bake] compound {} evaluated with status {} — "
 				"skipped",
-				compound_index, static_cast<kotek::uint32_t>(status));
+				compound_index, static_cast<KUN_KOTEK uint32_t>(status));
 			return false;
 		}
 
 		const auto& mesh = context.m_evaluation.m_mesh;
 
-		const kotek::uint32_t triangle_count =
-			static_cast<kotek::uint32_t>(mesh.m_indices.size() / 3);
+		const KUN_KOTEK uint32_t triangle_count =
+			static_cast<KUN_KOTEK uint32_t>(mesh.m_indices.size() / 3);
 
 		if (triangle_count == 0 || mesh.m_positions.empty() ||
 			mesh.m_normals.size() < triangle_count ||
@@ -360,7 +360,7 @@ namespace
 		context.m_indices.resize(mesh.m_indices.size());
 		context.m_materials.resize(triangle_count);
 
-		for (kotek::uint32_t vertex = 0;
+		for (KUN_KOTEK uint32_t vertex = 0;
 			 vertex < mesh.m_positions.size(); ++vertex)
 		{
 			for (int axis = 0; axis < 3; ++axis)
@@ -370,7 +370,7 @@ namespace
 			}
 		}
 
-		for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+		for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 			 ++triangle)
 		{
 			for (int axis = 0; axis < 3; ++axis)
@@ -382,7 +382,7 @@ namespace
 			context.m_materials[triangle] = mesh.m_materials[triangle];
 		}
 
-		for (kotek::uint32_t index = 0; index < mesh.m_indices.size();
+		for (KUN_KOTEK uint32_t index = 0; index < mesh.m_indices.size();
 			 ++index)
 		{
 			context.m_indices[index] = mesh.m_indices[index];
@@ -396,15 +396,15 @@ namespace
 	// counting sort). false = the compound exceeds the per-compound
 	// chunk cap (the loud warning already emitted)
 	bool bake_bucket_compound(bake_context_t& context,
-		kotek::uint32_t compound_index, kotek::uint32_t triangle_count
+		KUN_KOTEK uint32_t compound_index, KUN_KOTEK uint32_t triangle_count
 		) noexcept
 	{
 		context.m_cells.clear();
 
-		for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+		for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 			 ++triangle)
 		{
-			const kotek::uint32_t base = triangle * 3;
+			const KUN_KOTEK uint32_t base = triangle * 3;
 
 			double centroid[3];
 
@@ -420,16 +420,16 @@ namespace
 					3.0;
 			}
 
-			const kotek::int32_t cell_x =
+			const KUN_KOTEK int32_t cell_x =
 				zircon_csg_bake_cell_for_coordinate(centroid[0]);
-			const kotek::int32_t cell_y =
+			const KUN_KOTEK int32_t cell_y =
 				zircon_csg_bake_cell_for_coordinate(centroid[1]);
-			const kotek::int32_t cell_z =
+			const KUN_KOTEK int32_t cell_z =
 				zircon_csg_bake_cell_for_coordinate(centroid[2]);
 
 			// the lookup-table-on-vector scan (the cell count is
 			// capped at 256)
-			kotek::uint32_t cell_index = 0;
+			KUN_KOTEK uint32_t cell_index = 0;
 
 			for (; cell_index < context.m_cells.size(); ++cell_index)
 			{
@@ -469,7 +469,7 @@ namespace
 
 		// the counting sort: prefix sums, then the fill pass (the
 		// per-cell cursor rides the reset m_triangle_count)
-		kotek::uint32_t running = 0;
+		KUN_KOTEK uint32_t running = 0;
 
 		for (bake_cell_t& cell : context.m_cells)
 		{
@@ -480,10 +480,10 @@ namespace
 
 		context.m_triangle_order.resize(running);
 
-		for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+		for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 			 ++triangle)
 		{
-			const kotek::uint32_t base = triangle * 3;
+			const KUN_KOTEK uint32_t base = triangle * 3;
 
 			double centroid[3];
 
@@ -499,11 +499,11 @@ namespace
 					3.0;
 			}
 
-			const kotek::int32_t cell_x =
+			const KUN_KOTEK int32_t cell_x =
 				zircon_csg_bake_cell_for_coordinate(centroid[0]);
-			const kotek::int32_t cell_y =
+			const KUN_KOTEK int32_t cell_y =
 				zircon_csg_bake_cell_for_coordinate(centroid[1]);
-			const kotek::int32_t cell_z =
+			const KUN_KOTEK int32_t cell_z =
 				zircon_csg_bake_cell_for_coordinate(centroid[2]);
 
 			for (bake_cell_t& cell : context.m_cells)
@@ -546,10 +546,10 @@ namespace
 	// entry table row, the manifest record). false = a hard bake
 	// failure (the payload cap — the whole bake stops)
 	bool bake_emit_chunk(bake_context_t& context,
-		const char* p_scene_name, kotek::uint32_t compound_index,
-		kotek::uint32_t chunk_index, const bake_cell_t& cell,
-		kotek::uint32_t& in_out_welded_total,
-		kotek::uint32_t& in_out_index_total) noexcept
+		const char* p_scene_name, KUN_KOTEK uint32_t compound_index,
+		KUN_KOTEK uint32_t chunk_index, const bake_cell_t& cell,
+		KUN_KOTEK uint32_t& in_out_welded_total,
+		KUN_KOTEK uint32_t& in_out_index_total) noexcept
 	{
 		// the scene's chunk budget (the pack reader's entry cap): a
 		// hard failure — the bake must never emit an unloadable pack
@@ -574,22 +574,22 @@ namespace
 			// the 32-bit generation wrapped: clear the stamp table
 			// (2^32 chunks per bake is unreachable — the guard is
 			// the wrap-safety discipline, not a reachable path)
-			for (kotek::uint32_t& stamp : context.m_remap_generation)
+			for (KUN_KOTEK uint32_t& stamp : context.m_remap_generation)
 			{
 				stamp = 0u;
 			}
 			context.m_remap_generation_counter = 1u;
 		}
 
-		for (kotek::uint32_t order = 0; order < cell.m_triangle_count;
+		for (KUN_KOTEK uint32_t order = 0; order < cell.m_triangle_count;
 			 ++order)
 		{
-			const kotek::uint32_t triangle =
+			const KUN_KOTEK uint32_t triangle =
 				context.m_triangle_order[cell.m_triangle_start + order];
 
-			for (kotek::uint8_t corner = 0; corner < 3; ++corner)
+			for (KUN_KOTEK uint8_t corner = 0; corner < 3; ++corner)
 			{
-				const kotek::uint32_t old_index =
+				const KUN_KOTEK uint32_t old_index =
 					context.m_indices[triangle * 3 + corner];
 
 				if (context.m_remap_generation[old_index] !=
@@ -598,25 +598,25 @@ namespace
 					context.m_remap_generation[old_index] =
 						context.m_remap_generation_counter;
 					context.m_remap_new_index[old_index] =
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							context.m_chunk_vertices.size());
 					context.m_chunk_vertices.push_back(old_index);
 				}
 			}
 		}
 
-		const kotek::uint32_t welded_count =
-			static_cast<kotek::uint32_t>(context.m_chunk_vertices.size());
-		const kotek::uint32_t index_count = cell.m_triangle_count * 3;
+		const KUN_KOTEK uint32_t welded_count =
+			static_cast<KUN_KOTEK uint32_t>(context.m_chunk_vertices.size());
+		const KUN_KOTEK uint32_t index_count = cell.m_triangle_count * 3;
 
 		// the chunk's exact world AABB in double (the manifest's
 		// dequantization bounds AND the pool's expected bounds)
 		double aabb_min[3];
 		double aabb_max[3];
 
-		for (kotek::uint32_t welded = 0; welded < welded_count; ++welded)
+		for (KUN_KOTEK uint32_t welded = 0; welded < welded_count; ++welded)
 		{
-			const kotek::uint32_t old_index =
+			const KUN_KOTEK uint32_t old_index =
 				context.m_chunk_vertices[welded];
 
 			for (int axis = 0; axis < 3; ++axis)
@@ -632,12 +632,12 @@ namespace
 		}
 
 		// the bin: header + positions + normals + indices + materials
-		const kotek::uint32_t bin_size =
+		const KUN_KOTEK uint32_t bin_size =
 			zircon_csg_bake_chunk_header_size +
 			welded_count * 3 *
 				sizeof(zircon_csg_bake_position_quant_t) +
-			cell.m_triangle_count * 2 + index_count * sizeof(kotek::uint32_t) +
-			cell.m_triangle_count * sizeof(kotek::uint16_t);
+			cell.m_triangle_count * 2 + index_count * sizeof(KUN_KOTEK uint32_t) +
+			cell.m_triangle_count * sizeof(KUN_KOTEK uint16_t);
 
 		if (context.m_payload_used + bin_size >
 			ZIRCON_DEF_CSG_BAKE_MAX_TOTAL_PAYLOAD)
@@ -652,7 +652,7 @@ namespace
 
 		context.m_chunk_scratch.resize(bin_size);
 
-		std::memcpy(context.m_chunk_scratch.data(),
+		KUN_KOTEK KUN_KTK memcpy(context.m_chunk_scratch.data(),
 			zircon_csg_bake_chunk_magic, 4);
 		zircon_csg_bake_store_u32(context.m_chunk_scratch.data() + 4,
 			welded_count);
@@ -661,12 +661,12 @@ namespace
 		zircon_csg_bake_store_u32(context.m_chunk_scratch.data() + 12,
 			cell.m_triangle_count);
 
-		kotek::uint32_t cursor = zircon_csg_bake_chunk_header_size;
+		KUN_KOTEK uint32_t cursor = zircon_csg_bake_chunk_header_size;
 
 		// the positions, quantized per axis against the chunk AABB
-		for (kotek::uint32_t welded = 0; welded < welded_count; ++welded)
+		for (KUN_KOTEK uint32_t welded = 0; welded < welded_count; ++welded)
 		{
-			const kotek::uint32_t old_index =
+			const KUN_KOTEK uint32_t old_index =
 				context.m_chunk_vertices[welded];
 
 			for (int axis = 0; axis < 3; ++axis)
@@ -679,28 +679,27 @@ namespace
 					zircon_csg_bake_quantize_position(
 						value, aabb_min[axis], extent);
 
-				if constexpr (sizeof(zircon_csg_bake_position_quant_t) ==
-					2)
+				if (sizeof(zircon_csg_bake_position_quant_t) == 2)
 				{
 					zircon_csg_bake_store_u16(
 						context.m_chunk_scratch.data() + cursor,
-						static_cast<kotek::uint16_t>(quantized));
+						static_cast<KUN_KOTEK uint16_t>(quantized));
 					cursor += 2;
 				}
 				else
 				{
 					context.m_chunk_scratch.data()[cursor] =
-						static_cast<kotek::uint8_t>(quantized);
+						static_cast<KUN_KOTEK uint8_t>(quantized);
 					cursor += 1;
 				}
 			}
 		}
 
 		// the per-triangle octahedral normals
-		for (kotek::uint32_t order = 0; order < cell.m_triangle_count;
+		for (KUN_KOTEK uint32_t order = 0; order < cell.m_triangle_count;
 			 ++order)
 		{
-			const kotek::uint32_t triangle =
+			const KUN_KOTEK uint32_t triangle =
 				context.m_triangle_order[cell.m_triangle_start + order];
 
 			zircon_csg_bake_encode_normal_oct_u8(
@@ -710,15 +709,15 @@ namespace
 		}
 
 		// the chunk-local indices (the remapped weld)
-		for (kotek::uint32_t order = 0; order < cell.m_triangle_count;
+		for (KUN_KOTEK uint32_t order = 0; order < cell.m_triangle_count;
 			 ++order)
 		{
-			const kotek::uint32_t triangle =
+			const KUN_KOTEK uint32_t triangle =
 				context.m_triangle_order[cell.m_triangle_start + order];
 
-			for (kotek::uint8_t corner = 0; corner < 3; ++corner)
+			for (KUN_KOTEK uint8_t corner = 0; corner < 3; ++corner)
 			{
-				const kotek::uint32_t old_index =
+				const KUN_KOTEK uint32_t old_index =
 					context.m_indices[triangle * 3 + corner];
 
 				zircon_csg_bake_store_u32(
@@ -729,10 +728,10 @@ namespace
 		}
 
 		// the per-triangle materials
-		for (kotek::uint32_t order = 0; order < cell.m_triangle_count;
+		for (KUN_KOTEK uint32_t order = 0; order < cell.m_triangle_count;
 			 ++order)
 		{
-			const kotek::uint32_t triangle =
+			const KUN_KOTEK uint32_t triangle =
 				context.m_triangle_order[cell.m_triangle_start + order];
 
 			zircon_csg_bake_store_u16(
@@ -742,28 +741,28 @@ namespace
 		}
 
 		// the payload copy + the entry table row
-		std::memcpy(context.m_p_payload + context.m_payload_used,
+		KUN_KOTEK KUN_KTK memcpy(context.m_payload.data() + context.m_payload_used,
 			context.m_chunk_scratch.data(), bin_size);
 
-		const kotek::uint32_t payload_offset = context.m_payload_used;
+		const KUN_KOTEK uint32_t payload_offset = context.m_payload_used;
 		context.m_payload_used += bin_size;
 
 		context.m_entry_names.push_back(
-			kotek::static_cstring_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>{});
 		bake_build_entry_name(context.m_entry_names.back(), p_scene_name,
 			compound_index, chunk_index);
 
 		const char* p_entry_name = context.m_entry_names.back().c_str();
 
-		kotek::core::kpack_writer_entry_t entry{};
+		KUN_KOTEK KUN_CORE kpack_writer_entry_t entry{};
 		entry.p_name = p_entry_name;
-		entry.p_data = context.m_p_payload + payload_offset;
+		entry.p_data = context.m_payload.data() + payload_offset;
 		entry.data_size = bin_size;
 		// the geometry payload compresses well (the quantized vertex
 		// tables are highly repetitive); the manifest/materials ride
 		// stored (tiny, and the reader's first contact)
-		entry.compression = kotek::core::eKpackCompression::kZstd;
+		entry.compression = KUN_KOTEK KUN_CORE eKpackCompression::kZstd;
 		context.m_entries.push_back(entry);
 
 		// the manifest record
@@ -777,7 +776,7 @@ namespace
 		record.m_index_count = index_count;
 		record.m_triangle_count = cell.m_triangle_count;
 
-		const kotek::uint32_t first_triangle =
+		const KUN_KOTEK uint32_t first_triangle =
 			context.m_triangle_order[cell.m_triangle_start];
 		record.m_material_id_first = context.m_materials[first_triangle];
 
@@ -787,8 +786,8 @@ namespace
 			record.m_aabb_max[axis] = aabb_max[axis];
 		}
 
-		record.m_entry_name_hash = kotek::core::kpack_hash_name(
-			p_entry_name, std::strlen(p_entry_name));
+		record.m_entry_name_hash = KUN_KOTEK KUN_CORE kpack_hash_name(
+			p_entry_name, KUN_KOTEK KUN_KTK strlen(p_entry_name));
 
 		context.m_records.push_back(record);
 
@@ -803,23 +802,23 @@ namespace
 		context.m_materials_json.clear();
 
 		const char* p_prefix = "{\"materials\":[";
-		const kotek::uint32_t prefix_length =
-			static_cast<kotek::uint32_t>(std::strlen(p_prefix));
+		const KUN_KOTEK uint32_t prefix_length =
+			static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK strlen(p_prefix));
 
-		for (kotek::uint32_t index = 0; index < prefix_length; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < prefix_length; ++index)
 		{
 			context.m_materials_json.push_back(p_prefix[index]);
 		}
 
-		for (kotek::uint32_t index = 0;
+		for (KUN_KOTEK uint32_t index = 0;
 			 index < context.m_materials_sorted.size(); ++index)
 		{
 			if (index > 0)
 				context.m_materials_json.push_back(',');
 
 			char digits[5];
-			kotek::uint32_t count = 0;
-			kotek::uint32_t value = context.m_materials_sorted[index];
+			KUN_KOTEK uint32_t count = 0;
+			KUN_KOTEK uint32_t value = context.m_materials_sorted[index];
 
 			do
 			{
@@ -842,10 +841,10 @@ namespace
 	}
 } // namespace
 
-bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& pack_path_relative_to_root,
+bool zircon_csg_bake_pack(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& pack_path_relative_to_root,
 	const zircon_csg_bake_compound_input_t* p_compounds,
-	kotek::uint32_t compound_count, const char* p_scene_name,
+	KUN_KOTEK uint32_t compound_count, const char* p_scene_name,
 	zircon_csg_bake_result_t& out_result) noexcept
 {
 	out_result = zircon_csg_bake_result_t{};
@@ -882,9 +881,9 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 
 	// the pack path resolved against the filesystem root (cwd-
 	// independent); the caller created the parent directory
-	kotek::static_path_t pack_path;
+	KUN_KOTEK static_path_t pack_path;
 	p_filesystem->Make_Path(
-		pack_path, kotek::core::eFolderIndex::kFolderIndex_Root);
+		pack_path, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_Root);
 	pack_path /= pack_path_relative_to_root;
 
 	bake_context_t* p_context = new bake_context_t();
@@ -892,10 +891,10 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 	bool is_ok = true;
 
 	// ---- per-compound evaluate + chunk + emit ----
-	for (kotek::uint32_t compound_index = 0;
+	for (KUN_KOTEK uint32_t compound_index = 0;
 		 compound_index < compound_count && is_ok; ++compound_index)
 	{
-		kotek::uint32_t triangle_count = 0;
+		KUN_KOTEK uint32_t triangle_count = 0;
 
 		if (bake_prepare_compound(*p_context,
 				p_compounds[compound_index], compound_index,
@@ -907,7 +906,7 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 
 		// the material table collects every triangle of the compound
 		// (a capacity breach is a hard failure)
-		for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+		for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 			 ++triangle)
 		{
 			if (bake_insert_material(*p_context,
@@ -928,7 +927,7 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 			continue;
 		}
 
-		for (kotek::uint32_t cell_index = 0;
+		for (KUN_KOTEK uint32_t cell_index = 0;
 			 cell_index < p_context->m_cells.size() && is_ok;
 			 ++cell_index)
 		{
@@ -967,21 +966,21 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 	if (is_ok)
 	{
 		// the manifest: header + records in emission order
-		const kotek::uint32_t record_count =
-			static_cast<kotek::uint32_t>(p_context->m_records.size());
-		const kotek::uint32_t manifest_size =
+		const KUN_KOTEK uint32_t record_count =
+			static_cast<KUN_KOTEK uint32_t>(p_context->m_records.size());
+		const KUN_KOTEK uint32_t manifest_size =
 			zircon_csg_bake_manifest_header_size +
 			record_count * zircon_csg_bake_manifest_record_size;
 
 		p_context->m_manifest.resize(manifest_size);
-		kotek::uint8_t* p_manifest = p_context->m_manifest.data();
+		KUN_KOTEK uint8_t* p_manifest = p_context->m_manifest.data();
 
-		std::memcpy(p_manifest, zircon_csg_bake_manifest_magic, 8);
+		KUN_KOTEK KUN_KTK memcpy(p_manifest, zircon_csg_bake_manifest_magic, 8);
 
 		float chunk_size_meters =
 			static_cast<float>(ZIRCON_DEF_CSG_BAKE_CHUNK_SIZE_METERS);
-		kotek::uint32_t chunk_size_bits = 0;
-		std::memcpy(&chunk_size_bits, &chunk_size_meters,
+		KUN_KOTEK uint32_t chunk_size_bits = 0;
+		KUN_KOTEK KUN_KTK memcpy(&chunk_size_bits, &chunk_size_meters,
 			sizeof(chunk_size_bits));
 		zircon_csg_bake_store_u32(p_manifest + 8, chunk_size_bits);
 
@@ -994,12 +993,12 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 			out_result.m_emitted_index_count);
 		zircon_csg_bake_store_u32(p_manifest + 28, 0u);
 
-		for (kotek::uint32_t record_index = 0;
+		for (KUN_KOTEK uint32_t record_index = 0;
 			 record_index < record_count; ++record_index)
 		{
 			const bake_record_t& record =
 				p_context->m_records[record_index];
-			kotek::uint8_t* p_record =
+			KUN_KOTEK uint8_t* p_record =
 				p_manifest + zircon_csg_bake_manifest_header_size +
 				record_index * zircon_csg_bake_manifest_record_size;
 
@@ -1038,14 +1037,14 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 		// appended per chunk already). The name strings live in this
 		// scope until the encoder returns (the encoder keeps the
 		// pointers)
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>
 			manifest_name;
 		manifest_name.assign("csg/");
 		manifest_name += p_scene_name;
 		manifest_name += "/manifest.bin";
 
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>
 			materials_name;
 		materials_name.assign("csg/");
@@ -1056,26 +1055,26 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 		// the chunk rows in emission order (heap: ~131 KB, the fixture
 		// rule)
 		auto* p_final_entries =
-			new kotek::static_vector_t<kotek::core::kpack_writer_entry_t,
+			new KUN_KOTEK static_vector_t<KUN_KOTEK KUN_CORE kpack_writer_entry_t,
 				ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE + 2>();
 
-		kotek::core::kpack_writer_entry_t manifest_entry{};
+		KUN_KOTEK KUN_CORE kpack_writer_entry_t manifest_entry{};
 		manifest_entry.p_name = manifest_name.c_str();
 		manifest_entry.p_data = p_manifest;
 		manifest_entry.data_size = manifest_size;
 		manifest_entry.compression =
-			kotek::core::eKpackCompression::kStored;
+			KUN_KOTEK KUN_CORE eKpackCompression::kStored;
 		p_final_entries->push_back(manifest_entry);
 
-		kotek::core::kpack_writer_entry_t materials_entry{};
+		KUN_KOTEK KUN_CORE kpack_writer_entry_t materials_entry{};
 		materials_entry.p_name = materials_name.c_str();
 		materials_entry.p_data =
-			reinterpret_cast<const kotek::uint8_t*>(
+			reinterpret_cast<const KUN_KOTEK uint8_t*>(
 				p_context->m_materials_json.data());
 		materials_entry.data_size =
 			p_context->m_materials_json.size();
 		materials_entry.compression =
-			kotek::core::eKpackCompression::kStored;
+			KUN_KOTEK KUN_CORE eKpackCompression::kStored;
 		p_final_entries->push_back(materials_entry);
 
 		for (const auto& chunk_entry : p_context->m_entries)
@@ -1083,7 +1082,7 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 			p_final_entries->push_back(chunk_entry);
 		}
 
-		is_ok = kotek::core::kpack_write_file(pack_path.c_str(),
+		is_ok = KUN_KOTEK KUN_CORE kpack_write_file(pack_path.c_str(),
 			p_final_entries->data(), p_final_entries->size());
 
 		delete p_final_entries;
@@ -1098,9 +1097,9 @@ bool zircon_csg_bake_pack(kotek::core::ktkIFileSystem* p_filesystem,
 	}
 
 	out_result.m_emitted_chunk_count =
-		static_cast<kotek::uint32_t>(p_context->m_records.size());
+		static_cast<KUN_KOTEK uint32_t>(p_context->m_records.size());
 	out_result.m_material_count =
-		static_cast<kotek::uint32_t>(p_context->m_materials_sorted.size());
+		static_cast<KUN_KOTEK uint32_t>(p_context->m_materials_sorted.size());
 
 	delete p_context;
 	return is_ok;

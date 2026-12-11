@@ -7,7 +7,7 @@ zircon_command_delete_component_from_entity::
 	zircon_command_delete_component_from_entity(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t id,
+		KUN_KOTEK entity_t id,
 		const char* p_component_string
 	) :
 	m_id{id},
@@ -41,7 +41,7 @@ zircon_command_delete_component_from_entity::
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory
 	) :
-	m_id{kotek::ktk::kInvalidECSEntity},
+	m_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_factory{p_factory}, m_component_name{},
 	m_serialized_state_of_deleted_component{}
@@ -154,7 +154,7 @@ void zircon_command_delete_component_from_entity::Execute(void)
 					KOTEK_MESSAGE_WARNING(
 						"[history] entity {} has no component "
 						"[{}], nothing to delete",
-						static_cast<kotek::uint32_t>(this->m_id.id),
+						static_cast<KUN_KOTEK uint32_t>(this->m_id.id),
 						this->m_component_name.c_str()
 					);
 					return;
@@ -177,7 +177,7 @@ void zircon_command_delete_component_from_entity::Execute(void)
 					"[history] removed component by name: {} "
 					"in entity {}",
 					this->m_component_name.c_str(),
-					this->m_id
+					static_cast<KUN_KOTEK uint32_t>(this->m_id.id)
 				);
 			}
 		}
@@ -280,7 +280,7 @@ void zircon_command_delete_component_from_entity::Undo(void)
 					"[history][undo] restored component by "
 					"name: {} for entity {}",
 					this->m_component_name.c_str(),
-					this->m_id
+					static_cast<KUN_KOTEK uint32_t>(this->m_id.id)
 				);
 			}
 		}
@@ -293,7 +293,7 @@ zircon_command_delete_component_from_entity::GetName()
 	return "delete component from entity";
 }
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_command_delete_component_from_entity::GetEntityID(void
 ) const noexcept
 {
@@ -301,25 +301,25 @@ zircon_command_delete_component_from_entity::GetEntityID(void
 }
 
 void zircon_command_delete_component_from_entity::SetEntityID(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	this->m_id = id;
 }
 
-kotek::enum_base_t
+KUN_KOTEK enum_base_t
 zircon_command_delete_component_from_entity::GetCommandType(
 ) noexcept
 {
-	return static_cast<kotek::enum_base_t>(
-		kotek::core::eConsoleCommandIndex::
+	return static_cast<KUN_KOTEK enum_base_t>(
+		KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 			kConsoleCommand_SDK_DeleteComponentFromEntityByName
 	);
 }
 
-kotek::size_t
+KUN_KOTEK size_t
 zircon_command_delete_component_from_entity::Serialize(
-	kotek::core::ktkFileHandleType file
+	KUN_KOTEK KUN_CORE ktkFileHandleType file
 ) noexcept
 {
 	KOTEK_MESSAGE_WARNING(
@@ -338,7 +338,7 @@ bool zircon_command_delete_component_from_entity::Serialize_Delta(
 ) noexcept
 {
 	bool status = writer.write_u32(
-		static_cast<kotek::uint32_t>(this->m_id.id)
+		static_cast<KUN_KOTEK uint32_t>(this->m_id.id)
 	);
 
 	status = status &&
@@ -363,7 +363,7 @@ bool zircon_command_delete_component_from_entity::
 {
 	bool status{};
 
-	const kotek::uint32_t entity_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t entity_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
@@ -382,7 +382,7 @@ bool zircon_command_delete_component_from_entity::
 
 	this->m_component_name = component_name_buffer;
 
-	kotek::array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
+	KUN_KOTEK array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
 		state_buffer{};
 
 	status = reader.read_string(state_buffer.data(), state_buffer.size());
@@ -390,10 +390,10 @@ bool zircon_command_delete_component_from_entity::
 	if (status == false)
 		return false;
 
-	kotek::ktk::json::error_code parse_error;
+	KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
 
 	this->m_serialized_state_of_deleted_component.assign_text(
-			kotek::cstring_view_t(
+			KUN_KOTEK cstring_view_t(
 				state_buffer.data(), strlen(state_buffer.data())
 			),
 			parse_error

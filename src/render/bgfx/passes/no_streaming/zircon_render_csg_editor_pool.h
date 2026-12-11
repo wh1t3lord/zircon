@@ -80,9 +80,9 @@
 // one pending GPU upload: a half-open element span of one pool
 struct zircon_csg_editor_pool_dirty_span_t
 {
-	kotek::uint32_t m_offset; // elements
-	kotek::uint32_t m_count;
-	kotek::uint8_t m_is_index_pool; // 0 = vertices, 1 = indices
+	KUN_KOTEK uint32_t m_offset; // elements
+	KUN_KOTEK uint32_t m_count;
+	KUN_KOTEK uint8_t m_is_index_pool; // 0 = vertices, 1 = indices
 };
 
 class zircon_render_csg_editor_pool
@@ -103,18 +103,18 @@ public:
 	// compound (nothing to draw). false + loud log on a caller error
 	// or an overflow
 	bool upsert_compound_mesh(
-		kotek::uint64_t compound_id,
+		KUN_KOTEK uint64_t compound_id,
 		const float* p_positions_xyz,
-		kotek::uint32_t position_count,
+		KUN_KOTEK uint32_t position_count,
 		const float* p_normals_xyz_per_triangle,
-		const kotek::uint32_t* p_indices,
-		kotek::uint32_t triangle_count
+		const KUN_KOTEK uint32_t* p_indices,
+		KUN_KOTEK uint32_t triangle_count
 	) noexcept;
 
 	// frees the compound's ranges; the freed index span is re-filled
 	// with degenerate zeros so the single draw stays correct. false
 	// = unknown id (loud no-op)
-	bool remove_compound(kotek::uint64_t compound_id) noexcept;
+	bool remove_compound(KUN_KOTEK uint64_t compound_id) noexcept;
 
 	// the explicit defragmentation (the upsert trigger calls it
 	// internally; the tests drive it directly): compacts both pools
@@ -125,30 +125,30 @@ public:
 	// the upload bookkeeping: copies the pending spans (capped —
 	// overflow degrades to one full-range span per pool), then clears
 	// the list. Returns the span count written
-	kotek::uint32_t take_dirty_spans(
+	KUN_KOTEK uint32_t take_dirty_spans(
 		zircon_csg_editor_pool_dirty_span_t* p_out_spans,
-		kotek::uint32_t out_capacity
+		KUN_KOTEK uint32_t out_capacity
 	) noexcept;
 
 	// ---- pass/test accessors (read-only views of the tables)
-	kotek::uint64_t get_compound_id(kotek::uint32_t slot) const noexcept;
-	bool is_compound_live(kotek::uint32_t slot) const noexcept;
-	kotek::uint32_t get_record_count(void) const noexcept;
-	kotek::uint32_t get_live_compound_count(void) const noexcept;
+	KUN_KOTEK uint64_t get_compound_id(KUN_KOTEK uint32_t slot) const noexcept;
+	bool is_compound_live(KUN_KOTEK uint32_t slot) const noexcept;
+	KUN_KOTEK uint32_t get_record_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_live_compound_count(void) const noexcept;
 
 	const zircon_model_static_vertex_t* get_vertex_shadow(
 		void) const noexcept;
-	const kotek::uint32_t* get_index_shadow(void) const noexcept;
-	kotek::uint32_t get_vertex_high_water(void) const noexcept;
-	kotek::uint32_t get_index_high_water(void) const noexcept;
+	const KUN_KOTEK uint32_t* get_index_shadow(void) const noexcept;
+	KUN_KOTEK uint32_t get_vertex_high_water(void) const noexcept;
+	KUN_KOTEK uint32_t get_index_high_water(void) const noexcept;
 
 	// the record spans (vertex_offset/count, index_offset/count) of
 	// a slot — the draw/byte-pin contract
-	void get_record_ranges(kotek::uint32_t slot,
-		kotek::uint32_t& out_vertex_offset,
-		kotek::uint32_t& out_vertex_count,
-		kotek::uint32_t& out_index_offset,
-		kotek::uint32_t& out_index_count) const noexcept;
+	void get_record_ranges(KUN_KOTEK uint32_t slot,
+		KUN_KOTEK uint32_t& out_vertex_offset,
+		KUN_KOTEK uint32_t& out_vertex_count,
+		KUN_KOTEK uint32_t& out_index_offset,
+		KUN_KOTEK uint32_t& out_index_count) const noexcept;
 
 	// the allocators, exposed read-only for the allocator unit proofs
 	const zircon_pool_range_allocator& get_vertex_allocator(
@@ -157,43 +157,43 @@ public:
 		void) const noexcept;
 
 private:
-	kotek::uint32_t find_compound_slot(
-		kotek::uint64_t compound_id) const noexcept;
+	KUN_KOTEK uint32_t find_compound_slot(
+		KUN_KOTEK uint64_t compound_id) const noexcept;
 	void append_dirty_span(bool is_index_pool,
-		kotek::uint32_t offset, kotek::uint32_t count) noexcept;
-	void release_ranges(kotek::uint32_t slot) noexcept;
+		KUN_KOTEK uint32_t offset, KUN_KOTEK uint32_t count) noexcept;
+	void release_ranges(KUN_KOTEK uint32_t slot) noexcept;
 
 private:
 	zircon_pool_range_allocator m_vertex_allocator;
 	zircon_pool_range_allocator m_index_allocator;
 
 	// the SoA compound tables (slot-indexed)
-	kotek::static_vector_t<kotek::uint64_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint64_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS>
 		m_compound_ids;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS * 4>
 		m_ranges; // 4 per slot: v_offset, v_count, i_offset, i_count
-	kotek::static_vector_t<kotek::uint8_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_COMPOUNDS>
 		m_live_flags;
 
 	// the CPU shadows of the two GPU pools (capacity-bounded per
 	// rule 9 — the documented memory cost of the single-draw
 	// dynamic pool; ~6 MB total)
-	kotek::static_vector_t<zircon_model_static_vertex_t,
+	KUN_KOTEK static_vector_t<zircon_model_static_vertex_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_VERTICES>
 		m_vertex_shadow;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_INDICES>
 		m_index_shadow;
 
-	kotek::static_vector_t<zircon_csg_editor_pool_dirty_span_t,
+	KUN_KOTEK static_vector_t<zircon_csg_editor_pool_dirty_span_t,
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_DIRTY_SPANS>
 		m_dirty_spans;
 
-	kotek::uint32_t m_vertex_high_water{0};
-	kotek::uint32_t m_index_high_water{0};
-	kotek::uint32_t m_live_compound_count{0};
+	KUN_KOTEK uint32_t m_vertex_high_water{0};
+	KUN_KOTEK uint32_t m_index_high_water{0};
+	KUN_KOTEK uint32_t m_live_compound_count{0};
 	bool m_is_full_upload_pending{false};
 };

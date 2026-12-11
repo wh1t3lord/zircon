@@ -56,7 +56,7 @@
 	OP(render_passes_game_toggle_ab)                                 \
 	OP(render_geometry_path)
 
-enum class eZirconConsoleCommands : kotek::enum_base_t
+enum class eZirconConsoleCommands : KUN_KOTEK enum_base_t
 {
 #define _EZCC_GENERATE_ENUM(ENUM) ENUM,
 	ZIRCON_DEF_CONSOLE_CUSTOM_COMMANDS_ENUM(_EZCC_GENERATE_ENUM)
@@ -68,22 +68,32 @@ enum class eZirconConsoleCommands : kotek::enum_base_t
 // std::string_view)> in kotek.core.api) — no switchable alias can
 // substitute at an interface boundary, so this site is exempt from the
 // no-raw-std rule
-inline constexpr auto zircon_user_console_translation_callback =
-	[](std::string_view str) -> int
+inline int zircon_user_console_translation_callback(std::string_view str)
 {
-	const kotek::uint32_t hash = kotek::ktk::fnv1a_32(str);
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+	// v120 has no constexpr hash evaluation for case labels. Command parsing
+	// is cold, so retain the same exact-name contract with a linear lookup.
+	#define GENERATE_CASE(ENUM)                                        \
+		if (str == #ENUM)                                              \
+			return static_cast<int>(eZirconConsoleCommands::ENUM);
+	ZIRCON_DEF_CONSOLE_CUSTOM_COMMANDS_ENUM(GENERATE_CASE)
+	#undef GENERATE_CASE
+#else
+	const KUN_KOTEK uint32_t hash =
+		static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK fnv1a_32(str));
 	switch (hash)
 	{
-#define GENERATE_CASE(ENUM)                                        \
-	case kotek::ktk::fnv1a_32(#ENUM):                              \
-		if (str == #ENUM)                                          \
-			return static_cast<int>(eZirconConsoleCommands::ENUM); \
-		break;
+	#define GENERATE_CASE(ENUM)                                        \
+		case static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK fnv1a_32(#ENUM)): \
+			if (str == #ENUM)                                          \
+				return static_cast<int>(eZirconConsoleCommands::ENUM); \
+			break;
 		ZIRCON_DEF_CONSOLE_CUSTOM_COMMANDS_ENUM(GENERATE_CASE)
-#undef GENERATE_CASE
+	#undef GENERATE_CASE
 	default:
 		break;
 	}
+#endif
 
 	KOTEK_ASSERT(false,
 		"failed to match the inpput string with enum, did you break something "
@@ -91,4 +101,4 @@ inline constexpr auto zircon_user_console_translation_callback =
 		str);
 
 	return -1;
-};
+}

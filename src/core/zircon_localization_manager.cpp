@@ -12,13 +12,13 @@ namespace
 	/// @brief \~english fnv1a-64 over the key bytes (without the
 	/// terminator) — the same constants as the test-side
 	/// zircon_test_fnv1a (zircon_unit_tests_command_history.cpp)
-	kotek::uint64_t localization_fnv1a(const void* p_data, kotek::size_t size,
-		kotek::uint64_t hash = 14695981039346656037ULL) noexcept
+	KUN_KOTEK uint64_t localization_fnv1a(const void* p_data, KUN_KOTEK size_t size,
+		KUN_KOTEK uint64_t hash = 14695981039346656037ULL) noexcept
 	{
 		const unsigned char* p_bytes =
 			reinterpret_cast<const unsigned char*>(p_data);
 
-		for (kotek::size_t i = 0; i < size; ++i)
+		for (KUN_KOTEK size_t i = 0; i < size; ++i)
 		{
 			hash ^= p_bytes[i];
 			hash *= 1099511628211ULL;
@@ -54,13 +54,13 @@ namespace
 		if (p_language == nullptr)
 			return false;
 
-		const kotek::size_t length = std::strlen(p_language);
+		const KUN_KOTEK size_t length = KUN_KOTEK KUN_KTK strlen(p_language);
 
 		if (length == 0 ||
 			length > ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH)
 			return false;
 
-		for (kotek::size_t i = 0; i < length; ++i)
+		for (KUN_KOTEK size_t i = 0; i < length; ++i)
 		{
 			const char c = p_language[i];
 			const bool is_allowed = (c >= 'a' && c <= 'z') ||
@@ -87,7 +87,7 @@ zircon_localization_manager::~zircon_localization_manager(void) {}
 
 void zircon_localization_manager::initialize(
 	eZirconLocalizationInstance instance,
-	kotek::core::ktkMainManager* p_main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
 	KOTEK_ASSERT(
 		p_main_manager, "you must pass a valid ktkMainManager instance");
@@ -95,7 +95,7 @@ void zircon_localization_manager::initialize(
 	if (p_main_manager == nullptr)
 		return;
 
-	kotek::core::ktkIFileSystem* p_filesystem =
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 		p_main_manager->GetFileSystem();
 
 	KOTEK_ASSERT(
@@ -124,7 +124,7 @@ void zircon_localization_manager::initialize(
 
 void zircon_localization_manager::shutdown(void) noexcept
 {
-	for (kotek::size_t i = 0; i < this->m_instances.size(); ++i)
+	for (KUN_KOTEK size_t i = 0; i < this->m_instances.size(); ++i)
 	{
 		instance_data_t& data = this->m_instances[i];
 
@@ -146,8 +146,8 @@ const char* zircon_localization_manager::translate(
 
 	instance_data_t& data = this->get_instance_data(instance);
 
-	const kotek::uint64_t key_hash =
-		localization_fnv1a(p_key, std::strlen(p_key));
+	const KUN_KOTEK uint64_t key_hash =
+		localization_fnv1a(p_key, KUN_KOTEK KUN_KTK strlen(p_key));
 
 	// the chain: the active table -> the key itself echoed (single
 	// residency: no second language is ever loaded)
@@ -156,7 +156,7 @@ const char* zircon_localization_manager::translate(
 
 	bool already_warned = false;
 
-	for (kotek::size_t i = 0; i < data.m_warned_missing.size(); ++i)
+	for (KUN_KOTEK size_t i = 0; i < data.m_warned_missing.size(); ++i)
 	{
 		if (data.m_warned_missing[i] == key_hash)
 		{
@@ -210,7 +210,7 @@ void zircon_localization_manager::set_language(
 	}
 
 	if (data.m_is_initialized &&
-		std::strcmp(data.m_language.c_str(), p_language) == 0)
+		KUN_KOTEK KUN_KTK strcmp(data.m_language.c_str(), p_language) == 0)
 	{
 		return;
 	}
@@ -218,7 +218,7 @@ void zircon_localization_manager::set_language(
 	// keep the previous tag until the new table proves usable — a
 	// rejected load (missing/malformed file) rolls the tag back and the
 	// WORKING table stays (never lose text mid-session)
-	kotek::static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
 		language_previous = data.m_language;
 
 	data.m_language.assign(p_language);
@@ -290,7 +290,7 @@ bool zircon_localization_manager::reload(
 
 bool zircon_localization_manager::load_language_from_text(
 	eZirconLocalizationInstance instance, const char* p_language,
-	const void* p_text, kotek::size_t text_size) noexcept
+	const void* p_text, KUN_KOTEK size_t text_size) noexcept
 {
 	instance_data_t& data = this->get_instance_data(instance);
 
@@ -318,17 +318,17 @@ bool zircon_localization_manager::load_language_from_text(
 	return status == install_status::kInstalled;
 }
 
-kotek::uint32_t zircon_localization_manager::get_entry_count(
+KUN_KOTEK uint32_t zircon_localization_manager::get_entry_count(
 	eZirconLocalizationInstance instance) const noexcept
 {
-	return static_cast<kotek::uint32_t>(
+	return static_cast<KUN_KOTEK uint32_t>(
 		this->get_instance_data(instance).m_entries.size());
 }
 
-kotek::uint32_t zircon_localization_manager::get_warned_missing_count(
+KUN_KOTEK uint32_t zircon_localization_manager::get_warned_missing_count(
 	eZirconLocalizationInstance instance) const noexcept
 {
-	return static_cast<kotek::uint32_t>(
+	return static_cast<KUN_KOTEK uint32_t>(
 		this->get_instance_data(instance).m_warned_missing.size());
 }
 
@@ -336,11 +336,11 @@ zircon_localization_manager::instance_data_t&
 zircon_localization_manager::get_instance_data(
 	eZirconLocalizationInstance instance) noexcept
 {
-	kotek::size_t index = static_cast<kotek::size_t>(instance);
+	KUN_KOTEK size_t index = static_cast<KUN_KOTEK size_t>(instance);
 
 	KOTEK_ASSERT(index < this->m_instances.size(),
 		"invalid localization instance {}",
-		static_cast<kotek::uint32_t>(instance));
+		static_cast<KUN_KOTEK uint32_t>(instance));
 
 	if (index >= this->m_instances.size())
 		index = 0;
@@ -352,11 +352,11 @@ const zircon_localization_manager::instance_data_t&
 zircon_localization_manager::get_instance_data(
 	eZirconLocalizationInstance instance) const noexcept
 {
-	kotek::size_t index = static_cast<kotek::size_t>(instance);
+	KUN_KOTEK size_t index = static_cast<KUN_KOTEK size_t>(instance);
 
 	KOTEK_ASSERT(index < this->m_instances.size(),
 		"invalid localization instance {}",
-		static_cast<kotek::uint32_t>(instance));
+		static_cast<KUN_KOTEK uint32_t>(instance));
 
 	if (index >= this->m_instances.size())
 		index = 0;
@@ -377,19 +377,19 @@ zircon_localization_manager::install_table_from_file(
 
 	ktk_filesystem_path path_to_file;
 	this->m_p_filesystem->Make_Path(path_to_file,
-		kotek::core::eFolderIndex::kFolderIndex_DataGame_Configs);
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame_Configs);
 
 	path_to_file /= "locale";
 	path_to_file /= localization_instance_folder(instance);
 
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH + 5>
 		file_name;
 	file_name.assign(p_language);
 	file_name += ".json";
 	path_to_file /= file_name.c_str();
 
-	kotek::size_t file_size = 0;
+	KUN_KOTEK size_t file_size = 0;
 
 	if (this->m_p_filesystem->Get_FileSize(path_to_file, file_size) ==
 		false)
@@ -419,7 +419,7 @@ zircon_localization_manager::install_table_from_file(
 	}
 
 	unsigned char* p_buffer = this->m_file_buffer.data();
-	kotek::size_t read_size = this->m_file_buffer.size() - 1;
+	KUN_KOTEK size_t read_size = this->m_file_buffer.size() - 1;
 
 	if (this->m_p_filesystem->Read_File(
 			path_to_file, p_buffer, read_size) == false)
@@ -436,7 +436,7 @@ zircon_localization_manager::install_table_from_file(
 
 zircon_localization_manager::install_status
 zircon_localization_manager::install_table_from_text(
-	const char* p_language, const void* p_text, kotek::size_t text_size,
+	const char* p_language, const void* p_text, KUN_KOTEK size_t text_size,
 	table_t& out_table) noexcept
 {
 	KOTEK_ASSERT(p_language && p_language[0] != '\0',
@@ -455,15 +455,15 @@ zircon_localization_manager::install_table_from_text(
 	// the backend-portable json subset only (the gltf loader's list):
 	// parse(string_view, error_code&, storage_ptr), is_*/as_*,
 	// object::find + begin/end + (*it).key()/.value()
-	kotek::json::monotonic_resource resource(
+	KUN_KOTEK KUN_JSON monotonic_resource resource(
 		this->m_dom_scratch.data(), this->m_dom_scratch.size());
 
-	kotek::json::error_code parse_error;
+	KUN_KOTEK KUN_JSON error_code parse_error;
 
-	kotek::json::value document = kotek::json::parse(
-		kotek::json::string_view(
+	KUN_KOTEK KUN_JSON value document = KUN_KOTEK KUN_JSON parse(
+		KUN_KOTEK KUN_JSON string_view(
 			reinterpret_cast<const char*>(p_text), text_size),
-		parse_error, kotek::json::storage_ptr(&resource));
+		parse_error, KUN_KOTEK KUN_JSON storage_ptr(&resource));
 
 	if (parse_error)
 	{
@@ -482,28 +482,28 @@ zircon_localization_manager::install_table_from_text(
 		return install_status::kRejected;
 	}
 
-	const kotek::json::object& root = document.as_object();
+	const KUN_KOTEK KUN_JSON object& root = document.as_object();
 
 	// the optional "language" field — a mismatch names a mislabeled
 	// file (the contents are still used; the file name is the truth)
 	{
-		auto it_language = kotek::core::json_key_find(root, "language");
+		auto it_language = KUN_KOTEK KUN_CORE json_key_find(root, "language");
 
 		if (it_language != root.end())
 		{
 			if ((*it_language).value().is_string())
 			{
 				const auto& declared = (*it_language).value().as_string();
-				const kotek::size_t expected_length =
-					std::strlen(p_language);
+				const KUN_KOTEK size_t expected_length =
+					KUN_KOTEK KUN_KTK strlen(p_language);
 
 				if (declared.size() != expected_length ||
-					std::memcmp(declared.data(), p_language,
+					KUN_KOTEK KUN_KTK memcmp(declared.data(), p_language,
 						expected_length) != 0)
 				{
 					// clamped echo: the declared tag is user data of
 					// any length, the log buffer is fixed
-					kotek::static_cstring_t<
+					KUN_KOTEK static_cstring_t<
 						ZIRCON_DEF_LOCALIZATION_LANGUAGE_NAME_MAX_LENGTH>
 						declared_short;
 					declared_short.assign(declared.data(),
@@ -528,7 +528,7 @@ zircon_localization_manager::install_table_from_text(
 		}
 	}
 
-	auto it_entries = kotek::core::json_key_find(root, "entries");
+	auto it_entries = KUN_KOTEK KUN_CORE json_key_find(root, "entries");
 
 	if (it_entries == root.end())
 	{
@@ -548,7 +548,7 @@ zircon_localization_manager::install_table_from_text(
 		return install_status::kRejected;
 	}
 
-	const kotek::json::object& entries = (*it_entries).value().as_object();
+	const KUN_KOTEK KUN_JSON object& entries = (*it_entries).value().as_object();
 
 	// the document proved well-formed — only now the table is replaced
 	out_table.clear();
@@ -558,7 +558,7 @@ zircon_localization_manager::install_table_from_text(
 	for (auto it = entries.begin(); it != entries.end(); ++it)
 	{
 		const auto key = (*it).key();
-		const kotek::json::value& value = (*it).value();
+		const KUN_KOTEK KUN_JSON value& value = (*it).value();
 
 		if (key.empty())
 		{
@@ -584,7 +584,7 @@ zircon_localization_manager::install_table_from_text(
 		// every log below echoes the key through a fixed buffer (the
 		// json key is a view into the document, NOT null-terminated on
 		// every backend)
-		kotek::static_cstring_t<ZIRCON_DEF_LOCALIZATION_MAX_KEY_LENGTH>
+		KUN_KOTEK static_cstring_t<ZIRCON_DEF_LOCALIZATION_MAX_KEY_LENGTH>
 			key_copy;
 		key_copy.assign(key.data(), key.size());
 
@@ -612,11 +612,11 @@ zircon_localization_manager::install_table_from_text(
 			continue;
 		}
 
-		const kotek::uint64_t key_hash =
+		const KUN_KOTEK uint64_t key_hash =
 			localization_fnv1a(key.data(), key.size());
 
 		bool is_duplicate = false;
-		const kotek::size_t position =
+		const KUN_KOTEK size_t position =
 			find_position(out_table, key_hash, &is_duplicate);
 
 		if (is_duplicate)
@@ -655,19 +655,19 @@ zircon_localization_manager::install_table_from_text(
 						: install_status::kInstalled;
 }
 
-kotek::size_t zircon_localization_manager::find_position(
-	const table_t& table, kotek::uint64_t key_hash,
+KUN_KOTEK size_t zircon_localization_manager::find_position(
+	const table_t& table, KUN_KOTEK uint64_t key_hash,
 	bool* p_out_found) noexcept
 {
 	// lower_bound over the hash-sorted table (hand-rolled — the
 	// wrappers-only rule, rule 1b)
-	kotek::size_t first = 0;
-	kotek::size_t count = table.size();
+	KUN_KOTEK size_t first = 0;
+	KUN_KOTEK size_t count = table.size();
 
 	while (count > 0)
 	{
-		const kotek::size_t half = count / 2;
-		const kotek::size_t middle = first + half;
+		const KUN_KOTEK size_t half = count / 2;
+		const KUN_KOTEK size_t middle = first + half;
 
 		if (table[middle].m_key_hash < key_hash)
 		{
@@ -691,10 +691,10 @@ kotek::size_t zircon_localization_manager::find_position(
 
 const zircon_localization_manager::entry_t*
 zircon_localization_manager::find_entry(
-	const table_t& table, kotek::uint64_t key_hash) noexcept
+	const table_t& table, KUN_KOTEK uint64_t key_hash) noexcept
 {
 	bool found = false;
-	const kotek::size_t position =
+	const KUN_KOTEK size_t position =
 		find_position(table, key_hash, &found);
 
 	return found ? &table[position] : nullptr;

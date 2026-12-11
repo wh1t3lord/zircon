@@ -122,9 +122,9 @@ bool zircon_render_shadow_cascade::invert_4x4(
 		p_m_16[1] * cofactors[1] + p_m_16[2] * cofactors[2] +
 		p_m_16[3] * cofactors[3];
 
-	if (std::fabs(determinant) < 1e-20f)
+	if (KUN_KOTEK KUN_KTK fabs(determinant) < 1e-20f)
 	{
-		std::memset(p_out_16, 0, 16 * sizeof(float));
+		KUN_KOTEK KUN_KTK memset(p_out_16, 0, 16 * sizeof(float));
 		return false;
 	}
 
@@ -144,7 +144,7 @@ bool zircon_render_shadow_cascade::invert_4x4(
 }
 
 void zircon_render_shadow_cascade::compute_split_distances(float near_z,
-	float far_z, kotek::uint8_t cascade_count, float lambda,
+	float far_z, KUN_KOTEK uint8_t cascade_count, float lambda,
 	float* p_out_splits) noexcept
 {
 	KOTEK_ASSERT(p_out_splits, "must be valid storage");
@@ -161,12 +161,12 @@ void zircon_render_shadow_cascade::compute_split_distances(float near_z,
 	const float ratio = far_z / near_z;
 	const float range = far_z - near_z;
 
-	for (kotek::uint8_t cascade = 1; cascade < cascade_count; ++cascade)
+	for (KUN_KOTEK uint8_t cascade = 1; cascade < cascade_count; ++cascade)
 	{
 		const float fraction =
 			static_cast<float>(cascade) / static_cast<float>(cascade_count);
 
-		const float split_log = near_z * std::pow(ratio, fraction);
+		const float split_log = near_z * KUN_KOTEK KUN_KTK pow(ratio, fraction);
 		const float split_uniform = near_z + range * fraction;
 
 		p_out_splits[cascade] =
@@ -189,8 +189,8 @@ bool zircon_render_shadow_cascade::extract_perspective_near_far(
 	// reverse-z) is not the v1 contract
 	constexpr float k_eps = 1e-4f;
 
-	if (std::fabs(p_projection_16[11] - 1.0f) > k_eps ||
-		std::fabs(p_projection_16[15]) > k_eps)
+	if (KUN_KOTEK KUN_KTK fabs(p_projection_16[11] - 1.0f) > k_eps ||
+		KUN_KOTEK KUN_KTK fabs(p_projection_16[15]) > k_eps)
 	{
 		return false;
 	}
@@ -248,7 +248,7 @@ bool zircon_render_shadow_cascade::build_light_view(
 	if (p_light_dir_from_xyz == nullptr || p_out_view_16 == nullptr)
 		return false;
 
-	const float length = std::sqrt(p_light_dir_from_xyz[0] * p_light_dir_from_xyz[0] +
+	const float length = KUN_KOTEK KUN_KTK sqrt(p_light_dir_from_xyz[0] * p_light_dir_from_xyz[0] +
 		p_light_dir_from_xyz[1] * p_light_dir_from_xyz[1] +
 		p_light_dir_from_xyz[2] * p_light_dir_from_xyz[2]);
 
@@ -261,7 +261,7 @@ bool zircon_render_shadow_cascade::build_light_view(
 	// the up hint: world up, replaced when nearly parallel to the light
 	float up_hint[3] = {0.0f, 1.0f, 0.0f};
 
-	const float parallel = std::fabs(forward[0] * up_hint[0] +
+	const float parallel = KUN_KOTEK KUN_KTK fabs(forward[0] * up_hint[0] +
 		forward[1] * up_hint[1] + forward[2] * up_hint[2]);
 
 	if (parallel > 0.999f)
@@ -279,7 +279,7 @@ bool zircon_render_shadow_cascade::build_light_view(
 		up_hint[2] * forward[0] - up_hint[0] * forward[2],
 		up_hint[0] * forward[1] - up_hint[1] * forward[0]};
 
-	const float right_length = std::sqrt(right[0] * right[0] +
+	const float right_length = KUN_KOTEK KUN_KTK sqrt(right[0] * right[0] +
 		right[1] * right[1] + right[2] * right[2]);
 
 	if (right_length < 1e-6f)
@@ -296,7 +296,7 @@ bool zircon_render_shadow_cascade::build_light_view(
 	// the ROTATION-ONLY view: the basis vectors are the strided columns,
 	// the translation row stays zero (the world-anchored texel grid — see
 	// the header)
-	std::memset(p_out_view_16, 0, 16 * sizeof(float));
+	KUN_KOTEK KUN_KTK memset(p_out_view_16, 0, 16 * sizeof(float));
 
 	p_out_view_16[0] = right[0];
 	p_out_view_16[4] = right[1];
@@ -333,7 +333,7 @@ void zircon_render_shadow_cascade::build_ortho_projection(float min_x,
 	if (extent_x <= 0.0f || extent_y <= 0.0f || extent_z <= 0.0f)
 		return;
 
-	std::memset(p_out_projection_16, 0, 16 * sizeof(float));
+	KUN_KOTEK KUN_KTK memset(p_out_projection_16, 0, 16 * sizeof(float));
 
 	// x/y map [min,max] -> [-1,1], z maps [min,max] -> [0,1] (the
 	// row-vector [0,1]-depth ortho: v' = v * M)
@@ -348,7 +348,7 @@ void zircon_render_shadow_cascade::build_ortho_projection(float min_x,
 
 void zircon_render_shadow_cascade::snap_ortho_to_texels(float& io_min_x,
 	float& io_max_x, float& io_min_y, float& io_max_y,
-	kotek::uint32_t shadow_map_size) noexcept
+	KUN_KOTEK uint32_t shadow_map_size) noexcept
 {
 	KOTEK_ASSERT(shadow_map_size > 0, "must be positive");
 
@@ -376,10 +376,10 @@ void zircon_render_shadow_cascade::snap_ortho_to_texels(float& io_min_x,
 
 	// the window expands OUTWARD to whole texels: the min floors, the max
 	// ceils (coverage preserved — never shrink a cascade's fit)
-	io_min_x = std::floor(io_min_x / texel_x) * texel_x;
-	io_max_x = std::ceil(io_max_x / texel_x) * texel_x;
-	io_min_y = std::floor(io_min_y / texel_y) * texel_y;
-	io_max_y = std::ceil(io_max_y / texel_y) * texel_y;
+	io_min_x = KUN_KOTEK KUN_KTK floor(io_min_x / texel_x) * texel_x;
+	io_max_x = KUN_KOTEK KUN_KTK ceil(io_max_x / texel_x) * texel_x;
+	io_min_y = KUN_KOTEK KUN_KTK floor(io_min_y / texel_y) * texel_y;
+	io_max_y = KUN_KOTEK KUN_KTK ceil(io_max_y / texel_y) * texel_y;
 }
 
 bool zircon_render_shadow_cascade::compute_frustum_corners(
@@ -418,7 +418,7 @@ bool zircon_render_shadow_cascade::compute_frustum_corners(
 
 		transform_point_raw(inverse_vp, ndc, clip);
 
-		if (std::fabs(clip[3]) < 1e-20f)
+		if (KUN_KOTEK KUN_KTK fabs(clip[3]) < 1e-20f)
 			return false;
 
 		p_out_corners_8x3[corner * 3 + 0] = clip[0] / clip[3];
@@ -431,15 +431,15 @@ bool zircon_render_shadow_cascade::compute_frustum_corners(
 
 bool zircon_render_shadow_cascade::compute_cascades(
 	const float* p_camera_view_16, const float* p_camera_proj_16,
-	const float* p_light_dir_from_xyz, kotek::uint32_t shadow_map_size,
-	kotek::uint8_t cascade_count, float split_lambda,
+	const float* p_light_dir_from_xyz, KUN_KOTEK uint32_t shadow_map_size,
+	KUN_KOTEK uint8_t cascade_count, float split_lambda,
 	float caster_depth_margin, zircon_shadow_cascade_set_t& out_set) noexcept
 {
 	KOTEK_ASSERT(p_camera_view_16, "must be valid");
 	KOTEK_ASSERT(p_camera_proj_16, "must be valid");
 	KOTEK_ASSERT(p_light_dir_from_xyz, "must be valid");
 
-	std::memset(&out_set, 0, sizeof(out_set));
+	KUN_KOTEK KUN_KTK memset(&out_set, 0, sizeof(out_set));
 
 	if (p_camera_view_16 == nullptr || p_camera_proj_16 == nullptr ||
 		p_light_dir_from_xyz == nullptr || cascade_count == 0 ||
@@ -481,7 +481,7 @@ bool zircon_render_shadow_cascade::compute_cascades(
 	if (build_light_view(p_light_dir_from_xyz, light_view) == false)
 		return false;
 
-	for (kotek::uint8_t cascade = 0; cascade < cascade_count; ++cascade)
+	for (KUN_KOTEK uint8_t cascade = 0; cascade < cascade_count; ++cascade)
 	{
 		float min_light[3] = {0.0f, 0.0f, 0.0f};
 		float max_light[3] = {0.0f, 0.0f, 0.0f};
@@ -550,7 +550,7 @@ bool zircon_render_shadow_cascade::compute_cascades(
 
 		snap_ortho_to_texels(min_x, max_x, min_y, max_y, shadow_map_size);
 
-		std::memcpy(out_set.m_cascade_view[cascade], light_view,
+		KUN_KOTEK KUN_KTK memcpy(out_set.m_cascade_view[cascade], light_view,
 			16 * sizeof(float));
 
 		build_ortho_projection(min_x, max_x, min_y, max_y, min_z, max_z,
@@ -568,16 +568,16 @@ bool zircon_render_shadow_cascade::compute_cascades(
 	return true;
 }
 
-kotek::uint8_t zircon_render_shadow_cascade::select_cascade(float view_z,
+KUN_KOTEK uint8_t zircon_render_shadow_cascade::select_cascade(float view_z,
 	const float* p_split_far_per_cascade,
-	kotek::uint8_t cascade_count) noexcept
+	KUN_KOTEK uint8_t cascade_count) noexcept
 {
 	KOTEK_ASSERT(p_split_far_per_cascade, "must be valid");
 
 	if (p_split_far_per_cascade == nullptr)
 		return cascade_count;
 
-	for (kotek::uint8_t cascade = 0; cascade < cascade_count; ++cascade)
+	for (KUN_KOTEK uint8_t cascade = 0; cascade < cascade_count; ++cascade)
 	{
 		if (view_z <= p_split_far_per_cascade[cascade])
 			return cascade;
@@ -588,7 +588,7 @@ kotek::uint8_t zircon_render_shadow_cascade::select_cascade(float view_z,
 
 bool zircon_render_shadow_cascade::world_to_light_texel(
 	const float* p_cascade_view_proj_16, const float* p_world_xyz,
-	kotek::uint32_t shadow_map_size, float* p_out_texel_xy,
+	KUN_KOTEK uint32_t shadow_map_size, float* p_out_texel_xy,
 	float& out_depth) noexcept
 {
 	KOTEK_ASSERT(p_cascade_view_proj_16, "must be valid");
@@ -631,7 +631,7 @@ float zircon_render_shadow_cascade::compare_shadow_depth(float stored_depth,
 }
 
 float zircon_render_shadow_cascade::sample_shadow_pcf_3x3(
-	const float* p_depth_layer, kotek::uint32_t shadow_map_size,
+	const float* p_depth_layer, KUN_KOTEK uint32_t shadow_map_size,
 	float texel_x, float texel_y, float receiver_depth,
 	float bias) noexcept
 {
@@ -641,8 +641,8 @@ float zircon_render_shadow_cascade::sample_shadow_pcf_3x3(
 	if (p_depth_layer == nullptr || shadow_map_size == 0)
 		return 1.0f;
 
-	const int base_x = static_cast<int>(std::floor(texel_x));
-	const int base_y = static_cast<int>(std::floor(texel_y));
+	const int base_x = static_cast<int>(KUN_KOTEK KUN_KTK floor(texel_x));
+	const int base_y = static_cast<int>(KUN_KOTEK KUN_KTK floor(texel_y));
 
 	const int edge_max = static_cast<int>(shadow_map_size) - 1;
 

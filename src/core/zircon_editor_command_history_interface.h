@@ -9,21 +9,21 @@
 /// windows and UI tests) link only zircon.core; the concrete journal stays
 /// in zircon.editor.commands and the session owns one instance.
 class zircon_editor_command_history_interface
-	: public kotek::core::ktkISDKCommandHistoryManager
+	: public KUN_KOTEK KUN_CORE ktkISDKCommandHistoryManager
 {
 public:
 	virtual ~zircon_editor_command_history_interface(void) {}
 
 	virtual unsigned char* allocate_memory_for_command(
-		kotek::size_t size_of_class,
+		KUN_KOTEK size_t size_of_class,
 		const char* p_debug_type_name) noexcept = 0;
 
-	virtual kotek::core::ktkISDKRedoUndo* get_command_at_slot(
-		kotek::uint8_t slot_index) const noexcept = 0;
+	virtual KUN_KOTEK KUN_CORE ktkISDKRedoUndo* get_command_at_slot(
+		KUN_KOTEK uint8_t slot_index) const noexcept = 0;
 
-	virtual kotek::ptrdiff_t get_cursor_index(void) const = 0;
-	virtual kotek::uint64_t get_total_recorded_commands(void
+	virtual KUN_KOTEK ptrdiff_t get_cursor_index(void) const = 0;
+	virtual KUN_KOTEK uint64_t get_total_recorded_commands(void
 	) const noexcept = 0;
-	virtual kotek::entity_t get_live_entity_id(
-		kotek::entity_t recorded_id) const noexcept = 0;
+	virtual KUN_KOTEK entity_t get_live_entity_id(
+		KUN_KOTEK entity_t recorded_id) const noexcept = 0;
 };

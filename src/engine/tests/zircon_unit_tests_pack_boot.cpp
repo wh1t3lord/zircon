@@ -38,8 +38,8 @@ namespace
 	/// config — the boot dispatcher, no engine session needed
 	struct zircon_test_pack_boot_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -61,18 +61,18 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 
 	ktk_filesystem_path data_game;
 	probe_env.filesystem.Make_Path(
-		data_game, kotek::core::eFolderIndex::kFolderIndex_DataGame
+		data_game, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame
 	);
 
 	ktk_filesystem_path packs_folder = data_game;
-	packs_folder /= kotek::core::kKpackPacksFolderName;
+	packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
 	ktk_filesystem_path pack_path = packs_folder;
 	pack_path /= "b2b_boot_marker.kpack";
 
 	ktk_filesystem_path tests_folder;
 	probe_env.filesystem.Make_Path(
-		tests_folder, kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests
+		tests_folder, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests
 	);
 
 	ktk_filesystem_path shared_path = tests_folder;
@@ -80,12 +80,8 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 
 	// pre-clean (a crashed previous run must not pollute this one) — only
 	// this test's own files are ever touched
-	std::error_code ec;
-	std::filesystem::remove(std::filesystem::path(pack_path.c_str()), ec);
-	ec.clear();
-	std::filesystem::remove(
-		std::filesystem::path(packs_folder.c_str()), ec);
-	ec.clear();
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(pack_path.c_str());
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(packs_folder.c_str());
 
 	// PHASE A: the baseline — the shipped tree mounts nothing and the
 	// marker is absent everywhere (this is also the residue property the
@@ -97,9 +93,9 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	marker_path /= "configs/b2b_pack_marker.json";
 
 	{
-		kotek::uint8_t scratch[64];
-		kotek::uint8_t* p_scratch = scratch;
-		kotek::size_t scratch_size = sizeof(scratch);
+		KUN_KOTEK uint8_t scratch[64];
+		KUN_KOTEK uint8_t* p_scratch = scratch;
+		KUN_KOTEK size_t scratch_size = sizeof(scratch);
 
 		EXPECT_FALSE(probe_env.filesystem.Read_File(
 			marker_path, p_scratch, scratch_size));
@@ -115,19 +111,19 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	const char pack_shared_payload[] = "B2B-PACK-BYTES!!!!!!";
 	const char native_shared_payload[] = "B2B-NATIVE-BYTES!!!!";
 
-	const kotek::core::kpack_writer_entry_t entries[] = {
+	const KUN_KOTEK KUN_CORE kpack_writer_entry_t entries[] = {
 		{"data_game/configs/b2b_pack_marker.json",
-		 reinterpret_cast<const kotek::uint8_t*>(marker_payload),
-		 sizeof(marker_payload), kotek::core::eKpackCompression::kZstd},
+		 reinterpret_cast<const KUN_KOTEK uint8_t*>(marker_payload),
+		 sizeof(marker_payload), KUN_KOTEK KUN_CORE eKpackCompression::kZstd},
 		{"data_user/tests/b2b_shared.bin",
-		 reinterpret_cast<const kotek::uint8_t*>(pack_shared_payload),
+		 reinterpret_cast<const KUN_KOTEK uint8_t*>(pack_shared_payload),
 		 sizeof(pack_shared_payload),
-		 kotek::core::eKpackCompression::kStored},
+		 KUN_KOTEK KUN_CORE eKpackCompression::kStored},
 	};
 
-	ASSERT_TRUE(std::filesystem::create_directories(
-		std::filesystem::path(packs_folder.c_str()), ec));
-	ASSERT_TRUE(kotek::core::kpack_write_file(
+	ASSERT_TRUE(
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM create_directories(packs_folder.c_str()));
+	ASSERT_TRUE(KUN_KOTEK KUN_CORE kpack_write_file(
 		pack_path.c_str(), entries, 2));
 
 	zircon_test_pack_boot_env& env = *new zircon_test_pack_boot_env();
@@ -141,8 +137,8 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	// semantics — see the file-header note)
 	EXPECT_TRUE(
 		env.framework_config.Get_FS_PriorityList()[0] ==
-		static_cast<kotek::uint8_t>(
-			kotek::core::eFileSystemPriorityType::kPack));
+		static_cast<KUN_KOTEK uint8_t>(
+			KUN_KOTEK KUN_CORE eFileSystemPriorityType::kPack));
 
 	// the native twin of the shared name
 	ASSERT_TRUE(env.filesystem.Write_File(
@@ -152,9 +148,9 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	// pack-only content reads through the same interface the engine
 	// uses, byte-exact
 	{
-		kotek::uint8_t readback[64];
-		kotek::uint8_t* p_readback = readback;
-		kotek::size_t readback_size = sizeof(readback);
+		KUN_KOTEK uint8_t readback[64];
+		KUN_KOTEK uint8_t* p_readback = readback;
+		KUN_KOTEK size_t readback_size = sizeof(readback);
 
 		EXPECT_TRUE(env.filesystem.Read_File(
 			marker_path, p_readback, readback_size));
@@ -167,9 +163,9 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	// the collision: the shipped default resolves it from the PACK (the
 	// B2a prepend)
 	{
-		kotek::uint8_t readback[64];
-		kotek::uint8_t* p_readback = readback;
-		kotek::size_t readback_size = sizeof(readback);
+		KUN_KOTEK uint8_t readback[64];
+		KUN_KOTEK uint8_t* p_readback = readback;
+		KUN_KOTEK size_t readback_size = sizeof(readback);
 
 		EXPECT_TRUE(env.filesystem.Read_File(
 			shared_path, p_readback, readback_size));
@@ -183,17 +179,17 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	// the loose native file shadows the pack entry (mirrors B2a's flip),
 	// while the pack-only marker still answers (native has nothing)
 	{
-		kotek::uint8_t native_first[static_cast<kotek::uint8_t>(
-			kotek::core::eFileSystemPriorityType::kEndOfEnum)] = {};
-		native_first[0] = static_cast<kotek::uint8_t>(
-			kotek::core::eFileSystemPriorityType::kNative);
-		native_first[1] = static_cast<kotek::uint8_t>(
-			kotek::core::eFileSystemPriorityType::kPack);
+		KUN_KOTEK uint8_t native_first[static_cast<KUN_KOTEK uint8_t>(
+			KUN_KOTEK KUN_CORE eFileSystemPriorityType::kEndOfEnum)] = {};
+		native_first[0] = static_cast<KUN_KOTEK uint8_t>(
+			KUN_KOTEK KUN_CORE eFileSystemPriorityType::kNative);
+		native_first[1] = static_cast<KUN_KOTEK uint8_t>(
+			KUN_KOTEK KUN_CORE eFileSystemPriorityType::kPack);
 		env.framework_config.Set_FS_PriorityList(native_first);
 
-		kotek::uint8_t readback[64];
-		kotek::uint8_t* p_readback = readback;
-		kotek::size_t readback_size = sizeof(readback);
+		KUN_KOTEK uint8_t readback[64];
+		KUN_KOTEK uint8_t* p_readback = readback;
+		KUN_KOTEK size_t readback_size = sizeof(readback);
 
 		EXPECT_TRUE(env.filesystem.Read_File(
 			shared_path, p_readback, readback_size));
@@ -215,15 +211,9 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 	// the next boot behaves as if the pack never existed)
 	env.filesystem.Shutdown();
 
-	ec.clear();
-	std::filesystem::remove(
-		std::filesystem::path(shared_path.c_str()), ec);
-	ec.clear();
-	std::filesystem::remove(std::filesystem::path(pack_path.c_str()), ec);
-	ec.clear();
-	std::filesystem::remove(
-		std::filesystem::path(packs_folder.c_str()), ec);
-	ec.clear();
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(shared_path.c_str());
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(pack_path.c_str());
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(packs_folder.c_str());
 
 	delete &env;
 
@@ -234,13 +224,13 @@ TEST(Zircon_Game, PackBootDispatcherReadsConventionalFolder)
 		env_after.filesystem.Get_Pack()->Get_MountedPackCount() == 0);
 	EXPECT_TRUE(
 		env_after.framework_config.Get_FS_PriorityList()[0] ==
-		static_cast<kotek::uint8_t>(
-			kotek::core::eFileSystemPriorityType::kNative));
+		static_cast<KUN_KOTEK uint8_t>(
+			KUN_KOTEK KUN_CORE eFileSystemPriorityType::kNative));
 
 	{
-		kotek::uint8_t scratch[64];
-		kotek::uint8_t* p_scratch = scratch;
-		kotek::size_t scratch_size = sizeof(scratch);
+		KUN_KOTEK uint8_t scratch[64];
+		KUN_KOTEK uint8_t* p_scratch = scratch;
+		KUN_KOTEK size_t scratch_size = sizeof(scratch);
 
 		EXPECT_FALSE(env_after.filesystem.Read_File(
 			marker_path, p_scratch, scratch_size));

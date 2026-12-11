@@ -114,20 +114,20 @@ KOTEK_END_NAMESPACE_KOTEK
 /// logical group for the main menu bar (it has no Begin window)
 namespace zircon_ui_test_window_names
 {
-	constexpr const char* kTopBar = "top_bar";
-	constexpr const char* kEntityList = "Entity List";
-	constexpr const char* kComponentInspector = "Component Inspector";
-	constexpr const char* kHistoryCommandLog = "History Command Log";
-	constexpr const char* kRenderPasses = "Render Passes";
-	constexpr const char* kSettings = "Settings";
-	constexpr const char* kCsg = "CSG";
+	const char* const kTopBar = "top_bar";
+	const char* const kEntityList = "Entity List";
+	const char* const kComponentInspector = "Component Inspector";
+	const char* const kHistoryCommandLog = "History Command Log";
+	const char* const kRenderPasses = "Render Passes";
+	const char* const kSettings = "Settings";
+	const char* const kCsg = "CSG";
 } // namespace zircon_ui_test_window_names
 
 struct zircon_ui_test_widget_t
 {
-	kotek::static_cstring_t<ZIRCON_DEF_UI_TEST_WIDGET_WINDOW_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_UI_TEST_WIDGET_WINDOW_MAX_LENGTH>
 		m_window_name;
-	kotek::static_cstring_t<ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
 		m_label;
 	float m_min_x;
 	float m_min_y;
@@ -142,7 +142,7 @@ struct zircon_ui_test_widget_t
 	float m_prev_min_y;
 	float m_prev_max_x;
 	float m_prev_max_y;
-	kotek::uint32_t m_last_frame_touched;
+	KUN_KOTEK uint32_t m_last_frame_touched;
 };
 
 /// the widget rect sink — member of the harness, pointed into the
@@ -163,8 +163,8 @@ public:
 	void clear(void) noexcept;
 
 	/// the harness's frame counter is the freshness clock
-	void set_frame_counter(kotek::uint32_t frame_counter) noexcept;
-	kotek::uint32_t get_frame_counter(void) const noexcept;
+	void set_frame_counter(KUN_KOTEK uint32_t frame_counter) noexcept;
+	KUN_KOTEK uint32_t get_frame_counter(void) const noexcept;
 
 	/// insert-or-update; a full registry drops the entry with ONE loud
 	/// warning (the wait step that needs it fails visibly, never silent)
@@ -189,7 +189,7 @@ public:
 
 	/// entries whose (window, label-prefix) match and are fresh (the
 	/// history window's row count assertion)
-	kotek::uint32_t count_fresh_with_prefix(const char* p_window_name,
+	KUN_KOTEK uint32_t count_fresh_with_prefix(const char* p_window_name,
 		const char* p_label_prefix) const noexcept;
 
 private:
@@ -197,8 +197,8 @@ private:
 	bool m_is_unbounded_row_tracking_enabled;
 	/// the loud-drop dedupe (one warning per run, not per frame)
 	bool m_was_overflow_warned;
-	kotek::uint32_t m_frame_counter;
-	kotek::static_vector_t<zircon_ui_test_widget_t,
+	KUN_KOTEK uint32_t m_frame_counter;
+	KUN_KOTEK static_vector_t<zircon_ui_test_widget_t,
 		ZIRCON_DEF_UI_TEST_WIDGET_REGISTRY_MAX>
 		m_widgets;
 };
@@ -208,12 +208,12 @@ private:
 /// header): reads the last item's rect through the wrapper and records
 /// it. A no-op (one branch) while no run is active
 void zircon_ui_test_track_widget(
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui,
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui,
 	zircon_ui_test_widget_registry* p_registry, const char* p_window_name,
 	const char* p_widget_label) noexcept;
 
 /// the step actions
-enum class eZirconUiTestStepAction : kotek::uint8_t
+enum class eZirconUiTestStepAction : KUN_KOTEK uint8_t
 {
 	kNoop = 0,
 	/// resolve the target widget's fresh center and queue a mouse move
@@ -263,9 +263,9 @@ struct zircon_ui_test_step_t
 {
 	/// the earliest test-local frame this step runs on (the table is
 	/// executed in order; waits can push later steps past their offset)
-	kotek::uint16_t m_frame_offset;
+	KUN_KOTEK uint16_t m_frame_offset;
 	eZirconUiTestStepAction m_action;
-	kotek::uint8_t m_flags;
+	KUN_KOTEK uint8_t m_flags;
 	/// the registry (window, label) pair — both null when the action
 	/// needs no widget target
 	const char* p_target_window;
@@ -275,25 +275,25 @@ struct zircon_ui_test_step_t
 	/// the step's human-readable contract for the failure line
 	const char* p_debug;
 	/// action/probe parameters (signed — count deltas)
-	kotek::int32_t m_params[3];
+	KUN_KOTEK int32_t m_params[3];
 };
 
 struct zircon_ui_test_case_t
 {
 	const char* p_name;
 	const zircon_ui_test_step_t* p_steps;
-	kotek::uint16_t m_step_count;
+	KUN_KOTEK uint16_t m_step_count;
 	/// the last offset + settle margin — summed at activation for the
 	/// --kotek_frames sanity warning
-	kotek::uint16_t m_frame_budget;
+	KUN_KOTEK uint16_t m_frame_budget;
 };
 
 /// everything a probe can touch, resolved once per tick by the harness
 /// (nullptr where the boot has no such service — the probes guard)
 struct zircon_ui_test_context_t
 {
-	kotek::core::ktkMainManager* p_main_manager;
-	kotek::core::ktkIImguiWrapper* p_imgui_wrapper;
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager;
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_imgui_wrapper;
 	zircon_session_editor_interface* p_session;
 	zircon_editor_command_history_interface* p_history;
 	zircon_editor_ui_state_interface* p_ui_state;
@@ -306,16 +306,16 @@ struct zircon_ui_test_context_t
 	zircon_ui_test_widget_registry* p_widgets;
 	/// the game_config.json bytes captured at activation + their size
 	/// (the Save test's byte-identical assertion)
-	const kotek::uint8_t* p_config_backup;
-	kotek::size_t m_config_backup_size;
+	const KUN_KOTEK uint8_t* p_config_backup;
+	KUN_KOTEK size_t m_config_backup_size;
 	/// per-test scratch, zeroed at each test's start
-	kotek::uint64_t scratch[ZIRCON_DEF_UI_TEST_SCRATCH_SLOTS];
+	KUN_KOTEK uint64_t scratch[ZIRCON_DEF_UI_TEST_SCRATCH_SLOTS];
 };
 
 /// the catalog (zircon_ui_test_catalog.cpp): the constexpr step tables +
 /// their probes. "all" is not a name — the harness iterates the table
 const zircon_ui_test_case_t* zircon_ui_test_catalog_get_cases(
-	kotek::uint8_t& out_count) noexcept;
+	KUN_KOTEK uint8_t& out_count) noexcept;
 const zircon_ui_test_case_t* zircon_ui_test_catalog_find(
 	const char* p_name) noexcept;
 
@@ -339,7 +339,7 @@ public:
 	/// unknown name, no imgui wrapper (not an --editor_imgui boot), a
 	/// non-bgfx renderer (the editor graph exists on bgfx only)
 	void activate(const char* p_test_name,
-		kotek::core::ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
 		zircon_session_editor_interface* p_session) noexcept;
 
 	bool is_active(void) const noexcept;
@@ -348,9 +348,9 @@ public:
 
 	/// the editor imgui pass's per-frame hook (after NewFrame + the
 	/// cancel adapter, before the windows draw)
-	void on_frame_pre_draw(kotek::core::ktkIImguiWrapper* p_wrapper,
+	void on_frame_pre_draw(KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper,
 		zircon_session_editor_interface* p_session,
-		kotek::core::ktkMainManager* p_main_manager) noexcept;
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept;
 
 	/// the widget sink the instrumented windows are constructed with
 	zircon_ui_test_widget_registry* get_widget_registry(void) noexcept;
@@ -363,15 +363,15 @@ public:
 private:
 	struct pending_event_t
 	{
-		kotek::uint32_t m_due_frame;
+		KUN_KOTEK uint32_t m_due_frame;
 		/// 0 = mouse button release, 1 = key release
-		kotek::uint8_t m_kind;
+		KUN_KOTEK uint8_t m_kind;
 		/// the mouse button index or the GLFW key code
-		kotek::int32_t m_code;
+		KUN_KOTEK int32_t m_code;
 	};
 
 	void inject_pending_due(
-		kotek::core::ktkIImguiWrapper* p_wrapper) noexcept;
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper) noexcept;
 	void execute_step(zircon_ui_test_context_t& context,
 		const zircon_ui_test_step_t& step) noexcept;
 	/// the silent lookup (kWaitWidget polls it — a miss there is the
@@ -381,49 +381,50 @@ private:
 	/// the failing lookup (action steps: a miss fails the step loudly)
 	bool resolve_widget_center(const zircon_ui_test_step_t& step,
 		float& out_x, float& out_y) noexcept;
-	void schedule_release(kotek::uint8_t kind,
-		kotek::int32_t code) noexcept;
+	void schedule_release(KUN_KOTEK uint8_t kind,
+		KUN_KOTEK int32_t code) noexcept;
 	/// the click-serialization guard (the swallowed-press lesson): true
 	/// while a release for the step's button/key is outstanding
 	bool has_pending_release_for(
 		const zircon_ui_test_step_t& step) const noexcept;
 	void conclude_test(void) noexcept;
 	void finish_run(void) noexcept;
+	void capture_config_file(void) noexcept;
 	void restore_config_file(void) noexcept;
 
 private:
 	bool m_is_active;
 	bool m_is_finished;
 	bool m_was_activated_ok;
-	kotek::uint8_t m_current_test_index;
-	kotek::uint8_t m_run_count;
-	kotek::uint16_t m_current_step_index;
-	kotek::uint32_t m_frame_counter;
-	kotek::uint32_t m_test_frame_counter;
+	KUN_KOTEK uint8_t m_current_test_index;
+	KUN_KOTEK uint8_t m_run_count;
+	KUN_KOTEK uint16_t m_current_step_index;
+	KUN_KOTEK uint32_t m_frame_counter;
+	KUN_KOTEK uint32_t m_test_frame_counter;
 	/// the test-local frame the last ACTION step executed on (the probe
 	/// gap above); 0 = no action yet in this test
-	kotek::uint32_t m_last_action_frame;
+	KUN_KOTEK uint32_t m_last_action_frame;
 	/// frames the current kWaitWidget has been blocking the table
-	kotek::uint32_t m_wait_frames;
-	kotek::uint32_t m_warmup_frames_remaining;
-	kotek::uint32_t m_tests_failed;
-	kotek::uint32_t m_current_test_failures;
+	KUN_KOTEK uint32_t m_wait_frames;
+	KUN_KOTEK uint32_t m_warmup_frames_remaining;
+	KUN_KOTEK uint32_t m_tests_failed;
+	KUN_KOTEK uint32_t m_current_test_failures;
 	void* m_p_native_window_handle;
-	kotek::core::ktkMainManager* m_p_main_manager;
+	KUN_KOTEK KUN_CORE ktkMainManager* m_p_main_manager;
 	zircon_session_editor_interface* p_session_cached;
 	/// the renderer the probes reach (cached at activate — stable for the
 	/// boot)
 	zircon_editor_renderer_interface* m_p_renderer_bgfx_cached;
 	zircon_ui_test_widget_registry m_widget_registry;
-	kotek::static_vector_t<const zircon_ui_test_case_t*,
+	KUN_KOTEK static_vector_t<const zircon_ui_test_case_t*,
 		ZIRCON_DEF_UI_TEST_MAX_RUN_TESTS>
 		m_run_list;
-	kotek::static_vector_t<pending_event_t,
+	KUN_KOTEK static_vector_t<pending_event_t,
 		ZIRCON_DEF_UI_TEST_PENDING_EVENTS_MAX>
 		m_pending_events;
 	zircon_ui_test_context_t m_context;
-	kotek::array_t<kotek::uint8_t,
+	KUN_KOTEK array_t<KUN_KOTEK uint8_t,
 		ZIRCON_DEF_UI_TEST_CONFIG_BACKUP_CAPACITY>
 		m_config_backup;
-	kotek::size_t m_config_backup_size;
+	KUN_KOTEK size_t m_config_backup_size;
 };

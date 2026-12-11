@@ -40,7 +40,7 @@ void zircon_sdk_camera_drive_euler(
 	float& inout_pitch_degrees,
 	float delta_yaw_degrees,
 	float delta_pitch_degrees,
-	kotek::ktk::math::vec3f_t& out_front
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& out_front
 ) noexcept;
 
 /// @brief \~english the quaternion representation
@@ -53,10 +53,10 @@ void zircon_sdk_camera_drive_euler(
 /// appears. identity rotation == the euler defaults (yaw=-90, pitch=0,
 /// forward -Z)
 void zircon_sdk_camera_drive_quaternion(
-	kotek::ktk::math::quatf_t& inout_rotation,
+	KUN_KOTEK KUN_KTK KUN_MATH quatf_t& inout_rotation,
 	float delta_yaw_degrees,
 	float delta_pitch_degrees,
-	kotek::ktk::math::vec3f_t& out_front
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& out_front
 ) noexcept;
 
 /// @brief \~english idempotently ensures the ONE editor bootstrap
@@ -67,9 +67,9 @@ void zircon_sdk_camera_drive_quaternion(
 /// normal journaled delete), otherwise the existing owner is returned
 /// untouched (a scene that loaded its own camera never gets a second
 /// one — the driver asserts on more than one sdk_camera). Returns
-/// kotek::ktk::kInvalidECSEntity on a null factory/context.
-kotek::entity_t zircon_editor_ensure_sdk_bootstrap_entity(
+/// KUN_KOTEK KUN_KTK kInvalidECSEntity on a null factory/context.
+KUN_KOTEK entity_t zircon_editor_ensure_sdk_bootstrap_entity(
 	zircon_factory* p_factory,
 	zircon_ecs_context_t* p_context,
-	kotek::uint32_t entity_count_max_limit
+	KUN_KOTEK uint32_t entity_count_max_limit
 ) noexcept;

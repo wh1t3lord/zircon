@@ -5,7 +5,7 @@
 #include "../../core/zircon_cancel_arbiter.h"
 #include "../ui/zircon_editor_ui_state.h"
 #include "../ui/zircon_ui_test_harness.h"
-#include "../commands\zircon_command_history.h"
+#include "../commands/zircon_command_history.h"
 #include "zircon_csg_editor_rebuild_scheduler.h"
 
 class zircon_world;
@@ -29,29 +29,29 @@ class zircon_session_editor : public zircon_session_editor_interface
 
 public:
 	using text_t =
-		kotek::core::ktkResourceText<1024, 2048, false>;
+		KUN_KOTEK KUN_CORE ktkResourceText<1024, 2048, false>;
 
 public:
-	zircon_session_editor(kotek::uint8_t id);
+	zircon_session_editor(KUN_KOTEK uint8_t id);
 	zircon_session_editor(void);
 	~zircon_session_editor(void);
 
 	void initialize(
-		const kotek::static_cstring_t<
+		const KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>& session_name,
-		kotek::uint8_t id,
+		KUN_KOTEK uint8_t id,
 		zircon_world* p_current_scene,
 		zircon_session_editor_manager* p_manager_session_editor,
-		kotek::core::ktkMainManager* p_main_manager,
-		kotek::core::ktkConsole* p_console,
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkConsole* p_console,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		zircon_config* p_config,
 		const char* p_history_streaming_folder_name = "current"
 	);
 	void shutdown(void) override;
 	void update(void) override;
 
-	kotek::uint8_t get_id(void) const noexcept override;
+	KUN_KOTEK uint8_t get_id(void) const noexcept override;
 	eZirconSessionType get_type(void) const noexcept override;
 	const char* get_session_name(void) const noexcept override;
 
@@ -59,7 +59,7 @@ public:
 	) noexcept;
 
 	void Serialize_Settings(
-		text_t& output, const kotek::ktk::cstring& scenename
+		text_t& output, const KUN_KOTEK KUN_KTK cstring& scenename
 	) noexcept;
 	void Deserialize_Settings(text_t& input) noexcept;
 
@@ -69,8 +69,8 @@ public:
 	void
 	Deserialize(const ktk_filesystem_path& full_path_to_file
 	) noexcept;
-	kotek::uint8_t get_render_graph_id(void) const noexcept;
-	void set_render_graph_id(kotek::uint8_t id) noexcept;
+	KUN_KOTEK uint8_t get_render_graph_id(void) const noexcept;
+	void set_render_graph_id(KUN_KOTEK uint8_t id) noexcept;
 
 	zircon_editor_ui_state* get_ui_state(void) noexcept;
 	zircon_editor_command_history* get_command_history(void
@@ -111,10 +111,10 @@ public:
 	zircon_world* get_world(void) const noexcept;
 
 	void register_imgui_ui_element(
-		kotek::core::ktkISDKUIElement* p_element) noexcept;
-	kotek::uint8_t get_imgui_ui_element_count(void) const noexcept override;
-	kotek::core::ktkISDKUIElement* get_imgui_ui_element_at(
-		kotek::uint8_t index) const noexcept override;
+		KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element) noexcept;
+	KUN_KOTEK uint8_t get_imgui_ui_element_count(void) const noexcept override;
+	KUN_KOTEK KUN_CORE ktkISDKUIElement* get_imgui_ui_element_at(
+		KUN_KOTEK uint8_t index) const noexcept override;
 
 private:
 	void update_editing_status(void) noexcept;
@@ -136,17 +136,17 @@ private:
 	bool m_was_render_graph_initialized;
 	bool m_was_initialized;
 	bool m_is_change_title_once_for_editing_status;
-	kotek::uint8_t m_id;
-	kotek::uint8_t m_render_graph_id;
+	KUN_KOTEK uint8_t m_id;
+	KUN_KOTEK uint8_t m_render_graph_id;
 	zircon_world* m_p_world;
-	kotek::core::ktkConsole* m_p_console;
-	kotek::core::ktkMainManager* m_p_main_manager;
+	KUN_KOTEK KUN_CORE ktkConsole* m_p_console;
+	KUN_KOTEK KUN_CORE ktkMainManager* m_p_main_manager;
 	/// @brief \~english non-owning (the game manager owns the config);
 	/// the camera driver reads the rotation-representation feature from
 	/// it every frame so the Settings checkbox applies live (task Z20)
 	zircon_config* m_p_config;
 	zircon_imgui_elements_t m_imgui_ui_elements;
-	kotek::static_cstring_t<ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>
 		m_name;
 	zircon_editor_ui_state m_state;
 	zircon_editor_command_history m_command_history_manager;

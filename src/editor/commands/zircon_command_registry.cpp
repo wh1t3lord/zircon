@@ -10,7 +10,7 @@
 #include "zircon_command_csg_edit_primitive.h"
 
 zircon_command_delta_writer::zircon_command_delta_writer(
-	unsigned char* p_buffer, kotek::size_t capacity
+	unsigned char* p_buffer, KUN_KOTEK size_t capacity
 ) noexcept :
 	m_p_buffer{p_buffer},
 	m_capacity{capacity}, m_offset{}, m_is_overflow{}
@@ -20,14 +20,14 @@ zircon_command_delta_writer::zircon_command_delta_writer(
 }
 
 bool zircon_command_delta_writer::write_u32(
-	kotek::uint32_t value
+	KUN_KOTEK uint32_t value
 ) noexcept
 {
 	return this->write_bytes(&value, sizeof(value));
 }
 
 bool zircon_command_delta_writer::write_bytes(
-	const void* p_data, kotek::size_t size
+	const void* p_data, KUN_KOTEK size_t size
 ) noexcept
 {
 	KOTEK_ASSERT(p_data, "you must pass a valid data pointer");
@@ -52,7 +52,7 @@ bool zircon_command_delta_writer::write_bytes(
 		return false;
 	}
 
-	kotek::ktk::memory::memcpy(
+	KUN_KOTEK KUN_KTK memory::memcpy(
 		this->m_p_buffer + this->m_offset, p_data, size
 	);
 
@@ -62,11 +62,11 @@ bool zircon_command_delta_writer::write_bytes(
 }
 
 bool zircon_command_delta_writer::write_string(
-	const char* p_string, kotek::size_t length
+	const char* p_string, KUN_KOTEK size_t length
 ) noexcept
 {
 	if (this->write_u32(
-			static_cast<kotek::uint32_t>(length)
+			static_cast<KUN_KOTEK uint32_t>(length)
 		) == false)
 	{
 		return false;
@@ -78,7 +78,7 @@ bool zircon_command_delta_writer::write_string(
 	return this->write_bytes(p_string, length);
 }
 
-kotek::size_t
+KUN_KOTEK size_t
 zircon_command_delta_writer::get_offset(void) const noexcept
 {
 	return this->m_offset;
@@ -90,7 +90,7 @@ bool zircon_command_delta_writer::is_valid(void) const noexcept
 }
 
 zircon_command_delta_reader::zircon_command_delta_reader(
-	const unsigned char* p_buffer, kotek::size_t size
+	const unsigned char* p_buffer, KUN_KOTEK size_t size
 ) noexcept :
 	m_p_buffer{p_buffer},
 	m_size{size}, m_offset{}, m_is_overflow{}
@@ -98,11 +98,11 @@ zircon_command_delta_reader::zircon_command_delta_reader(
 	KOTEK_ASSERT(p_buffer, "you must pass a valid buffer");
 }
 
-kotek::uint32_t zircon_command_delta_reader::read_u32(
+KUN_KOTEK uint32_t zircon_command_delta_reader::read_u32(
 	bool* p_is_valid
 ) noexcept
 {
-	kotek::uint32_t result{};
+	KUN_KOTEK uint32_t result{};
 
 	const bool status = this->read_bytes(&result, sizeof(result));
 
@@ -115,7 +115,7 @@ kotek::uint32_t zircon_command_delta_reader::read_u32(
 }
 
 bool zircon_command_delta_reader::read_bytes(
-	void* p_output, kotek::size_t size
+	void* p_output, KUN_KOTEK size_t size
 ) noexcept
 {
 	KOTEK_ASSERT(p_output, "you must pass a valid output pointer");
@@ -140,7 +140,7 @@ bool zircon_command_delta_reader::read_bytes(
 		return false;
 	}
 
-	kotek::ktk::memory::memcpy(
+	KUN_KOTEK KUN_KTK memory::memcpy(
 		p_output, this->m_p_buffer + this->m_offset, size
 	);
 
@@ -150,7 +150,7 @@ bool zircon_command_delta_reader::read_bytes(
 }
 
 bool zircon_command_delta_reader::read_string(
-	char* p_output, kotek::size_t output_capacity
+	char* p_output, KUN_KOTEK size_t output_capacity
 ) noexcept
 {
 	KOTEK_ASSERT(p_output, "you must pass a valid output buffer");
@@ -158,7 +158,7 @@ bool zircon_command_delta_reader::read_string(
 
 	bool status{};
 
-	const kotek::uint32_t length = this->read_u32(&status);
+	const KUN_KOTEK uint32_t length = this->read_u32(&status);
 
 	if (status == false)
 		return false;
@@ -185,7 +185,7 @@ bool zircon_command_delta_reader::read_string(
 	return true;
 }
 
-kotek::size_t
+KUN_KOTEK size_t
 zircon_command_delta_reader::get_offset(void) const noexcept
 {
 	return this->m_offset;
@@ -249,7 +249,7 @@ bool zircon_command_registry::register_type(
 
 const zircon_command_type_info*
 zircon_command_registry::find_by_type(
-	kotek::uint32_t command_type
+	KUN_KOTEK uint32_t command_type
 ) const noexcept
 {
 	const zircon_command_type_info* p_result = nullptr;
@@ -266,14 +266,14 @@ zircon_command_registry::find_by_type(
 	return p_result;
 }
 
-kotek::size_t zircon_command_registry::get_max_instance_size(
+KUN_KOTEK size_t zircon_command_registry::get_max_instance_size(
 	void
 ) const noexcept
 {
 	return this->m_max_instance_size;
 }
 
-kotek::size_t zircon_command_registry::get_registered_count(
+KUN_KOTEK size_t zircon_command_registry::get_registered_count(
 	void
 ) const noexcept
 {
@@ -282,7 +282,7 @@ kotek::size_t zircon_command_registry::get_registered_count(
 
 namespace
 {
-	kotek::core::ktkISDKRedoUndo* zircon_create_command_create_entity(
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* zircon_create_command_create_entity(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory
@@ -293,7 +293,7 @@ namespace
 		);
 	}
 
-	kotek::core::ktkISDKRedoUndo* zircon_create_command_delete_entity(
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo* zircon_create_command_delete_entity(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory
@@ -302,11 +302,11 @@ namespace
 		return new (p_placement_memory) zircon_command_delete_entity(
 			p_manager_session_editor,
 			p_factory,
-			kotek::ktk::kInvalidECSEntity
+			KUN_KOTEK KUN_KTK kInvalidECSEntity
 		);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_add_component(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -321,7 +321,7 @@ namespace
 			);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_delete_component(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -334,7 +334,7 @@ namespace
 			);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_edit_component_state(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -347,7 +347,7 @@ namespace
 			);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_csg_create_primitive(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -360,7 +360,7 @@ namespace
 			);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_csg_delete_primitive(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -373,7 +373,7 @@ namespace
 			);
 	}
 
-	kotek::core::ktkISDKRedoUndo*
+	KUN_KOTEK KUN_CORE ktkISDKRedoUndo*
 	zircon_create_command_csg_edit_primitive(
 		void* p_placement_memory,
 		zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -392,8 +392,8 @@ void zircon_register_builtin_command_types(
 ) noexcept
 {
 	registry.register_type(
-		{static_cast<kotek::uint32_t>(
-			 kotek::core::eConsoleCommandIndex::
+		{static_cast<KUN_KOTEK uint32_t>(
+			 KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				 kConsoleCommand_SDK_CreateEntity
 		 ),
 		 "zircon_command_create_entity",
@@ -402,8 +402,8 @@ void zircon_register_builtin_command_types(
 	);
 
 	registry.register_type(
-		{static_cast<kotek::uint32_t>(
-			 kotek::core::eConsoleCommandIndex::
+		{static_cast<KUN_KOTEK uint32_t>(
+			 KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				 kConsoleCommand_SDK_DeleteEntity
 		 ),
 		 "zircon_command_delete_entity",
@@ -412,8 +412,8 @@ void zircon_register_builtin_command_types(
 	);
 
 	registry.register_type(
-		{static_cast<kotek::uint32_t>(
-			 kotek::core::eConsoleCommandIndex::
+		{static_cast<KUN_KOTEK uint32_t>(
+			 KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				 kConsoleCommand_SDK_CreateComponentForEntityByName
 		 ),
 		 "zircon_command_add_component_to_entity",
@@ -422,8 +422,8 @@ void zircon_register_builtin_command_types(
 	);
 
 	registry.register_type(
-		{static_cast<kotek::uint32_t>(
-			 kotek::core::eConsoleCommandIndex::
+		{static_cast<KUN_KOTEK uint32_t>(
+			 KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				 kConsoleCommand_SDK_DeleteComponentFromEntityByName
 		 ),
 		 "zircon_command_delete_component_from_entity",

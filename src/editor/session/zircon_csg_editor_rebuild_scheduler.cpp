@@ -10,11 +10,11 @@ namespace
 {
 	// the production clock: the steady clock through the kotek chrono
 	// alias (wrap-safe elapsed math lives at the call site)
-	kotek::uint32_t zircon_csg_scheduler_steady_now_ms(void*) noexcept
+	KUN_KOTEK uint32_t zircon_csg_scheduler_steady_now_ms(void*) noexcept
 	{
-		return static_cast<kotek::uint32_t>(
-			kotek::chrono::duration_cast<kotek::chrono::milliseconds>(
-				kotek::chrono::steady_clock::now().time_since_epoch())
+		return static_cast<KUN_KOTEK uint32_t>(
+			KUN_KOTEK chrono::duration_cast<KUN_KOTEK chrono::milliseconds>(
+				KUN_KOTEK chrono::steady_clock::now().time_since_epoch())
 				.count());
 	}
 
@@ -22,11 +22,11 @@ namespace
 	// for a u32 millisecond clock (the signed difference absorbs the
 	// ~49-day wrap — monotonicity is all the debounce needs)
 	bool zircon_csg_scheduler_elapsed(
-		kotek::uint32_t now, kotek::uint32_t last,
-		kotek::uint32_t interval_ms) noexcept
+		KUN_KOTEK uint32_t now, KUN_KOTEK uint32_t last,
+		KUN_KOTEK uint32_t interval_ms) noexcept
 	{
-		return static_cast<kotek::int32_t>(now - last) >=
-			static_cast<kotek::int32_t>(interval_ms);
+		return static_cast<KUN_KOTEK int32_t>(now - last) >=
+			static_cast<KUN_KOTEK int32_t>(interval_ms);
 	}
 } // namespace
 
@@ -51,7 +51,7 @@ zircon_csg_editor_rebuild_scheduler::zircon_csg_editor_rebuild_scheduler(
 {
 	// heap-only per the ~6 MB evaluation-context fixture rule; the custom
 	// snapshot queue is several MiB more and must stay off fixture stacks
-	this->m_p_queue = new kotek::static_vector_t<rebuild_job_t,
+	this->m_p_queue = new KUN_KOTEK static_vector_t<rebuild_job_t,
 		ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE>();
 	this->m_p_evaluation = new zircon_csg_evaluation_t<
 		zircon_csg_scalar_t>();
@@ -85,7 +85,7 @@ void zircon_csg_editor_rebuild_scheduler::initialize(
 
 	if (this->m_is_synchronous == false)
 	{
-		this->m_worker = kotek::mt::thread_t(
+		this->m_worker = KUN_KOTEK mt::thread_t(
 			&zircon_csg_editor_rebuild_scheduler::worker_main, this);
 	}
 
@@ -98,7 +98,7 @@ void zircon_csg_editor_rebuild_scheduler::shutdown(void)
 		return;
 
 	{
-		kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+		KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 		this->m_is_stop_requested = true;
 	}
 
@@ -109,7 +109,7 @@ void zircon_csg_editor_rebuild_scheduler::shutdown(void)
 		this->m_worker.join();
 
 	{
-		kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+		KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 		this->m_tracked.clear();
 		(*this->m_p_queue).clear();
 		this->m_is_slot_full = false;
@@ -127,21 +127,21 @@ void zircon_csg_editor_rebuild_scheduler::shutdown(void)
 void zircon_csg_editor_rebuild_scheduler::update(
 	zircon_factory* p_factory,
 	zircon_ecs_context_t* p_context,
-	kotek::uint32_t entity_count_max_limit,
-	kotek::uint64_t history_epoch) noexcept
+	KUN_KOTEK uint32_t entity_count_max_limit,
+	KUN_KOTEK uint64_t history_epoch) noexcept
 {
 	if (p_factory == nullptr || p_context == nullptr)
 		return;
 
-	const kotek::uint32_t now = this->now_ms();
+	const KUN_KOTEK uint32_t now = this->now_ms();
 
-	kotek::entity_t entities[ZIRCON_DEF_CSG_EDITOR_MAX_ENTITY_SCAN_COUNT];
+	KUN_KOTEK entity_t entities[ZIRCON_DEF_CSG_EDITOR_MAX_ENTITY_SCAN_COUNT];
 
-	const kotek::uint32_t entity_count = p_factory->get_all_entities(
+	const KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 		p_context, entity_count_max_limit, entities,
 		ZIRCON_DEF_CSG_EDITOR_MAX_ENTITY_SCAN_COUNT);
 
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 
 	const bool is_batch_boundary = this->m_is_epoch_baselined &&
 		history_epoch != this->m_last_history_epoch;
@@ -156,7 +156,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 		entity_count < ZIRCON_DEF_CSG_EDITOR_MAX_ENTITY_SCAN_COUNT;
 
 	// pass 1: watch the dirty flags
-	for (kotek::uint32_t entity_index = 0; entity_index < entity_count;
+	for (KUN_KOTEK uint32_t entity_index = 0; entity_index < entity_count;
 		 ++entity_index)
 	{
 		if (p_factory->has_component(p_context, entities[entity_index],
@@ -174,14 +174,14 @@ void zircon_csg_editor_rebuild_scheduler::update(
 		if (p_compound == nullptr)
 			continue;
 
-		const kotek::uint8_t dirty_generation = p_compound->is_dirty();
+		const KUN_KOTEK uint8_t dirty_generation = p_compound->is_dirty();
 
 		if (dirty_generation == 0)
 			continue;
 
-		const kotek::uint64_t compound_id = entities[entity_index].id;
+		const KUN_KOTEK uint64_t compound_id = entities[entity_index].id;
 
-		kotek::uint32_t tracked_index = 0;
+		KUN_KOTEK uint32_t tracked_index = 0;
 
 		for (; tracked_index < this->m_tracked.size(); ++tracked_index)
 		{
@@ -198,14 +198,14 @@ void zircon_csg_editor_rebuild_scheduler::update(
 					"[csg] the rebuild watch table is full ({}), "
 					"compound {} waits for a free slot",
 					ZIRCON_DEF_CSG_EDITOR_MAX_TRACKED_COMPOUNDS,
-					static_cast<kotek::uint32_t>(compound_id));
+					static_cast<KUN_KOTEK uint32_t>(compound_id));
 				continue;
 			}
 
 			tracked_compound_t tracked{};
 			tracked.m_compound_id = compound_id;
 			tracked.m_last_dirty_ms = now;
-			tracked.m_state = static_cast<kotek::uint8_t>(
+			tracked.m_state = static_cast<KUN_KOTEK uint8_t>(
 				eTrackedState::kWaiting);
 			tracked.m_seen_dirty = dirty_generation;
 			this->m_tracked.push_back(tracked);
@@ -222,7 +222,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 			// restarts from this observation
 			tracked.m_last_dirty_ms = now;
 			tracked.m_seen_dirty = dirty_generation;
-			tracked.m_state = static_cast<kotek::uint8_t>(
+			tracked.m_state = static_cast<KUN_KOTEK uint8_t>(
 				eTrackedState::kWaiting);
 			break;
 		}
@@ -254,7 +254,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 	}
 
 	// pass 2: the two triggers
-	for (kotek::uint32_t tracked_index = 0;
+	for (KUN_KOTEK uint32_t tracked_index = 0;
 		 tracked_index < this->m_tracked.size(); ++tracked_index)
 	{
 		tracked_compound_t& tracked = this->m_tracked[tracked_index];
@@ -273,7 +273,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 		this->dispatch_locked(p_factory, p_context,
 			tracked.m_compound_id);
 
-		tracked.m_state = static_cast<kotek::uint8_t>(
+		tracked.m_state = static_cast<KUN_KOTEK uint8_t>(
 			eTrackedState::kDispatched);
 	}
 
@@ -281,7 +281,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 	// the world no longer reports and the scan was complete for)
 	if (is_full_scan)
 	{
-		for (kotek::uint32_t tracked_index = this->m_tracked.size();
+		for (KUN_KOTEK uint32_t tracked_index = this->m_tracked.size();
 			 tracked_index > 0; --tracked_index)
 		{
 			tracked_compound_t& tracked =
@@ -293,7 +293,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 
 			bool is_seen = false;
 
-			for (kotek::uint32_t entity_index = 0;
+			for (KUN_KOTEK uint32_t entity_index = 0;
 				 entity_index < entity_count; ++entity_index)
 			{
 				if (entities[entity_index].id ==
@@ -305,11 +305,11 @@ void zircon_csg_editor_rebuild_scheduler::update(
 			}
 
 			if (is_seen || p_factory->is_valid_entity(p_context,
-					kotek::entity_t{tracked.m_compound_id}))
+					KUN_KOTEK entity_t{tracked.m_compound_id}))
 				continue;
 
 			this->m_tracked.erase(this->m_tracked.begin() +
-				(static_cast<kotek::ptrdiff_t>(tracked_index) - 1));
+				(static_cast<KUN_KOTEK ptrdiff_t>(tracked_index) - 1));
 		}
 	}
 
@@ -322,7 +322,7 @@ void zircon_csg_editor_rebuild_scheduler::update(
 void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 	zircon_factory* p_factory,
 	zircon_ecs_context_t* p_context,
-	kotek::uint64_t compound_id) noexcept
+	KUN_KOTEK uint64_t compound_id) noexcept
 {
 	// coalesce: a queued job for the same compound already carries
 	// the latest state worth drawing (the member list is snapshotted
@@ -340,30 +340,30 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 			"[csg] the rebuild queue is full ({}), compound {} is "
 			"dropped (the next edit re-triggers it)",
 			ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE,
-			static_cast<kotek::uint32_t>(compound_id));
+			static_cast<KUN_KOTEK uint32_t>(compound_id));
 		return;
 	}
 
 	zircon_component_csg* p_compound =
 		static_cast<zircon_component_csg*>(
 			p_factory->get_component_by_enum(p_context,
-				kotek::entity_t{compound_id},
+				KUN_KOTEK entity_t{compound_id},
 				eZirconComponentType::kzircon_component_csg));
 
 	if (p_compound == nullptr)
 		return;
 
-	rebuild_job_t& job = *new rebuild_job_t{};
+	rebuild_job_t& job = *new rebuild_job_t;
 	job.m_compound_id = compound_id;
 
 	const auto& members = p_compound->get_primitive_entities();
 
-	kotek::uint32_t out_count = 0;
+	KUN_KOTEK uint32_t out_count = 0;
 
-	for (kotek::uint32_t member_index = 0;
+	for (KUN_KOTEK uint32_t member_index = 0;
 		 member_index < members.size(); ++member_index)
 	{
-		const kotek::entity_t primitive_id = members[member_index];
+		const KUN_KOTEK entity_t primitive_id = members[member_index];
 
 		zircon_component_csg_primitive* p_primitive =
 			static_cast<zircon_component_csg_primitive*>(
@@ -377,8 +377,8 @@ void zircon_csg_editor_rebuild_scheduler::dispatch_locked(
 			KOTEK_MESSAGE_WARNING(
 				"[csg] compound {} lists a missing primitive {}, "
 				"the rebuild skips it",
-				static_cast<kotek::uint32_t>(compound_id),
-				static_cast<kotek::uint32_t>(primitive_id.id));
+				static_cast<KUN_KOTEK uint32_t>(compound_id),
+				static_cast<KUN_KOTEK uint32_t>(primitive_id.id));
 			continue;
 		}
 
@@ -419,7 +419,7 @@ void zircon_csg_editor_rebuild_scheduler::
 		rebuild_job_t& job = *new rebuild_job_t((*this->m_p_queue).front());
 		(*this->m_p_queue).erase((*this->m_p_queue).begin());
 
-		for (kotek::uint32_t index = 0; index < job.m_primitive_count; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < job.m_primitive_count; ++index)
 		{
 			if (job.m_primitives[index].m_use_custom_brush)
 			{
@@ -445,7 +445,7 @@ void zircon_csg_editor_rebuild_scheduler::
 			this->m_p_evaluation->m_mesh.m_indices.end());
 
 		this->m_slot_compound_id = job.m_compound_id;
-		this->m_slot_status = static_cast<kotek::uint32_t>(status);
+		this->m_slot_status = static_cast<KUN_KOTEK uint32_t>(status);
 		this->m_slot_sliver_drops =
 			this->m_p_evaluation->m_sliver_drop_count;
 		this->m_slot_capacity_drops =
@@ -460,7 +460,7 @@ void zircon_csg_editor_rebuild_scheduler::
 bool zircon_csg_editor_rebuild_scheduler::pop_completed(
 	zircon_csg_rebuild_result_view_t& out_view) noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 
 	if (this->m_is_slot_full == false || this->m_is_slot_checked_out)
 		return false;
@@ -472,14 +472,14 @@ bool zircon_csg_editor_rebuild_scheduler::pop_completed(
 
 bool zircon_csg_editor_rebuild_scheduler::wait_pop_completed(
 	zircon_csg_rebuild_result_view_t& out_view,
-	kotek::uint32_t timeout_ms) noexcept
+	KUN_KOTEK uint32_t timeout_ms) noexcept
 {
-	kotek::mt::unique_lock_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::unique_lock_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 
 	if (this->m_is_slot_full == false)
 	{
 		this->m_slot_cv.wait_for(lock,
-			kotek::chrono::milliseconds(timeout_ms), [this](void) {
+			KUN_KOTEK chrono::milliseconds(timeout_ms), [this](void) {
 				return this->m_is_slot_full;
 			});
 	}
@@ -493,12 +493,12 @@ bool zircon_csg_editor_rebuild_scheduler::wait_pop_completed(
 }
 
 void zircon_csg_editor_rebuild_scheduler::return_completed(
-	kotek::uint64_t compound_id) noexcept
+	KUN_KOTEK uint64_t compound_id) noexcept
 {
-	const kotek::uint32_t now = this->now_ms();
+	const KUN_KOTEK uint32_t now = this->now_ms();
 
 	{
-		kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(
+		KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
 			this->m_mutex);
 
 		if (this->m_is_slot_checked_out == false)
@@ -516,12 +516,12 @@ void zircon_csg_editor_rebuild_scheduler::return_completed(
 			{
 				tracked.m_redirty = 0;
 				tracked.m_last_dirty_ms = now;
-				tracked.m_state = static_cast<kotek::uint8_t>(
+				tracked.m_state = static_cast<KUN_KOTEK uint8_t>(
 					eTrackedState::kWaiting);
 			}
 			else
 			{
-				tracked.m_state = static_cast<kotek::uint8_t>(
+				tracked.m_state = static_cast<KUN_KOTEK uint8_t>(
 					eTrackedState::kIdle);
 			}
 			break;
@@ -537,29 +537,29 @@ void zircon_csg_editor_rebuild_scheduler::set_synchronous_execution(
 	this->m_is_synchronous = status;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_csg_editor_rebuild_scheduler::get_scheduled_count(
 	void) const noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 	return this->m_scheduled_count;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_csg_editor_rebuild_scheduler::get_completed_count(
 	void) const noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 	return this->m_completed_count;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_csg_editor_rebuild_scheduler::get_pending_count(
 	void) const noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 
-	kotek::uint32_t count = 0;
+	KUN_KOTEK uint32_t count = 0;
 
 	for (const tracked_compound_t& tracked : this->m_tracked)
 	{
@@ -571,22 +571,22 @@ zircon_csg_editor_rebuild_scheduler::get_pending_count(
 	return count;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_csg_editor_rebuild_scheduler::get_tracked_count(
 	void) const noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 	return this->m_tracked.size();
 }
 
 bool zircon_csg_editor_rebuild_scheduler::is_worker_running(
 	void) const noexcept
 {
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 	return this->m_is_initialized && this->m_is_synchronous == false;
 }
 
-kotek::uint32_t zircon_csg_editor_rebuild_scheduler::now_ms(
+KUN_KOTEK uint32_t zircon_csg_editor_rebuild_scheduler::now_ms(
 	void) const noexcept
 {
 	return this->m_pfn_now_ms ?
@@ -612,7 +612,7 @@ void zircon_csg_editor_rebuild_scheduler::fill_view_locked(
 
 void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 {
-	kotek::mt::unique_lock_t<kotek::mt::mutex_t> lock(this->m_mutex);
+	KUN_KOTEK mt::unique_lock_t<KUN_KOTEK mt::mutex_t> lock(this->m_mutex);
 
 	while (this->m_is_stop_requested == false)
 	{
@@ -642,7 +642,7 @@ void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 
 		lock.unlock();
 
-		for (kotek::uint32_t index = 0; index < job.m_primitive_count; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < job.m_primitive_count; ++index)
 		{
 			if (job.m_primitives[index].m_use_custom_brush)
 			{
@@ -674,7 +674,7 @@ void zircon_csg_editor_rebuild_scheduler::worker_main(void)
 			this->m_p_evaluation->m_mesh.m_indices.end());
 
 		this->m_slot_compound_id = job.m_compound_id;
-		this->m_slot_status = static_cast<kotek::uint32_t>(status);
+		this->m_slot_status = static_cast<KUN_KOTEK uint32_t>(status);
 		this->m_slot_sliver_drops =
 			this->m_p_evaluation->m_sliver_drop_count;
 		this->m_slot_capacity_drops =

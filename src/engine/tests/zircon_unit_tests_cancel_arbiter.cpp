@@ -44,7 +44,7 @@ namespace
 	{
 		bool m_is_active;
 		bool m_dismiss_result;
-		kotek::uint32_t m_dismiss_calls;
+		KUN_KOTEK uint32_t m_dismiss_calls;
 	};
 
 	bool zircon_test_cancel_is_active(void* p_owner)
@@ -63,7 +63,7 @@ namespace
 	}
 
 	zircon_cancel_consumer_t zircon_test_cancel_make_consumer(
-		zircon_test_cancel_owner* p_owner, kotek::uint8_t priority,
+		zircon_test_cancel_owner* p_owner, KUN_KOTEK uint8_t priority,
 		const char* p_debug_name)
 	{
 		zircon_cancel_consumer_t consumer{};
@@ -86,11 +86,11 @@ namespace
 	/// headless instead of crashing
 	struct zircon_test_cancel_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkMainManager main_manager;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -114,7 +114,7 @@ namespace
 			this->session_manager.initialize(
 				&this->engine_config, &this->main_manager);
 
-			kotek::uint8_t session_id =
+			KUN_KOTEK uint8_t session_id =
 				this->session_manager.create_session();
 
 			this->session_manager.set_current_session_id(session_id);
@@ -147,20 +147,20 @@ namespace
 	};
 
 	void zircon_test_cancel_remove_streaming_folder(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_folder_name)
 	{
 		ktk_filesystem_path path;
 
 		p_filesystem->Make_Path(path,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_SDK_Scenes);
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_SDK_Scenes);
 
 		path /= p_folder_name;
 
 		if (p_filesystem->Is_Exists(path))
 		{
-			std::filesystem::remove_all(std::filesystem::path(
-				reinterpret_cast<const char*>(path.u8string().data())));
+			KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+				reinterpret_cast<const char*>(path.u8string().data()));
 		}
 	}
 } // namespace
@@ -289,7 +289,7 @@ TEST(Zircon_Core, CancelArbiter_CapacityGuard)
 		[ZIRCON_DEF_CANCEL_ARBITER_MAX_CONSUMERS + 1]{};
 
 	// exactly the named capacity registers — every slot
-	for (kotek::uint8_t index = 0;
+	for (KUN_KOTEK uint8_t index = 0;
 	     index < ZIRCON_DEF_CANCEL_ARBITER_MAX_CONSUMERS; ++index)
 	{
 		EXPECT_TRUE(
@@ -354,8 +354,8 @@ TEST(Zircon_Editor, CancelArbiter_SessionConsumersSelectionAndDrag)
 
 	// fresh journal per run (the session's history opens one)
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -387,7 +387,7 @@ TEST(Zircon_Editor, CancelArbiter_SessionConsumersSelectionAndDrag)
 	// text input, selection (the drag-drop slot stays reserved)
 	EXPECT_EQ(p_arbiter->get_consumer_count(), 4);
 
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	p_ui_state->set_selected_entity(entity);
@@ -398,7 +398,7 @@ TEST(Zircon_Editor, CancelArbiter_SessionConsumersSelectionAndDrag)
 	EXPECT_TRUE(p_arbiter->handle_cancel(&p_consumed_name));
 	EXPECT_STREQ(p_consumed_name, "entity_selection");
 	EXPECT_TRUE(p_ui_state->get_selected_entity() ==
-		kotek::ktk::kInvalidECSEntity);
+		KUN_KOTEK KUN_KTK kInvalidECSEntity);
 
 	// ESC 2: nothing active — the frame just continues
 	p_consumed_name = nullptr;
@@ -427,7 +427,7 @@ TEST(Zircon_Editor, CancelArbiter_SessionConsumersSelectionAndDrag)
 	EXPECT_TRUE(p_arbiter->handle_cancel(&p_consumed_name));
 	EXPECT_STREQ(p_consumed_name, "entity_selection");
 	EXPECT_TRUE(p_ui_state->get_selected_entity() ==
-		kotek::ktk::kInvalidECSEntity);
+		KUN_KOTEK KUN_KTK kInvalidECSEntity);
 
 	env.shutdown();
 	delete &env;
@@ -444,8 +444,8 @@ TEST(Zircon_Editor, CancelArbiter_GizmoDragCancelRestoresWithoutJournal)
 
 	// fresh journal per run
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -468,7 +468,7 @@ TEST(Zircon_Editor, CancelArbiter_GizmoDragCancelRestoresWithoutJournal)
 	ASSERT_EQ(p_history->get_total_recorded_commands(), 0);
 
 	// unjournaled scene setup: one entity with a transform
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	env.factory.create_component(env.ecs_context(), entity,
@@ -483,10 +483,10 @@ TEST(Zircon_Editor, CancelArbiter_GizmoDragCancelRestoresWithoutJournal)
 
 	const float half_sqrt2 = 0.70710678118654752f;
 
-	p_transform->set_position(kotek::math::vec3f_t(1.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(1.0f, 1.0f, 1.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 1.0f, 1.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
 
 	// the pass's drag flow up to the ESC: the start state captured at
 	// mouse-down (the drag context's start capture)...
@@ -497,10 +497,10 @@ TEST(Zircon_Editor, CancelArbiter_GizmoDragCancelRestoresWithoutJournal)
 	// ...the live preview writes the dragged state straight into the
 	// component (a translate AND a rotate, so the restore is proven on
 	// every channel)...
-	p_transform->set_position(kotek::math::vec3f_t(4.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(2.0f, 2.0f, 2.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(4.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(2.0f, 2.0f, 2.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, half_sqrt2, 0.0f, half_sqrt2));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, half_sqrt2, 0.0f, half_sqrt2));
 
 	// ...and the ESC arbitration fires the pass's cancel path — the
 	// exact static the pass calls from OnUpdate when

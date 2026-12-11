@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <cctype>
+#include <cstring>
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
@@ -250,7 +251,7 @@ private:
             helper_str += "\n/* " + class_name + "*/\n\n";
             helper_str += template_header + " inline constexpr const char* zircon_decode_encoded_field_for_" +
                           class_name + "(void) noexcept\n{\n";
-            helper_str += "\tif (std::is_constant_evaluated()) \n\t{\n";
+            helper_str += "\tif (KUN_KOTEK KUN_KTK is_constant_evaluated()) \n\t{\n";
             
             std::string static_assert_str = "static_assert(";
             for (size_t i = 0; i < fields.size(); ++i) {
@@ -300,6 +301,18 @@ public:
         std::vector<const char*> args = {
             "-x", "c++", "-std=c++20", 
             "-D KOTEK_USE_SDK_IMGUI", "-D KOTEK_DEBUG",
+            // Namespace macros are intentionally expanded to neutral parse-only
+            // spellings. Field names must not depend on the configured namespace,
+            // and importing the full engine PCH would make this lightweight host
+            // generator both slower and more fragile.
+            "-D KUN_KOTEK=Kotek::", "-D KUN_KTK=ktk::",
+            "-D KUN_CORE=Core::", "-D KUN_RENDER=Render::",
+            "-D KUN_MATH=math::", "-D KUN_JSON=json::",
+            "-D KUN_RENDER_BGFX=bgfx::", "-D KUN_RENDER_NRI=nri::",
+            "-D KUN_RENDER_GL=gl::", "-D KUN_RENDER_VK=vk::",
+            "-D KUN_RENDER_DX=dx::", "-D KUN_UI=ui::",
+            "-D KUN_GAME=game::", "-D KUN_FILESYSTEM=filesystem::",
+            "-D KUN_SOUND=sound::", "-D KUN_MT=mt::",
             last_arg.c_str()
         };
         
@@ -375,9 +388,10 @@ public:
         for (const auto& line : output_debug) out << line << "\n";
         out << "\n";
         for (const auto& line : output_release) out << line << "\n";
-        out << "\n";
+        out << "\n#if !defined(KOTEK_USE_LEGACY_COMPILER) && (!defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD >= 20))\n";
         for (const auto& line : unit_test_str) out << line << "\n";
         out << helper_str;
+        out << "#endif // C++20 field decoders and literal assertions\n";
 
         if (!write_file_if_different(output_path.string(), out.str())) {
             std::cerr << "FAILED TO CREATE FILE: " << output_path << std::endl;
@@ -728,7 +742,7 @@ void generateFactoryHeader(const std::string& folderPath,
     std::string guard = "ZIRCON_RENDER_PASS_FACTORY_H";
     // namespace segments compose as kun_kotek + kun_render +
     // kun_render_<backend> (each macro carries its own trailing ::,
-    // e.g. Kotek::Render::Bgfx::)
+    // e.g. KUN_KOTEK KUN_RENDER Bgfx::)
     std::string returnType = "kun_kotek kun_render kun_render_" + backend + " ktkRenderGraphSimplifiedRenderPass*";
     
     file << "#ifndef " << guard << "\n";
@@ -811,13 +825,13 @@ void generateFactoryHeader(const std::string& folderPath,
     file << "    static " << returnType << " create(const char* class_name) {\n";
     file << "        // Game passes\n";
     for (const auto& pass : gamePasses) {
-        file << "        if (std::strcmp(class_name, \"" << pass << "\") == 0) {\n";
+        file << "        if (KUN_KOTEK KUN_KTK strcmp(class_name, \"" << pass << "\") == 0) {\n";
         file << "            return new " << pass << "();\n";
         file << "        }\n";
     }
     file << "        \n        // Editor passes\n";
     for (const auto& pass : editorPasses) {
-        file << "        if (std::strcmp(class_name, \"" << pass << "\") == 0) {\n";
+        file << "        if (KUN_KOTEK KUN_KTK strcmp(class_name, \"" << pass << "\") == 0) {\n";
         file << "            return new " << pass << "();\n";
         file << "        }\n";
     }

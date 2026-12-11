@@ -171,7 +171,7 @@
 #include <kotek.core.containers.vector/include/kotek_core_containers_vector.h>
 #include <kotek.core.containers.filesystem.path/include/kotek_core_containers_filesystem_path.h>
 
-// std::floor / std::sqrt in the pure-POD quantization + cone kernels
+// KUN_KOTEK KUN_KTK floor / KUN_KOTEK KUN_KTK sqrt in the pure-POD quantization + cone kernels
 // (the chunk-pool / CSG-bake precedent: plain C math inside the
 // pure-POD kernels)
 #include <cmath>
@@ -247,37 +247,36 @@ KOTEK_END_NAMESPACE_KOTEK
 
 // the stored position quantum type
 #if ZIRCON_DEF_MESHLET_POSITION_QUANT_BITS == 8
-using zircon_meshlet_position_quant_t = kotek::uint8_t;
+using zircon_meshlet_position_quant_t = KUN_KOTEK uint8_t;
 #else
-using zircon_meshlet_position_quant_t = kotek::uint16_t;
+using zircon_meshlet_position_quant_t = KUN_KOTEK uint16_t;
 #endif
 
 // the format's magic values (the version rides inside, the kpack
-// posture: a format change bumps the digits)
-inline constexpr char zircon_meshlet_manifest_magic[8] = {
-	'Z', 'M', 'S', 'H', 'L', 'E', 'T', '1'};
-inline constexpr char zircon_meshlet_cluster_magic[4] = {
-	'M', 'L', 'E', 'T'};
+// posture: a format change bumps the digits). String literals avoid
+// inline variables on native C++11 compilers; callers read fixed spans.
+#define zircon_meshlet_manifest_magic "ZMSHLET1"
+#define zircon_meshlet_cluster_magic "MLET"
 
 // the fixed record sizes (the layouts in the banner)
-inline constexpr kotek::uint32_t zircon_meshlet_manifest_header_size = 32;
-inline constexpr kotek::uint32_t zircon_meshlet_manifest_level_size = 8;
-inline constexpr kotek::uint32_t zircon_meshlet_manifest_record_size = 88;
-inline constexpr kotek::uint32_t zircon_meshlet_cluster_header_size = 20;
+#define zircon_meshlet_manifest_header_size 32u
+#define zircon_meshlet_manifest_level_size 8u
+#define zircon_meshlet_manifest_record_size 88u
+#define zircon_meshlet_cluster_header_size 20u
 
 // the level budgets (the pairing bounds the parents by construction —
 // the shifts stay inside u32 for the level cap of 6)
-inline constexpr kotek::uint32_t zircon_meshlet_max_tris_for_level(
-	kotek::uint32_t level) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_meshlet_max_tris_for_level(
+	KUN_KOTEK uint32_t level) noexcept
 {
-	return static_cast<kotek::uint32_t>(ZIRCON_DEF_MESHLET_MAX_TRIANGLES)
+	return static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_MESHLET_MAX_TRIANGLES)
 		<< level;
 }
 
-inline constexpr kotek::uint32_t zircon_meshlet_max_verts_for_level(
-	kotek::uint32_t level) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_meshlet_max_verts_for_level(
+	KUN_KOTEK uint32_t level) noexcept
 {
-	return static_cast<kotek::uint32_t>(ZIRCON_DEF_MESHLET_MAX_VERTICES)
+	return static_cast<KUN_KOTEK uint32_t>(ZIRCON_DEF_MESHLET_MAX_VERTICES)
 		<< level;
 }
 
@@ -287,8 +286,8 @@ inline constexpr kotek::uint32_t zircon_meshlet_max_verts_for_level(
 // (floor(x + 0.5)), clamped, half-LSB bound per axis; a degenerate axis
 // (extent 0) stores 0 and dequantizes to the bound exactly)
 // ---------------------------------------------------------------------
-inline constexpr kotek::uint32_t zircon_meshlet_position_max_store =
-	(1u << ZIRCON_DEF_MESHLET_POSITION_QUANT_BITS) - 1u;
+#define zircon_meshlet_position_max_store \
+	((1u << ZIRCON_DEF_MESHLET_POSITION_QUANT_BITS) - 1u)
 
 inline zircon_meshlet_position_quant_t zircon_meshlet_quantize_position(
 	double value, double axis_min, double axis_extent) noexcept
@@ -301,7 +300,7 @@ inline zircon_meshlet_position_quant_t zircon_meshlet_quantize_position(
 		(static_cast<double>(zircon_meshlet_position_max_store) /
 			axis_extent);
 
-	double rounded = std::floor(scaled + 0.5);
+	double rounded = KUN_KOTEK KUN_KTK floor(scaled + 0.5);
 
 	if (rounded < 0.0)
 		rounded = 0.0;
@@ -363,30 +362,30 @@ inline bool zircon_meshlet_cone_culls(float view_direction_x,
 struct zircon_meshlet_mesh_input_t
 {
 	const double* p_positions; // m_vertex_count x 3 (world space)
-	kotek::uint32_t m_vertex_count;
-	const kotek::uint32_t* p_indices; // m_triangle_count x 3, mesh-local
+	KUN_KOTEK uint32_t m_vertex_count;
+	const KUN_KOTEK uint32_t* p_indices; // m_triangle_count x 3, mesh-local
 	const double* p_normals; // m_triangle_count x 3 (per-triangle flat)
-	const kotek::uint16_t* p_materials; // m_triangle_count
-	kotek::uint32_t m_triangle_count;
+	const KUN_KOTEK uint16_t* p_materials; // m_triangle_count
+	KUN_KOTEK uint32_t m_triangle_count;
 };
 
 // one cluster's content-side metadata (the manifest record's mirror;
 // the level-major index space — the level table maps level -> range)
 struct zircon_meshlet_cluster_t
 {
-	kotek::uint32_t m_triangle_count;
-	kotek::uint32_t m_vertex_count;
-	kotek::uint32_t m_first_triangle; // into m_cluster_triangles
-	kotek::uint32_t m_first_child_link; // into m_child_links
-	kotek::uint32_t m_child_count;
+	KUN_KOTEK uint32_t m_triangle_count;
+	KUN_KOTEK uint32_t m_vertex_count;
+	KUN_KOTEK uint32_t m_first_triangle; // into m_cluster_triangles
+	KUN_KOTEK uint32_t m_first_child_link; // into m_child_links
+	KUN_KOTEK uint32_t m_child_count;
 	float m_error_metric; // 0.0f — the deferred simplifier's slot
 	float m_cone_cutoff; // sin(theta); 2.0f = never cull
 	float m_cone_axis[3];
 	double m_aabb_min[3];
 	double m_aabb_max[3];
-	kotek::uint16_t m_material_min;
-	kotek::uint16_t m_material_max;
-	kotek::uint8_t m_level;
+	KUN_KOTEK uint16_t m_material_min;
+	KUN_KOTEK uint16_t m_material_max;
+	KUN_KOTEK uint8_t m_level;
 };
 
 // the clusterized LOD hierarchy (the AoSoA tables per rule 9; owned by
@@ -394,22 +393,22 @@ struct zircon_meshlet_cluster_t
 // table is ~6 MB at the caps)
 struct zircon_meshlet_lod_set_t
 {
-	kotek::static_vector_t<zircon_meshlet_cluster_t,
+	KUN_KOTEK static_vector_t<zircon_meshlet_cluster_t,
 		ZIRCON_DEF_MESHLET_MAX_CLUSTERS_PER_SCENE>
 		m_clusters;
 	// level -> the level-major first cluster index; the sentinel
 	// entry [lod_level_count] == the cluster total (a level's count is
 	// the adjacent difference — the manifest writes explicit pairs)
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS + 1>
 		m_level_first_cluster;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_MESHLET_MAX_CLUSTERS_PER_SCENE>
 		m_child_links;
 	// every cluster's mesh-local triangle list, contiguous per cluster
 	// in cluster order (the placeholder re-groups the SAME geometry per
 	// level — the per-level sum is exactly the mesh triangle count)
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_MESHLET_MAX_MESH_TRIANGLES *
 		ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS>
 		m_cluster_triangles;
@@ -418,10 +417,10 @@ struct zircon_meshlet_lod_set_t
 // the bake's observability (the tests pin these)
 struct zircon_meshlet_bake_result_t
 {
-	kotek::uint32_t m_emitted_cluster_count; // across all levels
-	kotek::uint32_t m_emitted_lod_level_count;
-	kotek::uint32_t m_emitted_child_link_count;
-	kotek::uint32_t m_mesh_triangle_count;
+	KUN_KOTEK uint32_t m_emitted_cluster_count; // across all levels
+	KUN_KOTEK uint32_t m_emitted_lod_level_count;
+	KUN_KOTEK uint32_t m_emitted_child_link_count;
+	KUN_KOTEK uint32_t m_mesh_triangle_count;
 };
 
 // the pure clusterizer (no filesystem): the mesh -> the LOD hierarchy.
@@ -440,7 +439,7 @@ bool zircon_meshlet_clusterize_lod_hierarchy(
 // name rule). Hard failures (invalid arguments, a LOD0 cluster-table
 // overflow, the payload cap, the encoder) return false with a loud
 // error
-bool zircon_meshlet_clusterize_pack(kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& pack_path_relative_to_root,
+bool zircon_meshlet_clusterize_pack(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& pack_path_relative_to_root,
 	const zircon_meshlet_mesh_input_t& mesh, const char* p_scene_name,
 	zircon_meshlet_bake_result_t& out_result) noexcept;

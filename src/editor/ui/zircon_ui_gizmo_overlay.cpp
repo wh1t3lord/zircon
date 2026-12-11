@@ -23,7 +23,7 @@ void zircon_editor_ui_window_gizmo_overlay::Initialize(void) {}
 void zircon_editor_ui_window_gizmo_overlay::Shutdown(void) {}
 
 void zircon_editor_ui_window_gizmo_overlay::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	KOTEK_ASSERT(this->m_p_manager_session_editor,
 		"you have to pass a valid session editor manager pointer!");
@@ -53,7 +53,7 @@ void zircon_editor_ui_window_gizmo_overlay::Draw(
 	if (state.m_is_gizmo_active == false)
 		return;
 
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 		p_main_manager->Get_ImguiWrapper();
 
 	if (p_wrapper_imgui == nullptr)
@@ -65,7 +65,7 @@ void zircon_editor_ui_window_gizmo_overlay::Draw(
 		ImGuiCond_Always);
 	p_wrapper_imgui->SetNextWindowBgAlpha(0.55f);
 
-	constexpr ImGuiWindowFlags _kOverlayFlags = ImGuiWindowFlags_NoTitleBar |
+	const ImGuiWindowFlags _kOverlayFlags = ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
 		ImGuiWindowFlags_AlwaysAutoResize |
@@ -124,9 +124,9 @@ void zircon_editor_ui_window_gizmo_overlay::Draw(
 			// the rotate delta is the dragged axis's angle in degrees
 			// (exactly one component is non-zero)
 			const char* p_axis_names[3] = {"X", "Y", "Z"};
-			kotek::uint8_t dragged_axis = 0;
+			KUN_KOTEK uint8_t dragged_axis = 0;
 
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			{
 				if (state.m_drag_delta[axis] != 0.0f)
 				{

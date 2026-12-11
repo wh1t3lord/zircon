@@ -21,6 +21,8 @@
 			#define ZIRCON_DEF_UNIT_TEST_CSG 1
 		#endif
 
+		#define ZIRCON_DEF_UNIT_TEST_CSG_MAX_WATERTIGHT_ATOMS 262144
+
 		#if ZIRCON_DEF_UNIT_TEST_CSG == 1
 
 // functional proofs for task Z25 A1 (brush CSG): the plane-set
@@ -58,7 +60,7 @@ namespace
 		eZirconCsgPrimitiveType type, double dimension_x,
 		double dimension_y, double dimension_z, double position_x,
 		double position_y, double position_z,
-		kotek::uint16_t material_id = 0, kotek::uint8_t operation = 0,
+		KUN_KOTEK uint16_t material_id = 0, KUN_KOTEK uint8_t operation = 0,
 		double quat_x = 0.0, double quat_y = 0.0, double quat_z = 0.0,
 		double quat_w = 1.0)
 	{
@@ -77,7 +79,7 @@ namespace
 		desc.m_rotation[2] = traits_t::from_double(quat_z);
 		desc.m_rotation[3] = traits_t::from_double(quat_w);
 		desc.m_material_id = material_id;
-		desc.m_type = static_cast<kotek::uint8_t>(type);
+		desc.m_type = static_cast<KUN_KOTEK uint8_t>(type);
 		desc.m_operation = operation;
 
 		return desc;
@@ -93,7 +95,7 @@ namespace
 
 		double volume = 0.0;
 
-		for (kotek::size_t index = 0; index < mesh.m_indices.size();
+		for (KUN_KOTEK size_t index = 0; index < mesh.m_indices.size();
 		     index += 3)
 		{
 			const zircon_csg_vec3_t<Scalar>& a =
@@ -136,17 +138,24 @@ namespace
 	{
 		using traits_t = zircon_csg_scalar_traits<Scalar>;
 
-		const kotek::size_t vertex_count = mesh.m_positions.size();
-		const kotek::size_t edge_count = mesh.m_indices.size();
+		const KUN_KOTEK size_t vertex_count = mesh.m_positions.size();
+		const KUN_KOTEK size_t edge_count = mesh.m_indices.size();
 
 		if (edge_count == 0)
 			return true;
 
 		// double views of the welded positions
-		double(*positions)[3] =
-			new double[vertex_count][3];
+		using positions_t = KUN_KOTEK static_vector_t<KUN_KOTEK array_t<double, 3>,
+			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>;
+		KUN_KOTEK unique_ptr_t<positions_t> p_positions_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) positions_t());
+		if (!p_positions_owner ||
+			vertex_count > p_positions_owner->capacity())
+			return false;
+		p_positions_owner->resize(vertex_count);
+		auto* positions = p_positions_owner->data();
 
-		for (kotek::size_t i = 0; i < vertex_count; ++i)
+		for (KUN_KOTEK size_t i = 0; i < vertex_count; ++i)
 		{
 			positions[i][0] =
 				traits_t::to_double(mesh.m_positions[i].m[0]);
@@ -161,37 +170,56 @@ namespace
 		// bounded — 3 x triangles x (1 + T-junctions)
 		struct atom_t
 		{
-			kotek::uint32_t m_from;
-			kotek::uint32_t m_to;
-			kotek::uint32_t m_count;
+			KUN_KOTEK uint32_t m_from;
+			KUN_KOTEK uint32_t m_to;
+			KUN_KOTEK uint32_t m_count;
 		};
 
-		const kotek::size_t atom_capacity =
+		const KUN_KOTEK size_t atom_capacity =
 			edge_count * (vertex_count + 1);
-		atom_t* p_atoms = new atom_t[atom_capacity];
-		kotek::size_t atom_count = 0;
+		using atoms_t = KUN_KOTEK static_vector_t<atom_t,
+			ZIRCON_DEF_UNIT_TEST_CSG_MAX_WATERTIGHT_ATOMS>;
+		KUN_KOTEK unique_ptr_t<atoms_t> p_atoms_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) atoms_t());
+		using on_segment_ids_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>;
+		using on_segment_times_t = KUN_KOTEK static_vector_t<double,
+			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>;
+		KUN_KOTEK unique_ptr_t<on_segment_ids_t> p_on_segment_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) on_segment_ids_t());
+		KUN_KOTEK unique_ptr_t<on_segment_times_t> p_on_segment_t_owner(
+			new (KUN_KOTEK KUN_KTK nothrow) on_segment_times_t());
 
-		kotek::uint32_t* on_segment = new kotek::uint32_t[vertex_count];
-		double* on_segment_t = new double[vertex_count];
+		if (!p_atoms_owner || !p_on_segment_owner || !p_on_segment_t_owner ||
+			atom_capacity > p_atoms_owner->capacity())
+			return false;
+		p_atoms_owner->resize(atom_capacity);
+		p_on_segment_owner->resize(vertex_count);
+		p_on_segment_t_owner->resize(vertex_count);
+
+		atom_t* p_atoms = p_atoms_owner->data();
+		KUN_KOTEK size_t atom_count = 0;
+		KUN_KOTEK uint32_t* on_segment = p_on_segment_owner->data();
+		double* on_segment_t = p_on_segment_t_owner->data();
 
 		bool sealed = true;
 
-		for (kotek::size_t edge_index = 0; edge_index < edge_count;
+		for (KUN_KOTEK size_t edge_index = 0; edge_index < edge_count;
 		     ++edge_index)
 		{
 			// the mesh's directed edges: triangle i contributes
 			// indices[3i] -> [3i+1] -> [3i+2] -> [3i]
-			const kotek::uint32_t from =
+			const KUN_KOTEK uint32_t from =
 				mesh.m_indices[edge_index];
-			const kotek::uint32_t to =
+			const KUN_KOTEK uint32_t to =
 				mesh.m_indices[(edge_index / 3) * 3 +
 					(edge_index % 3 + 1) % 3];
 
 			if (from == to)
 				continue;
 
-			const double* p_a = positions[from];
-			const double* p_b = positions[to];
+			const double* p_a = positions[from].data();
+			const double* p_b = positions[to].data();
 
 			const double dir[3] = {p_b[0] - p_a[0], p_b[1] - p_a[1],
 				p_b[2] - p_a[2]};
@@ -205,9 +233,9 @@ namespace
 			// gather the welded vertices lying exactly ON this
 			// segment (cross ~ 0, t strictly inside) — the T-junction
 			// split points
-			kotek::size_t on_count = 0;
+			KUN_KOTEK size_t on_count = 0;
 
-			for (kotek::size_t v = 0; v < vertex_count; ++v)
+			for (KUN_KOTEK size_t v = 0; v < vertex_count; ++v)
 			{
 				if (v == from || v == to)
 					continue;
@@ -242,18 +270,18 @@ namespace
 					continue;
 
 				on_segment[on_count] =
-					static_cast<kotek::uint32_t>(v);
+					static_cast<KUN_KOTEK uint32_t>(v);
 				on_segment_t[on_count] = t;
 				++on_count;
 			}
 
 			// sort the split points by t (insertion — a handful)
-			for (kotek::size_t i = 1; i < on_count; ++i)
+			for (KUN_KOTEK size_t i = 1; i < on_count; ++i)
 			{
-				const kotek::uint32_t key_id = on_segment[i];
+				const KUN_KOTEK uint32_t key_id = on_segment[i];
 				const double key_t = on_segment_t[i];
 
-				kotek::size_t k = i;
+				KUN_KOTEK size_t k = i;
 
 				while (k > 0 && on_segment_t[k - 1] > key_t)
 				{
@@ -267,17 +295,17 @@ namespace
 			}
 
 			// expand into atoms: [from, split points..., to]
-			kotek::uint32_t previous = from;
+			KUN_KOTEK uint32_t previous = from;
 
-			for (kotek::size_t i = 0; i <= on_count; ++i)
+			for (KUN_KOTEK size_t i = 0; i <= on_count; ++i)
 			{
-				const kotek::uint32_t current =
+				const KUN_KOTEK uint32_t current =
 					i < on_count ? on_segment[i] : to;
 
 				// tally the directed atom (previous -> current)
 				bool found = false;
 
-				for (kotek::size_t atom_index = 0;
+				for (KUN_KOTEK size_t atom_index = 0;
 				     atom_index < atom_count; ++atom_index)
 				{
 					if (p_atoms[atom_index].m_from == previous &&
@@ -302,7 +330,7 @@ namespace
 		}
 
 		// the seal: every atom appears exactly once per direction
-		for (kotek::size_t atom_index = 0; atom_index < atom_count;
+		for (KUN_KOTEK size_t atom_index = 0; atom_index < atom_count;
 		     ++atom_index)
 		{
 			const atom_t& atom = p_atoms[atom_index];
@@ -313,9 +341,9 @@ namespace
 				break;
 			}
 
-			kotek::uint32_t reverse_count = 0;
+			KUN_KOTEK uint32_t reverse_count = 0;
 
-			for (kotek::size_t other = 0; other < atom_count; ++other)
+			for (KUN_KOTEK size_t other = 0; other < atom_count; ++other)
 			{
 				if (p_atoms[other].m_from == atom.m_to &&
 				    p_atoms[other].m_to == atom.m_from)
@@ -332,11 +360,6 @@ namespace
 			}
 		}
 
-		delete[] on_segment_t;
-		delete[] on_segment;
-		delete[] p_atoms;
-		delete[] positions;
-
 		return sealed;
 	}
 
@@ -352,14 +375,14 @@ namespace
 		ASSERT_EQ(mesh.m_normals.size(), mesh.m_indices.size() / 3);
 		ASSERT_EQ(mesh.m_materials.size(), mesh.m_indices.size() / 3);
 
-		for (kotek::size_t index = 0; index < mesh.m_indices.size();
+		for (KUN_KOTEK size_t index = 0; index < mesh.m_indices.size();
 		     ++index)
 		{
 			ASSERT_LT(mesh.m_indices[index],
 				mesh.m_positions.size());
 		}
 
-		for (kotek::size_t tri = 0; tri < mesh.m_normals.size(); ++tri)
+		for (KUN_KOTEK size_t tri = 0; tri < mesh.m_normals.size(); ++tri)
 		{
 			const double x =
 				traits_t::to_double(mesh.m_normals[tri].m[0]);
@@ -385,23 +408,23 @@ namespace
 			return false;
 		}
 
-		const kotek::size_t positions_bytes =
+		const KUN_KOTEK size_t positions_bytes =
 			left.m_positions.size() *
 			sizeof(zircon_csg_vec3_t<Scalar>);
-		const kotek::size_t indices_bytes =
-			left.m_indices.size() * sizeof(kotek::uint32_t);
-		const kotek::size_t normals_bytes = positions_bytes;
-		const kotek::size_t materials_bytes =
-			left.m_materials.size() * sizeof(kotek::uint16_t);
+		const KUN_KOTEK size_t indices_bytes =
+			left.m_indices.size() * sizeof(KUN_KOTEK uint32_t);
+		const KUN_KOTEK size_t normals_bytes = positions_bytes;
+		const KUN_KOTEK size_t materials_bytes =
+			left.m_materials.size() * sizeof(KUN_KOTEK uint16_t);
 
-		return std::memcmp(left.m_positions.data(),
+		return KUN_KOTEK KUN_KTK memcmp(left.m_positions.data(),
 			       right.m_positions.data(), positions_bytes) ==
 			0 &&
-			std::memcmp(left.m_indices.data(), right.m_indices.data(),
+			KUN_KOTEK KUN_KTK memcmp(left.m_indices.data(), right.m_indices.data(),
 			       indices_bytes) == 0 &&
-			std::memcmp(left.m_normals.data(), right.m_normals.data(),
+			KUN_KOTEK KUN_KTK memcmp(left.m_normals.data(), right.m_normals.data(),
 			       normals_bytes) == 0 &&
-			std::memcmp(left.m_materials.data(),
+			KUN_KOTEK KUN_KTK memcmp(left.m_materials.data(),
 			       right.m_materials.data(), materials_bytes) == 0;
 	}
 
@@ -576,16 +599,16 @@ namespace
 		bool has_wall_x = false;
 		bool has_wall_y = false;
 
-		for (kotek::size_t tri = 0; tri < mesh.m_normals.size(); ++tri)
+		for (KUN_KOTEK size_t tri = 0; tri < mesh.m_normals.size(); ++tri)
 		{
 			const double x = zircon_csg_scalar_traits<
 				Scalar>::to_double(mesh.m_normals[tri].m[0]);
 			const double y = zircon_csg_scalar_traits<
 				Scalar>::to_double(mesh.m_normals[tri].m[1]);
 
-			if (std::fabs(x - 1.0) < 5e-3 && std::fabs(y) < 5e-3)
+			if (KUN_KOTEK KUN_KTK fabs(x - 1.0) < 5e-3 && KUN_KOTEK KUN_KTK fabs(y) < 5e-3)
 				has_wall_x = true;
-			if (std::fabs(y - 1.0) < 5e-3 && std::fabs(x) < 5e-3)
+			if (KUN_KOTEK KUN_KTK fabs(y - 1.0) < 5e-3 && KUN_KOTEK KUN_KTK fabs(x) < 5e-3)
 				has_wall_y = true;
 		}
 
@@ -712,10 +735,10 @@ namespace
 	/// fixture shape): a real factory and world, no imgui, no window
 	struct zircon_test_csg_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -911,7 +934,7 @@ TEST(Zircon_Game, CsgBrushBuildBoxExact)
 
 	// every face winds outward (the auto-flip contract): the first fan
 	// cross of each face must agree with its plane's normal
-	for (kotek::size_t face_index = 0;
+	for (KUN_KOTEK size_t face_index = 0;
 	     face_index < brush.m_faces.size(); ++face_index)
 	{
 		const zircon_csg_face_t& face = brush.m_faces[face_index];
@@ -935,12 +958,12 @@ TEST(Zircon_Game, CsgBrushBuildBoxExact)
 	// (2, 0, 0)
 	bool found_corner = false;
 
-	for (kotek::size_t i = 0; i < brush.m_vertices.size(); ++i)
+	for (KUN_KOTEK size_t i = 0; i < brush.m_vertices.size(); ++i)
 	{
 		const zircon_csg_vec3_t<float>& v = brush.m_vertices[i];
 
-		if (std::fabs(v.m[0] - 2.0f) < 1e-6f &&
-		    std::fabs(v.m[1]) < 1e-6f && std::fabs(v.m[2]) < 1e-6f)
+		if (KUN_KOTEK KUN_KTK fabs(v.m[0] - 2.0f) < 1e-6f &&
+		    KUN_KOTEK KUN_KTK fabs(v.m[1]) < 1e-6f && KUN_KOTEK KUN_KTK fabs(v.m[2]) < 1e-6f)
 		{
 			found_corner = true;
 		}
@@ -990,7 +1013,7 @@ TEST(Zircon_Game, CsgBrushBuildWedge)
 		zircon_csg_plane_distance(brush.m_planes[2], out_corner),
 		0.1f);
 
-	for (kotek::size_t plane_index = 0;
+	for (KUN_KOTEK size_t plane_index = 0;
 	     plane_index < brush.m_planes.size(); ++plane_index)
 	{
 		EXPECT_LE(zircon_csg_plane_distance(
@@ -1150,10 +1173,10 @@ TEST(Zircon_Game, CsgWeldSharedPlaneUnion)
 	// T-junction; assert the seam vertices exist at the shared edge
 	bool found_seam_vertex = false;
 
-	for (kotek::size_t i = 0; i < evaluation.m_mesh.m_positions.size();
+	for (KUN_KOTEK size_t i = 0; i < evaluation.m_mesh.m_positions.size();
 	     ++i)
 	{
-		if (std::fabs(
+		if (KUN_KOTEK KUN_KTK fabs(
 		        evaluation.m_mesh.m_positions[i].m[0] - 0.5f) < 1e-6f)
 		{
 			found_seam_vertex = true;
@@ -1246,10 +1269,10 @@ TEST(Zircon_Game, CsgSliverDropPolicy)
 	const zircon_csg_vec3_t<float> piece_normal =
 		zircon_csg_make_vec3(0.0f, 0.0f, 1.0f);
 
-	kotek::static_vector_t<zircon_csg_piece_t,
+	KUN_KOTEK static_vector_t<zircon_csg_piece_t,
 		ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT>
 		pieces;
-	kotek::static_vector_t<zircon_csg_vec3_t<float>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<float>,
 		ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES>
 		vertices;
 
@@ -1258,7 +1281,7 @@ TEST(Zircon_Game, CsgSliverDropPolicy)
 
 	zircon_csg_vec3_t<float>
 		survivor_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
-	kotek::uint32_t survivor_count = 0;
+	KUN_KOTEK uint32_t survivor_count = 0;
 	eZirconCsgCoplanar coplanar = eZirconCsgCoplanar::kNone;
 
 	zircon_csg_detail::zircon_csg_split_piece_vs_brush(evaluation,
@@ -1308,7 +1331,7 @@ TEST(Zircon_Game, CsgCapacityTooManyPrimitives)
 	zircon_csg_primitive_desc_t<float> descs
 		[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND + 1];
 
-	for (kotek::uint32_t i = 0;
+	for (KUN_KOTEK uint32_t i = 0;
 	     i < ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND + 1; ++i)
 	{
 		descs[i] = csg_make_desc<float>(eZirconCsgPrimitiveType::kBox,
@@ -1321,7 +1344,7 @@ TEST(Zircon_Game, CsgCapacityTooManyPrimitives)
 		              evaluation),
 		eZirconCsgEvaluationStatus::kSuccess);
 	EXPECT_EQ(evaluation.m_mesh.m_normals.size(),
-		static_cast<kotek::size_t>(
+		static_cast<KUN_KOTEK size_t>(
 			ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND) * 12u);
 
 	// one past: the loud rejection
@@ -1458,7 +1481,7 @@ TEST(Zircon_Game, CsgPrecisionParityF32U32F)
 	ASSERT_EQ(f32_eval.m_mesh.m_positions.size(),
 		u32f_eval.m_mesh.m_positions.size());
 
-	for (kotek::size_t i = 0;
+	for (KUN_KOTEK size_t i = 0;
 	     i < f32_eval.m_mesh.m_positions.size(); ++i)
 	{
 		for (int axis = 0; axis < 3; ++axis)
@@ -1504,11 +1527,11 @@ TEST(Zircon_Game, CsgComponentPrimitiveJsonRoundTrip)
 		traits_t::from_double(-0.2), traits_t::from_double(0.3),
 		traits_t::from_double(0.9));
 
-	kotek::ktk::json::value serialized =
-		kotek::ktk::json::value_from(primitive);
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(primitive);
 
 	zircon_component_csg_primitive restored =
-		kotek::ktk::json::value_to<zircon_component_csg_primitive>(
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_csg_primitive>(
 			serialized);
 
 	EXPECT_EQ(restored.is_enabled(), false);
@@ -1517,7 +1540,7 @@ TEST(Zircon_Game, CsgComponentPrimitiveJsonRoundTrip)
 	EXPECT_EQ(restored.is_subtractive(), true);
 	EXPECT_EQ(restored.get_material_id(), 7);
 
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 	{
 		EXPECT_DOUBLE_EQ(
 			traits_t::to_double(restored.get_dimension(axis)),
@@ -1527,7 +1550,7 @@ TEST(Zircon_Game, CsgComponentPrimitiveJsonRoundTrip)
 			traits_t::to_double(primitive.get_position_axis(axis)));
 	}
 
-	for (kotek::uint8_t component = 0; component < 4; ++component)
+	for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 	{
 		EXPECT_DOUBLE_EQ(
 			traits_t::to_double(
@@ -1543,9 +1566,9 @@ TEST(Zircon_Game, CsgComponentCsgJsonRoundTrip)
 
 	compound.set_enabled(false);
 
-	kotek::entity_t first{5};
-	kotek::entity_t second{42};
-	kotek::entity_t third{4096};
+	KUN_KOTEK entity_t first{5};
+	KUN_KOTEK entity_t second{42};
+	KUN_KOTEK entity_t third{4096};
 
 	ASSERT_TRUE(compound.add_primitive_entity(first));
 	ASSERT_TRUE(compound.add_primitive_entity(second));
@@ -1562,15 +1585,15 @@ TEST(Zircon_Game, CsgComponentCsgJsonRoundTrip)
 	handle.m_triangle_count = 50;
 	handle.m_generation = 3;
 	handle.m_state =
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kValid);
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kValid);
 
 	compound.set_mesh_handle(handle);
 
-	kotek::ktk::json::value serialized =
-		kotek::ktk::json::value_from(compound);
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(compound);
 
 	zircon_component_csg restored =
-		kotek::ktk::json::value_to<zircon_component_csg>(serialized);
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_csg>(serialized);
 
 	EXPECT_EQ(restored.is_enabled(), false);
 	ASSERT_EQ(restored.get_primitive_count(), 3u);
@@ -1586,7 +1609,7 @@ TEST(Zircon_Game, CsgComponentCsgJsonRoundTrip)
 	EXPECT_EQ(restored_handle.m_triangle_count, 50u);
 	EXPECT_EQ(restored_handle.m_generation, 3u);
 	EXPECT_EQ(restored_handle.m_state,
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kValid));
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kValid));
 }
 
 TEST(Zircon_Game, CsgComponentCsgMemberListAndHandleOps)
@@ -1595,27 +1618,27 @@ TEST(Zircon_Game, CsgComponentCsgMemberListAndHandleOps)
 
 	// the defaults: unevaluated, clean, empty
 	EXPECT_EQ(compound.get_mesh_handle().m_state,
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kUnevaluated));
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kUnevaluated));
 	EXPECT_EQ(compound.is_dirty(), 0);
 	EXPECT_EQ(compound.get_primitive_count(), 0u);
 
 	// fill to the cap, then the loud overflow
-	for (kotek::uint32_t i = 0;
+	for (KUN_KOTEK uint32_t i = 0;
 	     i < ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND; ++i)
 	{
 		ASSERT_TRUE(compound.add_primitive_entity(
-			kotek::entity_t{1000 + i}));
+			KUN_KOTEK entity_t{1000 + i}));
 	}
 
-	EXPECT_FALSE(compound.add_primitive_entity(kotek::entity_t{9999}));
+	EXPECT_FALSE(compound.add_primitive_entity(KUN_KOTEK entity_t{9999}));
 
 	// removal: present -> true, absent -> false, and the list packs
 	ASSERT_TRUE(compound.remove_primitive_entity(
-		kotek::entity_t{1001}));
-	EXPECT_FALSE(compound.has_primitive_entity(kotek::entity_t{1001}));
+		KUN_KOTEK entity_t{1001}));
+	EXPECT_FALSE(compound.has_primitive_entity(KUN_KOTEK entity_t{1001}));
 	EXPECT_FALSE(compound.remove_primitive_entity(
-		kotek::entity_t{1001}));
-	EXPECT_TRUE(compound.has_primitive_entity(kotek::entity_t{1002}));
+		KUN_KOTEK entity_t{1001}));
+	EXPECT_TRUE(compound.has_primitive_entity(KUN_KOTEK entity_t{1002}));
 	EXPECT_EQ(compound.get_primitive_count(),
 		ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND - 1u);
 
@@ -1627,14 +1650,14 @@ TEST(Zircon_Game, CsgComponentCsgMemberListAndHandleOps)
 	EXPECT_EQ(compound.get_mesh_handle().m_triangle_count, 12u);
 	EXPECT_EQ(compound.get_mesh_handle().m_generation, 1u);
 	EXPECT_EQ(compound.get_mesh_handle().m_state,
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kValid));
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kValid));
 
 	compound.record_evaluation(48, 24);
 	EXPECT_EQ(compound.get_mesh_handle().m_generation, 2u);
 
 	compound.mark_evaluation_failed();
 	EXPECT_EQ(compound.get_mesh_handle().m_state,
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kFailed));
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kFailed));
 }
 
 // the ECS registration: both types are in the codegen'd enum (the
@@ -1675,9 +1698,9 @@ TEST(Zircon_Game, CsgComponentRegistrationAndFactoryRoundTrip)
 	zircon_ecs_context_t* p_context = env.world.get_ecs_context();
 
 	// two primitives + the compound on real entities
-	kotek::entity_t id_first = env.factory.create_entity(p_context);
-	kotek::entity_t id_second = env.factory.create_entity(p_context);
-	kotek::entity_t id_compound =
+	KUN_KOTEK entity_t id_first = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t id_second = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t id_compound =
 		env.factory.create_entity(p_context);
 
 	ASSERT_FALSE(ecs_is_invalid_entity(id_first));
@@ -1746,16 +1769,16 @@ TEST(Zircon_Game, CsgComponentRegistrationAndFactoryRoundTrip)
 
 	// the evaluated-mesh handle records the result (the A2 contract)
 	p_compound->record_evaluation(
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			evaluation.m_mesh.m_positions.size()),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			evaluation.m_mesh.m_normals.size()));
 
 	EXPECT_EQ(p_compound->get_mesh_handle().m_vertex_count,
 		evaluation.m_mesh.m_positions.size());
 	EXPECT_EQ(p_compound->get_mesh_handle().m_triangle_count, 48u);
 	EXPECT_EQ(p_compound->get_mesh_handle().m_state,
-		static_cast<kotek::uint8_t>(eZirconCsgMeshState::kValid));
+		static_cast<KUN_KOTEK uint8_t>(eZirconCsgMeshState::kValid));
 
 	delete &evaluation;
 

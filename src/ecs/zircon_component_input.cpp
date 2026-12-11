@@ -6,20 +6,20 @@ zircon_component_input::zircon_component_input(void) :
 	m_is_invert_mouse_axis_y{},
 	m_sensetivity{ZIRCON_DEF_COMPONENT_INPUT_DEFAULT_SENSETIVITY
     },
-	m_input_type{static_cast<kotek::ktk::enum_base_t>(
-		kotek::Core::eInputType::kInputType_DisabledCursor
+	m_input_type{static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+		KUN_KOTEK KUN_CORE eInputType::kInputType_DisabledCursor
 	)},
 	m_input_type_previous{m_input_type}, m_p_input_manager{}
 {
 }
 
 zircon_component_input::zircon_component_input(
-	const kotek::core::ktkIInput* p_manager
+	const KUN_KOTEK KUN_CORE ktkIInput* p_manager
 ) :
 	m_is_enabled{true}, m_is_invert_mouse_axis_x{},
 	m_is_invert_mouse_axis_y{}, m_sensetivity{},
-	m_input_type{static_cast<kotek::ktk::enum_base_t>(
-		kotek::Core::eInputType::kInputType_DisabledCursor
+	m_input_type{static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+		KUN_KOTEK KUN_CORE eInputType::kInputType_DisabledCursor
 	)},
 	m_input_type_previous{m_input_type},
 	m_p_input_manager{p_manager}
@@ -28,10 +28,10 @@ zircon_component_input::zircon_component_input(
 
 zircon_component_input::~zircon_component_input(void) {}
 
-kotek::uint8_t zircon_component_input::get_component_type(void
+KUN_KOTEK uint8_t zircon_component_input::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_input
 	);
 }
@@ -47,7 +47,7 @@ void zircon_component_input::set_enabled(bool status) noexcept
 }
 /*
 void zircon_component_input::draw_imgui(
-    kotek::Core::ktkMainManager* p_main_manager) noexcept
+    KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
     if (p_main_manager)
     {
@@ -62,8 +62,8 @@ p_main_manager->Get_ImguiWrapper();
                 if (p_wrapper_imgui->BeginTabItem("info"))
                 {
                     p_wrapper_imgui->Text("Input type: %s",
-                        kotek::Core::helper::Translate_InputType(
-                            static_cast<kotek::Core::eInputType>(
+                        KUN_KOTEK KUN_CORE helper::Translate_InputType(
+                            static_cast<KUN_KOTEK KUN_CORE eInputType>(
                                 this->m_input_type))
                             .c_str());
 
@@ -78,24 +78,24 @@ information if (this->m_p_input_manager)
 \n\t%.3f (delta) "
                                               "\n\t%.3f
 (delta*sens)", this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseCoordinateXInPixels),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseCoordinateXNormalized),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseDeltaX),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseDeltaX) *
                                 this->m_sensetivity);
 
@@ -105,24 +105,24 @@ information if (this->m_p_input_manager)
 \n\t%.3f (delta) "
                                               "\n\t%.3f
 (delta*sens)", this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseCoordinateYInPixels),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseCoordinateYNormalized),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseDeltaY),
                             this->m_p_input_manager->Get_ControllerData(
-                                kotek::core::eInputControllerType::
+                                KUN_KOTEK KUN_CORE eInputControllerType::
                                     kControllerMouse,
-                                kotek::core::eInputControllerMouseData::
+                                KUN_KOTEK KUN_CORE eInputControllerMouseData::
                                     kMouseDeltaY) *
                                 this->m_sensetivity);
                     }
@@ -146,7 +146,7 @@ information if (this->m_p_input_manager)
 }*/
 
 void zircon_component_input::set_input_type(
-	kotek::ktk::enum_base_t type
+	KUN_KOTEK KUN_KTK enum_base_t type
 ) noexcept
 {
 	if (type != this->m_input_type)
@@ -155,13 +155,13 @@ void zircon_component_input::set_input_type(
 	this->m_input_type = type;
 }
 
-kotek::ktk::enum_base_t
+KUN_KOTEK KUN_KTK enum_base_t
 zircon_component_input::get_input_type(void) const noexcept
 {
 	return this->m_input_type;
 }
 
-kotek::ktk::enum_base_t
+KUN_KOTEK KUN_KTK enum_base_t
 zircon_component_input::get_input_type_previous(void
 ) const noexcept
 {
@@ -169,7 +169,7 @@ zircon_component_input::get_input_type_previous(void
 }
 
 bool zircon_component_input::is_key_holding(
-	kotek::core::eInputAllKeys key, unsigned char frames
+	KUN_KOTEK KUN_CORE eInputAllKeys key, unsigned char frames
 ) const
 {
 	KOTEK_ASSERT(
@@ -193,7 +193,7 @@ bool zircon_component_input::is_key_holding(
 }
 
 bool zircon_component_input::is_key_pressed(
-	kotek::core::eInputAllKeys key
+	KUN_KOTEK KUN_CORE eInputAllKeys key
 ) const
 {
 	KOTEK_ASSERT(
@@ -216,7 +216,7 @@ bool zircon_component_input::is_key_pressed(
 }
 
 bool zircon_component_input::is_key_released(
-	kotek::core::eInputAllKeys key
+	KUN_KOTEK KUN_CORE eInputAllKeys key
 ) const
 {
 	KOTEK_ASSERT(
@@ -249,7 +249,7 @@ void zircon_component_input::set_sensetivity(float sensetivity)
 }
 
 void zircon_component_input::register_input(
-	const kotek::core::ktkIInput* p_input_manager
+	const KUN_KOTEK KUN_CORE ktkIInput* p_input_manager
 )
 {
 	KOTEK_ASSERT(
@@ -264,20 +264,20 @@ void zircon_component_input::register_input(
 }
 
 float zircon_component_input::get_delta_x(
-	kotek::core::eInputControllerType type
+	KUN_KOTEK KUN_CORE eInputControllerType type
 ) const
 {
 	if (this->m_p_input_manager)
 	{
 		switch (type)
 		{
-		case kotek::core::eInputControllerType::
+		case KUN_KOTEK KUN_CORE eInputControllerType::
 			kControllerMouse:
 		{
 			float result =
 				this->m_p_input_manager->Get_ControllerData(
 					type,
-					kotek::core::eInputControllerMouseData::
+					KUN_KOTEK KUN_CORE eInputControllerMouseData::
 						kMouseDeltaX
 				);
 
@@ -295,20 +295,20 @@ float zircon_component_input::get_delta_x(
 }
 
 float zircon_component_input::get_delta_y(
-	kotek::core::eInputControllerType type
+	KUN_KOTEK KUN_CORE eInputControllerType type
 ) const
 {
 	if (this->m_p_input_manager)
 	{
 		switch (type)
 		{
-		case kotek::core::eInputControllerType::
+		case KUN_KOTEK KUN_CORE eInputControllerType::
 			kControllerMouse:
 		{
 			float result =
 				this->m_p_input_manager->Get_ControllerData(
 					type,
-					kotek::core::eInputControllerMouseData::
+					KUN_KOTEK KUN_CORE eInputControllerMouseData::
 						kMouseDeltaY
 				);
 

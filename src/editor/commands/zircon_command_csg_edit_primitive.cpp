@@ -8,9 +8,9 @@
 zircon_command_csg_edit_primitive::zircon_command_csg_edit_primitive(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory,
-	kotek::entity_t compound_id,
-	kotek::entity_t primitive_id,
-	const kotek::ktk::json::value& state_after
+	KUN_KOTEK entity_t compound_id,
+	KUN_KOTEK entity_t primitive_id,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& state_after
 ) :
 	m_compound_id{compound_id},
 	m_primitive_id{primitive_id},
@@ -30,8 +30,8 @@ zircon_command_csg_edit_primitive::zircon_command_csg_edit_primitive(
 zircon_command_csg_edit_primitive::zircon_command_csg_edit_primitive(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory,
-	kotek::entity_t compound_id,
-	kotek::entity_t primitive_id,
+	KUN_KOTEK entity_t compound_id,
+	KUN_KOTEK entity_t primitive_id,
 	const zircon_command_text_state& state_after
 ) :
 	m_compound_id{compound_id},
@@ -50,8 +50,8 @@ zircon_command_csg_edit_primitive::zircon_command_csg_edit_primitive(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory
 ) :
-	m_compound_id{kotek::ktk::kInvalidECSEntity},
-	m_primitive_id{kotek::ktk::kInvalidECSEntity},
+	m_compound_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
+	m_primitive_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_factory{p_factory},
 	m_state_before{},
@@ -95,7 +95,7 @@ void zircon_command_csg_edit_primitive::Execute(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg] edit primitive: entity {} is not live, "
 			"nothing to edit",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -110,7 +110,7 @@ void zircon_command_csg_edit_primitive::Execute(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg] edit primitive: entity {} has no csg primitive "
 			"component",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -132,7 +132,7 @@ void zircon_command_csg_edit_primitive::Execute(void)
 
 	KOTEK_MESSAGE(
 		"[csg] edited primitive entity {}",
-		static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 }
 
 void zircon_command_csg_edit_primitive::Undo(void)
@@ -163,7 +163,7 @@ void zircon_command_csg_edit_primitive::Undo(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg] edit primitive undo: entity {} is not live, "
 			"nothing to restore",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -178,7 +178,7 @@ void zircon_command_csg_edit_primitive::Undo(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg] edit primitive undo: entity {} has no csg "
 			"primitive component",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -195,7 +195,7 @@ void zircon_command_csg_edit_primitive::Undo(void)
 
 	KOTEK_MESSAGE(
 		"[csg][undo] restored primitive entity {}",
-		static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 }
 
 const char* zircon_command_csg_edit_primitive::GetName(void)
@@ -203,28 +203,28 @@ const char* zircon_command_csg_edit_primitive::GetName(void)
 	return "csg edit primitive";
 }
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_command_csg_edit_primitive::GetEntityID(void) const noexcept
 {
 	return this->m_primitive_id;
 }
 
 void zircon_command_csg_edit_primitive::SetEntityID(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	this->m_primitive_id = id;
 }
 
-kotek::enum_base_t
+KUN_KOTEK enum_base_t
 zircon_command_csg_edit_primitive::GetCommandType(void) noexcept
 {
-	return static_cast<kotek::enum_base_t>(
+	return static_cast<KUN_KOTEK enum_base_t>(
 		zircon_DEF_COMMAND_TYPE_CSG_EDIT_PRIMITIVE);
 }
 
-kotek::size_t zircon_command_csg_edit_primitive::Serialize(
-	kotek::core::ktkFileHandleType file
+KUN_KOTEK size_t zircon_command_csg_edit_primitive::Serialize(
+	KUN_KOTEK KUN_CORE ktkFileHandleType file
 ) noexcept
 {
 	KOTEK_MESSAGE_WARNING(
@@ -242,11 +242,11 @@ bool zircon_command_csg_edit_primitive::Serialize_Delta(
 ) noexcept
 {
 	bool status = writer.write_u32(
-		static_cast<kotek::uint32_t>(this->m_compound_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_compound_id.id));
 
 	status = status &&
 		writer.write_u32(
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 
 	auto before_string =
 		this->m_state_before.text();
@@ -271,14 +271,14 @@ bool zircon_command_csg_edit_primitive::Deserialize_Delta(
 {
 	bool status{};
 
-	const kotek::uint32_t compound_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t compound_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
 
 	this->m_compound_id.id = compound_id;
 
-	const kotek::uint32_t primitive_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t primitive_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
@@ -293,10 +293,10 @@ bool zircon_command_csg_edit_primitive::Deserialize_Delta(
 		return false;
 
 	{
-		kotek::ktk::json::error_code parse_error;
+		KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
 
 		this->m_state_before.assign_text(
-			kotek::cstring_view_t(
+			KUN_KOTEK cstring_view_t(
 				state_buffer, strlen(state_buffer)),
 			parse_error);
 
@@ -316,10 +316,10 @@ bool zircon_command_csg_edit_primitive::Deserialize_Delta(
 		return false;
 
 	{
-		kotek::ktk::json::error_code parse_error;
+		KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
 
 		this->m_state_after.assign_text(
-			kotek::cstring_view_t(
+			KUN_KOTEK cstring_view_t(
 				state_buffer, strlen(state_buffer)),
 			parse_error);
 

@@ -13,7 +13,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_present_nri::Record(
-		kotek::core::ktkIRenderFramePassContext* p_context)
+		KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context)
 	{
 		KOTEK_ASSERT(p_context,
 			"the NRI present pass needs a valid frame pass context");

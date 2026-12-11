@@ -3,7 +3,7 @@
 
 struct zircon_asset_handle_t
 {
-	kotek::uint32_t id;
+	KUN_KOTEK uint32_t id;
 };
 
 

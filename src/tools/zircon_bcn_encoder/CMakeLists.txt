@@ -69,7 +69,11 @@ add_compile_definitions(
 )
 
 # the platform selector (kotek.core.os's "unknown platform" #error gate)
-add_compile_definitions(KOTEK_PLATFORM_WINDOWS)
+if (WIN32)
+	add_compile_definitions(KOTEK_PLATFORM_WINDOWS)
+elseif (UNIX)
+	add_compile_definitions(KOTEK_PLATFORM_LINUX)
+endif()
 
 # the log backend (KOTEK_MESSAGE_* resolves Get_LoggerMain() through it):
 # mirrors the engine tree's KOTEK_LOG_LIBRARY (empty = SPDLOG, kotek's
@@ -131,17 +135,25 @@ add_executable(${PROJECT_NAME}
 # keeps them byte-pristine (never patched for warnings) and silences the
 # warning surface at the compile flag instead (the ImGuizmo precedent's
 # spirit — upstream stays upstream)
-set_source_files_properties("rgbcx.cpp" "bc7enc.cpp" "bc7decomp.cpp"
-	PROPERTIES COMPILE_OPTIONS "/W0")
+if (WIN32)
+	set_source_files_properties("rgbcx.cpp" "bc7enc.cpp" "bc7decomp.cpp"
+		PROPERTIES COMPILE_OPTIONS "/W0")
+	set(zircon_bcn_force_include
+		"/FI${CMAKE_CURRENT_SOURCE_DIR}/zircon_tool_alias_prologue.h")
+else()
+	set_source_files_properties("rgbcx.cpp" "bc7enc.cpp" "bc7decomp.cpp"
+		PROPERTIES COMPILE_OPTIONS "-w")
+	set(zircon_bcn_force_include
+		"-include;${CMAKE_CURRENT_SOURCE_DIR}/zircon_tool_alias_prologue.h")
+endif()
 
 # the compiled-in engine source speaks the lowercase aliases
-# (kotek::...) — the engine resolves them through the kotek PCH; the
+# (KUN_KOTEK ...) — the engine resolves them through the kotek PCH; the
 # standalone tool force-includes the minimal alias prologue instead
 # (see the prologue's banner — the whole-core umbrella is NOT
 # compilable here, the zircon_kpacker CMake comment documents why)
 set_source_files_properties("../../core/zircon_texture_bcn.cpp"
-	PROPERTIES COMPILE_OPTIONS
-		"/FI${CMAKE_CURRENT_SOURCE_DIR}/zircon_tool_alias_prologue.h")
+	PROPERTIES COMPILE_OPTIONS "${zircon_bcn_force_include}")
 
 target_include_directories(${PROJECT_NAME} PRIVATE
 	# module headers: <kotek.core.api/include/kotek_api.h>

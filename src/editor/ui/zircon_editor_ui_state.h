@@ -15,8 +15,8 @@ public:
 	void initialize(zircon_factory* p_factory_game);
 	void destroy();
 
-	kotek::entity_t get_selected_entity() const override;
-	void set_selected_entity(kotek::entity_t id) override;
+	KUN_KOTEK entity_t get_selected_entity() const override;
+	void set_selected_entity(KUN_KOTEK entity_t id) override;
 
 	bool is_need_to_show_component_in_widget(
 		const char* p_component_name
@@ -47,7 +47,7 @@ public:
 	{
 		return this->m_is_simulation_active;
 	}
-	kotek::uint32_t get_simulation_start_count(void) const noexcept override
+	KUN_KOTEK uint32_t get_simulation_start_count(void) const noexcept override
 	{
 		return this->m_simulation_start_count;
 	}
@@ -63,10 +63,10 @@ public:
 private:
 	bool m_is_imgui_show_modal_save_scene;
 	bool m_is_simulation_active{};
-	kotek::uint32_t m_simulation_start_count{};
-	kotek::entity_t m_selected_entity;
+	KUN_KOTEK uint32_t m_simulation_start_count{};
+	KUN_KOTEK entity_t m_selected_entity;
 	zircon_gizmo_overlay_state_t m_gizmo_overlay_state;
-	zircon_editor_modelling_state_t m_modelling_state{};
-	kotek::static_unordered_map_t<const char*, bool, 64>
+	zircon_editor_modelling_state_t m_modelling_state;
+	KUN_KOTEK static_unordered_map_t<const char*, bool, 64>
 		m_components_to_show;
 };

@@ -49,6 +49,32 @@ set(ZIRCON_SHADER_TOOLS_DIR "${CMAKE_BINARY_DIR}/_tools")
 set(ZIRCON_SLANG_BIN_DIR "${ZIRCON_SHADER_TOOLS_DIR}/slang/bin")
 set(ZIRCON_SLANGC "${ZIRCON_SLANG_BIN_DIR}/slangc.exe")
 
+# WSL builds use the pinned Windows shader compiler. Only that process needs
+# Win32 paths; CMake dependency/output bookkeeping and the native shader packer
+# must retain their original UNIX paths.
+function(zircon_slang_host_path output_var input_path)
+	if (UNIX AND ZIRCON_SLANGC MATCHES "\\.exe$")
+		find_program(ZIRCON_WSLPATH_EXECUTABLE NAMES wslpath)
+		if (NOT ZIRCON_WSLPATH_EXECUTABLE)
+			message(FATAL_ERROR
+				"[zircon]: Windows slangc under UNIX requires wslpath for tool arguments")
+		endif()
+		execute_process(
+			COMMAND "${ZIRCON_WSLPATH_EXECUTABLE}" -w "${input_path}"
+			RESULT_VARIABLE wslpath_result
+			OUTPUT_VARIABLE wslpath_output
+			ERROR_VARIABLE wslpath_error
+			OUTPUT_STRIP_TRAILING_WHITESPACE)
+		if (NOT wslpath_result EQUAL 0 OR "${wslpath_output}" STREQUAL "")
+			message(FATAL_ERROR
+				"[zircon]: cannot convert shader tool path '${input_path}': ${wslpath_error}")
+		endif()
+		set(${output_var} "${wslpath_output}" PARENT_SCOPE)
+	else()
+		set(${output_var} "${input_path}" PARENT_SCOPE)
+	endif()
+endfunction()
+
 if (NOT EXISTS "${ZIRCON_SLANGC}")
 	message(STATUS "[zircon]: fetching slang ${ZIRCON_SLANG_VERSION} into ${ZIRCON_SHADER_TOOLS_DIR} (one-time)...")
 	set(slang_zip "${ZIRCON_SHADER_TOOLS_DIR}/slang-${ZIRCON_SLANG_VERSION}.zip")
@@ -92,27 +118,36 @@ if (NOT EXISTS "${ZIRCON_SLANG_BIN_DIR}/dxcompiler.dll" OR
 	file(REMOVE "${dxc_zip}")
 endif()
 
-# --- fxc (Windows SDK) for the bgfx d3d11 route ------------------------------
-# the SDK bin folders are versioned (10.0.26100.0, ...); the newest wins
-file(GLOB zircon_fxc_candidates
-	"C:/Program Files (x86)/Windows Kits/10/bin/*/x64/fxc.exe")
+# --- fxc (Windows SDK) for the optional bgfx d3d11 route ---------------------
+option(ZIRCON_BGFX_D3D11_SHADERS
+	"Build bgfx d3d11 shaders through Slang HLSL and Windows SDK fxc" ${WIN32})
+if (ZIRCON_BGFX_D3D11_SHADERS)
+	# the SDK bin folders are versioned (10.0.26100.0, ...); the newest wins
+	file(GLOB zircon_fxc_candidates
+		"C:/Program Files (x86)/Windows Kits/10/bin/*/x64/fxc.exe")
 
-if (NOT zircon_fxc_candidates)
-	message(FATAL_ERROR
-		"[zircon]: fxc.exe not found — the bgfx d3d11 shader route needs the "
-		"Windows 10/11 SDK (expected under C:/Program Files (x86)/Windows "
-		"Kits/10/bin/<version>/x64/fxc.exe); install the SDK or build without "
-		"the d3d11 backend")
+	if (NOT zircon_fxc_candidates)
+		message(FATAL_ERROR
+			"[zircon]: fxc.exe not found — the bgfx d3d11 shader route needs the "
+			"Windows 10/11 SDK (expected under C:/Program Files (x86)/Windows "
+			"Kits/10/bin/<version>/x64/fxc.exe); install the SDK or configure "
+			"-DZIRCON_BGFX_D3D11_SHADERS=OFF")
+	endif()
+
+	list(SORT zircon_fxc_candidates COMPARE NATURAL)
+	list(POP_BACK zircon_fxc_candidates ZIRCON_FXC)
+	message(STATUS "[zircon]: bgfx d3d11 shader route uses fxc: ${ZIRCON_FXC}")
 endif()
-
-list(SORT zircon_fxc_candidates COMPARE NATURAL)
-list(POP_BACK zircon_fxc_candidates ZIRCON_FXC)
-message(STATUS "[zircon]: bgfx d3d11 shader route uses fxc: ${ZIRCON_FXC}")
 
 # --- zircon_shaderpack, built at BUILD time (nested standalone configure) ---
 set(ZIRCON_SHADERPACK_BUILD_DIR "${CMAKE_BINARY_DIR}/zircon_tools_shaderpack")
-set(ZIRCON_SHADERPACK_EXE
-	"${ZIRCON_SHADERPACK_BUILD_DIR}/$<CONFIG>/zircon_shaderpack.exe")
+if (CMAKE_CONFIGURATION_TYPES)
+	set(ZIRCON_SHADERPACK_EXE
+		"${ZIRCON_SHADERPACK_BUILD_DIR}/$<CONFIG>/zircon_shaderpack${CMAKE_EXECUTABLE_SUFFIX}")
+else()
+	set(ZIRCON_SHADERPACK_EXE
+		"${ZIRCON_SHADERPACK_BUILD_DIR}/zircon_shaderpack${CMAKE_EXECUTABLE_SUFFIX}")
+endif()
 # per-config stamp: a Debug-built stamp must not satisfy a Release build
 set(ZIRCON_SHADERPACK_STAMP
 	"${ZIRCON_SHADERPACK_BUILD_DIR}/zircon_shaderpack-$<CONFIG>.stamp")
@@ -156,9 +191,11 @@ set(ZIRCON_SHADER_CACHE_DIR "${CMAKE_SOURCE_DIR}/data_user/shader_cache")
 set(ZIRCON_SHADER_SPV_DIR "${CMAKE_BINARY_DIR}/generated/shaders")
 file(MAKE_DIRECTORY
 	"${ZIRCON_SHADER_CACHE_DIR}/bgfx/vulkan"
-	"${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11"
 	"${ZIRCON_SHADER_CACHE_DIR}/nri/dx12"
 	"${ZIRCON_SHADER_SPV_DIR}")
+if (ZIRCON_BGFX_D3D11_SHADERS)
+	file(MAKE_DIRECTORY "${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11")
+endif()
 
 set(ZIRCON_SHADER_OUTPUTS "")
 
@@ -177,6 +214,9 @@ function(zircon_add_slang_shader name)
 		set(spv_file "${ZIRCON_SHADER_SPV_DIR}/${name}.${stage}.spv")
 		set(bgfx_bin "${ZIRCON_SHADER_CACHE_DIR}/bgfx/vulkan/${name}.${stage}.bin")
 		set(nri_dxil "${ZIRCON_SHADER_CACHE_DIR}/nri/dx12/${name}.${stage}.dxil")
+		zircon_slang_host_path(slang_tool_file "${slang_file}")
+		zircon_slang_host_path(spv_tool_file "${spv_file}")
+		zircon_slang_host_path(nri_tool_file "${nri_dxil}")
 
 		if ("${stage}" STREQUAL "vs")
 			set(pack_type v)
@@ -216,16 +256,16 @@ function(zircon_add_slang_shader name)
 		add_custom_command(
 			OUTPUT "${bgfx_bin}" "${nri_dxil}"
 			# bgfx (vulkan): SPIR-V blob -> bgfx .bin container
-			COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
+			COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
 				-entry ${stage}_main -target spirv -profile spirv_1_5
-				-o "${spv_file}"
+				-o "${spv_tool_file}"
 			COMMAND "${ZIRCON_SHADERPACK_EXE}"
 				--type ${pack_type} --input "${spv_file}" --output "${bgfx_bin}"
 				${pack_names} ${pack_uniforms_vulkan}
 			# NRI (dx12): raw DXIL blob, no container
-			COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
+			COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
 				-entry ${stage}_main -target dxil -profile sm_6_0 -DZIRCON_NRI
-				-o "${nri_dxil}"
+				-o "${nri_tool_file}"
 			DEPENDS
 				"${slang_file}"
 				"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
@@ -234,43 +274,47 @@ function(zircon_add_slang_shader name)
 			VERBATIM
 		)
 
-		# --- bgfx d3d11: Slang -> HLSL (sm_5_0) -> FXC DXBC -> the same
-		# v11 .bin container + metadata as the vulkan pack above (bgfx's
-		# d3d11 reader parses the identical layout); the runtime loader
-		# resolves shader_cache/bgfx/<renderer>/<name>.<stage>.bin
-		set(hlsl_file "${ZIRCON_SHADER_SPV_DIR}/${name}.${stage}.hlsl")
-		set(dxbc_file "${ZIRCON_SHADER_SPV_DIR}/${name}.${stage}.dxbc")
-		set(bgfx_bin_d3d11
-			"${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11/${name}.${stage}.bin")
+		if (ZIRCON_BGFX_D3D11_SHADERS)
+			# --- bgfx d3d11: Slang -> HLSL (sm_5_0) -> FXC DXBC -> the same
+			# v11 .bin container + metadata as the vulkan pack above (bgfx's
+			# d3d11 reader parses the identical layout); the runtime loader
+			# resolves shader_cache/bgfx/<renderer>/<name>.<stage>.bin
+			set(hlsl_file "${ZIRCON_SHADER_SPV_DIR}/${name}.${stage}.hlsl")
+			set(dxbc_file "${ZIRCON_SHADER_SPV_DIR}/${name}.${stage}.dxbc")
+			set(bgfx_bin_d3d11
+				"${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11/${name}.${stage}.bin")
+			zircon_slang_host_path(hlsl_tool_file "${hlsl_file}")
+			zircon_slang_host_path(dxbc_tool_file "${dxbc_file}")
 
-		if ("${stage}" STREQUAL "vs")
-			set(fxc_profile vs_5_0)
-		else()
-			set(fxc_profile ps_5_0)
+			if ("${stage}" STREQUAL "vs")
+				set(fxc_profile vs_5_0)
+			else()
+				set(fxc_profile ps_5_0)
+			endif()
+
+			add_custom_command(
+				OUTPUT "${bgfx_bin_d3d11}"
+				COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
+					-entry ${stage}_main -target hlsl -profile sm_5_0
+					-DZIRCON_SLANG_BGFX_FXC
+					-o "${hlsl_tool_file}"
+				COMMAND "${ZIRCON_FXC}" /nologo /T ${fxc_profile}
+					/E ${stage}_main /Fo "${dxbc_tool_file}" "${hlsl_tool_file}"
+				COMMAND "${ZIRCON_SHADERPACK_EXE}"
+					--type ${pack_type} --input "${dxbc_file}"
+					--output "${bgfx_bin_d3d11}"
+					${pack_names} ${pack_uniforms}
+				DEPENDS
+					"${slang_file}"
+					"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
+					"${ZIRCON_SHADERPACK_STAMP}"
+				COMMENT "slang: ${name}.${stage} -> bgfx/dx11 .bin (fxc)"
+				VERBATIM
+			)
+			list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin_d3d11}")
 		endif()
 
-		add_custom_command(
-			OUTPUT "${bgfx_bin_d3d11}"
-			COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
-				-entry ${stage}_main -target hlsl -profile sm_5_0
-				-DZIRCON_SLANG_BGFX_FXC
-				-o "${hlsl_file}"
-			COMMAND "${ZIRCON_FXC}" /nologo /T ${fxc_profile}
-				/E ${stage}_main /Fo "${dxbc_file}" "${hlsl_file}"
-			COMMAND "${ZIRCON_SHADERPACK_EXE}"
-				--type ${pack_type} --input "${dxbc_file}"
-				--output "${bgfx_bin_d3d11}"
-				${pack_names} ${pack_uniforms}
-			DEPENDS
-				"${slang_file}"
-				"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
-				"${ZIRCON_SHADERPACK_STAMP}"
-			COMMENT "slang: ${name}.${stage} -> bgfx/dx11 .bin (fxc)"
-			VERBATIM
-		)
-
-		list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin}" "${nri_dxil}"
-			"${bgfx_bin_d3d11}")
+		list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin}" "${nri_dxil}")
 	endforeach()
 
 	set(ZIRCON_SHADER_OUTPUTS "${ZIRCON_SHADER_OUTPUTS}" PARENT_SCOPE)
@@ -442,6 +486,9 @@ function(zircon_add_slang_compute_shader name)
 	set(spv_file "${ZIRCON_SHADER_SPV_DIR}/${name}.cs.spv")
 	set(bgfx_bin "${ZIRCON_SHADER_CACHE_DIR}/bgfx/vulkan/${name}.cs.bin")
 	set(nri_dxil "${ZIRCON_SHADER_CACHE_DIR}/nri/dx12/${name}.cs.dxil")
+	zircon_slang_host_path(slang_tool_file "${slang_file}")
+	zircon_slang_host_path(spv_tool_file "${spv_file}")
+	zircon_slang_host_path(nri_tool_file "${nri_dxil}")
 
 	set(pack_uniforms "")
 	foreach(spec IN LISTS ZS_CS_UNIFORMS ZS_CS_UNIFORMS_VULKAN)
@@ -457,16 +504,16 @@ function(zircon_add_slang_compute_shader name)
 		OUTPUT "${bgfx_bin}" "${nri_dxil}"
 		# bgfx (vulkan): SPIR-V blob -> bgfx .bin container (with the
 		# storage table the vulkan descriptor layout is built from)
-		COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
+		COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
 			-entry cs_main -target spirv -profile spirv_1_5
-			-o "${spv_file}"
+			-o "${spv_tool_file}"
 		COMMAND "${ZIRCON_SHADERPACK_EXE}"
 			--type c --input "${spv_file}" --output "${bgfx_bin}"
 			${pack_uniforms}
 		# NRI (dx12): raw DXIL blob, no container
-		COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
+		COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
 			-entry cs_main -target dxil -profile sm_6_0 -DZIRCON_NRI
-			-o "${nri_dxil}"
+			-o "${nri_tool_file}"
 		DEPENDS
 			"${slang_file}"
 			"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
@@ -475,35 +522,39 @@ function(zircon_add_slang_compute_shader name)
 		VERBATIM
 	)
 
-	# bgfx d3d11: Slang -> HLSL (sm_5_0) -> FXC DXBC -> the same v11 .bin
-	# container; ZIRCON_SLANG_BGFX_FXC selects the typed-buffer forms
-	# (bgfx's d3d11 renderer creates TYPED UAV/SRV views, not structured —
-	# renderer_d3d11.cpp BufferD3D11::create) and the b0 cbuffer slot
-	set(hlsl_file "${ZIRCON_SHADER_SPV_DIR}/${name}.cs.hlsl")
-	set(dxbc_file "${ZIRCON_SHADER_SPV_DIR}/${name}.cs.dxbc")
-	set(bgfx_bin_d3d11 "${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11/${name}.cs.bin")
+	if (ZIRCON_BGFX_D3D11_SHADERS)
+		# bgfx d3d11: Slang -> HLSL (sm_5_0) -> FXC DXBC -> the same v11 .bin
+		# container; ZIRCON_SLANG_BGFX_FXC selects the typed-buffer forms
+		# (bgfx's d3d11 renderer creates TYPED UAV/SRV views, not structured —
+		# renderer_d3d11.cpp BufferD3D11::create) and the b0 cbuffer slot
+		set(hlsl_file "${ZIRCON_SHADER_SPV_DIR}/${name}.cs.hlsl")
+		set(dxbc_file "${ZIRCON_SHADER_SPV_DIR}/${name}.cs.dxbc")
+		set(bgfx_bin_d3d11 "${ZIRCON_SHADER_CACHE_DIR}/bgfx/dx11/${name}.cs.bin")
+		zircon_slang_host_path(hlsl_tool_file "${hlsl_file}")
+		zircon_slang_host_path(dxbc_tool_file "${dxbc_file}")
 
-	add_custom_command(
-		OUTPUT "${bgfx_bin_d3d11}"
-		COMMAND "${ZIRCON_SLANGC}" "${slang_file}"
-			-entry cs_main -target hlsl -profile sm_5_0
-			-DZIRCON_SLANG_BGFX_FXC
-			-o "${hlsl_file}"
-		COMMAND "${ZIRCON_FXC}" /nologo /T cs_5_0
-			/E cs_main /Fo "${dxbc_file}" "${hlsl_file}"
-		COMMAND "${ZIRCON_SHADERPACK_EXE}"
-			--type c --input "${dxbc_file}" --output "${bgfx_bin_d3d11}"
-			${pack_uniforms_d3d11}
-		DEPENDS
-			"${slang_file}"
-			"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
-			"${ZIRCON_SHADERPACK_STAMP}"
-		COMMENT "slang: ${name}.cs -> bgfx/dx11 .bin (fxc)"
-		VERBATIM
-	)
+		add_custom_command(
+			OUTPUT "${bgfx_bin_d3d11}"
+			COMMAND "${ZIRCON_SLANGC}" "${slang_tool_file}"
+				-entry cs_main -target hlsl -profile sm_5_0
+				-DZIRCON_SLANG_BGFX_FXC
+				-o "${hlsl_tool_file}"
+			COMMAND "${ZIRCON_FXC}" /nologo /T cs_5_0
+				/E cs_main /Fo "${dxbc_tool_file}" "${hlsl_tool_file}"
+			COMMAND "${ZIRCON_SHADERPACK_EXE}"
+				--type c --input "${dxbc_file}" --output "${bgfx_bin_d3d11}"
+				${pack_uniforms_d3d11}
+			DEPENDS
+				"${slang_file}"
+				"${ZIRCON_SLANG_SHADER_DIR}/zircon_core.slang"
+				"${ZIRCON_SHADERPACK_STAMP}"
+			COMMENT "slang: ${name}.cs -> bgfx/dx11 .bin (fxc)"
+			VERBATIM
+		)
+		list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin_d3d11}")
+	endif()
 
-	list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin}" "${nri_dxil}"
-		"${bgfx_bin_d3d11}")
+	list(APPEND ZIRCON_SHADER_OUTPUTS "${bgfx_bin}" "${nri_dxil}")
 	set(ZIRCON_SHADER_OUTPUTS "${ZIRCON_SHADER_OUTPUTS}" PARENT_SCOPE)
 endfunction()
 

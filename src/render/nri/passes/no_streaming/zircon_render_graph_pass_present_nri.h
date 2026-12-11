@@ -36,7 +36,7 @@ namespace no_streaming
 		~zircon_render_graph_pass_present_nri(void);
 
 		void Record(
-			kotek::core::ktkIRenderFramePassContext* p_context) override;
+			KUN_KOTEK KUN_CORE ktkIRenderFramePassContext* p_context) override;
 
 		const char* Get_Name(void) const noexcept override;
 	};

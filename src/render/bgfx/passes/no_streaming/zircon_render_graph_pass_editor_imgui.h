@@ -11,17 +11,17 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_imgui_bgfx();
 		~zircon_render_graph_pass_editor_imgui_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 	private:
 		/// task Z18 (batch 1): the icon-font merge table was the file-scope
@@ -35,7 +35,7 @@ namespace no_streaming
 			ImWchar ranges[3];
 		};
 
-		kotek::core::ktkIImguiWrapper* m_p_imgui_wrapper;
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* m_p_imgui_wrapper;
 
 		bgfx::ProgramHandle m_program;
 		bgfx::ProgramHandle m_programImage;
@@ -48,7 +48,7 @@ namespace no_streaming
 		int32_t m_lastScroll;
 		// resolved imgui.ini location (data_user/sdk/settings) — persistent
 		// storage for io.IniFilename, which imgui reads at load/save time
-		kotek::static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
+		KUN_KOTEK static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 			m_imgui_ini_path;
 
 		// icon-font merge table (was the file-scope s_fontRangeMerge, task

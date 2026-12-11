@@ -28,7 +28,7 @@ void zircon_component_sdk_camera::set_camera(
 
 /*
 void zircon_component_sdk_camera::draw_imgui(
-	kotek::Core::ktkMainManager* p_main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 ) noexcept
 {
 	if (p_main_manager)
@@ -37,39 +37,39 @@ void zircon_component_sdk_camera::draw_imgui(
 	}
 }
 
-kotek::json::value zircon_component_sdk_camera::serialize(void
+KUN_KOTEK KUN_JSON value zircon_component_sdk_camera::serialize(void
 ) noexcept
 {
-	return kotek::json::value_from(*this);
+	return KUN_KOTEK KUN_JSON value_from(*this);
 }
 
 void zircon_component_sdk_camera::deserialize(
-	const kotek::json::value& data
+	const KUN_KOTEK KUN_JSON value& data
 ) noexcept
 {
 	*this =
-		kotek::json::value_to<zircon_component_sdk_camera>(data
+		KUN_KOTEK KUN_JSON value_to<zircon_component_sdk_camera>(data
 	    );
 }
 
-kotek::json::value zircon_component_sdk_camera::serialize(
-	unsigned char* p_raw_memory, kotek::size_t size
+KUN_KOTEK KUN_JSON value zircon_component_sdk_camera::serialize(
+	unsigned char* p_raw_memory, KUN_KOTEK size_t size
 )
 {
 	KOTEK_ASSERT(
 		p_raw_memory, "you passed an invalid part of memory!"
 	);
-	kotek::json::static_resource res(p_raw_memory, size);
-	kotek::json::storage_ptr ptr(&res);
-	return kotek::json::value_from(*this, ptr);
+	KUN_KOTEK KUN_JSON static_resource res(p_raw_memory, size);
+	KUN_KOTEK KUN_JSON storage_ptr ptr(&res);
+	return KUN_KOTEK KUN_JSON value_from(*this, ptr);
 }
 */
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_sdk_camera::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_sdk_camera
 	);
 }

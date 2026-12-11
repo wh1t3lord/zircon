@@ -11,7 +11,7 @@ namespace
 	/// manager instance passed as p_owner. The renderer installs them
 	/// bound to the manager; every resolved export, counter and watcher
 	/// field lives as a member of that instance
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 	zircon_create_render_pass_via_manager(
 		void* p_owner, const char* p_pass_name)
 	{
@@ -30,7 +30,7 @@ namespace
 
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 	void zircon_destroy_render_pass_via_manager(void* p_owner,
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass)
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass)
 	{
 		KOTEK_ASSERT(p_owner,
 			"the pass seam owner must be the pass library manager that "
@@ -96,8 +96,8 @@ namespace
 	/// library in one GetFileAttributesEx — false while the file is
 	/// absent/inaccessible (a clean rebuild deletes before relinking)
 	bool zircon_read_pass_library_file_state(
-		kotek::uint64_t& out_last_write_time,
-		kotek::uint64_t& out_file_size) noexcept
+		KUN_KOTEK uint64_t& out_last_write_time,
+		KUN_KOTEK uint64_t& out_file_size) noexcept
 	{
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 		WIN32_FILE_ATTRIBUTE_DATA data;
@@ -110,12 +110,12 @@ namespace
 		}
 
 		out_last_write_time =
-			(static_cast<kotek::uint64_t>(
+			(static_cast<KUN_KOTEK uint64_t>(
 				 data.ftLastWriteTime.dwHighDateTime)
 				<< 32) |
 			data.ftLastWriteTime.dwLowDateTime;
 		out_file_size =
-			(static_cast<kotek::uint64_t>(data.nFileSizeHigh) << 32) |
+			(static_cast<KUN_KOTEK uint64_t>(data.nFileSizeHigh) << 32) |
 			data.nFileSizeLow;
 
 		return true;
@@ -127,14 +127,14 @@ namespace
 	}
 
 	void zircon_append_unsigned_to_shadow_path(
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>& path,
 		unsigned value) noexcept
 	{
 		// 10 digits hold any 32-bit unsigned; no snprintf in src/ (house
 		// container discipline)
 		char digits[10];
-		kotek::uint8_t digit_count = 0;
+		KUN_KOTEK uint8_t digit_count = 0;
 
 		do
 		{
@@ -153,7 +153,7 @@ namespace
 	/// the directory prefix of the real pass library path (everything up
 	/// to and including the last slash), written into out_prefix
 	void zircon_pass_library_dir_prefix(
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>&
 			out_prefix) noexcept
 	{
@@ -176,7 +176,7 @@ namespace
 		if (p_last_slash)
 		{
 			out_prefix.assign(p_real_path,
-				static_cast<kotek::ktk::size_t>(
+				static_cast<KUN_KOTEK KUN_KTK size_t>(
 					p_last_slash - p_real_path + 1));
 		}
 	}
@@ -185,7 +185,7 @@ namespace
 	/// DLL is copied to before EVERY load (init and each reload), so the
 	/// real file stays writable for the linker while the engine runs
 	void zircon_build_pass_library_shadow_path(unsigned shadow_counter,
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>&
 			out_path) noexcept
 	{
@@ -211,7 +211,7 @@ namespace
 	void zircon_delete_stale_pass_library_shadows(void) noexcept
 	{
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>
 			search_pattern;
 
@@ -238,7 +238,7 @@ namespace
 				continue;
 			}
 
-			kotek::static_cstring_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_RENDER_PASS_LIBRARY_SHADOW_PATH_MAX_LENGTH>
 				shadow_path;
 
@@ -475,7 +475,7 @@ void zircon_render_pass_library_manager::Initialize(
 		this->m_watcher_stop.store(false);
 		this->m_reload_requested.store(false);
 
-		this->m_watcher_thread = kotek::mt::thread_t(
+		this->m_watcher_thread = KUN_KOTEK mt::thread_t(
 			&zircon_render_pass_library_manager::watch_pass_library_file,
 			this);
 
@@ -600,7 +600,7 @@ bool zircon_render_pass_library_manager::is_shared_library_active(
 	return this->m_is_shared_library_active;
 }
 
-kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 zircon_render_pass_library_manager::create_pass(
 	const char* p_pass_name) noexcept
 {
@@ -610,7 +610,7 @@ zircon_render_pass_library_manager::create_pass(
 		KOTEK_ASSERT(this->m_pfn_active_create,
 			"the pass library exports must be resolved before creation");
 
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
 			this->m_pfn_active_create(p_pass_name);
 
 		if (p_pass)
@@ -641,7 +641,7 @@ zircon_render_pass_library_manager::create_pass(
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 
 void zircon_render_pass_library_manager::destroy_pass(
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 		p_pass) noexcept
 {
 	if (!p_pass)
@@ -817,11 +817,11 @@ void zircon_render_pass_library_manager::commit_reload_candidate(
 	// every pass the old library created is dead by now (the renderer
 	// destroyed them through the old exports) — stage the replaced
 	// library for finish_reload and promote the candidate
-	this->m_replaced_library = static_cast<kotek::dll::shared_library&&>(
+	this->m_replaced_library = static_cast<KUN_KOTEK dll::shared_library&&>(
 		this->m_library);
 	this->m_replaced_shadow_path = this->m_active_shadow_path;
 
-	this->m_library = static_cast<kotek::dll::shared_library&&>(
+	this->m_library = static_cast<KUN_KOTEK dll::shared_library&&>(
 		this->m_candidate_library);
 	this->m_active_shadow_path = this->m_candidate_shadow_path;
 	this->m_candidate_shadow_path.clear();
@@ -878,7 +878,7 @@ void zircon_render_pass_library_manager::finish_reload(void) noexcept
 	this->m_reload_requested.store(false);
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_render_pass_library_manager::get_registry_generation(
 	void) const noexcept
 {
@@ -887,15 +887,15 @@ zircon_render_pass_library_manager::get_registry_generation(
 
 bool zircon_render_pass_library_manager::get_registry(
 	const char* const*& out_p_editor_pass_names,
-	kotek::uint8_t& out_editor_pass_count,
+	KUN_KOTEK uint8_t& out_editor_pass_count,
 	const char* const*& out_p_game_pass_names,
-	kotek::uint8_t& out_game_pass_count) const noexcept
+	KUN_KOTEK uint8_t& out_game_pass_count) const noexcept
 {
 	out_p_editor_pass_names = this->m_registry_editor_pass_name_ptrs.data();
-	out_editor_pass_count = static_cast<kotek::uint8_t>(
+	out_editor_pass_count = static_cast<KUN_KOTEK uint8_t>(
 		this->m_registry_editor_pass_name_ptrs.size());
 	out_p_game_pass_names = this->m_registry_game_pass_name_ptrs.data();
-	out_game_pass_count = static_cast<kotek::uint8_t>(
+	out_game_pass_count = static_cast<KUN_KOTEK uint8_t>(
 		this->m_registry_game_pass_name_ptrs.size());
 
 	return this->m_registry_generation != 0;
@@ -944,11 +944,11 @@ void zircon_render_pass_library_manager::watch_pass_library_file(
 
 	while (!this->m_watcher_stop.load())
 	{
-		kotek::mt::this_thread::sleep_for(kotek::chrono::milliseconds(
+		KUN_KOTEK mt::this_thread::sleep_for(KUN_KOTEK chrono::milliseconds(
 			ZIRCON_DEF_RENDER_PASS_LIBRARY_WATCHER_POLL_INTERVAL_MS));
 
-		kotek::uint64_t current_write_time = 0;
-		kotek::uint64_t current_file_size = 0;
+		KUN_KOTEK uint64_t current_write_time = 0;
+		KUN_KOTEK uint64_t current_file_size = 0;
 
 		const bool have_current = zircon_read_pass_library_file_state(
 			current_write_time, current_file_size);
@@ -1037,7 +1037,7 @@ void zircon_render_pass_library_manager::refill_registry(
 			// contains "editor" (generated names are lowercase
 			// snake_case)
 			auto& target_names =
-				std::strstr(p_name, "editor") != nullptr
+				KUN_KOTEK KUN_KTK strstr(p_name, "editor") != nullptr
 				? this->m_registry_editor_pass_names
 				: this->m_registry_game_pass_names;
 
@@ -1051,7 +1051,7 @@ void zircon_render_pass_library_manager::refill_registry(
 				break;
 			}
 
-			kotek::static_cstring_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_RENDER_PASS_LIBRARY_REGISTRY_NAME_MAX_LENGTH>
 				name;
 

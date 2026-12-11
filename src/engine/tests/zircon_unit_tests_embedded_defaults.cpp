@@ -38,8 +38,8 @@ namespace
 	/// overflows the TestBody prologue (the Z20 fixture lesson)
 	struct zircon_test_embedded_defaults_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -54,16 +54,16 @@ namespace
 	/// is reused, never copied), the size matches, the caller buffer is
 	/// untouched, and the byte content equals the table entry
 	void expect_default_resolution(
-		kotek::core::ktkIFileSystem* p_fs,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs,
 		zircon_embedded_defaults& defaults,
-		const kotek::static_path_t& path,
+		const KUN_KOTEK static_path_t& path,
 		eZirconEmbeddedDefaultType type)
 	{
 		const zircon_embedded_default_t& blob =
 			zircon_embedded_defaults::get_embedded_default(type);
 
-		kotek::uint8_t scratch[256] = {};
-		kotek::size_t scratch_size = sizeof(scratch);
+		KUN_KOTEK uint8_t scratch[256] = {};
+		KUN_KOTEK size_t scratch_size = sizeof(scratch);
 		zircon_resolved_or_default_t resolved{};
 
 		EXPECT_TRUE(zircon_resolve_or_default(p_fs, defaults, path, type,
@@ -86,16 +86,16 @@ namespace
 	/// the real bytes land in the caller's buffer, no default, and the
 	/// warned count is untouched
 	void expect_real_shadows_default(
-		kotek::core::ktkIFileSystem* p_fs,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs,
 		zircon_embedded_defaults& defaults,
-		const kotek::static_path_t& path,
+		const KUN_KOTEK static_path_t& path,
 		eZirconEmbeddedDefaultType type,
 		const void* p_real_bytes,
-		kotek::size_t real_size,
-		kotek::uint32_t warned_count_before)
+		KUN_KOTEK size_t real_size,
+		KUN_KOTEK uint32_t warned_count_before)
 	{
-		kotek::uint8_t readback[512] = {};
-		kotek::size_t readback_size = sizeof(readback);
+		KUN_KOTEK uint8_t readback[512] = {};
+		KUN_KOTEK size_t readback_size = sizeof(readback);
 		zircon_resolved_or_default_t resolved{};
 
 		EXPECT_TRUE(zircon_resolve_or_default(p_fs, defaults, path, type,
@@ -115,18 +115,17 @@ namespace
 		EXPECT_EQ(defaults.get_warned_count(), warned_count_before);
 	}
 
-	void make_tests_path(kotek::core::ktkIFileSystem* p_fs,
-		kotek::static_path_t& out, const char* p_name)
+	void make_tests_path(KUN_KOTEK KUN_CORE ktkIFileSystem* p_fs,
+		KUN_KOTEK static_path_t& out, const char* p_name)
 	{
 		p_fs->Make_Path(
-			out, kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests);
+			out, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests);
 		out /= p_name;
 	}
 
-	void remove_file_quiet(const kotek::static_path_t& path)
+	void remove_file_quiet(const KUN_KOTEK static_path_t& path)
 	{
-		std::error_code ec;
-		std::filesystem::remove(std::filesystem::path(path.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(path.c_str());
 	}
 } // namespace
 
@@ -163,7 +162,7 @@ TEST(Zircon_Core, EmbeddedDefaultTextureCheckerResolvesWhenAbsent)
 	EXPECT_EQ(blob.m_p_bytes[12], 0xFF); // the diagonal magenta
 	EXPECT_EQ(blob.m_p_bytes[14], 0xFF);
 
-	kotek::static_path_t missing;
+	KUN_KOTEK static_path_t missing;
 	make_tests_path(
 		&env.filesystem, missing, "z23_definitely_missing_texture.ktx");
 	remove_file_quiet(missing); // insurance: it must be absent
@@ -184,7 +183,7 @@ TEST(Zircon_Core, EmbeddedDefaultTextureCheckerResolvesWhenAbsent)
 	EXPECT_FALSE(defaults.get_warned_overflow_announced());
 
 	// negative control: a real file shadows the default
-	const kotek::uint8_t real_pixels[] = {1, 2, 3, 4, 5, 6, 7, 8};
+	const KUN_KOTEK uint8_t real_pixels[] = {1, 2, 3, 4, 5, 6, 7, 8};
 
 	ASSERT_TRUE(env.filesystem.Write_File(
 		missing, real_pixels, sizeof(real_pixels)));
@@ -196,8 +195,8 @@ TEST(Zircon_Core, EmbeddedDefaultTextureCheckerResolvesWhenAbsent)
 	// a real file that does not fit the caller's buffer is a caller
 	// error (the required size comes back), NEVER a default
 	{
-		kotek::uint8_t tiny[4] = {};
-		kotek::size_t tiny_size = sizeof(tiny);
+		KUN_KOTEK uint8_t tiny[4] = {};
+		KUN_KOTEK size_t tiny_size = sizeof(tiny);
 		zircon_resolved_or_default_t resolved{};
 
 		EXPECT_FALSE(zircon_resolve_or_default(&env.filesystem, defaults,
@@ -231,7 +230,7 @@ TEST(Zircon_Core, EmbeddedDefaultShaderTokenResolvesWhenAbsent)
 		"ZIRCON_SHADER_DEFAULT_UNLIT_MAGENTA";
 
 	EXPECT_EQ(blob.m_size,
-		static_cast<kotek::uint32_t>(sizeof(k_expected_token) - 1));
+		static_cast<KUN_KOTEK uint32_t>(sizeof(k_expected_token) - 1));
 	EXPECT_EQ(blob.m_texture_width, 0u);
 	EXPECT_TRUE(blob.m_texture_format ==
 		eZirconEmbeddedTextureFormat::kNone);
@@ -239,7 +238,7 @@ TEST(Zircon_Core, EmbeddedDefaultShaderTokenResolvesWhenAbsent)
 	EXPECT_TRUE(memcmp(blob.m_p_bytes, k_expected_token,
 					blob.m_size) == 0);
 
-	kotek::static_path_t missing;
+	KUN_KOTEK static_path_t missing;
 	make_tests_path(
 		&env.filesystem, missing, "z23_definitely_missing_shader.bin");
 	remove_file_quiet(missing);
@@ -255,7 +254,7 @@ TEST(Zircon_Core, EmbeddedDefaultShaderTokenResolvesWhenAbsent)
 	EXPECT_EQ(defaults.get_warned_count(), 1u);
 	EXPECT_FALSE(defaults.get_warned_overflow_announced());
 
-	const kotek::uint8_t real_shader[] = {'f', 'a', 'k', 'e', 'd', 'x',
+	const KUN_KOTEK uint8_t real_shader[] = {'f', 'a', 'k', 'e', 'd', 'x',
 		'i', 'l'};
 
 	ASSERT_TRUE(env.filesystem.Write_File(
@@ -297,7 +296,7 @@ TEST(Zircon_Core, EmbeddedDefaultAudioSilenceResolvesWhenAbsent)
 
 	bool samples_are_silent = true;
 
-	for (kotek::size_t i = 44; i < blob.m_size; ++i)
+	for (KUN_KOTEK size_t i = 44; i < blob.m_size; ++i)
 	{
 		if (blob.m_p_bytes[i] != 0x00)
 			samples_are_silent = false;
@@ -305,7 +304,7 @@ TEST(Zircon_Core, EmbeddedDefaultAudioSilenceResolvesWhenAbsent)
 
 	EXPECT_TRUE(samples_are_silent);
 
-	kotek::static_path_t missing;
+	KUN_KOTEK static_path_t missing;
 	make_tests_path(
 		&env.filesystem, missing, "z23_definitely_missing_sound.ogg");
 	remove_file_quiet(missing);
@@ -321,7 +320,7 @@ TEST(Zircon_Core, EmbeddedDefaultAudioSilenceResolvesWhenAbsent)
 	EXPECT_EQ(defaults.get_warned_count(), 1u);
 	EXPECT_FALSE(defaults.get_warned_overflow_announced());
 
-	const kotek::uint8_t real_audio[] = {9, 9, 9, 9, 9, 9, 9, 9, 9};
+	const KUN_KOTEK uint8_t real_audio[] = {9, 9, 9, 9, 9, 9, 9, 9, 9};
 
 	ASSERT_TRUE(env.filesystem.Write_File(
 		missing, real_audio, sizeof(real_audio)));
@@ -353,7 +352,7 @@ TEST(Zircon_Core, EmbeddedDefaultJsonEmptyResolvesWhenAbsent)
 	EXPECT_EQ(blob.m_p_bytes[0], '{');
 	EXPECT_EQ(blob.m_p_bytes[1], '}');
 
-	kotek::static_path_t missing;
+	KUN_KOTEK static_path_t missing;
 	make_tests_path(
 		&env.filesystem, missing, "z23_definitely_missing_config.json");
 	remove_file_quiet(missing);
@@ -396,12 +395,12 @@ TEST(Zircon_Core, EmbeddedDefaultsWarnedSetCapsGracefully)
 	// 20 distinct missing json resources against the 16-entry dedupe
 	// set: every one still resolves to the default, the set stops
 	// growing at the cap, ONE suppression notice, nothing asserts
-	for (kotek::uint32_t i = 0; i < 20; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 20; ++i)
 	{
 		char name[64];
 		snprintf(name, sizeof(name), "z23_missing_%u.json", i);
 
-		kotek::static_path_t missing;
+		KUN_KOTEK static_path_t missing;
 		make_tests_path(&env.filesystem, missing, name);
 
 		expect_default_resolution(&env.filesystem, defaults, missing,
@@ -409,7 +408,7 @@ TEST(Zircon_Core, EmbeddedDefaultsWarnedSetCapsGracefully)
 	}
 
 	EXPECT_EQ(defaults.get_warned_count(),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			ZIRCON_DEF_EMBEDDED_DEFAULTS_MAX_WARNED));
 	EXPECT_TRUE(defaults.get_warned_overflow_announced());
 
@@ -424,7 +423,7 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 
 	env.initialize();
 
-	kotek::core::ktkMainManager main_manager;
+	KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 
 	main_manager.Set_FileSystem(&env.filesystem);
 	main_manager.Set_FrameworkConfig(&env.framework_config);
@@ -433,14 +432,14 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 
 	p_rm->initialize(&main_manager);
 
-	kotek::static_path_t missing;
+	KUN_KOTEK static_path_t missing;
 	make_tests_path(
 		&env.filesystem, missing, "z23_rm_definitely_missing.json");
 	remove_file_quiet(missing); // the resource must be absent
 
 	// PHASE A: the missing text resource resolves to the embedded
 	// empty-json default — is_loaded AND is_default, never a fault
-	kotek::shared_ptr_t<zircon_resource_t> result =
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
 		p_rm->load(missing, eZirconResourceLoadingFlags::kSync);
 
 	ASSERT_TRUE(result.get() != nullptr);
@@ -461,7 +460,7 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 	ASSERT_TRUE(p_view->p_view != nullptr);
 
 	const auto* p_text_view =
-		static_cast<const kotek::core::ktkResourceViewText*>(
+		static_cast<const KUN_KOTEK KUN_CORE ktkResourceViewText*>(
 			p_view->p_view);
 
 	EXPECT_FALSE(p_text_view->Is_KeyExist("anything"));
@@ -473,7 +472,7 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 
 	// the second load of the same missing resource reuses the resolved
 	// default — still exactly one loud log
-	kotek::shared_ptr_t<zircon_resource_t> result_second =
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result_second =
 		p_rm->load(missing, eZirconResourceLoadingFlags::kSync);
 
 	ASSERT_TRUE(result_second.get() != nullptr);
@@ -500,7 +499,7 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 	ASSERT_TRUE(env.filesystem.Write_File(
 		missing, k_real_content, sizeof(k_real_content) - 1));
 
-	kotek::shared_ptr_t<zircon_resource_t> result_real =
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result_real =
 		p_rm->load(missing, eZirconResourceLoadingFlags::kSync);
 
 	ASSERT_TRUE(result_real.get() != nullptr);
@@ -519,7 +518,7 @@ TEST(Zircon_Game, ResourceManagerMissingTextResolvesToEmbeddedDefault)
 	ASSERT_TRUE(p_view_real->p_view != nullptr);
 
 	const auto* p_text_view_real =
-		static_cast<const kotek::core::ktkResourceViewText*>(
+		static_cast<const KUN_KOTEK KUN_CORE ktkResourceViewText*>(
 			p_view_real->p_view);
 
 	EXPECT_TRUE(p_text_view_real->Is_KeyExist("test_name"));
@@ -550,16 +549,16 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 
 	// PHASE A: no pack mounted — the marker is absent for the manager
 	// (and resolves to the embedded default, the B4 behavior)
-	kotek::static_path_t marker_path;
-	kotek::static_path_t packs_folder;
-	kotek::static_path_t pack_path;
+	KUN_KOTEK static_path_t marker_path;
+	KUN_KOTEK static_path_t packs_folder;
+	KUN_KOTEK static_path_t pack_path;
 
 	// pre-clean BEFORE any filesystem mounts (a crashed previous run's
 	// pack must not be picked up at Initialize — the test environment's
 	// root is the cwd, the same assumption every fixture makes)
 	{
-		std::error_code ec;
-		std::filesystem::remove("data_game/packs/z23_rm_pack.kpack", ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(
+			"data_game/packs/z23_rm_pack.kpack");
 	}
 
 	{
@@ -570,29 +569,29 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 
 		probe_env.filesystem.Make_Path(
 			packs_folder,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
-		packs_folder /= kotek::core::kKpackPacksFolderName;
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
+		packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
 		pack_path = packs_folder;
 		pack_path /= "z23_rm_pack.kpack";
 
 		probe_env.filesystem.Make_Path(
 			marker_path,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame_Configs);
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame_Configs);
 		marker_path /= "z23_pack_marker.json";
 
 		// the shipped tree mounts nothing now
 		ASSERT_TRUE(
 			probe_env.filesystem.Get_Pack()->Get_MountedPackCount() == 0);
 
-		kotek::core::ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 		main_manager.Set_FileSystem(&probe_env.filesystem);
 		main_manager.Set_FrameworkConfig(&probe_env.framework_config);
 
 		zircon_resource_manager* p_rm = new zircon_resource_manager();
 		p_rm->initialize(&main_manager);
 
-		kotek::shared_ptr_t<zircon_resource_t> result =
+		KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
 			p_rm->load(marker_path, eZirconResourceLoadingFlags::kSync);
 
 		ASSERT_TRUE(result.get() != nullptr);
@@ -619,17 +618,16 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 	constexpr const char k_pack_payload[] =
 		R"({"test_name": "ResourceManagerPackHostedTextLoadsThroughDispatcher", "origin": "pack"})";
 
-	const kotek::core::kpack_writer_entry_t entries[] = {
+	const KUN_KOTEK KUN_CORE kpack_writer_entry_t entries[] = {
 		{"data_game/configs/z23_pack_marker.json",
-			reinterpret_cast<const kotek::uint8_t*>(k_pack_payload),
+			reinterpret_cast<const KUN_KOTEK uint8_t*>(k_pack_payload),
 			sizeof(k_pack_payload) - 1,
-			kotek::core::eKpackCompression::kZstd},
+			KUN_KOTEK KUN_CORE eKpackCompression::kZstd},
 	};
 
-	std::error_code ec;
-	ASSERT_TRUE(std::filesystem::create_directories(
-		std::filesystem::path(packs_folder.c_str()), ec));
-	ASSERT_TRUE(kotek::core::kpack_write_file(pack_path.c_str(), entries, 1));
+	ASSERT_TRUE(
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM create_directories(packs_folder.c_str()));
+	ASSERT_TRUE(KUN_KOTEK KUN_CORE kpack_write_file(pack_path.c_str(), entries, 1));
 
 	{
 		zircon_test_embedded_defaults_env& env =
@@ -640,14 +638,14 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 		// the boot dispatcher's conventional mount fired at Initialize
 		ASSERT_TRUE(env.filesystem.Get_Pack()->Get_MountedPackCount() == 1);
 
-		kotek::core::ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 		main_manager.Set_FileSystem(&env.filesystem);
 		main_manager.Set_FrameworkConfig(&env.framework_config);
 
 		zircon_resource_manager* p_rm = new zircon_resource_manager();
 		p_rm->initialize(&main_manager);
 
-		kotek::shared_ptr_t<zircon_resource_t> result =
+		KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
 			p_rm->load(marker_path, eZirconResourceLoadingFlags::kSync);
 
 		ASSERT_TRUE(result.get() != nullptr);
@@ -668,13 +666,13 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 		ASSERT_TRUE(p_view->p_view != nullptr);
 
 		const auto* p_text_view =
-			static_cast<const kotek::core::ktkResourceViewText*>(
+			static_cast<const KUN_KOTEK KUN_CORE ktkResourceViewText*>(
 				p_view->p_view);
 
 		ASSERT_TRUE(p_text_view->Is_KeyExist("origin"));
 
 		const auto loaded_origin =
-			p_text_view->Get<kotek::static_cstring_t<96>>("origin");
+			p_text_view->Get<KUN_KOTEK static_cstring_t<96>>("origin");
 
 		EXPECT_TRUE(loaded_origin == "pack");
 
@@ -695,8 +693,7 @@ TEST(Zircon_Game, ResourceManagerPackHostedTextLoadsThroughDispatcher)
 	// residue pin, this test just cleans up after itself)
 	remove_file_quiet(pack_path);
 
-	ec.clear();
-	std::filesystem::remove(std::filesystem::path(packs_folder.c_str()), ec);
+	KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(packs_folder.c_str());
 }
 	#endif
 

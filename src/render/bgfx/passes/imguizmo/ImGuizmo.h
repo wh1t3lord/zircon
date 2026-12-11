@@ -233,7 +233,11 @@ namespace IMGUIZMO_NAMESPACE
 
    IMGUI_API void SetAlternativeWindow(ImGuiWindow* window);
 
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+   __declspec(deprecated("Use PushID/PopID instead."))
+#else
    [[deprecated("Use PushID/PopID instead.")]]
+#endif
    IMGUI_API void SetID(int id);
 
 	// ID stack/scopes

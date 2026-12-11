@@ -31,7 +31,7 @@ extern "C"
 		return nullptr;
 	}
 
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 	zircon_passlib_create(const char* p_pass_name)
 	{
 		KOTEK_ASSERT(p_pass_name && p_pass_name[0] != '\0',
@@ -46,7 +46,7 @@ extern "C"
 	}
 
 	void zircon_passlib_destroy(
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass)
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass)
 	{
 		if (p_pass)
 		{

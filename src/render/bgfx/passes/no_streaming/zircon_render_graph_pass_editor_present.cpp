@@ -14,22 +14,22 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_present_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_manager_main,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 	}
 
 	void zircon_render_graph_pass_editor_present_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 	}
 
 	void zircon_render_graph_pass_editor_present_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		bgfx::ViewId pass_id = static_cast<bgfx::ViewId>(zircon_editor_view_id(my_id_in_queue, 0));
 

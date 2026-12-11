@@ -9,7 +9,7 @@ zircon_command_create_entity::zircon_command_create_entity(
 	zircon_factory* p_factory
 ) :
 	m_created_entity{},
-	m_entity_previous_id{kotek::ktk::kInvalidECSEntity},
+	m_entity_previous_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_editor_session_manager{p_session_manager_editor},
 	m_p_factory{p_factory}
 {
@@ -102,7 +102,7 @@ void zircon_command_create_entity::Execute()
 
 		KOTEK_MESSAGE(
 			"[history]: created entity: {}",
-			this->m_created_entity
+			static_cast<KUN_KOTEK uint32_t>(this->m_created_entity.id)
 		);
 	}
 }
@@ -158,7 +158,7 @@ void zircon_command_create_entity::Undo()
 	{
 		KOTEK_MESSAGE(
 			"[history][undo]: removed entity {}",
-			this->m_created_entity
+			static_cast<KUN_KOTEK uint32_t>(this->m_created_entity.id)
 		);
 
 		this->m_entity_previous_id = this->m_created_entity;
@@ -174,7 +174,7 @@ void zircon_command_create_entity::Undo()
 				this->m_created_entity.id)
 		{
 			p_ui_state->set_selected_entity(
-				kotek::ktk::kInvalidECSEntity);
+				KUN_KOTEK KUN_KTK kInvalidECSEntity);
 		}
 
 		this->m_p_factory->destroy_entity(
@@ -186,29 +186,29 @@ const char* zircon_command_create_entity::GetName()
 {
 	return "create entity";
 }
-kotek::entity_t zircon_command_create_entity::GetEntityID(void
+KUN_KOTEK entity_t zircon_command_create_entity::GetEntityID(void
 ) const noexcept
 {
 	return this->m_created_entity;
 }
 void zircon_command_create_entity::SetEntityID(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	this->m_created_entity = id;
 }
 
-kotek::ktk::enum_base_t
+KUN_KOTEK KUN_KTK enum_base_t
 zircon_command_create_entity::GetCommandType() noexcept
 {
-	return static_cast<kotek::ktk::enum_base_t>(
-		kotek::Core::eConsoleCommandIndex::
+	return static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+		KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 			kConsoleCommand_SDK_CreateEntity
 	);
 }
 
-kotek::ktk::size_t zircon_command_create_entity::Serialize(
-	kotek::core::ktkFileHandleType file
+KUN_KOTEK KUN_KTK size_t zircon_command_create_entity::Serialize(
+	KUN_KOTEK KUN_CORE ktkFileHandleType file
 ) noexcept
 {
 	KOTEK_MESSAGE_WARNING(
@@ -227,7 +227,7 @@ bool zircon_command_create_entity::Serialize_Delta(
 ) noexcept
 {
 	return writer.write_u32(
-		static_cast<kotek::uint32_t>(this->m_created_entity.id)
+		static_cast<KUN_KOTEK uint32_t>(this->m_created_entity.id)
 	);
 }
 
@@ -237,7 +237,7 @@ bool zircon_command_create_entity::Deserialize_Delta(
 {
 	bool status{};
 
-	const kotek::uint32_t entity_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t entity_id = reader.read_u32(&status);
 
 	if (status)
 	{

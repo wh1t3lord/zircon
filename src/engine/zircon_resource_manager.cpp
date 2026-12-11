@@ -39,7 +39,7 @@ zircon_resource_manager::~zircon_resource_manager(void)
 }
 
 void zircon_resource_manager::initialize(
-	kotek::core::ktkMainManager* p_main_manager
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 )
 {
 	if (m_was_shutdown_called == -1)
@@ -64,7 +64,7 @@ void zircon_resource_manager::initialize(
 	}
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
-	this->m_worker_thread = kotek::mt::thread_t(
+	this->m_worker_thread = KUN_KOTEK mt::thread_t(
 		&zircon_resource_manager::worker_thread, this
 	);
 	// keep the worker JOINABLE — a detached thread outlives the object and
@@ -89,9 +89,9 @@ void zircon_resource_manager::shutdown(void)
 #endif
 }
 
-kotek::shared_ptr_t<zircon_resource_t>
+KUN_KOTEK shared_ptr_t<zircon_resource_t>
 zircon_resource_manager::load(
-	const kotek::static_path_t& path,
+	const KUN_KOTEK static_path_t& path,
 	eZirconResourceLoadingFlags flags,
 	eZirconResourceType override_type
 )
@@ -110,7 +110,7 @@ zircon_resource_manager::load(
 	KOTEK_ASSERT(path.empty() == false, "passed empty path");
 
 	if (path.empty())
-		return kotek::shared_ptr_t<zircon_resource_t>();
+		return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
 	if ((flags & eZirconResourceLoadingFlags::kAsync) ==
@@ -128,11 +128,11 @@ zircon_resource_manager::load(
 		{
 			KOTEK_MESSAGE_WARNING("failed to allocate resource!"
 			);
-			return kotek::shared_ptr_t<zircon_resource_t>();
+			return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 		}
 
-		kotek::shared_ptr_t<zircon_resource_t> result =
-			kotek::ktk::allocate_shared<zircon_resource_t>(
+		KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
+			KUN_KOTEK KUN_KTK allocate_shared<zircon_resource_t>(
 				m_allocator_shared_ptr.allocator
 			);
 
@@ -162,7 +162,7 @@ zircon_resource_manager::load(
 				"failed to allocate desc/view for resource -> {}",
 				path
 			);
-			return kotek::shared_ptr_t<zircon_resource_t>();
+			return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 		}
 
 		this->load(path, flags, result.get(), override_type);
@@ -170,11 +170,11 @@ zircon_resource_manager::load(
 		return result;
 	}
 
-	return kotek::shared_ptr_t<zircon_resource_t>();
+	return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 }
 
 void zircon_resource_manager::load(
-	const kotek::static_path_t& path,
+	const KUN_KOTEK static_path_t& path,
 	eZirconResourceLoadingFlags flags,
 	zircon_resource_t* p_result,
 	eZirconResourceType override_type
@@ -322,8 +322,8 @@ void zircon_resource_manager::load(
 		if (is_static_cache == false &&
 		    is_dynamic_cache == false)
 		{
-			kotek::core::ktkResourceText<4096, 4096, true>*
-				p_data = new kotek::core::
+			KUN_KOTEK KUN_CORE ktkResourceText<4096, 4096, true>*
+				p_data = new KUN_KOTEK KUN_CORE 
 					ktkResourceText<4096, 4096, true>();
 
 			KOTEK_ASSERT(
@@ -360,7 +360,7 @@ void zircon_resource_manager::load(
 				// default installs below instead of failing the resource
 				bool is_content_ready = false;
 
-				kotek::size_t file_size = 0;
+				KUN_KOTEK size_t file_size = 0;
 
 				const bool has_size = this->m_p_filesystem->Get_FileSize(
 					path, file_size
@@ -375,12 +375,12 @@ void zircon_resource_manager::load(
 						[ZIRCON_DEF_RESOURCE_MANAGER_STREAM_BUFFER_SIZE +
 						 1];
 
-					kotek::core::ktkFileHandleType stream =
+					KUN_KOTEK KUN_CORE ktkFileHandleType stream =
 						this->m_p_filesystem->Begin_Stream(path);
 
-					if (stream != kotek::core::kInvalidFileHandleType)
+					if (stream != KUN_KOTEK KUN_CORE kInvalidFileHandleType)
 					{
-						kotek::size_t total_read = 0;
+						KUN_KOTEK size_t total_read = 0;
 						bool is_stream_ok = true;
 
 						while (
@@ -388,7 +388,7 @@ void zircon_resource_manager::load(
 								->Get_RemainingStreamsCount(stream) >
 							0)
 						{
-							kotek::size_t chunk =
+							KUN_KOTEK size_t chunk =
 								sizeof(stream_scratch) - total_read;
 
 							if (!this->m_p_filesystem->Read_Stream(
@@ -491,7 +491,7 @@ void zircon_resource_manager::load(
 						"the empty-json default outgrew its scratch"
 					);
 
-					kotek::ktk::memory::memcpy(
+					KUN_KOTEK KUN_KTK memory::memcpy(
 						default_scratch, blob.m_p_bytes, blob.m_size
 					);
 
@@ -520,7 +520,7 @@ void zircon_resource_manager::load(
 				// view taken earlier would bind the pre-parse storage
 				view_handle.p_view =
 					new (view_handle._view_storage
-				    ) kotek::core::ktkResourceViewText(*p_data);
+				    ) KUN_KOTEK KUN_CORE ktkResourceViewText(*p_data);
 
 				// is_loaded PUBLISHES the resource (task Z25 A2: the
 				// flag must be the LAST write — consumers spin on it
@@ -719,10 +719,10 @@ void zircon_resource_manager::unload(
 			zircon_async_unload_request_t req;
 			req.desc_id = p_resource->desc_id;
 
-			kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(
+			KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
 				this->m_wt_queue_mutex_unload);
 
-			this->m_wt_queue_unload.push(std::move(req));
+			this->m_wt_queue_unload.push(KUN_KOTEK KUN_KTK move(req));
 		}
 		else
 #endif
@@ -775,9 +775,9 @@ zircon_resource_manager::get_desc(zircon_resource_id_t id
 	return nullptr;
 }
 
-kotek::shared_ptr_t<zircon_resource_t>
+KUN_KOTEK shared_ptr_t<zircon_resource_t>
 zircon_resource_manager::make_request(
-	const kotek::static_path_t& path,
+	const KUN_KOTEK static_path_t& path,
 	eZirconResourceLoadingFlags flags
 )
 {
@@ -796,9 +796,9 @@ zircon_resource_manager::make_request(
 	);
 
 	if (!can_make_request)
-		return kotek::shared_ptr_t<zircon_resource_t>();
+		return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 
-	kotek::mt::lock_guard_t<kotek::mt::mutex_t> lock(
+	KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
 		this->m_wt_queue_mutex);
 
 	req.desc_id = this->allocate_desc();
@@ -808,10 +808,10 @@ zircon_resource_manager::make_request(
 	);
 
 	if (req.desc_id == _kZirconInvalidResourceID)
-		return kotek::shared_ptr_t<zircon_resource_t>();
+		return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 
-	kotek::shared_ptr_t<zircon_resource_t> result =
-		std::move(kotek::ktk::allocate_shared<zircon_resource_t>(
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
+		KUN_KOTEK KUN_KTK move(KUN_KOTEK KUN_KTK allocate_shared<zircon_resource_t>(
 			m_allocator_shared_ptr.allocator
 		));
 	result->desc_id = req.desc_id;
@@ -829,15 +829,15 @@ zircon_resource_manager::make_request(
 	);
 
 	if (result->view_id == _kZirconInvalidResourceID)
-		return kotek::shared_ptr_t<zircon_resource_t>();
+		return KUN_KOTEK shared_ptr_t<zircon_resource_t>();
 
 	req.p_resource = result.get();
 
-	this->m_wt_queue.push(std::move(req));
+	this->m_wt_queue.push(KUN_KOTEK KUN_KTK move(req));
 
 	return result;
 #else
-	return kotek::ktk::allocate_shared<zircon_resource_t>(
+	return KUN_KOTEK KUN_KTK allocate_shared<zircon_resource_t>(
 		m_allocator_shared_ptr.allocator
 	);
 #endif

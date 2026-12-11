@@ -9,16 +9,16 @@ zircon_component_ui_surface::~zircon_component_ui_surface() {}
 
 /*
 void zircon_component_ui_surface::draw_imgui(
-    kotek::Core::ktkMainManager* main_manager
+    KUN_KOTEK KUN_CORE ktkMainManager* main_manager
 ) noexcept
 {
 }*/
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_ui_surface::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_ui_surface
 	);
 }

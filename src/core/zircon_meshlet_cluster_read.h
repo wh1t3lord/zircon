@@ -38,26 +38,26 @@
 /// below are the exact required capacities)
 struct zircon_meshlet_cluster_content_t
 {
-	kotek::uint32_t m_welded_vertex_count{}; // the bin's own count
-	kotek::uint32_t m_triangle_count{};
+	KUN_KOTEK uint32_t m_welded_vertex_count{}; // the bin's own count
+	KUN_KOTEK uint32_t m_triangle_count{};
 	/// the soup vertex count — exactly 3 x the triangle count
-	kotek::uint32_t m_soup_vertex_count{};
+	KUN_KOTEK uint32_t m_soup_vertex_count{};
 	/// the identity index count — exactly 3 x the triangle count
-	kotek::uint32_t m_index_count{};
+	KUN_KOTEK uint32_t m_index_count{};
 };
 
 /// \~english the exact required interleaved VB capacity in FLOATS for a
 /// cluster of the given triangle count (3 soup vertices x 6 floats)
-inline constexpr kotek::uint32_t zircon_meshlet_read_vb_capacity_floats(
-	kotek::uint32_t triangle_count) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_meshlet_read_vb_capacity_floats(
+	KUN_KOTEK uint32_t triangle_count) noexcept
 {
 	return triangle_count * 3u *
 		ZIRCON_DEF_MESHLET_READ_VERTEX_STRIDE_FLOATS;
 }
 
 /// \~english the exact required IB capacity in u32 elements
-inline constexpr kotek::uint32_t zircon_meshlet_read_ib_capacity(
-	kotek::uint32_t triangle_count) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_meshlet_read_ib_capacity(
+	KUN_KOTEK uint32_t triangle_count) noexcept
 {
 	return triangle_count * 3u;
 }
@@ -66,17 +66,17 @@ inline constexpr kotek::uint32_t zircon_meshlet_read_ib_capacity(
 /// the cluster records follow — read by index below)
 struct zircon_meshlet_read_manifest_header_t
 {
-	kotek::uint32_t m_lod_level_count;
-	kotek::uint32_t m_cluster_count_total;
-	kotek::uint32_t m_mesh_triangle_count;
-	kotek::uint32_t m_child_link_count_total;
+	KUN_KOTEK uint32_t m_lod_level_count;
+	KUN_KOTEK uint32_t m_cluster_count_total;
+	KUN_KOTEK uint32_t m_mesh_triangle_count;
+	KUN_KOTEK uint32_t m_child_link_count_total;
 };
 
 /// \~english parses + validates the manifest header (32 bytes + magic +
 /// the reserved words); false on any skew — the caller logs, a corrupt
 /// user content file is never a crash
 inline bool zircon_meshlet_read_manifest_header(
-	const kotek::uint8_t* p_manifest, kotek::size_t manifest_size,
+	const KUN_KOTEK uint8_t* p_manifest, KUN_KOTEK size_t manifest_size,
 	zircon_meshlet_read_manifest_header_t& out_header) noexcept
 {
 	if (p_manifest == nullptr ||
@@ -85,7 +85,7 @@ inline bool zircon_meshlet_read_manifest_header(
 		return false;
 	}
 
-	if (std::memcmp(p_manifest, zircon_meshlet_manifest_magic, 8) != 0)
+	if (KUN_KOTEK KUN_KTK memcmp(p_manifest, zircon_meshlet_manifest_magic, 8) != 0)
 		return false;
 
 	// the flags + the reserved word must be 0 (the version rides in the
@@ -115,26 +115,26 @@ inline bool zircon_meshlet_read_manifest_header(
 	}
 
 	// the whole declared manifest must fit the bytes the caller read
-	const kotek::uint64_t declared_size =
-		static_cast<kotek::uint64_t>(zircon_meshlet_manifest_header_size) +
-		static_cast<kotek::uint64_t>(out_header.m_lod_level_count) *
+	const KUN_KOTEK uint64_t declared_size =
+		static_cast<KUN_KOTEK uint64_t>(zircon_meshlet_manifest_header_size) +
+		static_cast<KUN_KOTEK uint64_t>(out_header.m_lod_level_count) *
 			zircon_meshlet_manifest_level_size +
-		static_cast<kotek::uint64_t>(out_header.m_cluster_count_total) *
+		static_cast<KUN_KOTEK uint64_t>(out_header.m_cluster_count_total) *
 			zircon_meshlet_manifest_record_size +
-		static_cast<kotek::uint64_t>(out_header.m_child_link_count_total) *
+		static_cast<KUN_KOTEK uint64_t>(out_header.m_child_link_count_total) *
 			4u;
 
 	return declared_size <=
-		static_cast<kotek::uint64_t>(manifest_size);
+		static_cast<KUN_KOTEK uint64_t>(manifest_size);
 }
 
 /// \~english the level table entry (level-ASCENDING): the level-major
 /// [first_cluster, cluster_count) range of the given level; false on a
 /// bad level index or a truncated table
-inline bool zircon_meshlet_read_level_range(const kotek::uint8_t* p_manifest,
-	kotek::size_t manifest_size, kotek::uint32_t level,
-	kotek::uint32_t& out_first_cluster,
-	kotek::uint32_t& out_cluster_count) noexcept
+inline bool zircon_meshlet_read_level_range(const KUN_KOTEK uint8_t* p_manifest,
+	KUN_KOTEK size_t manifest_size, KUN_KOTEK uint32_t level,
+	KUN_KOTEK uint32_t& out_first_cluster,
+	KUN_KOTEK uint32_t& out_cluster_count) noexcept
 {
 	if (p_manifest == nullptr || level >= ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS)
 		return false;
@@ -142,30 +142,30 @@ inline bool zircon_meshlet_read_level_range(const kotek::uint8_t* p_manifest,
 	// the header must at least declare the level we read (the full header
 	// validation is the caller's job through
 	// zircon_meshlet_read_manifest_header)
-	const kotek::uint32_t declared_levels =
+	const KUN_KOTEK uint32_t declared_levels =
 		zircon_csg_bake_load_u32(p_manifest + 12);
 
 	if (level >= declared_levels)
 		return false;
 
-	const kotek::uint64_t level_offset =
-		static_cast<kotek::uint64_t>(zircon_meshlet_manifest_header_size) +
-		static_cast<kotek::uint64_t>(level) *
+	const KUN_KOTEK uint64_t level_offset =
+		static_cast<KUN_KOTEK uint64_t>(zircon_meshlet_manifest_header_size) +
+		static_cast<KUN_KOTEK uint64_t>(level) *
 			zircon_meshlet_manifest_level_size;
 
 	if (level_offset + zircon_meshlet_manifest_level_size >
-		static_cast<kotek::uint64_t>(manifest_size))
+		static_cast<KUN_KOTEK uint64_t>(manifest_size))
 	{
 		return false;
 	}
 
-	const kotek::uint8_t* p_entry = p_manifest + level_offset;
+	const KUN_KOTEK uint8_t* p_entry = p_manifest + level_offset;
 
 	out_first_cluster = zircon_csg_bake_load_u32(p_entry);
 	out_cluster_count = zircon_csg_bake_load_u32(p_entry + 4);
 
 	// the range must stay inside the declared cluster table
-	const kotek::uint32_t cluster_total =
+	const KUN_KOTEK uint32_t cluster_total =
 		zircon_csg_bake_load_u32(p_manifest + 16);
 
 	return out_cluster_count > 0u &&
@@ -178,16 +178,16 @@ inline bool zircon_meshlet_read_level_range(const kotek::uint8_t* p_manifest,
 /// camera frames the cluster through the AABB. False on a bad index or a
 /// truncated table
 inline bool zircon_meshlet_read_cluster_record(
-	const kotek::uint8_t* p_manifest, kotek::size_t manifest_size,
-	kotek::uint32_t cluster_index,
+	const KUN_KOTEK uint8_t* p_manifest, KUN_KOTEK size_t manifest_size,
+	KUN_KOTEK uint32_t cluster_index,
 	zircon_meshlet_cluster_t& out_cluster) noexcept
 {
 	if (p_manifest == nullptr)
 		return false;
 
-	const kotek::uint32_t level_count =
+	const KUN_KOTEK uint32_t level_count =
 		zircon_csg_bake_load_u32(p_manifest + 12);
-	const kotek::uint32_t cluster_total =
+	const KUN_KOTEK uint32_t cluster_total =
 		zircon_csg_bake_load_u32(p_manifest + 16);
 
 	if (cluster_index >= cluster_total ||
@@ -197,20 +197,20 @@ inline bool zircon_meshlet_read_cluster_record(
 		return false;
 	}
 
-	const kotek::uint64_t record_offset =
-		static_cast<kotek::uint64_t>(zircon_meshlet_manifest_header_size) +
-		static_cast<kotek::uint64_t>(level_count) *
+	const KUN_KOTEK uint64_t record_offset =
+		static_cast<KUN_KOTEK uint64_t>(zircon_meshlet_manifest_header_size) +
+		static_cast<KUN_KOTEK uint64_t>(level_count) *
 			zircon_meshlet_manifest_level_size +
-		static_cast<kotek::uint64_t>(cluster_index) *
+		static_cast<KUN_KOTEK uint64_t>(cluster_index) *
 			zircon_meshlet_manifest_record_size;
 
 	if (record_offset + zircon_meshlet_manifest_record_size >
-		static_cast<kotek::uint64_t>(manifest_size))
+		static_cast<KUN_KOTEK uint64_t>(manifest_size))
 	{
 		return false;
 	}
 
-	const kotek::uint8_t* p_record = p_manifest + record_offset;
+	const KUN_KOTEK uint8_t* p_record = p_manifest + record_offset;
 
 	out_cluster.m_triangle_count = zircon_csg_bake_load_u32(p_record + 0);
 	out_cluster.m_vertex_count = zircon_csg_bake_load_u32(p_record + 4);
@@ -220,35 +220,35 @@ inline bool zircon_meshlet_read_cluster_record(
 		zircon_csg_bake_load_u32(p_record + 8);
 	out_cluster.m_child_count = zircon_csg_bake_load_u32(p_record + 12);
 
-	kotek::uint32_t error_bits = zircon_csg_bake_load_u32(p_record + 16);
-	kotek::uint32_t cutoff_bits = zircon_csg_bake_load_u32(p_record + 20);
+	KUN_KOTEK uint32_t error_bits = zircon_csg_bake_load_u32(p_record + 16);
+	KUN_KOTEK uint32_t cutoff_bits = zircon_csg_bake_load_u32(p_record + 20);
 
-	std::memcpy(&out_cluster.m_error_metric, &error_bits, sizeof(float));
-	std::memcpy(&out_cluster.m_cone_cutoff, &cutoff_bits, sizeof(float));
+	KUN_KOTEK KUN_KTK memcpy(&out_cluster.m_error_metric, &error_bits, sizeof(float));
+	KUN_KOTEK KUN_KTK memcpy(&out_cluster.m_cone_cutoff, &cutoff_bits, sizeof(float));
 
 	for (int axis = 0; axis < 3; ++axis)
 	{
-		const kotek::uint32_t axis_bits =
+		const KUN_KOTEK uint32_t axis_bits =
 			zircon_csg_bake_load_u32(p_record + 24 + axis * 4);
-		std::memcpy(&out_cluster.m_cone_axis[axis], &axis_bits,
+		KUN_KOTEK KUN_KTK memcpy(&out_cluster.m_cone_axis[axis], &axis_bits,
 			sizeof(float));
 
-		const kotek::uint64_t min_part =
-			static_cast<kotek::uint64_t>(
+		const KUN_KOTEK uint64_t min_part =
+			static_cast<KUN_KOTEK uint64_t>(
 				zircon_csg_bake_load_u32(p_record + 36 + axis * 8)) |
-			(static_cast<kotek::uint64_t>(
+			(static_cast<KUN_KOTEK uint64_t>(
 				zircon_csg_bake_load_u32(p_record + 40 + axis * 8))
 				<< 32u);
-		const kotek::uint64_t max_part =
-			static_cast<kotek::uint64_t>(
+		const KUN_KOTEK uint64_t max_part =
+			static_cast<KUN_KOTEK uint64_t>(
 				zircon_csg_bake_load_u32(p_record + 60 + axis * 8)) |
-			(static_cast<kotek::uint64_t>(
+			(static_cast<KUN_KOTEK uint64_t>(
 				zircon_csg_bake_load_u32(p_record + 64 + axis * 8))
 				<< 32u);
 
-		std::memcpy(&out_cluster.m_aabb_min[axis], &min_part,
+		KUN_KOTEK KUN_KTK memcpy(&out_cluster.m_aabb_min[axis], &min_part,
 			sizeof(double));
-		std::memcpy(&out_cluster.m_aabb_max[axis], &max_part,
+		KUN_KOTEK KUN_KTK memcpy(&out_cluster.m_aabb_max[axis], &max_part,
 			sizeof(double));
 	}
 
@@ -258,14 +258,14 @@ inline bool zircon_meshlet_read_cluster_record(
 	// the record's own level: found through the level table (the level of
 	// the range holding this level-major index); a level-major index no
 	// range claims is corrupt content
-	kotek::uint32_t level = 0;
+	KUN_KOTEK uint32_t level = 0;
 	bool is_level_found = false;
 
-	for (kotek::uint32_t candidate = 0; candidate < level_count;
+	for (KUN_KOTEK uint32_t candidate = 0; candidate < level_count;
 		 ++candidate)
 	{
-		kotek::uint32_t first = 0;
-		kotek::uint32_t count = 0;
+		KUN_KOTEK uint32_t first = 0;
+		KUN_KOTEK uint32_t count = 0;
 
 		if (zircon_meshlet_read_level_range(
 				p_manifest, manifest_size, candidate, first, count) &&
@@ -280,7 +280,7 @@ inline bool zircon_meshlet_read_cluster_record(
 	if (is_level_found == false)
 		return false;
 
-	out_cluster.m_level = static_cast<kotek::uint8_t>(level);
+	out_cluster.m_level = static_cast<KUN_KOTEK uint8_t>(level);
 
 	// the per-level budgets bound the stored counts (the writer's
 	// contract — a skew here means corrupt content)
@@ -308,8 +308,8 @@ inline bool zircon_meshlet_read_cluster_record(
 /// writer prepends `data_game/` because pack names are repo-root-relative.
 /// ZIRCON_DEF_MESHLET_ENTRY_NAME_MAX_LENGTH is the format's capacity
 inline bool zircon_meshlet_read_entry_name(char* p_out_name,
-	kotek::size_t capacity, const char* p_scene_name,
-	kotek::uint32_t level, kotek::uint32_t cluster_index) noexcept
+	KUN_KOTEK size_t capacity, const char* p_scene_name,
+	KUN_KOTEK uint32_t level, KUN_KOTEK uint32_t cluster_index) noexcept
 {
 	if (p_out_name == nullptr || p_scene_name == nullptr ||
 		capacity < ZIRCON_DEF_MESHLET_ENTRY_NAME_MAX_LENGTH)
@@ -319,7 +319,7 @@ inline bool zircon_meshlet_read_entry_name(char* p_out_name,
 
 	// the scene name rule is the writer's (a FILE name); revalidate here
 	// so a runtime-provided scene name cannot walk the path either
-	const kotek::size_t scene_length = std::strlen(p_scene_name);
+	const KUN_KOTEK size_t scene_length = KUN_KOTEK KUN_KTK strlen(p_scene_name);
 
 	if (scene_length == 0 ||
 		scene_length > ZIRCON_DEF_MESHLET_MAX_SCENE_NAME_LENGTH)
@@ -327,7 +327,7 @@ inline bool zircon_meshlet_read_entry_name(char* p_out_name,
 		return false;
 	}
 
-	for (kotek::size_t index = 0; index < scene_length; ++index)
+	for (KUN_KOTEK size_t index = 0; index < scene_length; ++index)
 	{
 		const char c = p_scene_name[index];
 
@@ -339,13 +339,13 @@ inline bool zircon_meshlet_read_entry_name(char* p_out_name,
 			return false;
 	}
 
-	kotek::static_cstring_t<ZIRCON_DEF_MESHLET_ENTRY_NAME_MAX_LENGTH> name;
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_MESHLET_ENTRY_NAME_MAX_LENGTH> name;
 
 	// the u32 -> decimal append (hand-rolled: deterministic, locale-free
 	// — the writer's discipline; its helper is file-local there)
-	auto append_u32 = [&name](kotek::uint32_t value) noexcept {
+	auto append_u32 = [&name](KUN_KOTEK uint32_t value) noexcept {
 		char digits[10];
-		kotek::uint32_t count = 0;
+		KUN_KOTEK uint32_t count = 0;
 
 		do
 		{
@@ -371,7 +371,7 @@ inline bool zircon_meshlet_read_entry_name(char* p_out_name,
 	if (name.size() + 1 > capacity)
 		return false;
 
-	std::memcpy(p_out_name, name.c_str(), name.size() + 1);
+	KUN_KOTEK KUN_KTK memcpy(p_out_name, name.c_str(), name.size() + 1);
 
 	return true;
 }
@@ -383,11 +383,11 @@ inline bool zircon_meshlet_read_entry_name(char* p_out_name,
 /// the exact capacities from zircon_meshlet_read_*_capacity; false on any
 /// skew (bad magic, truncated tables, an index outside the welded vertex
 /// count) — the caller logs, never crashes on content.
-inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
-	kotek::size_t bin_size, const double* p_aabb_min,
+inline bool zircon_meshlet_read_cluster(const KUN_KOTEK uint8_t* p_bin,
+	KUN_KOTEK size_t bin_size, const double* p_aabb_min,
 	const double* p_aabb_max, float* p_out_vb_floats,
-	kotek::uint32_t vb_capacity_floats, kotek::uint32_t* p_out_indices,
-	kotek::uint32_t ib_capacity,
+	KUN_KOTEK uint32_t vb_capacity_floats, KUN_KOTEK uint32_t* p_out_indices,
+	KUN_KOTEK uint32_t ib_capacity,
 	zircon_meshlet_cluster_content_t& out_content) noexcept
 {
 	out_content = zircon_meshlet_cluster_content_t{};
@@ -399,15 +399,15 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 	}
 
 	if (bin_size < zircon_meshlet_cluster_header_size ||
-		std::memcmp(p_bin, zircon_meshlet_cluster_magic, 4) != 0)
+		KUN_KOTEK KUN_KTK memcmp(p_bin, zircon_meshlet_cluster_magic, 4) != 0)
 	{
 		return false;
 	}
 
-	const kotek::uint32_t vertex_count = zircon_csg_bake_load_u32(p_bin + 4);
-	const kotek::uint32_t triangle_count =
+	const KUN_KOTEK uint32_t vertex_count = zircon_csg_bake_load_u32(p_bin + 4);
+	const KUN_KOTEK uint32_t triangle_count =
 		zircon_csg_bake_load_u32(p_bin + 8);
-	const kotek::uint32_t index_width = zircon_csg_bake_load_u32(p_bin + 12);
+	const KUN_KOTEK uint32_t index_width = zircon_csg_bake_load_u32(p_bin + 12);
 
 	if (zircon_csg_bake_load_u32(p_bin + 16) != 0u ||
 		vertex_count == 0u || triangle_count == 0u ||
@@ -423,7 +423,7 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 	// the bin alone, so the widest level's budget bounds the stored counts
 	// (the manifest record's own budget check is the tight one — the
 	// reader reads ONE bin by its record's AABB anyway)
-	const kotek::uint32_t budget_level = (index_width == 1u)
+	const KUN_KOTEK uint32_t budget_level = (index_width == 1u)
 		? 0u
 		: (ZIRCON_DEF_MESHLET_MAX_LOD_LEVELS - 1u);
 
@@ -433,22 +433,22 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 		return false;
 	}
 
-	const kotek::uint32_t quant_stride =
+	const KUN_KOTEK uint32_t quant_stride =
 		(sizeof(zircon_meshlet_position_quant_t) == 1u) ? 1u : 2u;
-	const kotek::uint64_t positions_bytes =
-		static_cast<kotek::uint64_t>(vertex_count) * 3u * quant_stride;
-	const kotek::uint64_t normals_bytes =
-		static_cast<kotek::uint64_t>(triangle_count) * 2u;
-	const kotek::uint64_t indices_bytes =
-		static_cast<kotek::uint64_t>(triangle_count) * 3u * index_width;
-	const kotek::uint64_t materials_bytes =
-		static_cast<kotek::uint64_t>(triangle_count) * 2u;
+	const KUN_KOTEK uint64_t positions_bytes =
+		static_cast<KUN_KOTEK uint64_t>(vertex_count) * 3u * quant_stride;
+	const KUN_KOTEK uint64_t normals_bytes =
+		static_cast<KUN_KOTEK uint64_t>(triangle_count) * 2u;
+	const KUN_KOTEK uint64_t indices_bytes =
+		static_cast<KUN_KOTEK uint64_t>(triangle_count) * 3u * index_width;
+	const KUN_KOTEK uint64_t materials_bytes =
+		static_cast<KUN_KOTEK uint64_t>(triangle_count) * 2u;
 
-	const kotek::uint64_t required_size =
-		static_cast<kotek::uint64_t>(zircon_meshlet_cluster_header_size) +
+	const KUN_KOTEK uint64_t required_size =
+		static_cast<KUN_KOTEK uint64_t>(zircon_meshlet_cluster_header_size) +
 		positions_bytes + normals_bytes + indices_bytes + materials_bytes;
 
-	if (required_size > static_cast<kotek::uint64_t>(bin_size))
+	if (required_size > static_cast<KUN_KOTEK uint64_t>(bin_size))
 		return false;
 
 	// the output capacities must fit the exact soup expansion
@@ -459,10 +459,10 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 		return false;
 	}
 
-	const kotek::uint8_t* p_positions = p_bin +
+	const KUN_KOTEK uint8_t* p_positions = p_bin +
 		zircon_meshlet_cluster_header_size;
-	const kotek::uint8_t* p_normals = p_positions + positions_bytes;
-	const kotek::uint8_t* p_indices = p_normals + normals_bytes;
+	const KUN_KOTEK uint8_t* p_normals = p_positions + positions_bytes;
+	const KUN_KOTEK uint8_t* p_indices = p_normals + normals_bytes;
 
 	// dequantize the welded positions against the cluster AABB (the exact
 	// codec + half-LSB bound the format documents)
@@ -477,19 +477,19 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 	// the soup expansion: triangle t's corner c lands at soup vertex
 	// t*3+c, carrying the welded corner position + the triangle's flat
 	// normal; the index buffer is the identity
-	for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+	for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 		 ++triangle)
 	{
 		float normal[3]{};
 		zircon_csg_bake_decode_normal_oct_u8(
 			p_normals + triangle * 2u, normal);
 
-		for (kotek::uint32_t corner = 0; corner < 3u; ++corner)
+		for (KUN_KOTEK uint32_t corner = 0; corner < 3u; ++corner)
 		{
-			const kotek::uint8_t* p_index =
+			const KUN_KOTEK uint8_t* p_index =
 				p_indices + (triangle * 3u + corner) * index_width;
 
-			kotek::uint32_t welded_index = 0;
+			KUN_KOTEK uint32_t welded_index = 0;
 
 			if (index_width == 1u)
 			{
@@ -512,9 +512,9 @@ inline bool zircon_meshlet_read_cluster(const kotek::uint8_t* p_bin,
 			{
 				zircon_meshlet_position_quant_t value{};
 
-				const kotek::uint8_t* p_quant =
+				const KUN_KOTEK uint8_t* p_quant =
 					p_positions +
-					(static_cast<kotek::uint64_t>(welded_index) * 3u +
+					(static_cast<KUN_KOTEK uint64_t>(welded_index) * 3u +
 						axis) *
 						quant_stride;
 

@@ -9,7 +9,7 @@ zircon_component_ui_camera::~zircon_component_ui_camera() {}
 
 /*
 void zircon_component_ui_camera::draw_imgui(
-    kotek::Core::ktkMainManager* p_main_manager
+    KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 ) noexcept
 {
     if (p_main_manager)
@@ -55,7 +55,7 @@ void zircon_component_ui_camera::draw_imgui(
                 else
                 {
                     p_wrapper_imgui->Text(
-                        kotek::ktk::format(
+                        KUN_KOTEK KUN_KTK format(
                             "current page: {}",
                             this->m_current_page
                         )
@@ -83,11 +83,11 @@ void zircon_component_ui_camera::draw_imgui(
     }
 }*/
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_ui_camera::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_ui_camera
 	);
 }
@@ -103,7 +103,7 @@ void zircon_component_ui_camera::set_enabled(bool status
 	this->m_is_enabled = status;
 }
 
-const kotek::ktk::cstring&
+const KUN_KOTEK KUN_KTK cstring&
 zircon_component_ui_camera::get_current_page(void
 ) const noexcept
 {
@@ -111,7 +111,7 @@ zircon_component_ui_camera::get_current_page(void
 }
 
 void zircon_component_ui_camera::set_current_page(
-	const kotek::ktk::cstring& page_name
+	const KUN_KOTEK KUN_KTK cstring& page_name
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -128,7 +128,8 @@ void zircon_component_ui_camera::clear_current_page(void
 	this->m_current_page.clear();
 }
 
-const kotek::ktk::unordered_set<kotek::ktk::cstring>&
+const KUN_KOTEK static_vector_t<KUN_KOTEK cstring_t,
+	ZIRCON_DEF_COMPONENT_UI_CAMERA_MAX_PREDEFINED_PAGES>&
 zircon_component_ui_camera::get_predefined_pages(void
 ) const noexcept
 {
@@ -136,14 +137,26 @@ zircon_component_ui_camera::get_predefined_pages(void
 }
 
 void zircon_component_ui_camera::add_page(
-	const kotek::ktk::cstring& page_name
+	const KUN_KOTEK KUN_KTK cstring& page_name
 ) noexcept
 {
 	KOTEK_ASSERT(
 		page_name.empty() == false,
 		"you can't pass an empty string!"
 	);
-	this->m_predefined_pages.insert(page_name);
+
+	for (const auto& page : this->m_predefined_pages)
+	{
+		if (page == page_name)
+			return;
+	}
+
+	KOTEK_ASSERT(!this->m_predefined_pages.full(),
+		"too many predefined UI camera pages");
+	if (this->m_predefined_pages.full())
+		return;
+
+	this->m_predefined_pages.push_back(page_name);
 }
 
 void zircon_component_ui_camera::clear_predefined_pages(void

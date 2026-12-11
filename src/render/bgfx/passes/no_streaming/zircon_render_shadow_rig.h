@@ -99,7 +99,7 @@ public:
 		const zircon_render_chunk_pool& pool,
 		bgfx::DynamicVertexBufferHandle vertex_pool,
 		bgfx::DynamicIndexBufferHandle index_pool,
-		kotek::uint32_t caster_light_index) noexcept;
+		KUN_KOTEK uint32_t caster_light_index) noexcept;
 
 	// the INACTIVE per-frame drive (no caster / not ready / degenerate
 	// camera): the meta is zeroed (the factor-1.0 path) and a previously
@@ -115,7 +115,7 @@ public:
 	// ---- test/evidence seams (headless-readable state)
 	bool is_active(void) const noexcept;
 	const float* get_shadow_meta(void) const noexcept;
-	kotek::uint32_t get_caster_light_index(void) const noexcept;
+	KUN_KOTEK uint32_t get_caster_light_index(void) const noexcept;
 
 private:
 	// installs/restores the view order (the banner's full-permutation
@@ -144,13 +144,13 @@ private:
 	// the per-cascade caster-cull scratch (the planes of the cascade VP +
 	// the pool's visible-id list; used immediately per cascade)
 	float m_cascade_planes[24];
-	kotek::uint32_t m_visible_ids[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
+	KUN_KOTEK uint32_t m_visible_ids[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
 
 	// the frame's meta vec4 (the FS contract — u32 bit patterns memcpy'd
 	// into x/w)
 	float m_shadow_meta[4];
 
-	kotek::uint32_t m_caster_light_index;
+	KUN_KOTEK uint32_t m_caster_light_index;
 	bool m_active;
 	bool m_view_order_installed;
 	bool m_first_render_logged;

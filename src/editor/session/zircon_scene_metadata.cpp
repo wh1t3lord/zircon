@@ -3,7 +3,7 @@
 #include <kotek.core.containers.json/include/kotek_json_key_codec.h>
 
 bool zircon_scene_metadata::save_render_passes(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	const char* p_scene_folder_path,
 	const char* p_comma_separated_names) noexcept
 {
@@ -29,14 +29,14 @@ bool zircon_scene_metadata::save_render_passes(
 	ktk_filesystem_path path_to_file(p_scene_folder_path);
 	path_to_file /= kZirconSceneMetadata_FileName;
 
-	kotek::core::ktkResourceText<1024, 2048, false> scene_metadata(
+	KUN_KOTEK KUN_CORE ktkResourceText<1024, 2048, false> scene_metadata(
 		kZirconSceneMetadata_FileName);
 
 	scene_metadata.Write(
 		kZirconSceneMetadata_KeyRenderPasses, p_comma_separated_names);
 
 	const bool status =
-		kotek::core::write_json(p_filesystem, path_to_file, scene_metadata);
+		KUN_KOTEK KUN_CORE write_json(p_filesystem, path_to_file, scene_metadata);
 	KOTEK_ASSERT(
 		status, "failed to write scene metadata file: {}", path_to_file);
 
@@ -44,9 +44,9 @@ bool zircon_scene_metadata::save_render_passes(
 }
 
 bool zircon_scene_metadata::load_render_passes(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	const char* p_scene_folder_path,
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
 		out_list) noexcept
 {
 	KOTEK_ASSERT(
@@ -73,10 +73,10 @@ bool zircon_scene_metadata::load_render_passes(
 		return false;
 	}
 
-	kotek::core::ktkResourceText<1024, 2048, false> scene_metadata;
+	KUN_KOTEK KUN_CORE ktkResourceText<1024, 2048, false> scene_metadata;
 
 	const bool status =
-		kotek::core::read_json(p_filesystem, path_to_file, scene_metadata);
+		KUN_KOTEK KUN_CORE read_json(p_filesystem, path_to_file, scene_metadata);
 	KOTEK_ASSERT(status,
 		"failed to read scene metadata file: {} — corrupt json?",
 		path_to_file);
@@ -88,7 +88,7 @@ bool zircon_scene_metadata::load_render_passes(
 
 	const auto& object = scene_metadata.Get_Object();
 
-	auto it = kotek::core::json_key_find(object, kZirconSceneMetadata_KeyRenderPasses);
+	auto it = KUN_KOTEK KUN_CORE json_key_find(object, kZirconSceneMetadata_KeyRenderPasses);
 
 	if (it == object.end())
 	{

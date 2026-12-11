@@ -29,6 +29,7 @@ CMakeFiles/
 *.so
 *.a
 *.o
+*.obj
 *.cache
 # exclude doxygen output
 doc/doxygen/html/*
@@ -60,16 +61,20 @@ zircon_render_pass_factory.h
 imgui.ini
 report_memleak_*
 
-# build logs produced by validation builds at repo root
-build*.log
-m[0-9]*.log
-*-conf.log
-reconf*.logasan*.log
-
-# build/run logs at the repo root (data_user/ already covered)
+# Build/runtime logs and user state
 *.log
+report_memleak_*
 
 # Z3 graphics-development outputs + K21 plugin drop-ins are build/user artifacts
 # (anchored to the repo root: source dirs named passes/ exist under src/render/)
 /passes/
 plugins/
+
+# Offline solutions/projects are source artifacts; local IDE state and generated
+# configuration headers are not.
+*.user
+ide/**/.vs/
+ide/**/*.sdf
+ide/**/*.opensdf
+ide/**/*.suo
+ide/**/generated/

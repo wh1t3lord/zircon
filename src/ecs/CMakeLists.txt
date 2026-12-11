@@ -78,13 +78,30 @@ set(to_include_sdk_ecs_files
 
 #find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 
+# All configure processes generate the same source-tree files. Serialize this
+# whole section so concurrent GCC/Clang/MSVC configures cannot interleave a
+# WRITE from one process with APPENDs from another and corrupt the headers.
+file(LOCK "${CMAKE_SOURCE_DIR}/data_user/zircon_ecs_codegen.lock"
+	GUARD PROCESS TIMEOUT 600)
+
+# Generate outside the source tree, then publish completed files atomically.
+# A concurrent compiler must never observe the WRITE/APPEND sequence below.
+set(zircon_codegen_staging_dir "${CMAKE_BINARY_DIR}/zircon_ecs_codegen")
+file(MAKE_DIRECTORY "${zircon_codegen_staging_dir}")
+set(zircon_enum_file_name "${zircon_codegen_staging_dir}/${zircon_enum_file_name}")
+set(zircon_create_component_by_enum_file_name "${zircon_codegen_staging_dir}/${zircon_create_component_by_enum_file_name}")
+set(zircon_get_component_name_by_enum "${zircon_codegen_staging_dir}/${zircon_get_component_name_by_enum}")
+set(zircon_create_component_by_name "${zircon_codegen_staging_dir}/${zircon_create_component_by_name}")
+set(zircon_validate_get_component_type_of_all_components "${zircon_codegen_staging_dir}/${zircon_validate_get_component_type_of_all_components}")
+set(zircon_serialize_deserialize_component "${zircon_codegen_staging_dir}/${zircon_serialize_deserialize_component}")
+
 file(WRITE ${zircon_enum_file_name} "#pragma once")
 file(WRITE ${zircon_create_component_by_enum_file_name} "
 bool zircon_factory::create_component(
 	zircon_ecs_context_t* p_context,
-	kotek::entity_t id,
+	KUN_KOTEK entity_t id,
 	eZirconComponentType component_type_id,
-	kotek::ktk::json::value& serialized_component)
+	KUN_KOTEK KUN_KTK KUN_JSON value& serialized_component)
 {
 	bool result{};
 
@@ -99,7 +116,7 @@ const char* zircon_factory::get_component_name_by_enum(eZirconComponentType comp
 ")
 
 file(WRITE ${zircon_create_component_by_name} "
-	auto hash_component_name = kotek::ktk::hash<kotek::ktk::cstring_view>{}(component_name);
+	auto hash_component_name = KUN_KOTEK KUN_KTK hash<KUN_KOTEK KUN_KTK cstring_view>{}(component_name);
 	bool was_found=false;
 ")
 file(WRITE ${zircon_validate_get_component_type_of_all_components} "
@@ -109,13 +126,13 @@ file(WRITE ${zircon_validate_get_component_type_of_all_components} "
 ")
 
 file(APPEND ${zircon_enum_file_name} "
-enum eZirconComponentType {
+enum eZirconComponentType : KUN_KOTEK enum_base_t {
 ")
 
 file(WRITE ${zircon_serialize_deserialize_component}
 "
 void zircon_deserialize_component(
-	const kotek::ktk::json::value& serialized_data,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& serialized_data,
 	zircon_component_interface* p_result
 ) noexcept
 {
@@ -152,7 +169,7 @@ foreach (filename IN LISTS filenames_list)
 		{
 			${filename}* p_casted = static_cast<${filename}*>(p_result);
 
-			(*p_casted) = kotek::json::value_to<${filename}>(serialized_data);
+			(*p_casted) = KUN_KOTEK KUN_JSON value_to<${filename}>(serialized_data);
 
 			break;
 		}
@@ -166,7 +183,7 @@ foreach (filename IN LISTS filenames_list)
 
 			auto* p_interface = this->get_component_by_enum(p_context, id, eZirconComponentType::k${filename});
 			KOTEK_ASSERT(p_interface, \"must return a valid component\");
-			KOTEK_ASSERT(p_interface->get_component_type() == static_cast<kotek::uint8_t>(eZirconComponentType::k${filename}), \"impossible something is terribly wrong :O\");
+			KOTEK_ASSERT(p_interface->get_component_type() == static_cast<KUN_KOTEK uint8_t>(eZirconComponentType::k${filename}), \"impossible something is terribly wrong :O\");
 
 			${filename}& component = static_cast<${filename}&>(*p_interface);
 
@@ -209,7 +226,7 @@ file(APPEND ${zircon_serialize_deserialize_component}
 	}
 }
 
-kotek::ktk::json::value zircon_serialize_component(
+KUN_KOTEK KUN_KTK KUN_JSON value zircon_serialize_component(
 	zircon_component_interface* p_data
 ) noexcept
 {
@@ -252,7 +269,7 @@ foreach (filename IN LISTS filenames_list)
 	case eZirconComponentType::k${filename}:
 	{
 		${filename}* p_casted = reinterpret_cast<${filename}*>(p_data);
-		return kotek::json::value_from(*p_casted);
+		return KUN_KOTEK KUN_JSON value_from(*p_casted);
 	}
 	")
 endforeach()
@@ -262,17 +279,17 @@ file(APPEND ${zircon_serialize_deserialize_component}
 		default:
 		{
 			KOTEK_ASSERT(false, \"unregistered component type!\");
-			return kotek::json::value();
+			return KUN_KOTEK KUN_JSON value();
 		}
 		}
 	}
-	return kotek::json::value();
+	return KUN_KOTEK KUN_JSON value();
 }
 
-kotek::ktk::json::value zircon_serialize_component(
+KUN_KOTEK KUN_KTK KUN_JSON value zircon_serialize_component(
 	zircon_component_interface* p_data,
 	unsigned char* p_raw_memory,
-	kotek::size_t memory_size
+	KUN_KOTEK size_t memory_size
 ) noexcept
 {
 	KOTEK_ASSERT(p_data, \"must be valid\");
@@ -289,10 +306,10 @@ foreach (filename IN LISTS filenames_list)
 	case eZirconComponentType::k${filename}:
 	{
 		KOTEK_ASSERT(p_raw_memory, \"you passed an invalid part of memory!\");
-		kotek::json::static_resource res(p_raw_memory, memory_size);
-		kotek::json::storage_ptr ptr(&res);
+		KUN_KOTEK KUN_JSON static_resource res(p_raw_memory, memory_size);
+		KUN_KOTEK KUN_JSON storage_ptr ptr(&res);
 		${filename}* p_casted = reinterpret_cast<${filename}*>(p_data);
-		return kotek::json::value_from(*p_casted, ptr);
+		return KUN_KOTEK KUN_JSON value_from(*p_casted, ptr);
 	}
 	")
 endforeach()
@@ -302,11 +319,11 @@ file(APPEND ${zircon_serialize_deserialize_component}
 		default:
 		{
 			KOTEK_ASSERT(false, \"unregistered component type\");
-			return kotek::json::value();
+			return KUN_KOTEK KUN_JSON value();
 		}
 		}
 	}
-	return kotek::json::value();
+	return KUN_KOTEK KUN_JSON value();
 }
 ")
 
@@ -354,6 +371,20 @@ file(APPEND ${zircon_validate_get_component_type_of_all_components} "
 }
 ")
 
+configure_file("${zircon_enum_file_name}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_ecs_auto_enum_components.h" COPYONLY)
+configure_file("${zircon_create_component_by_enum_file_name}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_factory_create_component.cpp" COPYONLY)
+configure_file("${zircon_get_component_name_by_enum}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_factory_get_component_name_by_enum.cpp" COPYONLY)
+configure_file("${zircon_create_component_by_name}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_factory_create_component_by_name.cpp" COPYONLY)
+configure_file("${zircon_validate_get_component_type_of_all_components}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_validate_get_component_type_of_all_components.cpp" COPYONLY)
+configure_file("${zircon_serialize_deserialize_component}" "${CMAKE_CURRENT_SOURCE_DIR}/zircon_serialize_deserialize_component.cpp" COPYONLY)
+
+set(zircon_enum_file_name "zircon_ecs_auto_enum_components.h")
+set(zircon_create_component_by_enum_file_name "zircon_factory_create_component.cpp")
+set(zircon_get_component_name_by_enum "zircon_factory_get_component_name_by_enum.cpp")
+set(zircon_create_component_by_name "zircon_factory_create_component_by_name.cpp")
+set(zircon_validate_get_component_type_of_all_components "zircon_validate_get_component_type_of_all_components.cpp")
+set(zircon_serialize_deserialize_component "zircon_serialize_deserialize_component.cpp")
+
 #execute_process(
 #	COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../tools/component_fields_generator/generate_zircon.py --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/engine/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
 #    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
@@ -400,12 +431,14 @@ execute_process(
 )
 
 execute_process(
-	COMMAND "${CMAKE_BINARY_DIR}/zircon_tools/${current_config}/zircon_generator" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
+	COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
 )
 
 execute_process(
-	COMMAND "${CMAKE_BINARY_DIR}/zircon_tools/${current_config}/zircon_generator" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
+	COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
 )
+
+file(LOCK "${CMAKE_SOURCE_DIR}/data_user/zircon_ecs_codegen.lock" RELEASE)
 
 kotek_add_library(${PROJECT_NAME}
 	${to_include_sdk_ecs_files}
@@ -460,7 +493,7 @@ add_custom_command(
 	COMMAND ${CMAKE_COMMAND}
 		--build ${CMAKE_BINARY_DIR}/zircon_tools
 		--config $<CONFIG>
-	COMMAND "${CMAKE_BINARY_DIR}/zircon_tools/$<CONFIG>/zircon_generator" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
+	COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
     COMMENT "Building zircon_generator"
 )
 

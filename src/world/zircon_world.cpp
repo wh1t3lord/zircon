@@ -1,10 +1,12 @@
 #include "zircon_world.h"
 #include "../ecs/zircon_factory.h"
 
-constexpr kotek::uint8_t _kInvalidWorldID =
-	std::numeric_limits<kotek::uint8_t>::max();
+enum : KUN_KOTEK uint8_t
+{
+	_kInvalidWorldID = 0xFF
+};
 
-zircon_world::zircon_world(kotek::uint8_t id) :
+zircon_world::zircon_world(KUN_KOTEK uint8_t id) :
 	m_is_initialized{}, m_id{id}, m_entity_count_max_limit{},
 	m_p_ecs_factory{}, m_p_factory{}, m_name{"not_inited"}
 {
@@ -44,13 +46,13 @@ void zircon_world::shutdown(zircon_factory* p_factory) noexcept
 }
 
 void zircon_world::initialize(
-	const kotek::static_cstring_t<
+	const KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_WORLD_NAME_MAX_STRING_LENGTH>& name,
 	zircon_config* p_config,
-	kotek::core::ktkConsole* p_console,
-	kotek::core::ktkIInput* p_input,
+	KUN_KOTEK KUN_CORE ktkConsole* p_console,
+	KUN_KOTEK KUN_CORE ktkIInput* p_input,
 	zircon_factory* p_factory,
-	kotek::uint32_t max_limit_entity_count
+	KUN_KOTEK uint32_t max_limit_entity_count
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -91,12 +93,12 @@ void zircon_world::initialize(
 	this->m_is_initialized = true;
 }
 
-kotek::uint8_t zircon_world::get_id(void) const noexcept
+KUN_KOTEK uint8_t zircon_world::get_id(void) const noexcept
 {
 	return this->m_id;
 }
 
-kotek::uint32_t zircon_world::get_entity_count_max_limit(void
+KUN_KOTEK uint32_t zircon_world::get_entity_count_max_limit(void
 ) const noexcept
 {
 	return this->m_entity_count_max_limit;

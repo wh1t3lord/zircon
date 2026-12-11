@@ -57,7 +57,7 @@ inline void zircon_render_editor_build_orthographic_view_projection(
 inline void zircon_render_editor_view_basis(const float* p_view,
 	float* p_out_right, float* p_out_up, float* p_out_forward) noexcept
 {
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 	{
 		p_out_right[axis] = p_view[axis * 4];
 		p_out_up[axis] = p_view[axis * 4 + 1];
@@ -67,8 +67,8 @@ inline void zircon_render_editor_view_basis(const float* p_view,
 
 inline bool zircon_render_editor_resolve_view_projection(
 	const zircon_editor_modelling_state_t& state,
-	kotek::uint8_t viewport_index, kotek::uint16_t viewport_width,
-	kotek::uint16_t viewport_height, const float perspective_view[16],
+	KUN_KOTEK uint8_t viewport_index, KUN_KOTEK uint16_t viewport_width,
+	KUN_KOTEK uint16_t viewport_height, const float perspective_view[16],
 	const float perspective_projection[16], float* p_out_view,
 	float* p_out_projection, bool homogeneous_depth) noexcept
 {
@@ -84,7 +84,7 @@ inline bool zircon_render_editor_resolve_view_projection(
 
 	if (kind == eZirconEditorViewportKind::kPerspective)
 	{
-		for (kotek::uint8_t element = 0; element < 16; ++element)
+		for (KUN_KOTEK uint8_t element = 0; element < 16; ++element)
 		{
 			p_out_view[element] = perspective_view[element];
 			p_out_projection[element] = perspective_projection[element];
@@ -101,16 +101,16 @@ inline bool zircon_render_editor_resolve_view_projection(
 }
 
 inline bool zircon_render_editor_set_view(
-	kotek::uint32_t pass_id_in_queue,
+	KUN_KOTEK uint32_t pass_id_in_queue,
 	const zircon_editor_modelling_state_t& state,
-	kotek::uint8_t viewport_index, kotek::uint16_t window_width,
-	kotek::uint16_t window_height, const float* p_view,
+	KUN_KOTEK uint8_t viewport_index, KUN_KOTEK uint16_t window_width,
+	KUN_KOTEK uint16_t window_height, const float* p_view,
 	const float* p_projection, const char* p_name) noexcept
 {
-	kotek::uint16_t x = 0;
-	kotek::uint16_t y = 0;
-	kotek::uint16_t width = 0;
-	kotek::uint16_t height = 0;
+	KUN_KOTEK uint16_t x = 0;
+	KUN_KOTEK uint16_t y = 0;
+	KUN_KOTEK uint16_t width = 0;
+	KUN_KOTEK uint16_t height = 0;
 
 	if (zircon_editor_viewport_rect(state, viewport_index, window_width,
 			window_height, x, y, width, height) == false)

@@ -6,13 +6,13 @@ namespace zircon
 	{
 		class zircon_ComponentCamera;
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 
 namespace zircon
 {
 	namespace Game
 	{
-		void updateComponent_Camera(kotek::Core::ktkMainManager& main_manager,
+		void updateComponent_Camera(KUN_KOTEK KUN_CORE ktkMainManager& main_manager,
 			zircon_ComponentCamera* p_component_camera);
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

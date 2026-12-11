@@ -31,9 +31,9 @@ namespace no_streaming
 	}
 
 	bool zircon_render_texture_bcn_prepare(
-		kotek::core::ktkIFileSystem* p_filesystem,
-		const kotek::static_path_t& entry_path_relative_to_content_root,
-		kotek::uint8_t* p_scratch, kotek::size_t scratch_capacity,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+		const KUN_KOTEK static_path_t& entry_path_relative_to_content_root,
+		KUN_KOTEK uint8_t* p_scratch, KUN_KOTEK size_t scratch_capacity,
 		zircon_render_texture_bcn_upload_t& out_upload) noexcept
 	{
 		if (p_filesystem == nullptr || p_scratch == nullptr)
@@ -45,12 +45,12 @@ namespace no_streaming
 
 		// the content-root resolution (cwd-independent, the folder
 		// doctrine — game assets live under data_game/)
-		kotek::static_path_t entry_path;
+		KUN_KOTEK static_path_t entry_path;
 		p_filesystem->Make_Path(entry_path,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
 		entry_path /= entry_path_relative_to_content_root;
 
-		kotek::size_t file_size = 0;
+		KUN_KOTEK size_t file_size = 0;
 
 		if (p_filesystem->Get_FileSize(entry_path, file_size) == false)
 		{
@@ -71,7 +71,7 @@ namespace no_streaming
 				"[texture_bcn] prepare: '{}' size {} breaks the format's "
 				"bounds",
 				entry_path_relative_to_content_root.c_str(),
-				static_cast<kotek::uint32_t>(file_size));
+				static_cast<KUN_KOTEK uint32_t>(file_size));
 			return false;
 		}
 
@@ -81,12 +81,12 @@ namespace no_streaming
 				"[texture_bcn] prepare: the scratch is too small for '{}' "
 				"({} < {} bytes)",
 				entry_path_relative_to_content_root.c_str(),
-				static_cast<kotek::uint32_t>(scratch_capacity),
-				static_cast<kotek::uint32_t>(file_size));
+				static_cast<KUN_KOTEK uint32_t>(scratch_capacity),
+				static_cast<KUN_KOTEK uint32_t>(file_size));
 			return false;
 		}
 
-		kotek::size_t read_size = scratch_capacity;
+		KUN_KOTEK size_t read_size = scratch_capacity;
 
 		if (p_filesystem->Read_File(entry_path, p_scratch, read_size) ==
 				false ||
@@ -96,8 +96,8 @@ namespace no_streaming
 				"[texture_bcn] prepare: the dispatcher read of '{}' "
 				"failed ({} of {} bytes)",
 				entry_path_relative_to_content_root.c_str(),
-				static_cast<kotek::uint32_t>(read_size),
-				static_cast<kotek::uint32_t>(file_size));
+				static_cast<KUN_KOTEK uint32_t>(read_size),
+				static_cast<KUN_KOTEK uint32_t>(file_size));
 			return false;
 		}
 
@@ -111,14 +111,14 @@ namespace no_streaming
 				"[texture_bcn] prepare: '{}' failed the format parse "
 				"(status {} — the parse's line above names the rule)",
 				entry_path_relative_to_content_root.c_str(),
-				static_cast<kotek::uint32_t>(parsed));
+				static_cast<KUN_KOTEK uint32_t>(parsed));
 			return false;
 		}
 
 		out_upload.m_width =
-			static_cast<kotek::uint16_t>(out_upload.m_desc.m_width);
+			static_cast<KUN_KOTEK uint16_t>(out_upload.m_desc.m_width);
 		out_upload.m_height =
-			static_cast<kotek::uint16_t>(out_upload.m_desc.m_height);
+			static_cast<KUN_KOTEK uint16_t>(out_upload.m_desc.m_height);
 		out_upload.m_mip_count = out_upload.m_desc.m_mip_count;
 		out_upload.m_bgfx_format =
 			zircon_render_texture_bcn_map_format(out_upload.m_desc.m_format);
@@ -154,7 +154,7 @@ namespace no_streaming
 				"[texture_bcn] create: a partial mip chain ({} of {}) is "
 				"not uploadable through bgfx's hasMips path — rebake "
 				"with the full chain",
-				static_cast<kotek::uint32_t>(upload.m_mip_count),
+				static_cast<KUN_KOTEK uint32_t>(upload.m_mip_count),
 				zircon_texture_bcn_full_mip_count(
 					upload.m_desc.m_width, upload.m_desc.m_height));
 			return BGFX_INVALID_HANDLE;
@@ -175,7 +175,7 @@ namespace no_streaming
 				"[texture_bcn] create: bgfx rejected the texture ({}x{} "
 				"format {}, {} payload bytes) — a format/upload skew",
 				upload.m_width, upload.m_height,
-				static_cast<kotek::uint32_t>(upload.m_bgfx_format),
+				static_cast<KUN_KOTEK uint32_t>(upload.m_bgfx_format),
 				upload.m_payload_size);
 			return BGFX_INVALID_HANDLE;
 		}

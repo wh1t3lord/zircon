@@ -12,7 +12,7 @@ class zircon_session_editor_manager_interface;
 /// draws it inside the imgui frame. Draws nothing while no gizmo-eligible
 /// selection exists.
 class zircon_editor_ui_window_gizmo_overlay
-	: public kotek::core::ktkISDKUIElement
+	: public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_gizmo_overlay(
@@ -21,7 +21,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 
 	int Get_ID(void) const override;
 

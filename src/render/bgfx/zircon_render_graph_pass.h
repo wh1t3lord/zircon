@@ -5,7 +5,7 @@
 class zircon_session_game_manager;
 
 class zircon_render_graph_pass_bgfx
-	: public kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass
+	: public KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass
 {
 public:
 	zircon_render_graph_pass_bgfx();

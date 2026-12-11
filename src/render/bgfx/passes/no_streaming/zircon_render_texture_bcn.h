@@ -45,16 +45,16 @@ namespace no_streaming
 	// (bgfx::copy hands bgfx its own copy, so nothing outlives create).
 	struct zircon_render_texture_bcn_upload_t
 	{
-		kotek::uint16_t m_width;
-		kotek::uint16_t m_height;
-		kotek::uint8_t m_mip_count;
+		KUN_KOTEK uint16_t m_width;
+		KUN_KOTEK uint16_t m_height;
+		KUN_KOTEK uint8_t m_mip_count;
 		bgfx::TextureFormat::Enum m_bgfx_format;
-		const kotek::uint8_t* m_p_payload; // ALL mips, mip 0 first
-		kotek::uint32_t m_payload_size;
+		const KUN_KOTEK uint8_t* m_p_payload; // ALL mips, mip 0 first
+		KUN_KOTEK uint32_t m_payload_size;
 		// the validated format view (per-mip records ride the scratch
 		// through zircon_texture_bcn_read_mip_record)
 		zircon_texture_bcn_desc_t m_desc;
-		const kotek::uint8_t* m_p_file_bytes; // the scratch base
+		const KUN_KOTEK uint8_t* m_p_file_bytes; // the scratch base
 	};
 
 	// the format mapping (pure — headless-testable): our file enum ->
@@ -75,9 +75,9 @@ namespace no_streaming
 	// required size is logged), a corrupt payload (the parse's reason).
 	// Never an assert — user content is not a programmer error.
 	bool zircon_render_texture_bcn_prepare(
-		kotek::core::ktkIFileSystem* p_filesystem,
-		const kotek::static_path_t& entry_path_relative_to_content_root,
-		kotek::uint8_t* p_scratch, kotek::size_t scratch_capacity,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+		const KUN_KOTEK static_path_t& entry_path_relative_to_content_root,
+		KUN_KOTEK uint8_t* p_scratch, KUN_KOTEK size_t scratch_capacity,
 		zircon_render_texture_bcn_upload_t& out_upload) noexcept;
 
 	// the no-decode upload: creates the GPU texture from the payload

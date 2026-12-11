@@ -9,7 +9,7 @@ zircon_component_sdk_scene_name::~zircon_component_sdk_scene_name() {}
 
 /*
 void zircon_component_sdk_scene_name::draw_imgui(
-	kotek::core::ktkMainManager* main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* main_manager) noexcept
 {
 	auto* p_wrapper_imgui = main_manager->Get_ImguiWrapper();
 
@@ -19,7 +19,7 @@ void zircon_component_sdk_scene_name::draw_imgui(
 		{
 			char buffer[ZIRCON_DEF_COMPONENT_SDK_SCENE_NAME_MAX_LENGTH]{};
 
-			kotek::ktk::memory::memcpy(buffer, this->m_name.data(),
+			KUN_KOTEK KUN_KTK memory::memcpy(buffer, this->m_name.data(),
 				ZIRCON_DEF_COMPONENT_SDK_SCENE_NAME_MAX_LENGTH);
 
 			if (p_wrapper_imgui->InputText("Name", buffer,
@@ -31,30 +31,30 @@ void zircon_component_sdk_scene_name::draw_imgui(
 	}
 }
 
-kotek::json::value zircon_component_sdk_scene_name::serialize(void) noexcept
+KUN_KOTEK KUN_JSON value zircon_component_sdk_scene_name::serialize(void) noexcept
 {
-	return kotek::json::value_from(*this);
+	return KUN_KOTEK KUN_JSON value_from(*this);
 }
 
 void zircon_component_sdk_scene_name::deserialize(
-	const kotek::json::value& data) noexcept
+	const KUN_KOTEK KUN_JSON value& data) noexcept
 {
-	*this = kotek::json::value_to<zircon_component_sdk_scene_name>(data);
+	*this = KUN_KOTEK KUN_JSON value_to<zircon_component_sdk_scene_name>(data);
 }
 
-kotek::json::value zircon_component_sdk_scene_name::serialize(
-	unsigned char* p_raw_memory, kotek::size_t size)
+KUN_KOTEK KUN_JSON value zircon_component_sdk_scene_name::serialize(
+	unsigned char* p_raw_memory, KUN_KOTEK size_t size)
 {
 	KOTEK_ASSERT(p_raw_memory, "you passed an invalid part of memory!");
-	kotek::json::static_resource res(p_raw_memory, size);
-	kotek::json::storage_ptr ptr(&res);
-	return kotek::json::value_from(*this, ptr);
+	KUN_KOTEK KUN_JSON static_resource res(p_raw_memory, size);
+	KUN_KOTEK KUN_JSON storage_ptr ptr(&res);
+	return KUN_KOTEK KUN_JSON value_from(*this, ptr);
 }
 */
-kotek::uint8_t zircon_component_sdk_scene_name::get_component_type(
+KUN_KOTEK uint8_t zircon_component_sdk_scene_name::get_component_type(
 	void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(eZirconComponentType::kzircon_component_sdk_scene_name);
+	return static_cast<KUN_KOTEK uint8_t>(eZirconComponentType::kzircon_component_sdk_scene_name);
 }
 
 bool zircon_component_sdk_scene_name::is_enabled(void) const noexcept
@@ -73,7 +73,7 @@ const char* zircon_component_sdk_scene_name::get_name(void) const noexcept
 }
 
 void zircon_component_sdk_scene_name::set_name(
-	const kotek::static_cstring_view_t& name) noexcept
+	const KUN_KOTEK static_cstring_view_t& name) noexcept
 {
 	this->m_name = name.data();
 }

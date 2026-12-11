@@ -6,7 +6,7 @@
 #include "../../core/zircon_editor_ui_state_interface.h"
 #include "zircon_ui_test_harness.h"
 
-constexpr const char* _kSDKModalWindowFailedToAddComponent =
+const char* const _kSDKModalWindowFailedToAddComponent =
 	"Warning##ComponentInspectorFailedToAddComponent";
 
 zircon_editor_ui_window_component_inspector::
@@ -41,7 +41,7 @@ void zircon_editor_ui_window_component_inspector::Initialize(void) {}
 void zircon_editor_ui_window_component_inspector::Shutdown(void) {}
 
 void zircon_editor_ui_window_component_inspector::Draw(
-	kotek::Core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (!this->m_is_show_window)
 		return;
@@ -83,7 +83,7 @@ void zircon_editor_ui_window_component_inspector::Draw(
 
 	auto selected_entity = p_session->get_ui_state()->get_selected_entity();
 
-	kotek::Core::ktkIImguiWrapper* p_wrapper_imgui =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 		p_main_manager->Get_ImguiWrapper();
 
 	if (p_wrapper_imgui)
@@ -128,7 +128,7 @@ void zircon_editor_ui_window_component_inspector::Draw(
 							this->m_p_list_selected_item_allocator =
 								component_name;
 							this->m_current_item_name =
-								static_cast<kotek::uint32_t>(component_type);
+								static_cast<KUN_KOTEK uint32_t>(component_type);
 						}
 
 						// task Z17: the combo rows are tracked as
@@ -138,10 +138,10 @@ void zircon_editor_ui_window_component_inspector::Draw(
 						if (this->m_p_widget_registry &&
 							this->m_p_widget_registry->is_active())
 						{
-							kotek::array_t<char,
+							KUN_KOTEK array_t<char,
 								ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
 								combo_item_label{};
-							kotek::ktk::sprintf(combo_item_label.data(),
+							KUN_KOTEK KUN_KTK sprintf(combo_item_label.data(),
 								combo_item_label.size(), "comboitem:%s",
 								component_name);
 
@@ -164,7 +164,7 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					bool is_valid_for_adding = true;
 
 					if (this->m_current_item_name ==
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							eZirconComponentType::
 								kzircon_component_transform))
 					{
@@ -192,21 +192,21 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					}
 
 					if (this->m_current_item_name ==
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							eZirconComponentType::
 								kzircon_component_sdk_camera))
 					{
 						// TODO(zircon): pico has no view<>, scanning all
 						// entities; owner may want a cheaper check
 						bool is_already_presented = false;
-						kotek::entity_t
+						KUN_KOTEK entity_t
 							ids[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
-						kotek::uint32_t ids_count =
+						KUN_KOTEK uint32_t ids_count =
 							this->m_p_factory->get_all_entities(
 								p_world->get_ecs_context(),
 								p_world->get_entity_count_max_limit(), ids,
 								ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT);
-						for (kotek::uint32_t entity_index = 0;
+						for (KUN_KOTEK uint32_t entity_index = 0;
 							 entity_index < ids_count; ++entity_index)
 						{
 							if (this->m_p_factory->has_component(
@@ -230,21 +230,21 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					}
 
 					if (this->m_current_item_name ==
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							eZirconComponentType::
 								kzircon_component_sdk_input))
 					{
 						// TODO(zircon): pico has no view<>, scanning all
 						// entities; owner may want a cheaper check
 						bool is_already_presented = false;
-						kotek::entity_t
+						KUN_KOTEK entity_t
 							ids[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
-						kotek::uint32_t ids_count =
+						KUN_KOTEK uint32_t ids_count =
 							this->m_p_factory->get_all_entities(
 								p_world->get_ecs_context(),
 								p_world->get_entity_count_max_limit(), ids,
 								ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT);
-						for (kotek::uint32_t entity_index = 0;
+						for (KUN_KOTEK uint32_t entity_index = 0;
 							 entity_index < ids_count; ++entity_index)
 						{
 							if (this->m_p_factory->has_component(
@@ -267,7 +267,7 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					}
 
 					if (this->m_current_item_name ==
-						static_cast<kotek::uint32_t>(
+						static_cast<KUN_KOTEK uint32_t>(
 							eZirconComponentType::
 								kzircon_component_animation))
 					{
@@ -288,12 +288,12 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					if (is_valid_for_adding)
 					{
 						p_game_manager->GetConsole()->Execute_Command(
-							static_cast<kotek::ktk::enum_base_t>(
-								kotek::Core::eConsoleCommandIndex::
+							static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_CreateComponentForEntityByName),
-							{{this->m_p_list_selected_item_allocator},
-								{static_cast<kotek::uint32_t>(
-									selected_entity.id)}});
+							KUN_KOTEK KUN_KTK make_console_command_args(
+								this->m_p_list_selected_item_allocator,
+								static_cast<KUN_KOTEK uint32_t>(selected_entity.id)));
 					}
 				}
 
@@ -307,12 +307,12 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					if (this->m_p_list_selected_item_allocator)
 					{
 						p_game_manager->GetConsole()->Execute_Command(
-							static_cast<kotek::ktk::enum_base_t>(
-								kotek::Core::eConsoleCommandIndex::
+							static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_DeleteComponentFromEntityByName),
-							{{this->m_p_list_selected_item_allocator},
-								{static_cast<kotek::uint32_t>(
-									selected_entity.id)}});
+							KUN_KOTEK KUN_KTK make_console_command_args(
+								this->m_p_list_selected_item_allocator,
+								static_cast<KUN_KOTEK uint32_t>(selected_entity.id)));
 					}
 				}
 
@@ -321,8 +321,8 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					zircon_ui_test_window_names::kComponentInspector,
 					"Delete component from list box");
 
-				p_wrapper_imgui->Text(kotek::ktk::format("Selected entity: {}",
-					static_cast<kotek::uint32_t>(selected_entity.id))
+				p_wrapper_imgui->Text(KUN_KOTEK KUN_KTK format("Selected entity: {}",
+					static_cast<KUN_KOTEK uint32_t>(selected_entity.id))
 						.c_str());
 
 				if (p_wrapper_imgui->BeginListBox("list"))
@@ -420,7 +420,7 @@ bool zircon_editor_ui_window_component_inspector::Is_Shown(void) const
 }
 
 bool zircon_editor_ui_window_component_inspector::HasComponent(
-	eZirconComponentType component_type, kotek::entity_t id) noexcept
+	eZirconComponentType component_type, KUN_KOTEK entity_t id) noexcept
 {
 	bool result{};
 
@@ -443,7 +443,7 @@ bool zircon_editor_ui_window_component_inspector::HasComponent(
 }
 
 void zircon_editor_ui_window_component_inspector::update_modal_windows(
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui)
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui)
 {
 	if (p_wrapper_imgui)
 	{
@@ -452,59 +452,35 @@ void zircon_editor_ui_window_component_inspector::update_modal_windows(
 				_kSDKModalWindowFailedToAddComponent, &enable_cross,
 				ImGuiWindowFlags_AlwaysAutoResize))
 		{
-			auto
-				pReasonNoRequiredComponentsPresentedInEntityForAddingComponent =
-					[p_wrapper_imgui,
-						this]<eZirconComponentType component_for_adding,
-						eZirconComponentType... required_component_types>()
+			if (this->m_current_item_name ==
+				static_cast<KUN_KOTEK uint32_t>(
+					eZirconComponentType::kzircon_component_transform))
 			{
-				if (this->m_current_item_name ==
-					static_cast<kotek::uint32_t>(component_for_adding))
-				{
-					p_wrapper_imgui->Text("Failed to add component [%s] "
-										  "because you need to add some "
-										  "of these components:",
-						this->m_p_factory->get_component_name_by_enum(
-							component_for_adding));
-
-					// Print each component on a separate line
-					(p_wrapper_imgui->Text("- [%s]",
-						 this->m_p_factory->get_component_name_by_enum(
-							 required_component_types)),
-						...);
-				}
-			};
-
-			auto pReasonNoMoreThanOne =
-				[p_wrapper_imgui,
-					this]<eZirconComponentType component_id>()
+				p_wrapper_imgui->Text("Failed to add component [transform] "
+									  "because you need to add some of these components:");
+				p_wrapper_imgui->Text("- [geometry]");
+				p_wrapper_imgui->Text("- [sdk camera]");
+				p_wrapper_imgui->Text("- [camera]");
+			}
+			else if (this->m_current_item_name ==
+				static_cast<KUN_KOTEK uint32_t>(
+					eZirconComponentType::kzircon_component_animation))
 			{
-				if (this->m_current_item_name ==
-					static_cast<kotek::uint32_t>(component_id))
-				{
-					p_wrapper_imgui->Text(
-						"You can't add more than one of [%s] on scene!",
-						this->m_p_factory->get_component_name_by_enum(
-							component_id));
-				}
-			};
+				p_wrapper_imgui->Text("Failed to add component [animation] "
+									  "because you need to add some of these components:");
+				p_wrapper_imgui->Text("- [geometry]");
+			}
 
-			pReasonNoRequiredComponentsPresentedInEntityForAddingComponent
-				.template
-				operator()<eZirconComponentType::kzircon_component_transform,
-					eZirconComponentType::kzircon_component_geometry,
-					eZirconComponentType::kzircon_component_sdk_camera,
-					eZirconComponentType::kzircon_component_camera>();
-
-			pReasonNoRequiredComponentsPresentedInEntityForAddingComponent
-				.template
-				operator()<eZirconComponentType::kzircon_component_animation,
-					eZirconComponentType::kzircon_component_geometry>();
-
-			pReasonNoMoreThanOne.template
-			operator()<eZirconComponentType::kzircon_component_sdk_camera>();
-			pReasonNoMoreThanOne.template
-			operator()<eZirconComponentType::kzircon_component_sdk_input>();
+			if (this->m_current_item_name ==
+					static_cast<KUN_KOTEK uint32_t>(
+						eZirconComponentType::kzircon_component_sdk_camera) ||
+				this->m_current_item_name ==
+					static_cast<KUN_KOTEK uint32_t>(
+						eZirconComponentType::kzircon_component_sdk_input))
+			{
+				p_wrapper_imgui->Text(
+					"You can't add more than one of this SDK component on scene!");
+			}
 
 			p_wrapper_imgui->EndPopup();
 		}

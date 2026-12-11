@@ -4,11 +4,11 @@
 #include "../core/zircon_config.h"
 #include "../core/zircon_editor_render_pass_baseline_interface.h"
 
-// task Z5 phase 2 (P4): the NRI frame-pass capacity define
-// (ZIRCON_DEF_RENDERER_NRI_MAX_FRAME_PASS_COUNT) the m_frame_passes_nri
-// member below is sized with; the class itself stays forward-declared
+// NRI renderer plus the static/shared pass-library owner and the capacity
+// used by the independent editor/game pass lists below.
 #ifdef KOTEK_USE_RENDER_NRI
 	#include "../render/nri/zircon_renderer_nri.h"
+	#include "../render/nri/zircon_nri_pass_library_manager.h"
 #endif
 
 #ifdef KOTEK_USE_SDK
@@ -33,8 +33,8 @@ class ktkWindowConsole;
 KOTEK_END_NAMESPACE_CORE
 KOTEK_END_NAMESPACE_KOTEK
 
-enum class eZirconGameFeatures : kotek::ktk::uint16_t;
-enum class eZirconSDKFeatures : kotek::ktk::uint16_t;
+enum class eZirconGameFeatures : KUN_KOTEK KUN_KTK uint16_t;
+enum class eZirconSDKFeatures : KUN_KOTEK KUN_KTK uint16_t;
 
 class zircon_editor_command_history;
 class zircon_resource_manager;
@@ -56,6 +56,8 @@ class zircon_renderer_nri;
 #ifdef KOTEK_DEBUG
 	#ifdef KOTEK_USE_TESTS_RUNTIME
 void zircon_register_unit_tests_game();
+void zircon_register_unit_tests_camera_sdk();
+void zircon_register_unit_tests_play();
 
 		#ifdef KOTEK_USE_SDK_IMGUI
 void zircon_register_unit_tests_editor();
@@ -64,7 +66,7 @@ void zircon_register_unit_tests_editor();
 #endif
 
 class zircon_game_manager
-	: public kotek::core::ktkIGameManager,
+	: public KUN_KOTEK KUN_CORE ktkIGameManager,
 	  public zircon_editor_render_pass_baseline_interface
 {
 	union renderers_t
@@ -82,9 +84,9 @@ public:
 	zircon_game_manager(void);
 	~zircon_game_manager(void);
 
-	void Initialize(kotek::core::ktkMainManager* p_main_manager
+	void Initialize(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 	) override;
-	void Shutdown(kotek::core::ktkMainManager* p_main_manager
+	void Shutdown(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 	) override;
 
 	void* GetWindowHandle(void) const noexcept override;
@@ -100,17 +102,17 @@ public:
 
 	int GetWindowWidth(void) const noexcept override;
 	int GetWindowHeight(void) const noexcept override;
-	kotek::core::ktkProfiler* GetProfiler(void
+	KUN_KOTEK KUN_CORE ktkProfiler* GetProfiler(void
 	) const noexcept override;
-	kotek::core::ktkIConsole* GetConsole(void
+	KUN_KOTEK KUN_CORE ktkIConsole* GetConsole(void
 	) const noexcept override;
 
-	kotek::core::ktkIRenderer* GetRenderer(void
+	KUN_KOTEK KUN_CORE ktkIRenderer* GetRenderer(void
 	) const noexcept override;
 	void* GetRenderResourceManager(void
 	) const noexcept override;
 	void* CreateSurface(
-		kotek::core::ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
 		void* p_instance,
 		const void* p_callbacks
 	) override;
@@ -139,17 +141,17 @@ public:
 	) const noexcept;
 
 	zircon_session_editor*
-	get_session_editor(kotek::uint8_t session_id
+	get_session_editor(KUN_KOTEK uint8_t session_id
 	) const noexcept;
 	zircon_session_game*
-	get_session_game(kotek::uint8_t session_id) const noexcept;
+	get_session_game(KUN_KOTEK uint8_t session_id) const noexcept;
 
-	kotek::core::ktkWindow* GetWindow(void) const noexcept;
+	KUN_KOTEK KUN_CORE ktkWindow* GetWindow(void) const noexcept;
 
 	void Serialize(void) noexcept;
 	void Deserialize(void) noexcept;
 
-	kotek::core::ktkMainManager* GetMainManager(void
+	KUN_KOTEK KUN_CORE ktkMainManager* GetMainManager(void
 	) const noexcept;
 
 	zircon_config* get_config() const noexcept;
@@ -175,14 +177,14 @@ public:
 		const char* p_text) noexcept override;
 
 	void initialize_render_graph(
-		kotek::uint8_t render_graph_id,
-		kotek::core::ktkMainManager* p_main_manager,
-		kotek::core::ktkIRenderResourceManager*
+		KUN_KOTEK uint8_t render_graph_id,
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager*
 			p_render_resource_manager
 	) noexcept;
 
 	bool
-	is_render_graph_initialized(kotek::uint8_t render_graph_id);
+	is_render_graph_initialized(KUN_KOTEK uint8_t render_graph_id);
 
 	/// \~english destroys the NRI frame passes (through the passlib, the
 	/// cross-CRT rule) — MUST run BEFORE the kotek render module
@@ -194,6 +196,9 @@ public:
 	void Destroy_Nri_Frame_Passes(void) noexcept;
 
 private:
+	void Process_Nri_Pass_Library_Reload(void) noexcept;
+	void Install_Nri_Frame_Passes(bool use_game_passes) noexcept;
+
 	void initialize_factory() noexcept;
 	void destroy_factory() noexcept;
 
@@ -224,9 +229,9 @@ private:
 	void UpdateInput(void) noexcept;
 	void UpdateCamera(void) noexcept;
 
-	kotek::uint8_t get_ui_imgui_element_count(void) const noexcept;
-	kotek::core::ktkISDKUIElement* get_ui_imgui_element_at(
-		kotek::uint8_t index) const noexcept;
+	KUN_KOTEK uint8_t get_ui_imgui_element_count(void) const noexcept;
+	KUN_KOTEK KUN_CORE ktkISDKUIElement* get_ui_imgui_element_at(
+		KUN_KOTEK uint8_t index) const noexcept;
 
 	/// @brief \~english task Z3 P2h: the streaming folder of the
 	/// currently loaded scene (the current editor session's command
@@ -258,17 +263,17 @@ private:
 	/// shutdown asserts if a requested run never finished)
 	bool m_is_ui_test_requested;
 	bool m_is_simulation_in_editor_active;
-	kotek::uint8_t m_world_id;
-	kotek::core::ktkProfiler* m_p_profiler;
-	kotek::core::ktkConsole* m_p_console;
+	KUN_KOTEK uint8_t m_world_id;
+	KUN_KOTEK KUN_CORE ktkProfiler* m_p_profiler;
+	KUN_KOTEK KUN_CORE ktkConsole* m_p_console;
 	/// @brief \~english the console instance that kotek.core.console
 	/// registered into the main manager (owned by that module, it is
 	/// only saved and restored around our own instance so ownership
 	/// and destruction stay in the constructing module)
-	kotek::core::ktkIConsole* m_p_console_exe_owned{};
-	kotek::core::ktkMainManager* m_p_main_manager;
-	kotek::core::ktkIRenderer* m_p_current_renderer;
-	kotek::core::ktkWindowConsole* m_p_window_console;
+	KUN_KOTEK KUN_CORE ktkIConsole* m_p_console_exe_owned{};
+	KUN_KOTEK KUN_CORE ktkMainManager* m_p_main_manager;
+	KUN_KOTEK KUN_CORE ktkIRenderer* m_p_current_renderer;
+	KUN_KOTEK KUN_CORE ktkWindowConsole* m_p_window_console;
 	zircon_interface_session* m_p_current_session;
 	renderers_t m_renderers;
 #ifdef KOTEK_USE_SDK
@@ -291,20 +296,25 @@ private:
 	/// created with (the resolved scene->config->built-in winner, task
 	/// Z3 P2h) — the Render Passes window's dirty-check baseline; empty
 	/// until the game render graph is created
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		m_render_passes_game_resolved_baseline;
 	/// task Z17: the --ui_test=<name|all> value (the harness's activation
 	/// argument); empty when the flag is absent
-	kotek::static_cstring_t<64> m_ui_test_arg;
+	KUN_KOTEK static_cstring_t<64> m_ui_test_arg;
 #ifdef KOTEK_USE_RENDER_NRI
-	/// @brief \~english the NRI frame passes (task Z5 phase 2 / P4):
-	/// created through the NRI passlib seam at renderer init and OWNED
-	/// here — the renderer holds non-owning pointers, so these are
-	/// destroyed via zircon_nri_passlib_destroy only after the NRI
-	/// renderer is deleted
-	kotek::static_vector_t<kotek::core::ktkIRenderFramePass*,
+	zircon_nri_pass_library_manager m_nri_pass_library;
+	KUN_KOTEK static_vector_t<KUN_KOTEK KUN_CORE ktkIRenderFramePass*,
 		ZIRCON_DEF_RENDERER_NRI_MAX_FRAME_PASS_COUNT>
-		m_frame_passes_nri;
+		m_frame_passes_nri_editor;
+	KUN_KOTEK static_vector_t<KUN_KOTEK KUN_CORE ktkIRenderFramePass*,
+		ZIRCON_DEF_RENDERER_NRI_MAX_FRAME_PASS_COUNT>
+		m_frame_passes_nri_game;
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+		m_nri_editor_pass_names;
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+		m_nri_game_pass_names;
+	bool m_nri_active_game_passes{};
+	bool m_nri_renderer_active{};
 #endif
 #ifdef KOTEK_USE_SDK_IMGUI
 	zircon_session_editor_manager* m_p_session_editor_manager;

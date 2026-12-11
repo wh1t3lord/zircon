@@ -35,8 +35,8 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_grid_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_manager_main,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 		KOTEK_ASSERT(p_manager_main, "must be valid!");
 
@@ -162,16 +162,16 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_grid_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 	}
 
 	void zircon_render_graph_pass_editor_grid_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		if (bgfx::isValid(this->m_program) == false ||
 			this->m_is_vertex_id_supported == false ||
@@ -213,23 +213,23 @@ namespace no_streaming
 		}
 
 		// alpha-blended under the scene geometry the later passes draw.
-		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
+		constexpr KUN_KOTEK uint64_t _kState = BGFX_STATE_WRITE_RGB |
 			BGFX_STATE_WRITE_A | BGFX_STATE_DEPTH_TEST_LESS |
 			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
 				BGFX_STATE_BLEND_INV_SRC_ALPHA);
 
-		for (kotek::uint8_t viewport_index = 0;
+		for (KUN_KOTEK uint8_t viewport_index = 0;
 			 viewport_index < zircon_editor_active_viewport_count(*p_state);
 			 ++viewport_index)
 		{
-			kotek::uint16_t rect_x = 0;
-			kotek::uint16_t rect_y = 0;
-			kotek::uint16_t rect_width = 0;
-			kotek::uint16_t rect_height = 0;
+			KUN_KOTEK uint16_t rect_x = 0;
+			KUN_KOTEK uint16_t rect_y = 0;
+			KUN_KOTEK uint16_t rect_width = 0;
+			KUN_KOTEK uint16_t rect_height = 0;
 
 			if (zircon_editor_viewport_rect(*p_state, viewport_index,
-					static_cast<kotek::uint16_t>(window_width),
-					static_cast<kotek::uint16_t>(window_height), rect_x, rect_y,
+					static_cast<KUN_KOTEK uint16_t>(window_width),
+					static_cast<KUN_KOTEK uint16_t>(window_height), rect_x, rect_y,
 					rect_width, rect_height) == false)
 			{
 				continue;
@@ -243,8 +243,8 @@ namespace no_streaming
 					perspective_projection, view, projection,
 					bgfx::getCaps()->homogeneousDepth) == false ||
 				zircon_render_editor_set_view(my_id_in_queue, *p_state,
-					viewport_index, static_cast<kotek::uint16_t>(window_width),
-					static_cast<kotek::uint16_t>(window_height), view, projection,
+					viewport_index, static_cast<KUN_KOTEK uint16_t>(window_width),
+					static_cast<KUN_KOTEK uint16_t>(window_height), view, projection,
 					"EditorGrid") == false)
 			{
 				continue;
@@ -386,10 +386,10 @@ namespace no_streaming
 		{
 			const float element = p_matrix[element_index];
 
-			// std::isfinite rides this file's existing <cmath> allowance
+			// KUN_KOTEK KUN_KTK isfinite rides this file's existing <cmath> allowance
 			// (sqrt/fabs) — a kotek.core.math finiteness predicate is
 			// wrapper debt (none exists today)
-			if (std::isfinite(element) == false)
+			if (KUN_KOTEK KUN_KTK isfinite(element) == false)
 			{
 				return false;
 			}
@@ -433,7 +433,7 @@ namespace no_streaming
 				p_inverse_view_projection[11] * clip_z +
 				p_inverse_view_projection[15];
 
-			if (std::fabs(w) < 1e-8f)
+			if (KUN_KOTEK KUN_KTK fabs(w) < 1e-8f)
 				return false;
 
 			for (int component = 0; component < 3; ++component)
@@ -468,7 +468,7 @@ namespace no_streaming
 
 		// the shader's tests, one to one: parallel ray, then plane
 		// behind the camera
-		if (std::fabs(p_ray_direction[1]) < 1e-6f)
+		if (KUN_KOTEK KUN_KTK fabs(p_ray_direction[1]) < 1e-6f)
 			return false;
 
 		const float ray_length = -p_ray_origin[1] / p_ray_direction[1];
@@ -516,14 +516,14 @@ namespace no_streaming
 		if (p_factory == nullptr || p_context == nullptr)
 			return false;
 
-		kotek::entity_t entity_ids
+		KUN_KOTEK entity_t entity_ids
 			[zircon_DEF_RENDER_PASS_EDITOR_GRID_MAX_ENTITY_SCAN_COUNT];
 
-		kotek::uint32_t entity_count = p_factory->get_all_entities(
+		KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 			p_context, p_world->get_entity_count_max_limit(), entity_ids,
 			zircon_DEF_RENDER_PASS_EDITOR_GRID_MAX_ENTITY_SCAN_COUNT);
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 			 entity_index < entity_count; ++entity_index)
 		{
 			if (p_factory->has_component(p_context,
@@ -548,9 +548,9 @@ namespace no_streaming
 				p_sdk_camera->get_camera();
 
 			const float* p_camera_view =
-				kotek::math::value_ptr(camera.get_view());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_view());
 			const float* p_camera_projection =
-				kotek::math::value_ptr(camera.get_projection());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_projection());
 
 			// the camera component is USER data (scene content): a
 			// default-constructed or corrupt camera (zero/NaN matrices)
@@ -593,7 +593,7 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_manager_main->GetFileSystem();
 
 		KOTEK_ASSERT(p_filesystem, "must be valid");
@@ -650,10 +650,10 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::static_path_t shader_path;
+		KUN_KOTEK static_path_t shader_path;
 
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_ShaderCache,
+		KUN_KOTEK KUN_CORE path_for(p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_ShaderCache,
 			"bgfx", shader_path);
 
 		shader_path /= p_dialect_directory;
@@ -665,12 +665,12 @@ namespace no_streaming
 		if (p_filesystem->Is_Exists(shader_path) == false)
 			return result;
 
-		kotek::uint8_t
+		KUN_KOTEK uint8_t
 			buffer[zircon_DEF_RENDER_PASS_EDITOR_GRID_SHADER_BIN_MAX_SIZE];
 
-		kotek::size_t blob_size = 0;
+		KUN_KOTEK size_t blob_size = 0;
 
-		bool read_status = kotek::core::read_file(p_filesystem, shader_path,
+		bool read_status = KUN_KOTEK KUN_CORE read_file(p_filesystem, shader_path,
 			buffer, sizeof(buffer), blob_size);
 
 		if (read_status && blob_size)

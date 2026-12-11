@@ -8,7 +8,7 @@
 bool zircon_gizmo_commit_transform_drag_edit(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory, zircon_editor_command_history_interface* p_history,
-	zircon_ecs_context_t* p_context, kotek::entity_t entity,
+	zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 	const float* p_start_position, const float* p_start_scale,
 	const float* p_start_rotation_quat) noexcept
 {
@@ -43,12 +43,12 @@ bool zircon_gizmo_commit_transform_drag_edit(
 	zircon_command_text_state state_after;
 	state_after.capture(p_transform);
 
-	p_transform->set_position(kotek::math::vec3f_t(p_start_position[0],
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(p_start_position[0],
 		p_start_position[1], p_start_position[2]));
-	p_transform->set_scale(kotek::math::vec3f_t(p_start_scale[0],
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(p_start_scale[0],
 		p_start_scale[1], p_start_scale[2]));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(p_start_rotation_quat[0],
+		KUN_KOTEK KUN_MATH quatf_t(p_start_rotation_quat[0],
 			p_start_rotation_quat[1], p_start_rotation_quat[2],
 			p_start_rotation_quat[3]));
 

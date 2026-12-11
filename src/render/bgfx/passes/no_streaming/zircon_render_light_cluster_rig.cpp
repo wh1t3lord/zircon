@@ -16,8 +16,6 @@ zircon_render_light_cluster_rig::zircon_render_light_cluster_rig(void) :
 	m_uniform_screen_meta{BGFX_INVALID_HANDLE},
 	m_uniform_bin_meta{BGFX_INVALID_HANDLE},
 	m_uniform_cluster_info{BGFX_INVALID_HANDLE},
-	m_mirror_tile_counts{nullptr},
-	m_mirror_tile_indices{nullptr},
 	m_cluster_info{0.0f, 0.0f, 0.0f, 0.0f},
 	m_stats_readback_values{0, 0},
 	m_stats_ready_frame{0},
@@ -67,10 +65,10 @@ void zircon_render_light_cluster_rig::create(const char* p_log_tag) noexcept
 	// requires an initial memory block (createIndexBuffer asserts on
 	// nullptr): the zeroed content is the every-frame-cleared state
 	{
-		const kotek::uint32_t counts_size = ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
-			static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t));
+		const KUN_KOTEK uint32_t counts_size = ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
+			static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t));
 		const bgfx::Memory* mem_counts = bgfx::alloc(counts_size);
-		std::memset(mem_counts->data, 0, counts_size);
+		KUN_KOTEK KUN_KTK memset(mem_counts->data, 0, counts_size);
 		this->m_tile_counts =
 			bgfx::createIndexBuffer(mem_counts,
 				BGFX_BUFFER_INDEX32 | BGFX_BUFFER_COMPUTE_READ |
@@ -78,12 +76,12 @@ void zircon_render_light_cluster_rig::create(const char* p_log_tag) noexcept
 	}
 
 	{
-		const kotek::uint32_t indices_size =
+		const KUN_KOTEK uint32_t indices_size =
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE *
-			static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t));
+			static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t));
 		const bgfx::Memory* mem_indices = bgfx::alloc(indices_size);
-		std::memset(mem_indices->data, 0, indices_size);
+		KUN_KOTEK KUN_KTK memset(mem_indices->data, 0, indices_size);
 		this->m_tile_indices =
 			bgfx::createIndexBuffer(mem_indices,
 				BGFX_BUFFER_INDEX32 | BGFX_BUFFER_COMPUTE_READ |
@@ -92,9 +90,9 @@ void zircon_render_light_cluster_rig::create(const char* p_log_tag) noexcept
 
 	{
 		const bgfx::Memory* mem_counters = bgfx::alloc(
-			2 * static_cast<kotek::uint32_t>(sizeof(kotek::uint32_t)));
-		std::memset(
-			mem_counters->data, 0, 2 * sizeof(kotek::uint32_t));
+			2 * static_cast<KUN_KOTEK uint32_t>(sizeof(KUN_KOTEK uint32_t)));
+		KUN_KOTEK KUN_KTK memset(
+			mem_counters->data, 0, 2 * sizeof(KUN_KOTEK uint32_t));
 		this->m_bin_counters =
 			bgfx::createIndexBuffer(mem_counters,
 				BGFX_BUFFER_INDEX32 | BGFX_BUFFER_COMPUTE_READ |
@@ -145,13 +143,8 @@ void zircon_render_light_cluster_rig::create(const char* p_log_tag) noexcept
 			bgfx::isValid(this->m_uniform_cluster_info),
 		"failed to create the light cluster rig's uniforms!");
 
-	// the CPU mirror's output scratch (the A/B's cpu side) — heap per the
-	// fixture rule, allocated once
-	this->m_mirror_tile_counts =
-		new kotek::uint32_t[ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES]();
-	this->m_mirror_tile_indices =
-		new kotek::uint32_t[ZIRCON_DEF_LIGHT_CLUSTER_MAX_TILES *
-			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE]();
+	this->m_mirror_tile_counts.resize(this->m_mirror_tile_counts.capacity());
+	this->m_mirror_tile_indices.resize(this->m_mirror_tile_indices.capacity());
 }
 
 void zircon_render_light_cluster_rig::set_binning_program(
@@ -220,11 +213,8 @@ void zircon_render_light_cluster_rig::destroy(void) noexcept
 		}
 	}
 
-	delete[] this->m_mirror_tile_counts;
-	this->m_mirror_tile_counts = nullptr;
-
-	delete[] this->m_mirror_tile_indices;
-	this->m_mirror_tile_indices = nullptr;
+	this->m_mirror_tile_counts.clear();
+	this->m_mirror_tile_indices.clear();
 
 	this->m_clustered_active = false;
 	this->m_stats_readback_pending = false;
@@ -240,8 +230,8 @@ bool zircon_render_light_cluster_rig::is_binning_ready(
 
 void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 	const zircon_render_light_buffer& lights, const float* p_planes_6x4,
-	const float* p_view_projection_16, kotek::uint32_t screen_width,
-	kotek::uint32_t screen_height) noexcept
+	const float* p_view_projection_16, KUN_KOTEK uint32_t screen_width,
+	KUN_KOTEK uint32_t screen_height) noexcept
 {
 	KOTEK_ASSERT(p_planes_6x4, "must be valid");
 	KOTEK_ASSERT(p_view_projection_16, "must be valid");
@@ -252,14 +242,14 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 	this->m_cluster_info[2] = 0.0f;
 	this->m_cluster_info[3] = 0.0f;
 
-	kotek::uint32_t tiles_x = 0;
-	kotek::uint32_t tiles_y = 0;
+	KUN_KOTEK uint32_t tiles_x = 0;
+	KUN_KOTEK uint32_t tiles_y = 0;
 
 	const bool grid_fits = zircon_render_light_buffer::derive_tile_grid(
 		screen_width, screen_height, ZIRCON_DEF_LIGHT_CLUSTER_TILE_PIXELS,
 		tiles_x, tiles_y);
 
-	const kotek::uint32_t light_count = lights.get_count();
+	const KUN_KOTEK uint32_t light_count = lights.get_count();
 
 	if (light_count > 0 && this->is_binning_ready())
 	{
@@ -286,9 +276,9 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 	if (this->m_clustered_active)
 	{
 		// the table upload (bounded: <= 64 lights x 16 B per stream)
-		const kotek::uint32_t stream_bytes =
+		const KUN_KOTEK uint32_t stream_bytes =
 			light_count *
-			static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint32_t>(
 				sizeof(zircon_light_stream_record_t));
 
 		bgfx::update(this->m_streams[0], 0,
@@ -302,10 +292,10 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 
 		// the CPU mirror (the A/B's cpu side — the classification is the
 		// shader's, mirrored one-to-one)
-		const kotek::uint32_t tile_total = tiles_x * tiles_y;
+		const KUN_KOTEK uint32_t tile_total = tiles_x * tiles_y;
 
-		std::memset(this->m_mirror_tile_counts, 0,
-			tile_total * sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memset(this->m_mirror_tile_counts.data(), 0,
+			tile_total * sizeof(KUN_KOTEK uint32_t));
 
 		zircon_light_bin_stats_t cpu_stats;
 
@@ -314,7 +304,7 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 			p_planes_6x4, p_view_projection_16, screen_width, screen_height,
 			ZIRCON_DEF_LIGHT_CLUSTER_TILE_PIXELS, tiles_x, tiles_y,
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE,
-			this->m_mirror_tile_counts, this->m_mirror_tile_indices,
+			this->m_mirror_tile_counts.data(), this->m_mirror_tile_indices.data(),
 			cpu_stats);
 
 		this->m_cpu_assignment_count = cpu_stats.m_assignment_count;
@@ -330,29 +320,29 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 		float screen_meta[4] = {static_cast<float>(screen_width),
 			static_cast<float>(screen_height), 0.0f, 0.0f};
 
-		std::memcpy(&screen_meta[2], &tiles_x, sizeof(kotek::uint32_t));
-		std::memcpy(&screen_meta[3], &tiles_y, sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&screen_meta[2], &tiles_x, sizeof(KUN_KOTEK uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&screen_meta[3], &tiles_y, sizeof(KUN_KOTEK uint32_t));
 
 		bgfx::setUniform(this->m_uniform_screen_meta, screen_meta);
 
 		// the three dispatches (clear -> bin -> stats); every dispatch
 		// re-binds — BGFX_DISCARD_ALL drops the state after each
-		const kotek::uint32_t clear_group_count = (tile_total + 63) / 64;
-		const kotek::uint32_t bin_group_count = (light_count + 63) / 64;
+		const KUN_KOTEK uint32_t clear_group_count = (tile_total + 63) / 64;
+		const KUN_KOTEK uint32_t bin_group_count = (light_count + 63) / 64;
 
-		const kotek::uint32_t tile_pixels =
+		const KUN_KOTEK uint32_t tile_pixels =
 			ZIRCON_DEF_LIGHT_CLUSTER_TILE_PIXELS;
-		const kotek::uint32_t max_per_tile =
+		const KUN_KOTEK uint32_t max_per_tile =
 			ZIRCON_DEF_LIGHT_CLUSTER_MAX_LIGHTS_PER_TILE;
 
-		for (kotek::uint32_t mode = 0; mode < 3; ++mode)
+		for (KUN_KOTEK uint32_t mode = 0; mode < 3; ++mode)
 		{
 			float bin_meta[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 
-			std::memcpy(&bin_meta[0], &light_count, sizeof(kotek::uint32_t));
-			std::memcpy(&bin_meta[1], &mode, sizeof(kotek::uint32_t));
-			std::memcpy(&bin_meta[2], &tile_pixels, sizeof(kotek::uint32_t));
-			std::memcpy(&bin_meta[3], &max_per_tile, sizeof(kotek::uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&bin_meta[0], &light_count, sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&bin_meta[1], &mode, sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&bin_meta[2], &tile_pixels, sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&bin_meta[3], &max_per_tile, sizeof(KUN_KOTEK uint32_t));
 
 			bgfx::setUniform(this->m_uniform_bin_meta, bin_meta);
 
@@ -386,16 +376,16 @@ void zircon_render_light_cluster_rig::drive(bgfx::ViewId pass_id,
 		// the FS contract: tiles_x / active / tile pixels / per-tile cap
 		// as u32 bit patterns
 		{
-			const kotek::uint32_t active = 1;
+			const KUN_KOTEK uint32_t active = 1;
 
-			std::memcpy(&this->m_cluster_info[0], &tiles_x,
-				sizeof(kotek::uint32_t));
-			std::memcpy(&this->m_cluster_info[1], &active,
-				sizeof(kotek::uint32_t));
-			std::memcpy(&this->m_cluster_info[2], &tile_pixels,
-				sizeof(kotek::uint32_t));
-			std::memcpy(&this->m_cluster_info[3], &max_per_tile,
-				sizeof(kotek::uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&this->m_cluster_info[0], &tiles_x,
+				sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&this->m_cluster_info[1], &active,
+				sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&this->m_cluster_info[2], &tile_pixels,
+				sizeof(KUN_KOTEK uint32_t));
+			KUN_KOTEK KUN_KTK memcpy(&this->m_cluster_info[3], &max_per_tile,
+				sizeof(KUN_KOTEK uint32_t));
 		}
 	}
 
@@ -425,39 +415,39 @@ const float* zircon_render_light_cluster_rig::get_cluster_info(
 	return this->m_cluster_info;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_render_light_cluster_rig::get_gpu_assignment_count(
 	void) const noexcept
 {
 	return this->m_gpu_assignment_count;
 }
 
-kotek::uint32_t zircon_render_light_cluster_rig::get_gpu_dropped_count(
+KUN_KOTEK uint32_t zircon_render_light_cluster_rig::get_gpu_dropped_count(
 	void) const noexcept
 {
 	return this->m_gpu_dropped_count;
 }
 
-kotek::uint32_t
+KUN_KOTEK uint32_t
 zircon_render_light_cluster_rig::get_cpu_assignment_count(
 	void) const noexcept
 {
 	return this->m_cpu_assignment_count;
 }
 
-kotek::uint32_t zircon_render_light_cluster_rig::get_cpu_dropped_count(
+KUN_KOTEK uint32_t zircon_render_light_cluster_rig::get_cpu_dropped_count(
 	void) const noexcept
 {
 	return this->m_cpu_dropped_count;
 }
 
-kotek::uint32_t zircon_render_light_cluster_rig::get_tiles_x(
+KUN_KOTEK uint32_t zircon_render_light_cluster_rig::get_tiles_x(
 	void) const noexcept
 {
 	return this->m_tiles_x;
 }
 
-kotek::uint32_t zircon_render_light_cluster_rig::get_tiles_y(
+KUN_KOTEK uint32_t zircon_render_light_cluster_rig::get_tiles_y(
 	void) const noexcept
 {
 	return this->m_tiles_y;

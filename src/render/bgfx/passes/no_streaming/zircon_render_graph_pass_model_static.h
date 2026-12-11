@@ -62,7 +62,7 @@ struct zircon_model_static_vertex_t
 {
 	float m_position[3];
 	float m_normal[3];
-	kotek::uint32_t m_color_abgr;
+	KUN_KOTEK uint32_t m_color_abgr;
 };
 
 // one static-model submission: the entity's model matrix plus the mesh
@@ -71,7 +71,7 @@ struct zircon_model_static_vertex_t
 struct zircon_render_pass_model_static_draw_item_t
 {
 	float m_model_matrix[16];
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		zircon_DEF_COMPONENT_GEOMETRY_MESH_NAME_MAX_LENGTH>
 		m_mesh_name;
 };
@@ -84,14 +84,14 @@ struct zircon_render_pass_model_static_mesh_slot_t
 	struct submesh_t
 	{
 		float m_world_matrix[16];
-		kotek::uint32_t m_index_offset;
-		kotek::uint32_t m_index_count;
+		KUN_KOTEK uint32_t m_index_offset;
+		KUN_KOTEK uint32_t m_index_count;
 	};
 
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		zircon_DEF_COMPONENT_GEOMETRY_MESH_NAME_MAX_LENGTH>
 		m_name;
-	kotek::static_vector_t<submesh_t,
+	KUN_KOTEK static_vector_t<submesh_t,
 		zircon_DEF_GLTF_MAX_SUBMESH_COUNT>
 		m_submeshes;
 	bgfx::VertexBufferHandle m_vertex_buffer;
@@ -111,30 +111,30 @@ namespace no_streaming
 		// normal + ABGR color) and 36 indices (12 triangles); doubles as
 		// the unit-test fixture and the editor's future "add primitive"
 		// source
-		static constexpr kotek::uint8_t kCubeVertexCount = 24;
-		static constexpr kotek::uint8_t kCubeIndexCount = 36;
+		static constexpr KUN_KOTEK uint8_t kCubeVertexCount = 24;
+		static constexpr KUN_KOTEK uint8_t kCubeIndexCount = 36;
 
 		zircon_render_graph_pass_model_static_bgfx(void);
 		~zircon_render_graph_pass_model_static_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 		void OnDestroyResources() override;
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 				p_previous_pass,
-			kotek::ktk::uint32_t my_id_in_queue) override;
+			KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 				p_previous_pass,
-			kotek::ktk::uint32_t my_id_in_queue) override;
+			KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 
 		// emits the fallback cube into caller storage (capacities are the
 		// kCube* constants above)
 		static void build_cube_mesh(
 			zircon_model_static_vertex_t* p_vertices,
-			kotek::uint16_t* p_indices) noexcept;
+			KUN_KOTEK uint16_t* p_indices) noexcept;
 
 		// gathers the frame's static-model draws: every live entity with
 		// an enabled+visible zircon_component_geometry and an enabled
@@ -143,11 +143,11 @@ namespace no_streaming
 		// kBox = the fallback cube; anything else is skipped). Writes at
 		// most out_items_capacity items and returns the amount written
 		// (0 = the empty-world no-op)
-		static kotek::uint32_t collect_draw_items(
+		static KUN_KOTEK uint32_t collect_draw_items(
 			zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-			kotek::uint32_t entity_count_max_limit,
+			KUN_KOTEK uint32_t entity_count_max_limit,
 			zircon_render_pass_model_static_draw_item_t* p_out_items,
-			kotek::uint32_t out_items_capacity) noexcept;
+			KUN_KOTEK uint32_t out_items_capacity) noexcept;
 
 		// the fragment stage's forward-Phong lighting (P2g), mirrored
 		// one-to-one in model_static.fs.slang (the unit tests pin them —
@@ -235,7 +235,7 @@ namespace no_streaming
 		bool m_is_warned_about_mesh_cache_full;
 		// last submitted draw count for the rate-limited trace (the boot
 		// log shows submission counts without per-frame spam)
-		kotek::uint32_t m_last_submitted_draw_count;
+		KUN_KOTEK uint32_t m_last_submitted_draw_count;
 		zircon_render_pass_model_static_draw_item_t m_draw_items
 			[zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT];
 		zircon_render_pass_model_static_mesh_slot_t m_mesh_slots
@@ -244,7 +244,7 @@ namespace no_streaming
 		// scratch (see the define's note); both are reused by every load
 		// and never held by a slot
 		zircon_gltf_mesh_t m_mesh_scratch;
-		kotek::uint8_t m_mesh_file_buffer
+		KUN_KOTEK uint8_t m_mesh_file_buffer
 			[zircon_DEF_RENDER_PASS_MODEL_STATIC_MESH_FILE_MAX_SIZE];
 	};
 } // namespace no_streaming

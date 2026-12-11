@@ -6,7 +6,7 @@ zircon_component_sdk_input::zircon_component_sdk_input() :
 }
 
 zircon_component_sdk_input::zircon_component_sdk_input(
-	const kotek::core::ktkIInput* p_input) : m_input(p_input)
+	const KUN_KOTEK KUN_CORE ktkIInput* p_input) : m_input(p_input)
 {
 }
 
@@ -25,7 +25,7 @@ zircon_component_input& zircon_component_sdk_input::get_input(void) noexcept
 
 /*
 void zircon_component_sdk_input::draw_imgui(
-	kotek::Core::ktkMainManager* p_main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
 	if (p_main_manager)
 	{
@@ -33,31 +33,31 @@ void zircon_component_sdk_input::draw_imgui(
 	}
 }
 
-kotek::json::value zircon_component_sdk_input::serialize(void) noexcept
+KUN_KOTEK KUN_JSON value zircon_component_sdk_input::serialize(void) noexcept
 {
-	return kotek::json::value_from(*this);
+	return KUN_KOTEK KUN_JSON value_from(*this);
 }
 
 void zircon_component_sdk_input::deserialize(
-	const kotek::json::value& data) noexcept
+	const KUN_KOTEK KUN_JSON value& data) noexcept
 {
-	*this = kotek::json::value_to<zircon_component_sdk_input>(data);
+	*this = KUN_KOTEK KUN_JSON value_to<zircon_component_sdk_input>(data);
 }
 
-kotek::json::value zircon_component_sdk_input::serialize(
-	unsigned char* p_raw_memory, kotek::size_t size)
+KUN_KOTEK KUN_JSON value zircon_component_sdk_input::serialize(
+	unsigned char* p_raw_memory, KUN_KOTEK size_t size)
 {
 	KOTEK_ASSERT(p_raw_memory, "you passed an invalid part of memory!");
-	kotek::json::static_resource res(p_raw_memory, size);
-	kotek::json::storage_ptr ptr(&res);
-	return kotek::json::value_from(*this, ptr);
+	KUN_KOTEK KUN_JSON static_resource res(p_raw_memory, size);
+	KUN_KOTEK KUN_JSON storage_ptr ptr(&res);
+	return KUN_KOTEK KUN_JSON value_from(*this, ptr);
 }
 */
 
-kotek::uint8_t zircon_component_sdk_input::get_component_type(
+KUN_KOTEK uint8_t zircon_component_sdk_input::get_component_type(
 	void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(eZirconComponentType::kzircon_component_sdk_input);
+	return static_cast<KUN_KOTEK uint8_t>(eZirconComponentType::kzircon_component_sdk_input);
 }
 
 bool zircon_component_sdk_input::is_enabled(void) const noexcept

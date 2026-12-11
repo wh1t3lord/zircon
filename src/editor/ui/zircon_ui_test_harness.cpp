@@ -16,23 +16,23 @@ namespace
 	// codes — GLFW on the default window library (the win32 backend maps
 	// the callback forwards to no-ops today, so a WIN32 window-library
 	// build fails the harness's waits loudly, never silently)
-	constexpr kotek::int32_t _kGlfwActionRelease = 0;
-	constexpr kotek::int32_t _kGlfwActionPress = 1;
+	const KUN_KOTEK int32_t _kGlfwActionRelease = 0;
+	const KUN_KOTEK int32_t _kGlfwActionPress = 1;
 
 	void zircon_ui_test_inject_key_input(zircon_ui_test_context_t& context,
-		kotek::int32_t key, kotek::int32_t action) noexcept
+		KUN_KOTEK int32_t key, KUN_KOTEK int32_t action) noexcept
 	{
 		if (!context.p_main_manager)
 			return;
 
-		kotek::core::ktkIInput* p_input =
+		KUN_KOTEK KUN_CORE ktkIInput* p_input =
 			context.p_main_manager->Get_Input();
 
 		if (!p_input)
 			return;
 
-		kotek::core::ktkInputPlatformBackendArgs_GLFW3 args;
-		args.controller = kotek::core::eInputControllerType::kControllerKeyboard;
+		KUN_KOTEK KUN_CORE ktkInputPlatformBackendArgs_GLFW3 args;
+		args.controller = KUN_KOTEK KUN_CORE eInputControllerType::kControllerKeyboard;
 		args.key = key;
 		args.action = action;
 		args.scancode = 0;
@@ -47,7 +47,7 @@ namespace
 		if (p_left == nullptr || p_right == nullptr)
 			return false;
 
-		return std::strcmp(p_left, p_right) == 0;
+		return KUN_KOTEK KUN_KTK strcmp(p_left, p_right) == 0;
 	}
 } // namespace
 
@@ -88,12 +88,12 @@ void zircon_ui_test_widget_registry::clear(void) noexcept
 }
 
 void zircon_ui_test_widget_registry::set_frame_counter(
-	kotek::uint32_t frame_counter) noexcept
+	KUN_KOTEK uint32_t frame_counter) noexcept
 {
 	this->m_frame_counter = frame_counter;
 }
 
-kotek::uint32_t zircon_ui_test_widget_registry::get_frame_counter(
+KUN_KOTEK uint32_t zircon_ui_test_widget_registry::get_frame_counter(
 	void) const noexcept
 {
 	return this->m_frame_counter;
@@ -231,20 +231,20 @@ bool zircon_ui_test_widget_registry::find_fresh_center(
 	return false;
 }
 
-kotek::uint32_t zircon_ui_test_widget_registry::count_fresh_with_prefix(
+KUN_KOTEK uint32_t zircon_ui_test_widget_registry::count_fresh_with_prefix(
 	const char* p_window_name, const char* p_label_prefix) const noexcept
 {
 	if (p_window_name == nullptr || p_label_prefix == nullptr)
 		return 0;
 
-	kotek::uint32_t result = 0;
+	KUN_KOTEK uint32_t result = 0;
 
-	const kotek::ktk::size_t prefix_length = std::strlen(p_label_prefix);
+	const KUN_KOTEK KUN_KTK size_t prefix_length = KUN_KOTEK KUN_KTK strlen(p_label_prefix);
 
 	for (const auto& widget : this->m_widgets)
 	{
 		if ((widget.m_window_name == p_window_name) &&
-			(std::strncmp(widget.m_label.c_str(), p_label_prefix,
+			(KUN_KOTEK KUN_KTK strncmp(widget.m_label.c_str(), p_label_prefix,
 				 prefix_length) == 0) &&
 			((widget.m_last_frame_touched +
 				 ZIRCON_DEF_UI_TEST_WIDGET_FRESHNESS_FRAMES) >=
@@ -258,7 +258,7 @@ kotek::uint32_t zircon_ui_test_widget_registry::count_fresh_with_prefix(
 }
 
 void zircon_ui_test_track_widget(
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui,
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui,
 	zircon_ui_test_widget_registry* p_registry, const char* p_window_name,
 	const char* p_widget_label) noexcept
 {
@@ -315,7 +315,7 @@ zircon_ui_test_harness::get_widget_registry(void) noexcept
 }
 
 void zircon_ui_test_harness::activate(const char* p_test_name,
-	kotek::core::ktkMainManager* p_main_manager,
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
 	zircon_session_editor_interface* p_session) noexcept
 {
 	KOTEK_ASSERT(p_test_name && p_test_name[0] != '\0',
@@ -326,7 +326,7 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 	this->m_p_main_manager = p_main_manager;
 	this->p_session_cached = p_session;
 
-	kotek::core::ktkIImguiWrapper* p_wrapper =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 		p_main_manager->Get_ImguiWrapper();
 
 	KOTEK_ASSERT(p_wrapper,
@@ -363,11 +363,11 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 	// the run list from the catalog
 	if (zircon_ui_test_strings_equal(p_test_name, "all"))
 	{
-		kotek::uint8_t case_count{};
+		KUN_KOTEK uint8_t case_count{};
 		const zircon_ui_test_case_t* p_cases =
 			zircon_ui_test_catalog_get_cases(case_count);
 
-		for (kotek::uint8_t i = 0; i < case_count; ++i)
+		for (KUN_KOTEK uint8_t i = 0; i < case_count; ++i)
 		{
 			if (this->m_run_list.size() >= this->m_run_list.capacity())
 			{
@@ -387,11 +387,11 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 
 		if (p_case == nullptr)
 		{
-			kotek::uint8_t case_count{};
+			KUN_KOTEK uint8_t case_count{};
 			const zircon_ui_test_case_t* p_cases =
 				zircon_ui_test_catalog_get_cases(case_count);
 
-			for (kotek::uint8_t i = 0; i < case_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < case_count; ++i)
 			{
 				KOTEK_MESSAGE(
 					"[ui-test]: the catalog has test '{}'",
@@ -409,37 +409,13 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 	}
 
 	this->m_run_count =
-		static_cast<kotek::uint8_t>(this->m_run_list.size());
+		static_cast<KUN_KOTEK uint8_t>(this->m_run_list.size());
 
-	// the config byte backup (the Render Passes "Save" test asserts the
-	// serialized file flips and then returns byte-identical — the
-	// boot's shutdown serialize rewrites the file from the in-memory
-	// config, so net-zero in-memory state + this backup pins the whole
-	// roundtrip)
-	if (kotek::core::ktkIFileSystem* p_filesystem =
-			p_main_manager->GetFileSystem())
-	{
-		ktk_filesystem_path path_to_file;
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser,
-			kZirconConfig_FileName, path_to_file);
-
-		kotek::size_t read_size = 0;
-
-		if (kotek::core::read_file(p_filesystem, path_to_file,
-				this->m_config_backup.data(), this->m_config_backup.size(),
-				read_size))
-		{
-			this->m_config_backup_size = read_size;
-		}
-		else
-		{
-			KOTEK_MESSAGE_WARNING(
-				"[ui-test]: could not back up '{}' ({} bytes required) — "
-				"the Save test's byte-compare will fail loudly if used",
-				kZirconConfig_FileName, read_size);
-		}
-	}
+	// Capture a provisional backup now, then refresh it on the last warmup
+	// frame: session/graph initialization can legitimately normalize pass
+	// sets before the first user action. Tests must compare against that
+	// stable runtime state, not the pre-initialization file.
+	this->capture_config_file();
 
 	this->m_is_active = true;
 	this->m_was_activated_ok = true;
@@ -453,14 +429,14 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 	// when the run finishes, so --kotek_frames is a pure safety cap — but
 	// a cap BELOW the budget cuts the run short (which then fails at
 	// module shutdown); warn early with the estimate
-	kotek::uint32_t frames_estimated = ZIRCON_DEF_UI_TEST_WARMUP_FRAMES;
+	KUN_KOTEK uint32_t frames_estimated = ZIRCON_DEF_UI_TEST_WARMUP_FRAMES;
 
 	for (const auto* p_case : this->m_run_list)
 	{
 		frames_estimated += p_case->m_frame_budget;
 	}
 
-	const kotek::uint32_t frames_limit =
+	const KUN_KOTEK uint32_t frames_limit =
 		p_main_manager->Get_EngineConfig()->Get_FramesLimit();
 
 	if (frames_limit != 0 && frames_limit < frames_estimated)
@@ -474,9 +450,9 @@ void zircon_ui_test_harness::activate(const char* p_test_name,
 }
 
 void zircon_ui_test_harness::on_frame_pre_draw(
-	kotek::core::ktkIImguiWrapper* p_wrapper,
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper,
 	zircon_session_editor_interface* p_session,
-	kotek::core::ktkMainManager* p_main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
 	if (this->m_is_active == false || this->m_is_finished)
 		return;
@@ -486,6 +462,8 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 
 	if (this->m_warmup_frames_remaining > 0)
 	{
+		if (this->m_warmup_frames_remaining == 1)
+			this->capture_config_file();
 		--this->m_warmup_frames_remaining;
 		return;
 	}
@@ -533,6 +511,16 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 		this->m_context.p_world ? this->m_context.p_world->get_factory()
 								: nullptr;
 	this->m_context.p_config = p_session->get_config();
+
+	// Some shared-game startups finish binding the session config after the
+	// warmup frames. Capture once more with the fully bound first-test context
+	// so a preceding Debug run's full-key file cannot become a Release baseline.
+	if (this->m_current_test_index == 0 && this->m_test_frame_counter == 0 &&
+		this->m_current_step_index == 0)
+	{
+		this->capture_config_file();
+	}
+
 	this->m_context.p_renderer_bgfx = this->m_p_renderer_bgfx_cached;
 	this->m_context.p_widgets = &this->m_widget_registry;
 	this->m_context.p_config_backup = this->m_config_backup.data();
@@ -578,7 +566,7 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 					ZIRCON_DEF_UI_TEST_STEP_FLAG_LABEL_FORMAT_SCRATCH) &&
 				p_label != nullptr)
 			{
-				kotek::ktk::sprintf(formatted_label, sizeof(formatted_label),
+				KUN_KOTEK KUN_KTK sprintf(formatted_label, sizeof(formatted_label),
 					p_label,
 					static_cast<unsigned>(
 						this->m_context.scratch[step.m_params[1]]));
@@ -595,9 +583,9 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 
 			++this->m_wait_frames;
 
-			const kotek::uint32_t timeout =
+			const KUN_KOTEK uint32_t timeout =
 				step.m_params[0] > 0
-				? static_cast<kotek::uint32_t>(step.m_params[0])
+				? static_cast<KUN_KOTEK uint32_t>(step.m_params[0])
 				: ZIRCON_DEF_UI_TEST_WAIT_WIDGET_TIMEOUT_FRAMES;
 
 			if (this->m_wait_frames >= timeout)
@@ -659,14 +647,14 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 }
 
 void zircon_ui_test_harness::inject_pending_due(
-	kotek::core::ktkIImguiWrapper* p_wrapper) noexcept
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper) noexcept
 {
-	kotek::uint32_t write_index = 0;
+	KUN_KOTEK uint32_t write_index = 0;
 
-	const kotek::uint32_t count = static_cast<kotek::uint32_t>(
+	const KUN_KOTEK uint32_t count = static_cast<KUN_KOTEK uint32_t>(
 		this->m_pending_events.size());
 
-	for (kotek::uint32_t i = 0; i < count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < count; ++i)
 	{
 		const pending_event_t& event = this->m_pending_events[i];
 
@@ -710,7 +698,7 @@ void zircon_ui_test_harness::execute_step(
 	zircon_ui_test_context_t& context,
 	const zircon_ui_test_step_t& step) noexcept
 {
-	kotek::core::ktkIImguiWrapper* p_wrapper = context.p_imgui_wrapper;
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper = context.p_imgui_wrapper;
 
 	// the probe-gap clock: every step that MUTATES something (queued
 	// input, a z-order change) moves the clock — probes hold until the
@@ -847,7 +835,7 @@ bool zircon_ui_test_harness::find_widget_center(
 	if ((step.m_flags & ZIRCON_DEF_UI_TEST_STEP_FLAG_LABEL_FORMAT_SCRATCH) &&
 		p_label != nullptr)
 	{
-		kotek::ktk::sprintf(formatted_label, sizeof(formatted_label),
+		KUN_KOTEK KUN_KTK sprintf(formatted_label, sizeof(formatted_label),
 			p_label,
 			static_cast<unsigned>(
 				this->m_context.scratch[step.m_params[1]]));
@@ -881,7 +869,7 @@ bool zircon_ui_test_harness::resolve_widget_center(
 }
 
 void zircon_ui_test_harness::schedule_release(
-	kotek::uint8_t kind, kotek::int32_t code) noexcept
+	KUN_KOTEK uint8_t kind, KUN_KOTEK int32_t code) noexcept
 {
 	if (this->m_pending_events.size() >= this->m_pending_events.capacity())
 	{
@@ -906,8 +894,8 @@ bool zircon_ui_test_harness::has_pending_release_for(
 {
 	// the step's target button/key: mouse steps name the button in
 	// params[0], key presses the key code
-	kotek::uint8_t kind = 0;
-	kotek::int32_t code = step.m_params[0];
+	KUN_KOTEK uint8_t kind = 0;
+	KUN_KOTEK int32_t code = step.m_params[0];
 
 	if (step.m_action == eZirconUiTestStepAction::kKeyPress)
 	{
@@ -991,26 +979,26 @@ void zircon_ui_test_harness::finish_run(void) noexcept
 
 	if (this->m_config_backup_size > 0)
 	{
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_main_manager->GetFileSystem();
 
 		if (p_filesystem)
 		{
 			ktk_filesystem_path path_to_file;
-			kotek::core::path_for(p_filesystem,
-				kotek::core::eFolderIndex::kFolderIndex_DataUser,
+			KUN_KOTEK KUN_CORE path_for(p_filesystem,
+				KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser,
 				kZirconConfig_FileName, path_to_file);
 
-			kotek::array_t<kotek::uint8_t,
+			KUN_KOTEK array_t<KUN_KOTEK uint8_t,
 				ZIRCON_DEF_UI_TEST_CONFIG_BACKUP_CAPACITY>
 				current{};
 
-			kotek::size_t current_size = 0;
+			KUN_KOTEK size_t current_size = 0;
 
-			if (kotek::core::read_file(p_filesystem, path_to_file,
+			if (KUN_KOTEK KUN_CORE read_file(p_filesystem, path_to_file,
 					current.data(), current.size(), current_size) == false ||
 				current_size != this->m_config_backup_size ||
-				std::memcmp(current.data(), this->m_config_backup.data(),
+				KUN_KOTEK KUN_KTK memcmp(current.data(), this->m_config_backup.data(),
 					this->m_config_backup_size) != 0)
 			{
 				is_config_clean = false;
@@ -1049,20 +1037,58 @@ void zircon_ui_test_harness::finish_run(void) noexcept
 	}
 }
 
+void zircon_ui_test_harness::capture_config_file(void) noexcept
+{
+	this->m_config_backup_size = 0;
+
+	if (this->m_p_main_manager == nullptr)
+		return;
+
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
+		this->m_p_main_manager->GetFileSystem();
+	if (p_filesystem == nullptr)
+		return;
+
+	// Normalize the baseline with the running configuration's own key codec.
+	// Otherwise a Debug boot (full JSON keys) and a Release boot (short keys)
+	// compare different encodings of identical settings and report false drift.
+	if (this->p_session_cached && this->p_session_cached->get_config())
+		this->p_session_cached->get_config()->serialize(p_filesystem);
+
+	ktk_filesystem_path path_to_file;
+	KUN_KOTEK KUN_CORE path_for(p_filesystem,
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser,
+		kZirconConfig_FileName, path_to_file);
+
+	KUN_KOTEK size_t read_size = 0;
+	if (KUN_KOTEK KUN_CORE read_file(p_filesystem, path_to_file,
+			this->m_config_backup.data(), this->m_config_backup.size(), read_size))
+	{
+		this->m_config_backup_size = read_size;
+	}
+	else
+	{
+		KOTEK_MESSAGE_WARNING(
+			"[ui-test]: could not back up '{}' ({} bytes required) — "
+			"the Save test's byte-compare will fail loudly if used",
+			kZirconConfig_FileName, read_size);
+	}
+}
+
 void zircon_ui_test_harness::restore_config_file(void) noexcept
 {
 	if (this->m_config_backup_size == 0 || this->m_p_main_manager == nullptr)
 		return;
 
-	kotek::core::ktkIFileSystem* p_filesystem =
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 		this->m_p_main_manager->GetFileSystem();
 
 	if (p_filesystem == nullptr)
 		return;
 
 	ktk_filesystem_path path_to_file;
-	kotek::core::path_for(p_filesystem,
-		kotek::core::eFolderIndex::kFolderIndex_DataUser,
+	KUN_KOTEK KUN_CORE path_for(p_filesystem,
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser,
 		kZirconConfig_FileName, path_to_file);
 
 	const bool is_written = p_filesystem->Write_File(path_to_file,

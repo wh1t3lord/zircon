@@ -38,10 +38,10 @@ KOTEK_END_NAMESPACE_KOTEK
 #endif
 
 MODULE_EXTERN_C bool MODULE_EXPORT InitializeModule_Game(
-	kotek::Core::ktkMainManager* p_main_manager);
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
 MODULE_EXTERN_C bool MODULE_EXPORT ShutdownModule_Game(
-	kotek::Core::ktkMainManager* p_main_manager);
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
 MODULE_EXTERN_C void MODULE_EXPORT UpdateModule_Game(
-	kotek::Core::ktkMainManager* p_main_manager);
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
 MODULE_EXTERN_C bool MODULE_EXPORT InitializeModule_Render(
-	kotek::Core::ktkMainManager* p_main_manager);
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);

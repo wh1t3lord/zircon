@@ -12,7 +12,7 @@ public:
 	zircon_component_camera& get_camera(void) noexcept;
 
 	void set_camera(const zircon_component_camera& data) noexcept;
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -27,22 +27,22 @@ private:
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::json::value_from_tag&,
-	kotek::json::value& write_to, const zircon_component_sdk_camera& data)
+inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to, const zircon_component_sdk_camera& data)
 {
-	kotek::json::object info;
+	KUN_KOTEK KUN_JSON object info;
 
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_CAMERA_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_CAMERA_FIELD_M_CAMERA] =
-		kotek::json::value_from(data.get_camera());
+		KUN_KOTEK KUN_JSON value_from(data.get_camera());
 
 	write_to = info;
 }
 
 inline zircon_component_sdk_camera tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_sdk_camera>&,
-	const kotek::json::value& read_from)
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_sdk_camera>&,
+	const KUN_KOTEK KUN_JSON value& read_from)
 {
 	auto data = read_from.as_object();
 
@@ -51,7 +51,7 @@ inline zircon_component_sdk_camera tag_invoke(
 	result.set_enabled(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_CAMERA_FIELD_M_IS_ENABLED)
 			.as_bool());
-	result.set_camera(kotek::json::value_to<zircon_component_camera>(
+	result.set_camera(KUN_KOTEK KUN_JSON value_to<zircon_component_camera>(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_CAMERA_FIELD_M_CAMERA)));
 
 	return result;

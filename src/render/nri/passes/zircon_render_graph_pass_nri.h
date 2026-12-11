@@ -20,7 +20,7 @@ class ktkMainManager;
 KOTEK_END_NAMESPACE_CORE
 KOTEK_END_NAMESPACE_KOTEK
 
-class zircon_render_graph_pass_nri : public kotek::core::ktkIRenderFramePass
+class zircon_render_graph_pass_nri : public KUN_KOTEK KUN_CORE ktkIRenderFramePass
 {
 public:
 	zircon_render_graph_pass_nri(void) = default;
@@ -28,7 +28,7 @@ public:
 
 	/// \~english the post-create, pre-frame setup hook (default: nothing
 	/// to set up)
-	virtual void Initialize_Nri(kotek::core::ktkMainManager* p_main_manager
+	virtual void Initialize_Nri(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 	)
 	{
 		(void)p_main_manager;

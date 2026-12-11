@@ -41,8 +41,8 @@ namespace
 	// no engine session needed
 	struct zircon_csg_bake_test_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 		void initialize(void)
 		{
@@ -57,7 +57,7 @@ namespace
 	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> bake_make_box_desc(
 		double dimension_x, double dimension_y, double dimension_z,
 		double position_x, double position_y, double position_z,
-		kotek::uint16_t material_id = 0)
+		KUN_KOTEK uint16_t material_id = 0)
 	{
 		using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 
@@ -75,7 +75,7 @@ namespace
 		desc.m_rotation[3] = traits_t::from_double(1.0);
 		desc.m_material_id = material_id;
 		desc.m_type =
-			static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kBox);
+			static_cast<KUN_KOTEK uint8_t>(eZirconCsgPrimitiveType::kBox);
 		desc.m_operation = 0;
 
 		return desc;
@@ -86,7 +86,7 @@ namespace
 	// (the fixture rule)
 	eZirconCsgEvaluationStatus bake_evaluate_reference(
 		const zircon_csg_primitive_desc_t<zircon_csg_scalar_t>* p_descs,
-		kotek::uint32_t count,
+		KUN_KOTEK uint32_t count,
 		zircon_csg_evaluation_t<zircon_csg_scalar_t>* p_evaluation)
 	{
 		return zircon_csg_evaluate_compound(
@@ -96,68 +96,68 @@ namespace
 	// builds <root>/data_game/packs/<name> (the folder is created by
 	// bake_ensure_packs_folder — the caller's pre-clean may have
 	// removed a stale one)
-	kotek::static_path_t bake_make_pack_path(
+	KUN_KOTEK static_path_t bake_make_pack_path(
 		zircon_csg_bake_test_env& env, const char* p_pack_name)
 	{
-		kotek::static_path_t packs_folder;
+		KUN_KOTEK static_path_t packs_folder;
 		env.filesystem.Make_Path(packs_folder,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
-		packs_folder /= kotek::core::kKpackPacksFolderName;
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
+		packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
-		kotek::static_path_t pack_path = packs_folder;
+		KUN_KOTEK static_path_t pack_path = packs_folder;
 		pack_path /= p_pack_name;
 		return pack_path;
 	}
 
 	void bake_ensure_packs_folder(zircon_csg_bake_test_env& env)
 	{
-		kotek::static_path_t packs_folder;
+		KUN_KOTEK static_path_t packs_folder;
 		env.filesystem.Make_Path(packs_folder,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame);
-		packs_folder /= kotek::core::kKpackPacksFolderName;
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame);
+		packs_folder /= KUN_KOTEK KUN_CORE kKpackPacksFolderName;
 
-		std::error_code ec;
-		std::filesystem::create_directories(
-			std::filesystem::path(packs_folder.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM create_directories(packs_folder.c_str());
 	}
 
-	void bake_remove_pack(const kotek::static_path_t& pack_path)
+	void bake_remove_pack(const KUN_KOTEK static_path_t& pack_path)
 	{
-		std::error_code ec;
-		std::filesystem::remove(
-			std::filesystem::path(pack_path.c_str()), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(pack_path.c_str());
 
 		// the packs folder leaves with the last test pack (the
 		// shipped tree has no data_game/packs — the pack_boot /
 		// embedded-defaults fixtures pin that invariant)
-		ec.clear();
-		std::filesystem::remove(
-			std::filesystem::path(pack_path.c_str()).parent_path(), ec);
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove(pack_path.parent_path().c_str());
 	}
 
-	// reads a whole file through the dispatcher into a heap buffer
-	// (out_size receives the byte count; the caller deletes[])
-	kotek::uint8_t* bake_read_through_dispatcher(
+	using bake_file_buffer_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		ZIRCON_DEF_CSG_BAKE_MAX_TOTAL_PAYLOAD>;
+
+	// reads a whole file through the dispatcher into fixed-capacity storage
+	KUN_KOTEK unique_ptr_t<bake_file_buffer_t> bake_read_through_dispatcher(
 		zircon_csg_bake_test_env& env,
-		const kotek::static_path_t& absolute_path, kotek::size_t& out_size
+		const KUN_KOTEK static_path_t& absolute_path, KUN_KOTEK size_t& out_size
 		)
 	{
 		out_size = 0;
 
-		kotek::size_t file_size = 0;
+		KUN_KOTEK size_t file_size = 0;
 
-		if (env.filesystem.Get_FileSize(absolute_path, file_size) == false)
+		if (env.filesystem.Get_FileSize(absolute_path, file_size) == false ||
+			file_size > ZIRCON_DEF_CSG_BAKE_MAX_TOTAL_PAYLOAD)
 			return nullptr;
 
-		kotek::uint8_t* p_buffer = new kotek::uint8_t[file_size + 1];
-		kotek::uint8_t* p_cursor = p_buffer;
-		kotek::size_t read_size = file_size + 1;
+		KUN_KOTEK unique_ptr_t<bake_file_buffer_t> p_buffer(
+			new (KUN_KOTEK KUN_KTK nothrow) bake_file_buffer_t());
+		if (!p_buffer)
+			return nullptr;
+		p_buffer->resize(file_size);
+		KUN_KOTEK uint8_t* p_cursor = p_buffer->data();
+		KUN_KOTEK size_t read_size = file_size + 1;
 
 		if (env.filesystem.Read_File(
 				absolute_path, p_cursor, read_size) == false ||
 			read_size != file_size)
 		{
-			delete[] p_buffer;
 			return nullptr;
 		}
 
@@ -168,29 +168,29 @@ namespace
 	// one parsed manifest record (the test-side view)
 	struct bake_manifest_record_t
 	{
-		kotek::uint32_t m_compound_index;
-		kotek::uint32_t m_chunk_index;
-		kotek::int32_t m_cell[3];
-		kotek::uint32_t m_welded_vertex_count;
-		kotek::uint32_t m_index_count;
-		kotek::uint32_t m_triangle_count;
-		kotek::uint16_t m_material_id_first;
+		KUN_KOTEK uint32_t m_compound_index;
+		KUN_KOTEK uint32_t m_chunk_index;
+		KUN_KOTEK int32_t m_cell[3];
+		KUN_KOTEK uint32_t m_welded_vertex_count;
+		KUN_KOTEK uint32_t m_index_count;
+		KUN_KOTEK uint32_t m_triangle_count;
+		KUN_KOTEK uint16_t m_material_id_first;
 		double m_aabb_min[3];
 		double m_aabb_max[3];
 	};
 
 	// parses the manifest bytes (the shared format helpers — the same
 	// cursor discipline the loader uses)
-	bool bake_parse_manifest(const kotek::uint8_t* p_manifest,
-		kotek::size_t manifest_size,
-		kotek::static_vector_t<bake_manifest_record_t,
+	bool bake_parse_manifest(const KUN_KOTEK uint8_t* p_manifest,
+		KUN_KOTEK size_t manifest_size,
+		KUN_KOTEK static_vector_t<bake_manifest_record_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE>& out_records,
-		kotek::uint32_t& out_baked_compound_count)
+		KUN_KOTEK uint32_t& out_baked_compound_count)
 	{
 		out_records.clear();
 
 		if (manifest_size < zircon_csg_bake_manifest_header_size ||
-			std::memcmp(p_manifest, zircon_csg_bake_manifest_magic, 8) !=
+			KUN_KOTEK KUN_KTK memcmp(p_manifest, zircon_csg_bake_manifest_magic, 8) !=
 				0)
 		{
 			return false;
@@ -199,7 +199,7 @@ namespace
 		out_baked_compound_count =
 			zircon_csg_bake_load_u32(p_manifest + 12);
 
-		const kotek::uint32_t record_count =
+		const KUN_KOTEK uint32_t record_count =
 			zircon_csg_bake_load_u32(p_manifest + 16);
 
 		if (manifest_size !=
@@ -209,9 +209,9 @@ namespace
 			return false;
 		}
 
-		for (kotek::uint32_t index = 0; index < record_count; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < record_count; ++index)
 		{
-			const kotek::uint8_t* p_record =
+			const KUN_KOTEK uint8_t* p_record =
 				p_manifest + zircon_csg_bake_manifest_header_size +
 				index * zircon_csg_bake_manifest_record_size;
 
@@ -246,12 +246,12 @@ namespace
 
 	// the absolute dispatcher path of a baked entry ("csg/<scene>/..."
 	// under the filesystem root)
-	kotek::static_path_t bake_entry_path(
+	KUN_KOTEK static_path_t bake_entry_path(
 		zircon_csg_bake_test_env& env, const char* p_relative_name)
 	{
-		kotek::static_path_t path;
+		KUN_KOTEK static_path_t path;
 		env.filesystem.Make_Path(
-			path, kotek::core::eFolderIndex::kFolderIndex_Root);
+			path, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_Root);
 		path /= p_relative_name;
 		return path;
 	}
@@ -273,7 +273,7 @@ namespace
 			static_cast<double>(p_a[1]) * p_b[1] +
 			static_cast<double>(p_a[2]) * p_b[2];
 
-		return std::atan2(std::sqrt(cross_x * cross_x + cross_y * cross_y +
+		return KUN_KOTEK KUN_KTK atan2(KUN_KOTEK KUN_KTK sqrt(cross_x * cross_x + cross_y * cross_y +
 								cross_z * cross_z),
 			dot);
 	}
@@ -287,7 +287,7 @@ TEST(Zircon_Game, CsgBakeChunkingGridSplit)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		bake_make_pack_path(env, "csg_bake_grid.kpack");
 	bake_remove_pack(pack_path);
 
@@ -327,18 +327,19 @@ TEST(Zircon_Game, CsgBakeChunkingGridSplit)
 	zircon_csg_bake_test_env& reader = *new zircon_csg_bake_test_env();
 	reader.initialize();
 
-	kotek::size_t manifest_size = 0;
-	kotek::uint8_t* p_manifest = bake_read_through_dispatcher(
+	KUN_KOTEK size_t manifest_size = 0;
+	auto p_manifest_owner = bake_read_through_dispatcher(
 		reader, bake_entry_path(reader, "csg/grid/manifest.bin"),
 		manifest_size);
-	ASSERT_TRUE(p_manifest != nullptr);
+	ASSERT_NE(p_manifest_owner, nullptr);
+	KUN_KOTEK uint8_t* p_manifest = p_manifest_owner->data();
 
 	// heap: the record table is ~300 KB at the cap (the fixture rule)
 	auto* p_records =
-		new kotek::static_vector_t<bake_manifest_record_t,
+		new KUN_KOTEK static_vector_t<bake_manifest_record_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE>();
 	auto& records = *p_records;
-	kotek::uint32_t baked_compounds = 0;
+	KUN_KOTEK uint32_t baked_compounds = 0;
 	ASSERT_TRUE(bake_parse_manifest(
 		p_manifest, manifest_size, records, baked_compounds));
 
@@ -348,11 +349,11 @@ TEST(Zircon_Game, CsgBakeChunkingGridSplit)
 	// the grid order: cells (0,0,0), (1,0,0), (2,0,0); one box (12
 	// triangles) per chunk; the triangle sum is conserved (no loss,
 	// no duplication at seams)
-	const kotek::int32_t expected_cells[3] = {0, 1, 2};
+	const KUN_KOTEK int32_t expected_cells[3] = {0, 1, 2};
 
-	kotek::uint32_t triangle_sum = 0;
+	KUN_KOTEK uint32_t triangle_sum = 0;
 
-	for (kotek::uint32_t index = 0; index < 3; ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < 3; ++index)
 	{
 		const bake_manifest_record_t& record = records[index];
 
@@ -385,21 +386,19 @@ TEST(Zircon_Game, CsgBakeChunkingGridSplit)
 
 	// the materials table: the sorted distinct ids
 	{
-		kotek::size_t materials_size = 0;
-		kotek::uint8_t* p_materials = bake_read_through_dispatcher(
+		KUN_KOTEK size_t materials_size = 0;
+		auto p_materials_owner = bake_read_through_dispatcher(
 			reader, bake_entry_path(reader, "csg/grid/materials.json"),
 			materials_size);
-		ASSERT_TRUE(p_materials != nullptr);
+		ASSERT_NE(p_materials_owner, nullptr);
+		KUN_KOTEK uint8_t* p_materials = p_materials_owner->data();
 
 		const char expected[] = "{\"materials\":[0,3,7]}";
 		ASSERT_EQ(materials_size, sizeof(expected) - 1);
-		EXPECT_EQ(std::memcmp(
+		EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(
 			p_materials, expected, sizeof(expected) - 1), 0);
-
-		delete[] p_materials;
 	}
 
-	delete[] p_manifest;
 	delete p_records;
 
 	reader.shutdown();
@@ -422,7 +421,7 @@ TEST(Zircon_Game, CsgBakeChunkingBoundaryRule)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		bake_make_pack_path(env, "csg_bake_boundary.kpack");
 	bake_remove_pack(pack_path);
 
@@ -447,21 +446,22 @@ TEST(Zircon_Game, CsgBakeChunkingBoundaryRule)
 	zircon_csg_bake_test_env& reader = *new zircon_csg_bake_test_env();
 	reader.initialize();
 
-	kotek::size_t manifest_size = 0;
-	kotek::uint8_t* p_manifest = bake_read_through_dispatcher(
+	KUN_KOTEK size_t manifest_size = 0;
+	auto p_manifest_owner = bake_read_through_dispatcher(
 		reader, bake_entry_path(reader, "csg/boundary/manifest.bin"),
 		manifest_size);
-	ASSERT_TRUE(p_manifest != nullptr);
+	ASSERT_NE(p_manifest_owner, nullptr);
+	KUN_KOTEK uint8_t* p_manifest = p_manifest_owner->data();
 
 	// heap: the record table is ~300 KB at the cap (the fixture rule)
 	auto* p_records =
-		new kotek::static_vector_t<bake_manifest_record_t,
+		new KUN_KOTEK static_vector_t<bake_manifest_record_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE>();
 	auto& records = *p_records;
-	kotek::uint32_t baked_compounds = 0;
+	KUN_KOTEK uint32_t baked_compounds = 0;
 	ASSERT_TRUE(bake_parse_manifest(
 		p_manifest, manifest_size, records, baked_compounds));
-	delete[] p_manifest;
+	p_manifest_owner.reset();
 
 	ASSERT_EQ(records.size(), 2u);
 
@@ -522,7 +522,7 @@ TEST(Zircon_Game, CsgBakeQuantizationErrorBounds)
 				// half an LSB + the f64->f32 slack at the pool
 				// boundary (the test compares in double: the slack
 				// stays negligible against the u16 LSB)
-				EXPECT_LE(std::fabs(dequantized - point[axis]),
+				EXPECT_LE(KUN_KOTEK KUN_KTK fabs(dequantized - point[axis]),
 					zircon_csg_bake_position_error_bound(extent) +
 						extent * 1e-9 + 1e-12);
 			}
@@ -534,7 +534,7 @@ TEST(Zircon_Game, CsgBakeQuantizationErrorBounds)
 	{
 		const zircon_csg_bake_position_quant_t quantized =
 			zircon_csg_bake_quantize_position(3.0, 3.0, 0.0);
-		EXPECT_EQ(static_cast<kotek::uint32_t>(quantized), 0u);
+		EXPECT_EQ(static_cast<KUN_KOTEK uint32_t>(quantized), 0u);
 		EXPECT_DOUBLE_EQ(
 			zircon_csg_bake_dequantize_position(quantized, 3.0, 0.0),
 			3.0);
@@ -552,7 +552,7 @@ TEST(Zircon_Game, CsgBakeQuantizationErrorBounds)
 
 		for (int index = 0; index < 6; ++index)
 		{
-			kotek::uint8_t oct[2];
+			KUN_KOTEK uint8_t oct[2];
 			float decoded[3];
 			zircon_csg_bake_encode_normal_oct_u8(
 				axes[index], oct);
@@ -568,12 +568,12 @@ TEST(Zircon_Game, CsgBakeQuantizationErrorBounds)
 		{
 			// the Fibonacci sphere (deterministic, seam-covering)
 			const double z = 1.0 - 2.0 * (index + 0.5) / 512.0;
-			const double radius = std::sqrt(1.0 - z * z);
+			const double radius = KUN_KOTEK KUN_KTK sqrt(1.0 - z * z);
 			const double phi = index * 2.399963229728653;
-			const double normal[3] = {radius * std::cos(phi),
-				radius * std::sin(phi), z};
+			const double normal[3] = {radius * KUN_KOTEK KUN_KTK cos(phi),
+				radius * KUN_KOTEK KUN_KTK sin(phi), z};
 
-			kotek::uint8_t oct[2];
+			KUN_KOTEK uint8_t oct[2];
 			float decoded[3];
 			zircon_csg_bake_encode_normal_oct_u8(normal, oct);
 			zircon_csg_bake_decode_normal_oct_u8(oct, decoded);
@@ -596,7 +596,7 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		bake_make_pack_path(env, "csg_bake_roundtrip.kpack");
 	bake_remove_pack(pack_path);
 
@@ -631,7 +631,7 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 
 	zircon_render_chunk_pool& pool = *new zircon_render_chunk_pool();
 
-	kotek::uint32_t loaded_count = 0;
+	KUN_KOTEK uint32_t loaded_count = 0;
 	ASSERT_TRUE(pool.load_chunks_from_pack(
 		&reader.filesystem, "csg/roundtrip", loaded_count));
 	EXPECT_EQ(loaded_count, 1u);
@@ -640,21 +640,22 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS - 1);
 
 	// the manifest record (the pre-quantization truth)
-	kotek::size_t manifest_size = 0;
-	kotek::uint8_t* p_manifest = bake_read_through_dispatcher(
+	KUN_KOTEK size_t manifest_size = 0;
+	auto p_manifest_owner = bake_read_through_dispatcher(
 		reader, bake_entry_path(reader, "csg/roundtrip/manifest.bin"),
 		manifest_size);
-	ASSERT_TRUE(p_manifest != nullptr);
+	ASSERT_NE(p_manifest_owner, nullptr);
+	KUN_KOTEK uint8_t* p_manifest = p_manifest_owner->data();
 
 	// heap: the record table is ~300 KB at the cap (the fixture rule)
 	auto* p_records =
-		new kotek::static_vector_t<bake_manifest_record_t,
+		new KUN_KOTEK static_vector_t<bake_manifest_record_t,
 			ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE>();
 	auto& records = *p_records;
-	kotek::uint32_t baked_compounds = 0;
+	KUN_KOTEK uint32_t baked_compounds = 0;
 	ASSERT_TRUE(bake_parse_manifest(
 		p_manifest, manifest_size, records, baked_compounds));
-	delete[] p_manifest;
+	p_manifest_owner.reset();
 
 	ASSERT_EQ(records.size(), 1u);
 	const bake_manifest_record_t& record = records[0];
@@ -692,7 +693,7 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 	const double bound = zircon_csg_bake_position_error_bound(2.0) +
 		2.0 * 1e-9 + 1e-6;
 
-	for (kotek::uint32_t vertex = 0; vertex < mesh.m_positions.size();
+	for (KUN_KOTEK uint32_t vertex = 0; vertex < mesh.m_positions.size();
 		 ++vertex)
 	{
 		using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
@@ -704,15 +705,15 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 
 		bool is_found = false;
 
-		for (kotek::uint32_t soup = 0; soup < ranges.m_vertex_count;
+		for (KUN_KOTEK uint32_t soup = 0; soup < ranges.m_vertex_count;
 			 ++soup)
 		{
 			const float* p_position =
 				p_shadow[ranges.m_vertex_offset + soup].m_position;
 
-			if (std::fabs(p_position[0] - reference[0]) <= bound &&
-				std::fabs(p_position[1] - reference[1]) <= bound &&
-				std::fabs(p_position[2] - reference[2]) <= bound)
+			if (KUN_KOTEK KUN_KTK fabs(p_position[0] - reference[0]) <= bound &&
+				KUN_KOTEK KUN_KTK fabs(p_position[1] - reference[1]) <= bound &&
+				KUN_KOTEK KUN_KTK fabs(p_position[2] - reference[2]) <= bound)
 			{
 				is_found = true;
 				break;
@@ -723,36 +724,36 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 							  << " has no pool vertex within the bound";
 	}
 
-	for (kotek::uint32_t soup = 0; soup < ranges.m_vertex_count; ++soup)
+	for (KUN_KOTEK uint32_t soup = 0; soup < ranges.m_vertex_count; ++soup)
 	{
 		const float* p_normal =
 			p_shadow[ranges.m_vertex_offset + soup].m_normal;
-		const float length = std::sqrt(p_normal[0] * p_normal[0] +
+		const float length = KUN_KOTEK KUN_KTK sqrt(p_normal[0] * p_normal[0] +
 			p_normal[1] * p_normal[1] + p_normal[2] * p_normal[2]);
 
 		EXPECT_NEAR(length, 1.0f, 1e-5f);
 
 		// the box's flat normals are the 6 axes: the largest component
 		// dominates
-		const float max_component = std::fabs(p_normal[0]) >
-				std::fabs(p_normal[1])
-			? (std::fabs(p_normal[0]) > std::fabs(p_normal[2])
-					? std::fabs(p_normal[0])
-					: std::fabs(p_normal[2]))
-			: (std::fabs(p_normal[1]) > std::fabs(p_normal[2])
-					? std::fabs(p_normal[1])
-					: std::fabs(p_normal[2]));
+		const float max_component = KUN_KOTEK KUN_KTK fabs(p_normal[0]) >
+				KUN_KOTEK KUN_KTK fabs(p_normal[1])
+			? (KUN_KOTEK KUN_KTK fabs(p_normal[0]) > KUN_KOTEK KUN_KTK fabs(p_normal[2])
+					? KUN_KOTEK KUN_KTK fabs(p_normal[0])
+					: KUN_KOTEK KUN_KTK fabs(p_normal[2]))
+			: (KUN_KOTEK KUN_KTK fabs(p_normal[1]) > KUN_KOTEK KUN_KTK fabs(p_normal[2])
+					? KUN_KOTEK KUN_KTK fabs(p_normal[1])
+					: KUN_KOTEK KUN_KTK fabs(p_normal[2]));
 
 		EXPECT_GT(max_component, 0.99f);
 	}
 
 	// the soup indices address the chunk's own span, in order
-	const kotek::uint16_t* p_index_shadow = pool.get_index_shadow();
+	const KUN_KOTEK uint16_t* p_index_shadow = pool.get_index_shadow();
 
-	for (kotek::uint32_t index = 0; index < ranges.m_index_count; ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < ranges.m_index_count; ++index)
 	{
 		EXPECT_EQ(p_index_shadow[ranges.m_index_offset + index],
-			static_cast<kotek::uint16_t>(index));
+			static_cast<KUN_KOTEK uint16_t>(index));
 	}
 
 	// the pool is dirty for the pass's upload (the registration
@@ -779,7 +780,7 @@ TEST(Zircon_Game, CsgBakePackRoundtrip)
 		zircon_render_chunk_pool::extract_frustum_planes(
 			view_projection, planes);
 
-		kotek::uint32_t visible[8];
+		KUN_KOTEK uint32_t visible[8];
 		EXPECT_EQ(pool.cull_chunks_against_frustum(planes, visible, 8),
 			1u);
 		EXPECT_EQ(visible[0], 0u);
@@ -805,9 +806,9 @@ TEST(Zircon_Game, CsgBakeDeterminism)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t first_path =
+	const KUN_KOTEK static_path_t first_path =
 		bake_make_pack_path(env, "csg_bake_det_a.kpack");
-	const kotek::static_path_t second_path =
+	const KUN_KOTEK static_path_t second_path =
 		bake_make_pack_path(env, "csg_bake_det_b.kpack");
 	bake_remove_pack(first_path);
 	bake_remove_pack(second_path);
@@ -850,21 +851,20 @@ TEST(Zircon_Game, CsgBakeDeterminism)
 		second_result.m_material_count);
 
 	// the byte-identical packs
-	kotek::size_t first_size = 0;
-	kotek::uint8_t* p_first = bake_read_through_dispatcher(
+	KUN_KOTEK size_t first_size = 0;
+	auto p_first_owner = bake_read_through_dispatcher(
 		env, first_path, first_size);
-	ASSERT_TRUE(p_first != nullptr);
+	ASSERT_NE(p_first_owner, nullptr);
+	KUN_KOTEK uint8_t* p_first = p_first_owner->data();
 
-	kotek::size_t second_size = 0;
-	kotek::uint8_t* p_second = bake_read_through_dispatcher(
+	KUN_KOTEK size_t second_size = 0;
+	auto p_second_owner = bake_read_through_dispatcher(
 		env, second_path, second_size);
-	ASSERT_TRUE(p_second != nullptr);
+	ASSERT_NE(p_second_owner, nullptr);
+	KUN_KOTEK uint8_t* p_second = p_second_owner->data();
 
 	ASSERT_EQ(first_size, second_size);
-	EXPECT_EQ(std::memcmp(p_first, p_second, first_size), 0);
-
-	delete[] p_first;
-	delete[] p_second;
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(p_first, p_second, first_size), 0);
 
 	env.shutdown();
 	delete &env;
@@ -881,7 +881,7 @@ TEST(Zircon_Game, CsgBakeStreamingOrder)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		bake_make_pack_path(env, "csg_bake_order.kpack");
 	bake_remove_pack(pack_path);
 
@@ -910,15 +910,16 @@ TEST(Zircon_Game, CsgBakeStreamingOrder)
 	// the pack's entry table read from the file bytes: header (20
 	// bytes: magic 8, entry_count u32, flags u32), then entry_count x
 	// 45-byte records in WRITER order
-	kotek::size_t pack_size = 0;
-	kotek::uint8_t* p_pack = bake_read_through_dispatcher(
+	KUN_KOTEK size_t pack_size = 0;
+	auto p_pack_owner = bake_read_through_dispatcher(
 		env, pack_path, pack_size);
-	ASSERT_TRUE(p_pack != nullptr);
+	ASSERT_NE(p_pack_owner, nullptr);
+	KUN_KOTEK uint8_t* p_pack = p_pack_owner->data();
 
 	ASSERT_GE(pack_size, 20u + 5u * 45u);
-	EXPECT_EQ(std::memcmp(p_pack, kotek::core::kKpackMagic, 8), 0);
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(p_pack, KUN_KOTEK KUN_CORE kKpackMagic, 8), 0);
 
-	const kotek::uint32_t entry_count =
+	const KUN_KOTEK uint32_t entry_count =
 		zircon_csg_bake_load_u32(p_pack + 8);
 	ASSERT_EQ(entry_count, 5u);
 
@@ -927,18 +928,18 @@ TEST(Zircon_Game, CsgBakeStreamingOrder)
 		"csg/order/compound_0/chunk_1.bin",
 		"csg/order/compound_1/chunk_0.bin"};
 
-	for (kotek::uint32_t index = 0; index < entry_count; ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < entry_count; ++index)
 	{
-		const kotek::uint64_t name_hash =
+		const KUN_KOTEK uint64_t name_hash =
 			zircon_csg_bake_load_u64(p_pack + 20 + index * 45);
 
 		EXPECT_EQ(name_hash,
-			kotek::core::kpack_hash_name(expected_names[index],
-				std::strlen(expected_names[index])))
+			KUN_KOTEK KUN_CORE kpack_hash_name(expected_names[index],
+				KUN_KOTEK KUN_KTK strlen(expected_names[index])))
 			<< "entry " << index << " is out of the streaming order";
 	}
 
-	delete[] p_pack;
+	p_pack_owner.reset();
 
 	env.shutdown();
 	delete &env;
@@ -955,7 +956,7 @@ TEST(Zircon_Game, CsgBakeCapacityGuards)
 	zircon_csg_bake_test_env& env = *new zircon_csg_bake_test_env();
 	env.initialize();
 
-	const kotek::static_path_t pack_path =
+	const KUN_KOTEK static_path_t pack_path =
 		bake_make_pack_path(env, "csg_bake_capacity.kpack");
 	bake_remove_pack(pack_path);
 
@@ -966,12 +967,12 @@ TEST(Zircon_Game, CsgBakeCapacityGuards)
 	// ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_COMPOUND (= 64) cap (the
 	// y/z centers at 8 keep every box inside its cell — exactly one
 	// cell per box, 65 cells total)
-	kotek::static_vector_t<zircon_csg_primitive_desc_t<
+	KUN_KOTEK static_vector_t<zircon_csg_primitive_desc_t<
 			zircon_csg_scalar_t>,
 		ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND>
 		wide_descs;
 
-	for (kotek::uint32_t index = 0; index < 65; ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < 65; ++index)
 	{
 		wide_descs.push_back(bake_make_box_desc(1.0, 1.0, 1.0,
 			16.0 * index + 0.5, 8.0, 8.0));
@@ -1001,7 +1002,7 @@ TEST(Zircon_Game, CsgBakeCapacityGuards)
 
 	zircon_render_chunk_pool& pool = *new zircon_render_chunk_pool();
 
-	kotek::uint32_t loaded_count = 0;
+	KUN_KOTEK uint32_t loaded_count = 0;
 	ASSERT_TRUE(pool.load_chunks_from_pack(
 		&reader.filesystem, "csg/capacity", loaded_count));
 	EXPECT_EQ(loaded_count, 1u);

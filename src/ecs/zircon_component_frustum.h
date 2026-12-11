@@ -15,7 +15,7 @@ public:
 	zircon_component_frustum(void);
 	~zircon_component_frustum(void);
 
-	kotek::uint8_t get_component_type(void
+	KUN_KOTEK uint8_t get_component_type(void
 	) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
@@ -27,15 +27,15 @@ private:
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 inline void tag_invoke(
-	const kotek::json::value_from_tag&,
-	kotek::json::value& write_to,
+	const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to,
 	const zircon_component_frustum& data
 )
 {
 	unsigned char p_storage_memory[1024];
 
-	kotek::json::static_resource storage(p_storage_memory);
-	kotek::json::object frustum(&storage);
+	KUN_KOTEK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_JSON object frustum(&storage);
 
 	frustum
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_FRUSTUM_FIELD_M_IS_ENABLED] =
@@ -45,8 +45,8 @@ inline void tag_invoke(
 }
 
 inline zircon_component_frustum tag_invoke(
-	const kotek::json::value_to_tag<zircon_component_frustum>&,
-	const kotek::json::value& read_from
+	const KUN_KOTEK KUN_JSON value_to_tag<zircon_component_frustum>&,
+	const KUN_KOTEK KUN_JSON value& read_from
 )
 {
 	auto frustum = read_from.as_object();

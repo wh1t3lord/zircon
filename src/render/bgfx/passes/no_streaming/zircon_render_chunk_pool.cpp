@@ -15,7 +15,7 @@
 // ---------------------------------------------------------------------------
 
 void zircon_pool_range_allocator::initialize(
-	kotek::uint32_t capacity) noexcept
+	KUN_KOTEK uint32_t capacity) noexcept
 {
 	this->m_capacity = capacity;
 	this->m_free_ranges.clear();
@@ -27,7 +27,7 @@ void zircon_pool_range_allocator::initialize(
 }
 
 bool zircon_pool_range_allocator::allocate(
-	kotek::uint32_t count, kotek::uint32_t& out_offset) noexcept
+	KUN_KOTEK uint32_t count, KUN_KOTEK uint32_t& out_offset) noexcept
 {
 	KOTEK_ASSERT(count, "allocate(0) is a caller error");
 
@@ -36,7 +36,7 @@ bool zircon_pool_range_allocator::allocate(
 	if (count == 0 || count > this->m_capacity)
 		return false;
 
-	for (kotek::uint32_t range_index = 0;
+	for (KUN_KOTEK uint32_t range_index = 0;
 		 range_index < this->m_free_ranges.size(); ++range_index)
 	{
 		range_t& range = this->m_free_ranges[range_index];
@@ -61,7 +61,7 @@ bool zircon_pool_range_allocator::allocate(
 }
 
 bool zircon_pool_range_allocator::free(
-	kotek::uint32_t offset, kotek::uint32_t count) noexcept
+	KUN_KOTEK uint32_t offset, KUN_KOTEK uint32_t count) noexcept
 {
 	KOTEK_ASSERT(count, "free(0) is a caller error");
 	KOTEK_ASSERT(offset + count <= this->m_capacity,
@@ -71,7 +71,7 @@ bool zircon_pool_range_allocator::free(
 		return false;
 
 	// sorted insert by offset, then coalesce with both neighbours
-	kotek::uint32_t insert_index = 0;
+	KUN_KOTEK uint32_t insert_index = 0;
 
 	while (insert_index < this->m_free_ranges.size() &&
 		this->m_free_ranges[insert_index].m_offset < offset)
@@ -122,15 +122,15 @@ bool zircon_pool_range_allocator::free(
 	return true;
 }
 
-kotek::uint32_t zircon_pool_range_allocator::compute_defrag_relocations(
-	relocation_t* p_out_relocations, kotek::uint32_t out_relocations_capacity,
-	kotek::uint32_t& out_new_used_end) const noexcept
+KUN_KOTEK uint32_t zircon_pool_range_allocator::compute_defrag_relocations(
+	relocation_t* p_out_relocations, KUN_KOTEK uint32_t out_relocations_capacity,
+	KUN_KOTEK uint32_t& out_new_used_end) const noexcept
 {
 	out_new_used_end = 0;
 
-	kotek::uint32_t written_count = 0;
-	kotek::uint32_t shift = 0;
-	kotek::uint32_t live_segment_begin = 0;
+	KUN_KOTEK uint32_t written_count = 0;
+	KUN_KOTEK uint32_t shift = 0;
+	KUN_KOTEK uint32_t live_segment_begin = 0;
 
 	for (const range_t& free_range : this->m_free_ranges)
 	{
@@ -172,7 +172,7 @@ kotek::uint32_t zircon_pool_range_allocator::compute_defrag_relocations(
 }
 
 void zircon_pool_range_allocator::apply_defrag_layout(
-	kotek::uint32_t new_used_end) noexcept
+	KUN_KOTEK uint32_t new_used_end) noexcept
 {
 	KOTEK_ASSERT(new_used_end <= this->m_capacity,
 		"the defrag layout escapes the pool");
@@ -192,16 +192,16 @@ void zircon_pool_range_allocator::clear(void) noexcept
 	this->m_free_ranges.clear();
 }
 
-kotek::uint32_t zircon_pool_range_allocator::get_capacity(
+KUN_KOTEK uint32_t zircon_pool_range_allocator::get_capacity(
 	void) const noexcept
 {
 	return this->m_capacity;
 }
 
-kotek::uint32_t zircon_pool_range_allocator::get_free_total(
+KUN_KOTEK uint32_t zircon_pool_range_allocator::get_free_total(
 	void) const noexcept
 {
-	kotek::uint32_t total = 0;
+	KUN_KOTEK uint32_t total = 0;
 
 	for (const range_t& range : this->m_free_ranges)
 	{
@@ -211,10 +211,10 @@ kotek::uint32_t zircon_pool_range_allocator::get_free_total(
 	return total;
 }
 
-kotek::uint32_t zircon_pool_range_allocator::get_free_range_count(
+KUN_KOTEK uint32_t zircon_pool_range_allocator::get_free_range_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint32_t>(this->m_free_ranges.size());
+	return static_cast<KUN_KOTEK uint32_t>(this->m_free_ranges.size());
 }
 
 // ---------------------------------------------------------------------------
@@ -228,9 +228,9 @@ zircon_render_chunk_pool::zircon_render_chunk_pool(void)
 
 bool zircon_render_chunk_pool::register_chunk(
 	const zircon_model_static_vertex_t* p_vertices,
-	kotek::uint32_t vertex_count, const kotek::uint16_t* p_indices,
-	kotek::uint32_t index_count, const float* p_model_matrix_or_null,
-	kotek::uint16_t material_id, kotek::uint32_t& out_chunk_id) noexcept
+	KUN_KOTEK uint32_t vertex_count, const KUN_KOTEK uint16_t* p_indices,
+	KUN_KOTEK uint32_t index_count, const float* p_model_matrix_or_null,
+	KUN_KOTEK uint16_t material_id, KUN_KOTEK uint32_t& out_chunk_id) noexcept
 {
 	out_chunk_id = kInvalidChunkId;
 
@@ -255,8 +255,8 @@ bool zircon_render_chunk_pool::register_chunk(
 		return false;
 	}
 
-	kotek::uint32_t vertex_offset = 0;
-	kotek::uint32_t index_offset = 0;
+	KUN_KOTEK uint32_t vertex_offset = 0;
+	KUN_KOTEK uint32_t index_offset = 0;
 
 	bool vertex_fit =
 		this->m_vertex_allocator.allocate(vertex_count, vertex_offset);
@@ -308,20 +308,20 @@ bool zircon_render_chunk_pool::register_chunk(
 	}
 
 	return this->register_chunk_with_fit(p_vertices,
-		static_cast<kotek::uint16_t>(vertex_count), p_indices,
-		static_cast<kotek::uint16_t>(index_count), p_model_matrix_or_null,
+		static_cast<KUN_KOTEK uint16_t>(vertex_count), p_indices,
+		static_cast<KUN_KOTEK uint16_t>(index_count), p_model_matrix_or_null,
 		material_id, vertex_offset, index_offset, out_chunk_id);
 }
 
 bool zircon_render_chunk_pool::register_chunk_with_fit(
 	const zircon_model_static_vertex_t* p_vertices,
-	kotek::uint16_t vertex_count, const kotek::uint16_t* p_indices,
-	kotek::uint16_t index_count, const float* p_model_matrix_or_null,
-	kotek::uint16_t material_id, kotek::uint32_t vertex_offset,
-	kotek::uint32_t index_offset, kotek::uint32_t& out_chunk_id) noexcept
+	KUN_KOTEK uint16_t vertex_count, const KUN_KOTEK uint16_t* p_indices,
+	KUN_KOTEK uint16_t index_count, const float* p_model_matrix_or_null,
+	KUN_KOTEK uint16_t material_id, KUN_KOTEK uint32_t vertex_offset,
+	KUN_KOTEK uint32_t index_offset, KUN_KOTEK uint32_t& out_chunk_id) noexcept
 {
 	// the chunk slot: recycle or grow
-	kotek::uint32_t slot;
+	KUN_KOTEK uint32_t slot;
 
 	if (this->m_free_chunk_slots.empty() == false)
 	{
@@ -344,7 +344,7 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 			return false;
 		}
 
-		slot = static_cast<kotek::uint32_t>(this->m_bounds.size());
+		slot = static_cast<KUN_KOTEK uint32_t>(this->m_bounds.size());
 
 		this->m_bounds.push_back(zircon_chunk_bounds_t{});
 		this->m_ranges.push_back(zircon_chunk_ranges_t{});
@@ -370,7 +370,7 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 
 	const float* p_matrix = p_model_matrix_or_null;
 
-	for (kotek::uint32_t vertex_index = 0; vertex_index < vertex_count;
+	for (KUN_KOTEK uint32_t vertex_index = 0; vertex_index < vertex_count;
 		 ++vertex_index)
 	{
 		const zircon_model_static_vertex_t& source =
@@ -408,7 +408,7 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 		target.m_color_abgr = source.m_color_abgr;
 	}
 
-	for (kotek::uint32_t index_index = 0; index_index < index_count;
+	for (KUN_KOTEK uint32_t index_index = 0; index_index < index_count;
 		 ++index_index)
 	{
 		this->m_index_shadow[index_offset + index_index] =
@@ -421,10 +421,10 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 	float aabb_min[3] = {0.0f, 0.0f, 0.0f};
 	float aabb_max[3] = {0.0f, 0.0f, 0.0f};
 
-	for (kotek::uint32_t index_index = 0; index_index < index_count;
+	for (KUN_KOTEK uint32_t index_index = 0; index_index < index_count;
 		 ++index_index)
 	{
-		const kotek::uint16_t vertex_index = p_indices[index_index];
+		const KUN_KOTEK uint16_t vertex_index = p_indices[index_index];
 
 		KOTEK_ASSERT(vertex_index < vertex_count,
 			"an index escapes the chunk's vertex span");
@@ -456,15 +456,15 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 	bounds.m_aabb_max[1] = aabb_max[1];
 	bounds.m_aabb_max[2] = aabb_max[2];
 
-	const kotek::uint32_t live_bits = 1u;
-	const kotek::uint32_t material_bits = material_id;
+	const KUN_KOTEK uint32_t live_bits = 1u;
+	const KUN_KOTEK uint32_t material_bits = material_id;
 
-	std::memcpy(&bounds.m_aabb_min[3], &live_bits, sizeof(float));
-	std::memcpy(&bounds.m_aabb_max[3], &material_bits, sizeof(float));
+	KUN_KOTEK KUN_KTK memcpy(&bounds.m_aabb_min[3], &live_bits, sizeof(float));
+	KUN_KOTEK KUN_KTK memcpy(&bounds.m_aabb_max[3], &material_bits, sizeof(float));
 
 	zircon_chunk_ranges_t& ranges = this->m_ranges[slot];
 
-	ranges.m_vertex_offset = static_cast<kotek::uint16_t>(vertex_offset);
+	ranges.m_vertex_offset = static_cast<KUN_KOTEK uint16_t>(vertex_offset);
 	ranges.m_vertex_count = vertex_count;
 	ranges.m_index_offset = index_offset;
 	ranges.m_index_count = index_count;
@@ -488,7 +488,7 @@ bool zircon_render_chunk_pool::register_chunk_with_fit(
 }
 
 bool zircon_render_chunk_pool::remove_chunk(
-	kotek::uint32_t chunk_id) noexcept
+	KUN_KOTEK uint32_t chunk_id) noexcept
 {
 	if (chunk_id >= this->m_bounds.size() ||
 		(this->m_flags[chunk_id] & kFlagLive) == 0)
@@ -509,12 +509,12 @@ bool zircon_render_chunk_pool::remove_chunk(
 	this->m_flags[chunk_id] = 0;
 
 	// the GPU-side dead flag: zero the bounds bundle's live lane
-	const kotek::uint32_t dead_bits = 0u;
-	std::memcpy(&this->m_bounds[chunk_id].m_aabb_min[3], &dead_bits,
+	const KUN_KOTEK uint32_t dead_bits = 0u;
+	KUN_KOTEK KUN_KTK memcpy(&this->m_bounds[chunk_id].m_aabb_min[3], &dead_bits,
 		sizeof(float));
 
 	this->m_free_chunk_slots.push_back(
-		static_cast<kotek::uint16_t>(chunk_id));
+		static_cast<KUN_KOTEK uint16_t>(chunk_id));
 
 	--this->m_live_chunk_count;
 
@@ -551,10 +551,10 @@ void zircon_render_chunk_pool::defrag_pools(void) noexcept
 {
 	defrag_one_pool(this->m_vertex_allocator, this->m_vertex_shadow.data(),
 		this->m_vertex_high_water, this->m_ranges.data(),
-		static_cast<kotek::uint32_t>(this->m_ranges.size()), true);
+		static_cast<KUN_KOTEK uint32_t>(this->m_ranges.size()), true);
 	defrag_one_pool(this->m_index_allocator, this->m_index_shadow.data(),
 		this->m_index_high_water, this->m_ranges.data(),
-		static_cast<kotek::uint32_t>(this->m_ranges.size()), false);
+		static_cast<KUN_KOTEK uint32_t>(this->m_ranges.size()), false);
 
 	this->m_pools_dirty = true;
 	this->m_tables_dirty = true;
@@ -563,15 +563,15 @@ void zircon_render_chunk_pool::defrag_pools(void) noexcept
 template <typename Element>
 void zircon_render_chunk_pool::defrag_one_pool(
 	zircon_pool_range_allocator& allocator, Element* p_shadow,
-	kotek::uint32_t& io_high_water, zircon_chunk_ranges_t* p_ranges,
-	kotek::uint32_t range_count, bool is_vertex_pool) noexcept
+	KUN_KOTEK uint32_t& io_high_water, zircon_chunk_ranges_t* p_ranges,
+	KUN_KOTEK uint32_t range_count, bool is_vertex_pool) noexcept
 {
 	zircon_pool_range_allocator::relocation_t relocations
 		[zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES];
 
-	kotek::uint32_t new_used_end = 0;
+	KUN_KOTEK uint32_t new_used_end = 0;
 
-	const kotek::uint32_t relocation_count =
+	const KUN_KOTEK uint32_t relocation_count =
 		allocator.compute_defrag_relocations(relocations,
 			zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES, new_used_end);
 
@@ -581,35 +581,35 @@ void zircon_render_chunk_pool::defrag_one_pool(
 	// move the live segments down (relocations come ordered by ascending
 	// old offset and every move is towards zero — a forward walk never
 	// overwrites data a later move still needs)
-	for (kotek::uint32_t relocation_index = 0;
+	for (KUN_KOTEK uint32_t relocation_index = 0;
 		 relocation_index < relocation_count; ++relocation_index)
 	{
 		const zircon_pool_range_allocator::relocation_t& relocation =
 			relocations[relocation_index];
 
-		std::memmove(p_shadow + relocation.m_new_offset,
+		KUN_KOTEK KUN_KTK memmove(p_shadow + relocation.m_new_offset,
 			p_shadow + relocation.m_old_offset,
 			relocation.m_count * sizeof(Element));
 	}
 
 	// rewrite the live chunks' range fields (a chunk's range lies wholly
 	// inside exactly one live segment)
-	for (kotek::uint32_t chunk_index = 0; chunk_index < range_count;
+	for (KUN_KOTEK uint32_t chunk_index = 0; chunk_index < range_count;
 		 ++chunk_index)
 	{
 		zircon_chunk_ranges_t& ranges = p_ranges[chunk_index];
 
-		const kotek::uint32_t chunk_offset = is_vertex_pool
-			? static_cast<kotek::uint32_t>(ranges.m_vertex_offset)
+		const KUN_KOTEK uint32_t chunk_offset = is_vertex_pool
+			? static_cast<KUN_KOTEK uint32_t>(ranges.m_vertex_offset)
 			: ranges.m_index_offset;
-		const kotek::uint32_t chunk_count = is_vertex_pool
-			? static_cast<kotek::uint32_t>(ranges.m_vertex_count)
-			: static_cast<kotek::uint32_t>(ranges.m_index_count);
+		const KUN_KOTEK uint32_t chunk_count = is_vertex_pool
+			? static_cast<KUN_KOTEK uint32_t>(ranges.m_vertex_count)
+			: static_cast<KUN_KOTEK uint32_t>(ranges.m_index_count);
 
 		if (chunk_count == 0)
 			continue;
 
-		for (kotek::uint32_t relocation_index = 0;
+		for (KUN_KOTEK uint32_t relocation_index = 0;
 			 relocation_index < relocation_count; ++relocation_index)
 		{
 			const zircon_pool_range_allocator::relocation_t& relocation =
@@ -619,13 +619,13 @@ void zircon_render_chunk_pool::defrag_one_pool(
 				chunk_offset + chunk_count <=
 					relocation.m_old_offset + relocation.m_count)
 			{
-				const kotek::uint32_t new_offset = relocation.m_new_offset +
+				const KUN_KOTEK uint32_t new_offset = relocation.m_new_offset +
 					(chunk_offset - relocation.m_old_offset);
 
 				if (is_vertex_pool)
 				{
 					ranges.m_vertex_offset =
-						static_cast<kotek::uint16_t>(new_offset);
+						static_cast<KUN_KOTEK uint16_t>(new_offset);
 				}
 				else
 				{
@@ -641,9 +641,9 @@ void zircon_render_chunk_pool::defrag_one_pool(
 	io_high_water = new_used_end;
 }
 
-kotek::uint32_t zircon_render_chunk_pool::cull_chunks_against_frustum(
-	const float* p_planes_6x4, kotek::uint32_t* p_out_visible_chunk_ids,
-	kotek::uint32_t out_visible_capacity) const noexcept
+KUN_KOTEK uint32_t zircon_render_chunk_pool::cull_chunks_against_frustum(
+	const float* p_planes_6x4, KUN_KOTEK uint32_t* p_out_visible_chunk_ids,
+	KUN_KOTEK uint32_t out_visible_capacity) const noexcept
 {
 	KOTEK_ASSERT(p_planes_6x4, "must be valid");
 	KOTEK_ASSERT(p_out_visible_chunk_ids, "must be valid storage");
@@ -651,9 +651,9 @@ kotek::uint32_t zircon_render_chunk_pool::cull_chunks_against_frustum(
 	if (p_planes_6x4 == nullptr || p_out_visible_chunk_ids == nullptr)
 		return 0;
 
-	kotek::uint32_t written_count = 0;
+	KUN_KOTEK uint32_t written_count = 0;
 
-	for (kotek::uint32_t slot = 0; slot < this->m_bounds.size(); ++slot)
+	for (KUN_KOTEK uint32_t slot = 0; slot < this->m_bounds.size(); ++slot)
 	{
 		if ((this->m_flags[slot] & kFlagLive) == 0)
 			continue;
@@ -722,7 +722,7 @@ void zircon_render_chunk_pool::extract_frustum_planes(
 		if (length_squared <= 0.0f)
 			continue;
 
-		const float length = std::sqrt(length_squared);
+		const float length = KUN_KOTEK KUN_KTK sqrt(length_squared);
 
 		for (int component = 0; component < 4; ++component)
 		{
@@ -780,26 +780,26 @@ const zircon_chunk_ranges_t* zircon_render_chunk_pool::get_ranges(
 	return this->m_ranges.data();
 }
 
-const kotek::uint16_t* zircon_render_chunk_pool::get_material_ids(
+const KUN_KOTEK uint16_t* zircon_render_chunk_pool::get_material_ids(
 	void) const noexcept
 {
 	return this->m_material_ids.data();
 }
 
-kotek::uint32_t zircon_render_chunk_pool::get_chunk_slot_count(
+KUN_KOTEK uint32_t zircon_render_chunk_pool::get_chunk_slot_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint32_t>(this->m_bounds.size());
+	return static_cast<KUN_KOTEK uint32_t>(this->m_bounds.size());
 }
 
-kotek::uint32_t zircon_render_chunk_pool::get_live_chunk_count(
+KUN_KOTEK uint32_t zircon_render_chunk_pool::get_live_chunk_count(
 	void) const noexcept
 {
 	return this->m_live_chunk_count;
 }
 
 bool zircon_render_chunk_pool::is_chunk_live(
-	kotek::uint32_t chunk_id) const noexcept
+	KUN_KOTEK uint32_t chunk_id) const noexcept
 {
 	return chunk_id < this->m_flags.size() &&
 		(this->m_flags[chunk_id] & kFlagLive) != 0;
@@ -811,19 +811,19 @@ zircon_render_chunk_pool::get_vertex_shadow(void) const noexcept
 	return this->m_vertex_shadow.data();
 }
 
-const kotek::uint16_t* zircon_render_chunk_pool::get_index_shadow(
+const KUN_KOTEK uint16_t* zircon_render_chunk_pool::get_index_shadow(
 	void) const noexcept
 {
 	return this->m_index_shadow.data();
 }
 
-kotek::uint32_t zircon_render_chunk_pool::get_vertex_high_water(
+KUN_KOTEK uint32_t zircon_render_chunk_pool::get_vertex_high_water(
 	void) const noexcept
 {
 	return this->m_vertex_high_water;
 }
 
-kotek::uint32_t zircon_render_chunk_pool::get_index_high_water(
+KUN_KOTEK uint32_t zircon_render_chunk_pool::get_index_high_water(
 	void) const noexcept
 {
 	return this->m_index_high_water;
@@ -857,10 +857,10 @@ zircon_render_chunk_pool::get_index_allocator(void) const noexcept
 	return this->m_index_allocator;
 }
 
-kotek::uint32_t zircon_render_chunk_pool::get_free_chunk_slot_count(
+KUN_KOTEK uint32_t zircon_render_chunk_pool::get_free_chunk_slot_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint32_t>(
+	return static_cast<KUN_KOTEK uint32_t>(
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS -
 		this->m_bounds.size() + this->m_free_chunk_slots.size());
 }
@@ -874,12 +874,12 @@ namespace
 {
 	// u32 -> decimal append (the bake-side helper's twin — the entry
 	// name must hash identically to the bake's)
-	void chunk_pool_append_u32(kotek::static_cstring_t<
+	void chunk_pool_append_u32(KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>& out_string,
-		kotek::uint32_t value) noexcept
+		KUN_KOTEK uint32_t value) noexcept
 	{
 		char digits[10];
-		kotek::uint32_t count = 0;
+		KUN_KOTEK uint32_t count = 0;
 
 		do
 		{
@@ -896,10 +896,10 @@ namespace
 
 	// <prefix>/compound_<i>/chunk_<j>.bin — byte-identical to the
 	// bake's entry name (the manifest's name-hash check pins it)
-	void chunk_pool_build_entry_name(kotek::static_cstring_t<
+	void chunk_pool_build_entry_name(KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>& out_name,
-		const kotek::static_path_t& prefix, kotek::uint32_t compound_index,
-		kotek::uint32_t chunk_index) noexcept
+		const KUN_KOTEK static_path_t& prefix, KUN_KOTEK uint32_t compound_index,
+		KUN_KOTEK uint32_t chunk_index) noexcept
 	{
 		out_name.assign(prefix.c_str());
 		out_name += "/compound_";
@@ -910,25 +910,25 @@ namespace
 	}
 
 	// the per-chunk entry's exact byte size (the bake's layout)
-	kotek::uint32_t chunk_pool_bin_size(kotek::uint32_t welded_count,
-		kotek::uint32_t triangle_count, kotek::uint32_t index_count
+	KUN_KOTEK uint32_t chunk_pool_bin_size(KUN_KOTEK uint32_t welded_count,
+		KUN_KOTEK uint32_t triangle_count, KUN_KOTEK uint32_t index_count
 		) noexcept
 	{
 		return zircon_csg_bake_chunk_header_size +
 			welded_count * 3 *
 				sizeof(zircon_csg_bake_position_quant_t) +
 			triangle_count * 2 +
-			index_count * static_cast<kotek::uint32_t>(
-				sizeof(kotek::uint32_t)) +
-			triangle_count * static_cast<kotek::uint32_t>(
-				sizeof(kotek::uint16_t));
+			index_count * static_cast<KUN_KOTEK uint32_t>(
+				sizeof(KUN_KOTEK uint32_t)) +
+			triangle_count * static_cast<KUN_KOTEK uint32_t>(
+				sizeof(KUN_KOTEK uint16_t));
 	}
 } // namespace
 
 bool zircon_render_chunk_pool::load_chunks_from_pack(
-	kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& pack_path_prefix_relative_to_root,
-	kotek::uint32_t& out_loaded_chunk_count) noexcept
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& pack_path_prefix_relative_to_root,
+	KUN_KOTEK uint32_t& out_loaded_chunk_count) noexcept
 {
 	out_loaded_chunk_count = 0;
 
@@ -940,15 +940,15 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		return false;
 
 	// the root resolution (cwd-independent), the bake's twin
-	kotek::static_path_t root_path;
+	KUN_KOTEK static_path_t root_path;
 	p_filesystem->Make_Path(
-		root_path, kotek::core::eFolderIndex::kFolderIndex_Root);
+		root_path, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_Root);
 
-	kotek::static_path_t manifest_path = root_path;
+	KUN_KOTEK static_path_t manifest_path = root_path;
 	manifest_path /= pack_path_prefix_relative_to_root;
 	manifest_path /= "manifest.bin";
 
-	kotek::size_t manifest_size = 0;
+	KUN_KOTEK size_t manifest_size = 0;
 
 	if (p_filesystem->Get_FileSize(manifest_path, manifest_size) == false)
 		return false; // the probe's one B0 warning
@@ -961,12 +961,12 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		KOTEK_MESSAGE_ERROR(
 			"[chunk_pool] load_chunks_from_pack: the manifest size {} "
 			"does not fit the record grid — corrupt",
-			static_cast<kotek::uint32_t>(manifest_size));
+			static_cast<KUN_KOTEK uint32_t>(manifest_size));
 		return false;
 	}
 
-	const kotek::uint32_t record_count =
-		static_cast<kotek::uint32_t>(
+	const KUN_KOTEK uint32_t record_count =
+		static_cast<KUN_KOTEK uint32_t>(
 			(manifest_size - zircon_csg_bake_manifest_header_size) /
 			zircon_csg_bake_manifest_record_size);
 
@@ -987,11 +987,16 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		return true;
 	}
 
-	// the manifest read (heap: up to ~384 KB at the cap; +1 for the
-	// read path's '\0' terminator)
-	kotek::uint8_t* p_manifest = new kotek::uint8_t[manifest_size + 1];
-	kotek::uint8_t* p_manifest_cursor = p_manifest;
-	kotek::size_t manifest_read_size = manifest_size + 1;
+	using manifest_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		ZIRCON_DEF_RENDER_CHUNK_POOL_MANIFEST_MAX_BYTES>;
+	KUN_KOTEK unique_ptr_t<manifest_t> p_manifest_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) manifest_t());
+	if (!p_manifest_storage)
+		return false;
+	p_manifest_storage->resize(manifest_size);
+	KUN_KOTEK uint8_t* p_manifest = p_manifest_storage->data();
+	KUN_KOTEK uint8_t* p_manifest_cursor = p_manifest;
+	KUN_KOTEK size_t manifest_read_size = manifest_size + 1;
 
 	const bool is_manifest_read = p_filesystem->Read_File(
 		manifest_path, p_manifest_cursor, manifest_read_size);
@@ -1002,26 +1007,26 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		KOTEK_MESSAGE_ERROR(
 			"[chunk_pool] load_chunks_from_pack: the manifest read "
 			"failed ({} of {} bytes)",
-			static_cast<kotek::uint32_t>(manifest_read_size),
-			static_cast<kotek::uint32_t>(manifest_size));
-		delete[] p_manifest;
+			static_cast<KUN_KOTEK uint32_t>(manifest_read_size),
+			static_cast<KUN_KOTEK uint32_t>(manifest_size));
+		p_manifest_storage.reset();
 		return false;
 	}
 
 	// the header validation
-	if (std::memcmp(p_manifest, zircon_csg_bake_manifest_magic, 8) != 0)
+	if (KUN_KOTEK KUN_KTK memcmp(p_manifest, zircon_csg_bake_manifest_magic, 8) != 0)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[chunk_pool] load_chunks_from_pack: the manifest magic "
 			"does not match — not a CSG bake");
-		delete[] p_manifest;
+		p_manifest_storage.reset();
 		return false;
 	}
 
-	const kotek::uint32_t chunk_size_bits =
+	const KUN_KOTEK uint32_t chunk_size_bits =
 		zircon_csg_bake_load_u32(p_manifest + 8);
 	float chunk_size_meters = 0.0f;
-	std::memcpy(&chunk_size_meters, &chunk_size_bits,
+	KUN_KOTEK KUN_KTK memcpy(&chunk_size_meters, &chunk_size_bits,
 		sizeof(chunk_size_meters));
 
 	if (chunk_size_meters !=
@@ -1033,7 +1038,7 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			static_cast<double>(chunk_size_meters),
 			static_cast<double>(
 				ZIRCON_DEF_CSG_BAKE_CHUNK_SIZE_METERS));
-		delete[] p_manifest;
+		p_manifest_storage.reset();
 		return false;
 	}
 
@@ -1043,27 +1048,27 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		KOTEK_MESSAGE_ERROR(
 			"[chunk_pool] load_chunks_from_pack: the manifest header "
 			"disagrees with its size — corrupt");
-		delete[] p_manifest;
+		p_manifest_storage.reset();
 		return false;
 	}
 
 	// ---- pass 1: per-record validation + the capacity pre-check ----
-	kotek::uint64_t sum_index_count = 0;
-	kotek::uint32_t max_bin_size = 0;
-	kotek::uint32_t max_index_count = 0;
+	KUN_KOTEK uint64_t sum_index_count = 0;
+	KUN_KOTEK uint32_t max_bin_size = 0;
+	KUN_KOTEK uint32_t max_index_count = 0;
 
-	for (kotek::uint32_t record_index = 0; record_index < record_count;
+	for (KUN_KOTEK uint32_t record_index = 0; record_index < record_count;
 		 ++record_index)
 	{
-		const kotek::uint8_t* p_record =
+		const KUN_KOTEK uint8_t* p_record =
 			p_manifest + zircon_csg_bake_manifest_header_size +
 			record_index * zircon_csg_bake_manifest_record_size;
 
-		const kotek::uint32_t welded_count =
+		const KUN_KOTEK uint32_t welded_count =
 			zircon_csg_bake_load_u32(p_record + 20);
-		const kotek::uint32_t index_count =
+		const KUN_KOTEK uint32_t index_count =
 			zircon_csg_bake_load_u32(p_record + 24);
-		const kotek::uint32_t triangle_count =
+		const KUN_KOTEK uint32_t triangle_count =
 			zircon_csg_bake_load_u32(p_record + 28);
 
 		if (welded_count == 0 || welded_count >
@@ -1079,13 +1084,13 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 				"validation ({} welded / {} indices / {} triangles) — "
 				"corrupt",
 				record_index, welded_count, index_count, triangle_count);
-			delete[] p_manifest;
+			p_manifest_storage.reset();
 			return false;
 		}
 
 		// the manifest/pack skew check: the record's name hash must be
 		// the hash of the entry name this record addresses
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>
 			entry_name;
 		chunk_pool_build_entry_name(entry_name,
@@ -1093,19 +1098,19 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			zircon_csg_bake_load_u32(p_record + 0),
 			zircon_csg_bake_load_u32(p_record + 4));
 
-		if (kotek::core::kpack_hash_name(entry_name.c_str(),
-				std::strlen(entry_name.c_str())) !=
+		if (KUN_KOTEK KUN_CORE kpack_hash_name(entry_name.c_str(),
+				KUN_KOTEK KUN_KTK strlen(entry_name.c_str())) !=
 			zircon_csg_bake_load_u64(p_record + 84))
 		{
 			KOTEK_MESSAGE_ERROR(
 				"[chunk_pool] load_chunks_from_pack: record {}'s entry "
 				"name hash does not match '{}' — manifest/pack skew",
 				record_index, entry_name.c_str());
-			delete[] p_manifest;
+			p_manifest_storage.reset();
 			return false;
 		}
 
-		const kotek::uint32_t bin_size = chunk_pool_bin_size(
+		const KUN_KOTEK uint32_t bin_size = chunk_pool_bin_size(
 			welded_count, triangle_count, index_count);
 
 		if (bin_size > max_bin_size)
@@ -1129,35 +1134,61 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			"pool vertices/indices in {} chunks, the pool has {} / {} "
 			"free in {} slots — raise the pool capacities or bake "
 			"smaller scenes",
-			static_cast<kotek::uint32_t>(sum_index_count), record_count,
+			static_cast<KUN_KOTEK uint32_t>(sum_index_count), record_count,
 			this->m_vertex_allocator.get_free_total(),
 			this->m_index_allocator.get_free_total(),
 			this->get_free_chunk_slot_count());
-		delete[] p_manifest;
+		p_manifest_storage.reset();
 		return false;
 	}
 
 	// ---- pass 2: per-record read + dequantize + register ----
-	kotek::uint8_t* p_bin = new kotek::uint8_t[max_bin_size + 1];
-	zircon_model_static_vertex_t* p_soup =
-		new zircon_model_static_vertex_t[max_index_count];
-	float* p_positions = new float[max_index_count * 3];
-	kotek::uint16_t* p_soup_indices = new kotek::uint16_t[max_index_count];
+	using bin_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		ZIRCON_DEF_RENDER_CHUNK_POOL_BIN_MAX_BYTES>;
+	using soup_t = KUN_KOTEK static_vector_t<zircon_model_static_vertex_t,
+		ZIRCON_DEF_RENDER_CHUNK_POOL_MAX_SOUP_INDEX_COUNT>;
+	using positions_t = KUN_KOTEK static_vector_t<float,
+		ZIRCON_DEF_RENDER_CHUNK_POOL_MAX_SOUP_INDEX_COUNT * 3>;
+	using soup_indices_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
+		ZIRCON_DEF_RENDER_CHUNK_POOL_MAX_SOUP_INDEX_COUNT>;
+
+	KUN_KOTEK unique_ptr_t<bin_t> p_bin_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) bin_t());
+	KUN_KOTEK unique_ptr_t<soup_t> p_soup_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) soup_t());
+	KUN_KOTEK unique_ptr_t<positions_t> p_positions_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) positions_t());
+	KUN_KOTEK unique_ptr_t<soup_indices_t> p_soup_indices_storage(
+		new (KUN_KOTEK KUN_KTK nothrow) soup_indices_t());
+
+	if (!p_bin_storage || !p_soup_storage || !p_positions_storage ||
+		!p_soup_indices_storage)
+		return false;
+
+	p_bin_storage->resize(max_bin_size);
+	p_soup_storage->resize(max_index_count);
+	p_positions_storage->resize(max_index_count * 3);
+	p_soup_indices_storage->resize(max_index_count);
+
+	KUN_KOTEK uint8_t* p_bin = p_bin_storage->data();
+	zircon_model_static_vertex_t* p_soup = p_soup_storage->data();
+	float* p_positions = p_positions_storage->data();
+	KUN_KOTEK uint16_t* p_soup_indices = p_soup_indices_storage->data();
 
 	bool is_ok = true;
 
-	for (kotek::uint32_t record_index = 0;
+	for (KUN_KOTEK uint32_t record_index = 0;
 		 record_index < record_count && is_ok; ++record_index)
 	{
-		const kotek::uint8_t* p_record =
+		const KUN_KOTEK uint8_t* p_record =
 			p_manifest + zircon_csg_bake_manifest_header_size +
 			record_index * zircon_csg_bake_manifest_record_size;
 
-		const kotek::uint32_t welded_count =
+		const KUN_KOTEK uint32_t welded_count =
 			zircon_csg_bake_load_u32(p_record + 20);
-		const kotek::uint32_t index_count =
+		const KUN_KOTEK uint32_t index_count =
 			zircon_csg_bake_load_u32(p_record + 24);
-		const kotek::uint32_t triangle_count =
+		const KUN_KOTEK uint32_t triangle_count =
 			zircon_csg_bake_load_u32(p_record + 28);
 
 		double aabb_min[3];
@@ -1171,7 +1202,7 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 				p_record + 60 + axis * 8);
 		}
 
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CSG_BAKE_ENTRY_NAME_MAX_LENGTH>
 			entry_name;
 		chunk_pool_build_entry_name(entry_name,
@@ -1179,13 +1210,13 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			zircon_csg_bake_load_u32(p_record + 0),
 			zircon_csg_bake_load_u32(p_record + 4));
 
-		kotek::static_path_t entry_path = root_path;
+		KUN_KOTEK static_path_t entry_path = root_path;
 		entry_path /= entry_name.c_str();
 
-		const kotek::uint32_t expected_bin_size = chunk_pool_bin_size(
+		const KUN_KOTEK uint32_t expected_bin_size = chunk_pool_bin_size(
 			welded_count, triangle_count, index_count);
 
-		kotek::size_t entry_size = 0;
+		KUN_KOTEK size_t entry_size = 0;
 
 		if (p_filesystem->Get_FileSize(entry_path, entry_size) == false ||
 			entry_size != expected_bin_size)
@@ -1193,14 +1224,14 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			KOTEK_MESSAGE_ERROR(
 				"[chunk_pool] load_chunks_from_pack: entry '{}' is "
 				"missing or sized {} (expected {}) — corrupt",
-				entry_name.c_str(), static_cast<kotek::uint32_t>(
+				entry_name.c_str(), static_cast<KUN_KOTEK uint32_t>(
 					entry_size), expected_bin_size);
 			is_ok = false;
 			break;
 		}
 
-		kotek::uint8_t* p_bin_cursor = p_bin;
-		kotek::size_t bin_read_size = max_bin_size + 1;
+		KUN_KOTEK uint8_t* p_bin_cursor = p_bin;
+		KUN_KOTEK size_t bin_read_size = max_bin_size + 1;
 
 		if (p_filesystem->Read_File(
 				entry_path, p_bin_cursor, bin_read_size) == false ||
@@ -1214,7 +1245,7 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			break;
 		}
 
-		if (std::memcmp(p_bin, zircon_csg_bake_chunk_magic, 4) != 0 ||
+		if (KUN_KOTEK KUN_KTK memcmp(p_bin, zircon_csg_bake_chunk_magic, 4) != 0 ||
 			zircon_csg_bake_load_u32(p_bin + 4) != welded_count ||
 			zircon_csg_bake_load_u32(p_bin + 8) != index_count ||
 			zircon_csg_bake_load_u32(p_bin + 12) != triangle_count)
@@ -1229,10 +1260,10 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 
 		// dequantize the welded positions (double against the
 		// manifest's f64 bounds, float at the pool boundary)
-		const kotek::uint8_t* p_quant =
+		const KUN_KOTEK uint8_t* p_quant =
 			p_bin + zircon_csg_bake_chunk_header_size;
 
-		for (kotek::uint32_t welded = 0; welded < welded_count; ++welded)
+		for (KUN_KOTEK uint32_t welded = 0; welded < welded_count; ++welded)
 		{
 			for (int axis = 0; axis < 3; ++axis)
 			{
@@ -1263,29 +1294,29 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		}
 
 		// the per-triangle octahedral normals
-		const kotek::uint8_t* p_oct = p_quant;
+		const KUN_KOTEK uint8_t* p_oct = p_quant;
 		p_quant += triangle_count * 2;
 
 		// the chunk-local indices
-		const kotek::uint8_t* p_indices_u32 = p_quant;
-		p_quant += index_count * static_cast<kotek::uint32_t>(
-			sizeof(kotek::uint32_t));
+		const KUN_KOTEK uint8_t* p_indices_u32 = p_quant;
+		p_quant += index_count * static_cast<KUN_KOTEK uint32_t>(
+			sizeof(KUN_KOTEK uint32_t));
 
 		// the triangle-soup expansion (the A2 editor pool's contract):
 		// every corner is its own pool vertex carrying the triangle's
 		// flat normal; the color is the neutral modulator until the
 		// material system lands (the editor pool's white)
-		for (kotek::uint32_t triangle = 0; triangle < triangle_count;
+		for (KUN_KOTEK uint32_t triangle = 0; triangle < triangle_count;
 			 ++triangle)
 		{
 			float normal[3];
 			zircon_csg_bake_decode_normal_oct_u8(
 				p_oct + triangle * 2, normal);
 
-			for (kotek::uint8_t corner = 0; corner < 3; ++corner)
+			for (KUN_KOTEK uint8_t corner = 0; corner < 3; ++corner)
 			{
-				const kotek::uint32_t soup_vertex = triangle * 3 + corner;
-				const kotek::uint32_t local_index =
+				const KUN_KOTEK uint32_t soup_vertex = triangle * 3 + corner;
+				const KUN_KOTEK uint32_t local_index =
 					zircon_csg_bake_load_u32(
 						p_indices_u32 + soup_vertex * 4);
 
@@ -1316,7 +1347,7 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 				vertex.m_color_abgr = 0xffffffffu;
 
 				p_soup_indices[soup_vertex] =
-					static_cast<kotek::uint16_t>(soup_vertex);
+					static_cast<KUN_KOTEK uint16_t>(soup_vertex);
 			}
 
 			if (is_ok == false)
@@ -1329,15 +1360,15 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		// the per-triangle materials ride the entry; the pool's
 		// per-chunk slot takes the manifest's first-material record
 		// (the full table is the future material stream's)
-		const kotek::uint16_t material_id =
+		const KUN_KOTEK uint16_t material_id =
 			zircon_csg_bake_load_u16(p_record + 32);
 
-		kotek::uint32_t chunk_id = kInvalidChunkId;
+		KUN_KOTEK uint32_t chunk_id = kInvalidChunkId;
 
 		if (this->register_chunk(p_soup,
-				static_cast<kotek::uint16_t>(index_count),
+				static_cast<KUN_KOTEK uint16_t>(index_count),
 				p_soup_indices,
-				static_cast<kotek::uint16_t>(index_count), nullptr,
+				static_cast<KUN_KOTEK uint16_t>(index_count), nullptr,
 				material_id, chunk_id) == false)
 		{
 			// the pre-check makes this unreachable (defensive: a
@@ -1349,11 +1380,11 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 		++out_loaded_chunk_count;
 	}
 
-	delete[] p_soup_indices;
-	delete[] p_positions;
-	delete[] p_soup;
-	delete[] p_bin;
-	delete[] p_manifest;
+	p_soup_indices_storage.reset();
+	p_positions_storage.reset();
+	p_soup_storage.reset();
+	p_bin_storage.reset();
+	p_manifest_storage.reset();
 
 	return is_ok;
 }

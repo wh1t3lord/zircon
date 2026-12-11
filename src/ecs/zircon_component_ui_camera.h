@@ -2,6 +2,10 @@
 
 #include "zircon_component_interface.h"
 
+// A small lookup table is faster than hashing here and keeps the component
+// bounded in the embedded configuration. Duplicate names are rejected.
+#define ZIRCON_DEF_COMPONENT_UI_CAMERA_MAX_PREDEFINED_PAGES 16
+
 /// \~russian @brief ������������ ��� �������� ���������� ����
 class zircon_component_ui_camera
 	: public zircon_component_interface
@@ -10,41 +14,43 @@ public:
 	zircon_component_ui_camera();
 	~zircon_component_ui_camera();
 
-	kotek::uint8_t get_component_type(void
+	KUN_KOTEK uint8_t get_component_type(void
 	) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
 
-	const kotek::cstring_t& get_current_page(void
+	const KUN_KOTEK cstring_t& get_current_page(void
 	) const noexcept;
-	void set_current_page(const kotek::cstring_t& page_name
+	void set_current_page(const KUN_KOTEK cstring_t& page_name
 	) noexcept;
 	void clear_current_page(void) noexcept;
 
-	const kotek::unordered_set_t<kotek::cstring_t>&
+	const KUN_KOTEK static_vector_t<KUN_KOTEK cstring_t,
+		ZIRCON_DEF_COMPONENT_UI_CAMERA_MAX_PREDEFINED_PAGES>&
 	get_predefined_pages(void) const noexcept;
-	void add_page(const kotek::cstring_t& page_name) noexcept;
+	void add_page(const KUN_KOTEK cstring_t& page_name) noexcept;
 	void clear_predefined_pages(void) noexcept;
 
 	void clear_all(void) noexcept;
 
 private:
 	bool m_is_enabled;
-	kotek::cstring_t m_current_page;
-	kotek::unordered_set_t<kotek::cstring_t> m_predefined_pages;
+	KUN_KOTEK cstring_t m_current_page;
+	KUN_KOTEK static_vector_t<KUN_KOTEK cstring_t,
+		ZIRCON_DEF_COMPONENT_UI_CAMERA_MAX_PREDEFINED_PAGES> m_predefined_pages;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 inline void tag_invoke(
-	const kotek::json::value_from_tag&,
-	kotek::json::value& write_to,
+	const KUN_KOTEK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_JSON value& write_to,
 	const zircon_component_ui_camera& data
 )
 {
 	unsigned char p_storage_memory[1024];
-	kotek::json::static_resource storage(p_storage_memory);
-	kotek::json::object ui_camera(&storage);
+	KUN_KOTEK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_JSON object ui_camera(&storage);
 
 	ui_camera
 		[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_UI_CAMERA_FIELD_M_IS_ENABLED] =
@@ -54,9 +60,9 @@ inline void tag_invoke(
 }
 
 inline zircon_component_ui_camera tag_invoke(
-	const kotek::json::value_to_tag<
+	const KUN_KOTEK KUN_JSON value_to_tag<
 		zircon_component_ui_camera>&,
-	const kotek::json::value& read_from
+	const KUN_KOTEK KUN_JSON value& read_from
 )
 {
 	auto data = read_from.as_object();

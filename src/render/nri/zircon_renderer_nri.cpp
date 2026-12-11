@@ -1,7 +1,7 @@
 #include "zircon_renderer_nri.h"
 
 zircon_renderer_nri::zircon_renderer_nri(
-	kotek::core::ktkMainManager* p_main_manager) :
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) :
 	m_p_main_manager(p_main_manager)
 {
 	KOTEK_ASSERT(
@@ -30,7 +30,7 @@ void zircon_renderer_nri::Shutdown(void)
 void zircon_renderer_nri::draw()
 {
 	// per-frame uploads (a no-op default on the interface in phase 1)
-	kotek::core::ktkIRenderResourceManager* p_resource_manager =
+	KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_resource_manager =
 		this->m_p_main_manager->GetRenderResourceManager();
 
 	if (p_resource_manager)
@@ -38,9 +38,9 @@ void zircon_renderer_nri::draw()
 		p_resource_manager->Update();
 	}
 
-	kotek::core::ktkIRenderSwapchain* p_swapchain =
+	KUN_KOTEK KUN_CORE ktkIRenderSwapchain* p_swapchain =
 		this->m_p_main_manager->getRenderSwapchainManager();
-	kotek::core::ktkIRenderDevice* p_device =
+	KUN_KOTEK KUN_CORE ktkIRenderDevice* p_device =
 		this->m_p_main_manager->getRenderDevice();
 
 	if (p_swapchain && p_device)
@@ -54,7 +54,7 @@ void zircon_renderer_nri::draw()
 		p_swapchain->Present_With_Passes(this->m_p_main_manager, p_device,
 			this->m_frame_passes.empty() ? nullptr
 										 : this->m_frame_passes.data(),
-			static_cast<kotek::uint32_t>(this->m_frame_passes.size()));
+			static_cast<KUN_KOTEK uint32_t>(this->m_frame_passes.size()));
 	}
 }
 
@@ -66,8 +66,8 @@ const char* zircon_renderer_nri::Get_Name(void) const noexcept
 }
 
 void zircon_renderer_nri::Set_Frame_Passes(
-	kotek::core::ktkIRenderFramePass* const* pp_passes,
-	kotek::uint8_t pass_count)
+	KUN_KOTEK KUN_CORE ktkIRenderFramePass* const* pp_passes,
+	KUN_KOTEK uint8_t pass_count)
 {
 	this->m_frame_passes.clear();
 
@@ -79,7 +79,7 @@ void zircon_renderer_nri::Set_Frame_Passes(
 		"ZIRCON_DEF_RENDERER_NRI_MAX_FRAME_PASS_COUNT",
 		pass_count);
 
-	for (kotek::uint8_t pass_index = 0; pass_index < pass_count;
+	for (KUN_KOTEK uint8_t pass_index = 0; pass_index < pass_count;
 		 ++pass_index)
 	{
 		KOTEK_ASSERT(pp_passes[pass_index],

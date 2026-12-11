@@ -30,10 +30,10 @@ public:
 	virtual zircon_config* get_config(void) noexcept = 0;
 	virtual const zircon_config* get_config(void) const noexcept = 0;
 
-	virtual kotek::uint8_t get_imgui_ui_element_count(
+	virtual KUN_KOTEK uint8_t get_imgui_ui_element_count(
 		void) const noexcept = 0;
-	virtual kotek::core::ktkISDKUIElement* get_imgui_ui_element_at(
-		kotek::uint8_t index) const noexcept = 0;
+	virtual KUN_KOTEK KUN_CORE ktkISDKUIElement* get_imgui_ui_element_at(
+		KUN_KOTEK uint8_t index) const noexcept = 0;
 };
 
 class zircon_session_editor_manager_interface
@@ -43,7 +43,7 @@ public:
 	virtual ~zircon_session_editor_manager_interface(void) {}
 
 	virtual zircon_session_editor_interface* get_session(
-		kotek::uint8_t id) const noexcept = 0;
-	virtual kotek::uint8_t get_current_session_id(void) const noexcept = 0;
-	virtual void set_current_session_id(kotek::uint8_t id) noexcept = 0;
+		KUN_KOTEK uint8_t id) const noexcept = 0;
+	virtual KUN_KOTEK uint8_t get_current_session_id(void) const noexcept = 0;
+	virtual void set_current_session_id(KUN_KOTEK uint8_t id) noexcept = 0;
 };

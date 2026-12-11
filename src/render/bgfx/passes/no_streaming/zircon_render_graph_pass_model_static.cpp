@@ -61,7 +61,7 @@ namespace
 		zircon_DEF_GLTF_MAX_VERTEX_COUNT *
 					sizeof(zircon_model_static_vertex_t) +
 				zircon_DEF_GLTF_MAX_INDEX_COUNT *
-					sizeof(kotek::uint16_t) <=
+					sizeof(KUN_KOTEK uint16_t) <=
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_MESH_FILE_MAX_SIZE,
 		"the mesh file scratch must hold the converted upload staging");
 	// the index upload is 16-bit, so the vertex cap must fit it
@@ -104,8 +104,8 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_model_static_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_manager_main,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 		KOTEK_ASSERT(p_manager_main, "must be valid!");
 
@@ -119,7 +119,7 @@ namespace no_streaming
 			.end();
 
 		zircon_model_static_vertex_t vertices[kCubeVertexCount];
-		kotek::uint16_t indices[kCubeIndexCount];
+		KUN_KOTEK uint16_t indices[kCubeIndexCount];
 
 		build_cube_mesh(vertices, indices);
 
@@ -316,18 +316,18 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_model_static_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 	}
 
 	void zircon_render_graph_pass_model_static_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
-		kotek::uint32_t submitted_draw_count = 0;
+		KUN_KOTEK uint32_t submitted_draw_count = 0;
 
 		if (bgfx::isValid(this->m_program))
 		{
@@ -341,7 +341,7 @@ namespace no_streaming
 				// unknown id, so probing the current id first is not
 				// safe; the game graph only ever draws while its
 				// session exists
-				for (kotek::uint8_t session_id = 0;
+				for (KUN_KOTEK uint8_t session_id = 0;
 					 session_id <
 					 ZIRCON_DEF_SESSION_GAME_MANAGER_MAX_SESSION_COUNT;
 					 ++session_id)
@@ -366,7 +366,7 @@ namespace no_streaming
 
 				if (p_factory && p_context)
 				{
-					const kotek::uint32_t draw_item_count =
+					const KUN_KOTEK uint32_t draw_item_count =
 						collect_draw_items(p_factory, p_context,
 							p_world->get_entity_count_max_limit(),
 							this->m_draw_items,
@@ -390,16 +390,16 @@ namespace no_streaming
 
 						// view/projection from the first enabled camera
 						// component when one exists
-						kotek::entity_t entity_ids
+						KUN_KOTEK entity_t entity_ids
 							[zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT];
 
-						kotek::uint32_t entity_count =
+						KUN_KOTEK uint32_t entity_count =
 							p_factory->get_all_entities(p_context,
 								p_world->get_entity_count_max_limit(),
 								entity_ids,
 								zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT);
 
-						for (kotek::uint32_t entity_index = 0;
+						for (KUN_KOTEK uint32_t entity_index = 0;
 							 entity_index < entity_count; ++entity_index)
 						{
 							if (p_factory->has_component(p_context,
@@ -425,10 +425,10 @@ namespace no_streaming
 								continue;
 							}
 
-							const float* p_view = kotek::math::value_ptr(
+							const float* p_view = KUN_KOTEK KUN_MATH value_ptr(
 								p_camera->get_view());
 							const float* p_projection =
-								kotek::math::value_ptr(
+								KUN_KOTEK KUN_MATH value_ptr(
 									p_camera->get_projection());
 
 							for (int element_index = 0; element_index < 16;
@@ -505,8 +505,8 @@ namespace no_streaming
 							zircon_render_chunk_pool::extract_frustum_planes(
 								light_view_projection, light_planes);
 
-							kotek::uint32_t screen_width = 0;
-							kotek::uint32_t screen_height = 0;
+							KUN_KOTEK uint32_t screen_width = 0;
+							KUN_KOTEK uint32_t screen_height = 0;
 
 							if (this->m_p_manager_main &&
 								this->m_p_manager_main->Get_WindowManager())
@@ -522,10 +522,10 @@ namespace no_streaming
 
 								if (window_width > 0 && window_height > 0)
 								{
-									screen_width = static_cast<kotek::uint32_t>(
+									screen_width = static_cast<KUN_KOTEK uint32_t>(
 										window_width);
 									screen_height =
-										static_cast<kotek::uint32_t>(
+										static_cast<KUN_KOTEK uint32_t>(
 											window_height);
 								}
 							}
@@ -562,7 +562,7 @@ namespace no_streaming
 							zircon_DEF_RENDER_PASS_MODEL_STATIC_LIGHT_DIR_FROM_Z,
 							0.0f};
 
-						const float light_dir_length = std::sqrt(
+						const float light_dir_length = KUN_KOTEK KUN_KTK sqrt(
 							light_dir[0] * light_dir[0] +
 							light_dir[1] * light_dir[1] +
 							light_dir[2] * light_dir[2]);
@@ -612,7 +612,7 @@ namespace no_streaming
 						bgfx::setUniform(this->m_uniform_shadow_meta,
 							shadow_meta_off);
 
-						for (kotek::uint32_t draw_index = 0;
+						for (KUN_KOTEK uint32_t draw_index = 0;
 							 draw_index < draw_item_count; ++draw_index)
 						{
 							const zircon_render_pass_model_static_draw_item_t&
@@ -637,7 +637,7 @@ namespace no_streaming
 							// no culling: the fallback cube reads
 							// double-sided, the pass does not care
 							// about winding yet
-							constexpr kotek::uint64_t _kState =
+							constexpr KUN_KOTEK uint64_t _kState =
 								BGFX_STATE_WRITE_RGB |
 								BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z |
 								BGFX_STATE_DEPTH_TEST_LESS;
@@ -715,7 +715,7 @@ namespace no_streaming
 
 	void zircon_render_graph_pass_model_static_bgfx::build_cube_mesh(
 		zircon_model_static_vertex_t* p_vertices,
-		kotek::uint16_t* p_indices) noexcept
+		KUN_KOTEK uint16_t* p_indices) noexcept
 	{
 		KOTEK_ASSERT(p_vertices, "must be valid storage");
 		KOTEK_ASSERT(p_indices, "must be valid storage");
@@ -723,19 +723,19 @@ namespace no_streaming
 		if (p_vertices == nullptr || p_indices == nullptr)
 			return;
 
-		for (kotek::uint8_t vertex_index = 0;
+		for (KUN_KOTEK uint8_t vertex_index = 0;
 			 vertex_index < kCubeVertexCount; ++vertex_index)
 		{
 			p_vertices[vertex_index] = _kCubeVertices[vertex_index];
 		}
 
 		// two triangles per face quad
-		for (kotek::uint8_t face_index = 0; face_index < 6; ++face_index)
+		for (KUN_KOTEK uint8_t face_index = 0; face_index < 6; ++face_index)
 		{
-			const kotek::uint16_t base =
-				static_cast<kotek::uint16_t>(face_index * 4);
-			const kotek::uint8_t index_offset =
-				static_cast<kotek::uint8_t>(face_index * 6);
+			const KUN_KOTEK uint16_t base =
+				static_cast<KUN_KOTEK uint16_t>(face_index * 4);
+			const KUN_KOTEK uint8_t index_offset =
+				static_cast<KUN_KOTEK uint8_t>(face_index * 6);
 
 			p_indices[index_offset + 0] = base;
 			p_indices[index_offset + 1] = base + 1;
@@ -746,12 +746,12 @@ namespace no_streaming
 		}
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 	zircon_render_graph_pass_model_static_bgfx::collect_draw_items(
 		zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_count_max_limit,
+		KUN_KOTEK uint32_t entity_count_max_limit,
 		zircon_render_pass_model_static_draw_item_t* p_out_items,
-		kotek::uint32_t out_items_capacity) noexcept
+		KUN_KOTEK uint32_t out_items_capacity) noexcept
 	{
 		KOTEK_ASSERT(p_factory, "must be valid");
 		KOTEK_ASSERT(p_context, "must be valid");
@@ -764,21 +764,21 @@ namespace no_streaming
 			return 0;
 		}
 
-		kotek::entity_t entity_ids
+		KUN_KOTEK entity_t entity_ids
 			[zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT];
 
-		kotek::uint32_t entity_count = p_factory->get_all_entities(
+		KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 			p_context, entity_count_max_limit, entity_ids,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT);
 
-		kotek::uint32_t written_count = 0;
+		KUN_KOTEK uint32_t written_count = 0;
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 			 entity_index < entity_count &&
 			 written_count < out_items_capacity;
 			 ++entity_index)
 		{
-			const kotek::entity_t& entity = entity_ids[entity_index];
+			const KUN_KOTEK entity_t& entity = entity_ids[entity_index];
 
 			if (p_factory->has_component(p_context, entity,
 					eZirconComponentType::kzircon_component_geometry) ==
@@ -821,16 +821,16 @@ namespace no_streaming
 
 			if (has_mesh_name == false &&
 				p_geometry->get_geometry_type() !=
-					kotek::core::eStaticGeometryType::kBox)
+					KUN_KOTEK KUN_CORE eStaticGeometryType::kBox)
 			{
 				continue;
 			}
 
-			const kotek::math::vec3f_t& position =
+			const KUN_KOTEK KUN_MATH vec3f_t& position =
 				p_transform->get_position();
-			const kotek::math::quatf_t& rotation =
+			const KUN_KOTEK KUN_MATH quatf_t& rotation =
 				p_transform->get_rotation();
-			const kotek::math::vec3f_t& scale =
+			const KUN_KOTEK KUN_MATH vec3f_t& scale =
 				p_transform->get_scale();
 
 			// model = rotation (bx, column-major, zero translation)
@@ -928,7 +928,7 @@ namespace no_streaming
 
 		p_free_slot->m_name.assign(p_mesh_name);
 
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_manager_main
 				? this->m_p_manager_main->GetFileSystem()
 				: nullptr;
@@ -943,10 +943,10 @@ namespace no_streaming
 			return nullptr;
 		}
 
-		kotek::static_path_t mesh_path;
+		KUN_KOTEK static_path_t mesh_path;
 
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataGame_Models,
+		KUN_KOTEK KUN_CORE path_for(p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataGame_Models,
 			p_mesh_name, mesh_path);
 
 		zircon_gltf_error_t load_error;
@@ -990,12 +990,12 @@ namespace no_streaming
 			reinterpret_cast<zircon_model_static_vertex_t*>(
 				this->m_mesh_file_buffer);
 
-		const kotek::uint32_t vertex_count = static_cast<
-			kotek::uint32_t>(this->m_mesh_scratch.m_vertices.size());
-		const kotek::uint32_t index_count = static_cast<
-			kotek::uint32_t>(this->m_mesh_scratch.m_indices.size());
+		const KUN_KOTEK uint32_t vertex_count = static_cast<
+			KUN_KOTEK uint32_t>(this->m_mesh_scratch.m_vertices.size());
+		const KUN_KOTEK uint32_t index_count = static_cast<
+			KUN_KOTEK uint32_t>(this->m_mesh_scratch.m_indices.size());
 
-		for (kotek::uint32_t vertex_index = 0;
+		for (KUN_KOTEK uint32_t vertex_index = 0;
 			 vertex_index < vertex_count; ++vertex_index)
 		{
 			const zircon_gltf_vertex_t& source =
@@ -1015,18 +1015,18 @@ namespace no_streaming
 			target.m_color_abgr = 0xffffffffu;
 		}
 
-		kotek::uint16_t* p_staging_indices =
-			reinterpret_cast<kotek::uint16_t*>(
+		KUN_KOTEK uint16_t* p_staging_indices =
+			reinterpret_cast<KUN_KOTEK uint16_t*>(
 				this->m_mesh_file_buffer +
 				vertex_count * sizeof(zircon_model_static_vertex_t));
 
-		for (kotek::uint32_t index_index = 0; index_index < index_count;
+		for (KUN_KOTEK uint32_t index_index = 0; index_index < index_count;
 			 ++index_index)
 		{
 			// the loader caps vertices below 65536, so the narrowing
 			// can't truncate
 			p_staging_indices[index_index] = static_cast<
-				kotek::uint16_t>(
+				KUN_KOTEK uint16_t>(
 				this->m_mesh_scratch.m_indices[index_index]);
 		}
 
@@ -1037,7 +1037,7 @@ namespace no_streaming
 
 		p_free_slot->m_index_buffer = bgfx::createIndexBuffer(
 			bgfx::copy(p_staging_indices,
-				index_count * sizeof(kotek::uint16_t)));
+				index_count * sizeof(KUN_KOTEK uint16_t)));
 
 		if (bgfx::isValid(p_free_slot->m_vertex_buffer) == false ||
 			bgfx::isValid(p_free_slot->m_index_buffer) == false)
@@ -1067,7 +1067,7 @@ namespace no_streaming
 			zircon_render_pass_model_static_mesh_slot_t::submesh_t
 				target{};
 
-			std::memcpy(target.m_world_matrix, submesh.m_world_matrix,
+			KUN_KOTEK KUN_KTK memcpy(target.m_world_matrix, submesh.m_world_matrix,
 				sizeof(target.m_world_matrix));
 
 			target.m_index_offset = submesh.m_index_offset;
@@ -1100,7 +1100,7 @@ namespace no_streaming
 			}
 		}
 
-		std::memcpy(p_out, result, sizeof(result));
+		KUN_KOTEK KUN_KTK memcpy(p_out, result, sizeof(result));
 	}
 
 	void zircon_render_graph_pass_model_static_bgfx::evaluate_phong(
@@ -1157,7 +1157,7 @@ namespace no_streaming
 				? 0.0f
 				: (rdotv_raw > 1.0f ? 1.0f : rdotv_raw);
 
-			specular = std::pow(rdotv, shininess);
+			specular = KUN_KOTEK KUN_KTK pow(rdotv, shininess);
 		}
 
 		for (int component = 0; component < 3; ++component)
@@ -1209,7 +1209,7 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_manager_main->GetFileSystem();
 
 		KOTEK_ASSERT(p_filesystem, "must be valid");
@@ -1267,10 +1267,10 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::static_path_t shader_path;
+		KUN_KOTEK static_path_t shader_path;
 
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_ShaderCache,
+		KUN_KOTEK KUN_CORE path_for(p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_ShaderCache,
 			"bgfx", shader_path);
 
 		shader_path /= p_dialect_directory;
@@ -1282,12 +1282,12 @@ namespace no_streaming
 		if (p_filesystem->Is_Exists(shader_path) == false)
 			return result;
 
-		kotek::uint8_t
+		KUN_KOTEK uint8_t
 			buffer[zircon_DEF_RENDER_PASS_MODEL_STATIC_SHADER_BIN_MAX_SIZE];
 
-		kotek::size_t blob_size = 0;
+		KUN_KOTEK size_t blob_size = 0;
 
-		bool read_status = kotek::core::read_file(p_filesystem, shader_path,
+		bool read_status = KUN_KOTEK KUN_CORE read_file(p_filesystem, shader_path,
 			buffer, sizeof(buffer), blob_size);
 
 		if (read_status && blob_size)

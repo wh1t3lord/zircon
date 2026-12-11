@@ -168,6 +168,9 @@
 // ~22.3 MB — 24 MB covers the largest legal texture's full chain with
 // headroom; over-cap is a loud rejection, never a truncation
 #define ZIRCON_DEF_TEXTURE_BCN_MAX_PAYLOAD_BYTES (24u * 1024u * 1024u)
+#define ZIRCON_DEF_TEXTURE_BCN_MAX_DOWNSAMPLE_BYTES \
+	((ZIRCON_DEF_TEXTURE_BCN_MAX_DIMENSION / 2u) * \
+		(ZIRCON_DEF_TEXTURE_BCN_MAX_DIMENSION / 2u) * 4u)
 // the .zraw intake cap: the 16-byte header + 4096^2 RGBA8 = 64 MB
 #define ZIRCON_DEF_TEXTURE_BCN_ZRAW_MAX_BYTES \
 	(16u + ZIRCON_DEF_TEXTURE_BCN_MAX_DIMENSION * \
@@ -185,20 +188,19 @@
 #define ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_CELL 8
 
 // the format's magic values (the version rides inside, the kpack
-// posture: a format change bumps the digits)
-inline constexpr char zircon_texture_bcn_magic[8] = {'Z', 'B', 'C', 'N',
-	'0', '1', '\0', '\0'};
-inline constexpr char zircon_texture_bcn_zraw_magic[8] = {'Z', 'R', 'A',
-	'W', '0', '1', '\0', '\0'};
+// posture: a format change bumps the digits). String literals avoid
+// inline variables on native C++11 compilers; callers read fixed spans.
+#define zircon_texture_bcn_magic "ZBCN01\0\0"
+#define zircon_texture_bcn_zraw_magic "ZRAW01\0\0"
 
 // the fixed record sizes (the layouts in the banner)
-inline constexpr kotek::uint32_t zircon_texture_bcn_header_size = 32;
-inline constexpr kotek::uint32_t zircon_texture_bcn_mip_record_size = 8;
-inline constexpr kotek::uint32_t zircon_texture_bcn_zraw_header_size = 16;
+#define zircon_texture_bcn_header_size 32u
+#define zircon_texture_bcn_mip_record_size 8u
+#define zircon_texture_bcn_zraw_header_size 16u
 
 // the GPU block-compression format of one .bcn payload (the enum values
 // are the file format — append only, never renumber)
-enum class eZirconTextureBcnFormat : kotek::uint8_t
+enum class eZirconTextureBcnFormat : KUN_KOTEK uint8_t
 {
 	kBC1 = 0, // DXT1 — 8 B/block, masks/ramps (8:1 vs RGBA8)
 	kBC3 = 1, // DXT5 — 16 B/block, the classic alpha-gradient class
@@ -210,7 +212,7 @@ enum class eZirconTextureBcnFormat : kotek::uint8_t
 
 // the content class (the bake's --class option; selects the DEFAULT
 // format per the plan's mapping, recorded in the header for tooling)
-enum class eZirconTextureBcnClass : kotek::uint8_t
+enum class eZirconTextureBcnClass : KUN_KOTEK uint8_t
 {
 	kAlbedo = 0,
 	kNormal = 1,
@@ -223,7 +225,7 @@ enum class eZirconTextureBcnClass : kotek::uint8_t
 // the status enum of every driver below (the gltf loader's loud-graceful
 // posture: user content is not a programmer error — a failure is a
 // status + a KOTEK_MESSAGE, never an assert)
-enum class eZirconTextureBcnStatus : kotek::uint8_t
+enum class eZirconTextureBcnStatus : KUN_KOTEK uint8_t
 {
 	kSuccess = 0,
 	kInvalidArgument, // null pointers, zero sizes, bad enum values
@@ -263,7 +265,7 @@ inline constexpr eZirconTextureBcnFormat
 
 // the on-disk block stride of one 4x4 block (BC1 = 8, everything else
 // 16); kEndOfEnum/unknown yields 0
-inline constexpr kotek::uint32_t zircon_texture_bcn_block_bytes(
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_block_bytes(
 	eZirconTextureBcnFormat format) noexcept
 {
 	switch (format)
@@ -281,19 +283,19 @@ inline constexpr kotek::uint32_t zircon_texture_bcn_block_bytes(
 }
 
 // the mip level's texel dimensions: max(1, dimension >> level)
-inline constexpr kotek::uint32_t zircon_texture_bcn_mip_dimension(
-	kotek::uint32_t dimension, kotek::uint32_t level) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_mip_dimension(
+	KUN_KOTEK uint32_t dimension, KUN_KOTEK uint32_t level) noexcept
 {
 	return (dimension >> level) ? (dimension >> level) : 1;
 }
 
 // the FULL chain length (floor(log2(max(w,h))) + 1), uncapped by the
 // format's MAX_MIP_COUNT (the source validation applies the cap)
-inline constexpr kotek::uint32_t zircon_texture_bcn_full_mip_count(
-	kotek::uint32_t width, kotek::uint32_t height) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_full_mip_count(
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 {
-	kotek::uint32_t largest = width > height ? width : height;
-	kotek::uint32_t count = 1;
+	KUN_KOTEK uint32_t largest = width > height ? width : height;
+	KUN_KOTEK uint32_t count = 1;
 
 	while (largest > 1)
 	{
@@ -305,23 +307,23 @@ inline constexpr kotek::uint32_t zircon_texture_bcn_full_mip_count(
 }
 
 // one mip level's block bytes: ceil(w/4) * ceil(h/4) * block_bytes
-inline constexpr kotek::uint32_t zircon_texture_bcn_level_block_bytes(
-	kotek::uint32_t width, kotek::uint32_t height,
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_level_block_bytes(
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
 	eZirconTextureBcnFormat format) noexcept
 {
-	const kotek::uint32_t blocks_x = (width + 3) / 4;
-	const kotek::uint32_t blocks_y = (height + 3) / 4;
+	const KUN_KOTEK uint32_t blocks_x = (width + 3) / 4;
+	const KUN_KOTEK uint32_t blocks_y = (height + 3) / 4;
 	return blocks_x * blocks_y * zircon_texture_bcn_block_bytes(format);
 }
 
 // the summed payload of mip_count levels starting at (width, height)
-inline constexpr kotek::uint32_t zircon_texture_bcn_total_payload_bytes(
-	kotek::uint32_t width, kotek::uint32_t height,
-	eZirconTextureBcnFormat format, kotek::uint32_t mip_count) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_total_payload_bytes(
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	eZirconTextureBcnFormat format, KUN_KOTEK uint32_t mip_count) noexcept
 {
-	kotek::uint32_t total = 0;
+	KUN_KOTEK uint32_t total = 0;
 
-	for (kotek::uint32_t level = 0; level < mip_count; ++level)
+	for (KUN_KOTEK uint32_t level = 0; level < mip_count; ++level)
 	{
 		total += zircon_texture_bcn_level_block_bytes(
 			zircon_texture_bcn_mip_dimension(width, level),
@@ -332,9 +334,9 @@ inline constexpr kotek::uint32_t zircon_texture_bcn_total_payload_bytes(
 }
 
 // the whole .bcn file size: header + table + payload
-inline constexpr kotek::uint32_t zircon_texture_bcn_total_file_bytes(
-	kotek::uint32_t width, kotek::uint32_t height,
-	eZirconTextureBcnFormat format, kotek::uint32_t mip_count) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_total_file_bytes(
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	eZirconTextureBcnFormat format, KUN_KOTEK uint32_t mip_count) noexcept
 {
 	return zircon_texture_bcn_header_size +
 		mip_count * zircon_texture_bcn_mip_record_size +
@@ -343,8 +345,8 @@ inline constexpr kotek::uint32_t zircon_texture_bcn_total_file_bytes(
 }
 
 // the .zraw file size for one RGBA8 image
-inline constexpr kotek::uint32_t zircon_texture_bcn_zraw_file_bytes(
-	kotek::uint32_t width, kotek::uint32_t height) noexcept
+inline constexpr KUN_KOTEK uint32_t zircon_texture_bcn_zraw_file_bytes(
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height) noexcept
 {
 	return zircon_texture_bcn_zraw_header_size + width * height * 4;
 }
@@ -358,9 +360,9 @@ inline constexpr kotek::uint32_t zircon_texture_bcn_zraw_file_bytes(
 // and returns true; false = the level failed (the build aborts with
 // kEncodeFailed). Called per mip level, mip 0 first, single-threaded.
 using zircon_texture_bcn_encode_level_fn = bool (*)(void* p_user,
-	const kotek::uint8_t* p_rgba_pixels, kotek::uint32_t width,
-	kotek::uint32_t height, eZirconTextureBcnFormat format,
-	kotek::uint8_t* p_out_blocks, kotek::size_t out_block_capacity) noexcept;
+	const KUN_KOTEK uint8_t* p_rgba_pixels, KUN_KOTEK uint32_t width,
+	KUN_KOTEK uint32_t height, eZirconTextureBcnFormat format,
+	KUN_KOTEK uint8_t* p_out_blocks, KUN_KOTEK size_t out_block_capacity) noexcept;
 
 // ---------------------------------------------------------------------
 // the bake driver
@@ -369,8 +371,8 @@ using zircon_texture_bcn_encode_level_fn = bool (*)(void* p_user,
 // mip_count 0 means "the full chain" (the default). Loud on failure
 // (a KOTEK_MESSAGE names the rule that rejected the content).
 eZirconTextureBcnStatus zircon_texture_bcn_validate_source(
-	kotek::uint32_t width, kotek::uint32_t height,
-	eZirconTextureBcnFormat format, kotek::uint32_t mip_count) noexcept;
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	eZirconTextureBcnFormat format, KUN_KOTEK uint32_t mip_count) noexcept;
 
 // the mip chain's box filter (the documented 2x2, integer round-nearest,
 // edge-clamped): p_src is width*height*4 RGBA8, p_dst receives
@@ -378,9 +380,9 @@ eZirconTextureBcnStatus zircon_texture_bcn_validate_source(
 // tests (the filter output is pinned on a known 8x8); the build calls
 // it per level. A 1-wide/tall axis degenerates to a 2-tap/1-tap average
 // through the same clamp.
-void zircon_texture_bcn_downsample_box(const kotek::uint8_t* p_src,
-	kotek::uint32_t width, kotek::uint32_t height,
-	kotek::uint8_t* p_dst) noexcept;
+void zircon_texture_bcn_downsample_box(const KUN_KOTEK uint8_t* p_src,
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	KUN_KOTEK uint8_t* p_dst) noexcept;
 
 // THE BAKE: builds one .bcn file (header + mip table + the encoded
 // blocks of every level) from one RGBA8 image. mip_count 0 = the full
@@ -392,13 +394,13 @@ void zircon_texture_bcn_downsample_box(const kotek::uint8_t* p_src,
 // scratch is a bounded heap allocation inside (the house idiom for
 // MB-scale scratch), freed before return. Loud on every failure path.
 eZirconTextureBcnStatus zircon_texture_bcn_build(
-	const kotek::uint8_t* p_rgba_pixels, kotek::uint32_t width,
-	kotek::uint32_t height, eZirconTextureBcnFormat format,
-	eZirconTextureBcnClass content_class, kotek::uint32_t mip_count,
-	kotek::uint8_t encoder_quality_tier,
+	const KUN_KOTEK uint8_t* p_rgba_pixels, KUN_KOTEK uint32_t width,
+	KUN_KOTEK uint32_t height, eZirconTextureBcnFormat format,
+	eZirconTextureBcnClass content_class, KUN_KOTEK uint32_t mip_count,
+	KUN_KOTEK uint8_t encoder_quality_tier,
 	zircon_texture_bcn_encode_level_fn p_encode, void* p_encode_user,
-	kotek::uint8_t* p_out_file_bytes, kotek::size_t out_capacity,
-	kotek::size_t& out_file_size) noexcept;
+	KUN_KOTEK uint8_t* p_out_file_bytes, KUN_KOTEK size_t out_capacity,
+	KUN_KOTEK size_t& out_file_size) noexcept;
 
 // ---------------------------------------------------------------------
 // the load-side parse (the render uploader + the tests; pure — the
@@ -406,15 +408,15 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 // ---------------------------------------------------------------------
 struct zircon_texture_bcn_desc_t
 {
-	kotek::uint32_t m_width;
-	kotek::uint32_t m_height;
+	KUN_KOTEK uint32_t m_width;
+	KUN_KOTEK uint32_t m_height;
 	eZirconTextureBcnFormat m_format;
 	eZirconTextureBcnClass m_content_class;
-	kotek::uint8_t m_mip_count;
-	kotek::uint8_t m_encoder_quality_tier;
-	kotek::uint32_t m_payload_size; // the summed block bytes
-	kotek::uint32_t m_mip_table_file_offset; // header_size, always
-	kotek::uint32_t m_payload_file_offset; // header + table, always
+	KUN_KOTEK uint8_t m_mip_count;
+	KUN_KOTEK uint8_t m_encoder_quality_tier;
+	KUN_KOTEK uint32_t m_payload_size; // the summed block bytes
+	KUN_KOTEK uint32_t m_mip_table_file_offset; // header_size, always
+	KUN_KOTEK uint32_t m_payload_file_offset; // header + table, always
 };
 
 // validates the header + the mip table against every format rule
@@ -422,15 +424,15 @@ struct zircon_texture_bcn_desc_t
 // covering exactly the payload, the file size matching exactly) and
 // fills out_desc. p_file_bytes must hold file_size bytes.
 eZirconTextureBcnStatus zircon_texture_bcn_parse(
-	const kotek::uint8_t* p_file_bytes, kotek::size_t file_size,
+	const KUN_KOTEK uint8_t* p_file_bytes, KUN_KOTEK size_t file_size,
 	zircon_texture_bcn_desc_t& out_desc) noexcept;
 
 // one mip record (the parse-validated table): the level's payload-
 // relative offset + size. false = index past the chain (a caller error,
 // loud)
-bool zircon_texture_bcn_read_mip_record(const kotek::uint8_t* p_file_bytes,
-	const zircon_texture_bcn_desc_t& desc, kotek::uint32_t mip_index,
-	kotek::uint32_t& out_payload_offset, kotek::uint32_t& out_size) noexcept;
+bool zircon_texture_bcn_read_mip_record(const KUN_KOTEK uint8_t* p_file_bytes,
+	const zircon_texture_bcn_desc_t& desc, KUN_KOTEK uint32_t mip_index,
+	KUN_KOTEK uint32_t& out_payload_offset, KUN_KOTEK uint32_t& out_size) noexcept;
 
 // ---------------------------------------------------------------------
 // the entry name + the .zraw intake + the boot probe recipe
@@ -440,24 +442,24 @@ bool zircon_texture_bcn_read_mip_record(const kotek::uint8_t* p_file_bytes,
 // a bad character is kNameInvalid, loud)
 eZirconTextureBcnStatus zircon_texture_bcn_make_entry_name(
 	const char* p_scene_name, const char* p_texture_name,
-	kotek::static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>&
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>&
 		out_entry_name) noexcept;
 
 // validates a .zraw image (magic, the dimension caps, the exact file
 // size) and returns the texel view (width/height + the pixel offset —
 // the pixels stay inside the caller's buffer, zero-copy)
 eZirconTextureBcnStatus zircon_texture_bcn_zraw_parse(
-	const kotek::uint8_t* p_zraw_bytes, kotek::size_t zraw_size,
-	kotek::uint32_t& out_width, kotek::uint32_t& out_height,
-	kotek::uint32_t& out_pixel_offset) noexcept;
+	const KUN_KOTEK uint8_t* p_zraw_bytes, KUN_KOTEK size_t zraw_size,
+	KUN_KOTEK uint32_t& out_width, KUN_KOTEK uint32_t& out_height,
+	KUN_KOTEK uint32_t& out_pixel_offset) noexcept;
 
 // writes the .zraw container for one RGBA8 image (the fixture/
 // roundtrip side of the intake format; out_size carries the written
 // size, or the REQUIRED size on kBufferTooSmall)
 eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
-	const kotek::uint8_t* p_rgba_pixels, kotek::uint32_t width,
-	kotek::uint32_t height, kotek::uint8_t* p_out_bytes,
-	kotek::size_t out_capacity, kotek::size_t& out_size) noexcept;
+	const KUN_KOTEK uint8_t* p_rgba_pixels, KUN_KOTEK uint32_t width,
+	KUN_KOTEK uint32_t height, KUN_KOTEK uint8_t* p_out_bytes,
+	KUN_KOTEK size_t out_capacity, KUN_KOTEK size_t& out_size) noexcept;
 
 // THE boot probe recipe (the banner's single home): fills
 // p_out_rgba_pixels (ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_SIZE^2 x 4
@@ -465,4 +467,4 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
 // construction — the tool, the shipped fixture and the tests all take
 // the bytes from here.
 void zircon_texture_bcn_make_boot_checker_rgba(
-	kotek::uint8_t* p_out_rgba_pixels) noexcept;
+	KUN_KOTEK uint8_t* p_out_rgba_pixels) noexcept;

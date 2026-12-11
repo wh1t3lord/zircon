@@ -54,6 +54,21 @@ KOTEK_END_NAMESPACE_KOTEK
 // chunks with headroom; the free-range lists below are provably bounded
 // by slots + 1 (every live allocation came from one split)
 #define zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS 1024
+#define ZIRCON_DEF_RENDER_CHUNK_POOL_MANIFEST_MAX_BYTES \
+	(zircon_csg_bake_manifest_header_size + \
+		ZIRCON_DEF_CSG_BAKE_MAX_CHUNKS_PER_SCENE * \
+			zircon_csg_bake_manifest_record_size)
+#define ZIRCON_DEF_RENDER_CHUNK_POOL_BIN_MAX_BYTES \
+	(zircon_csg_bake_chunk_header_size + \
+		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3 * \
+			sizeof(zircon_csg_bake_position_quant_t) + \
+		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 2 + \
+		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 3 * \
+			sizeof(KUN_KOTEK uint32_t) + \
+		ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * \
+			sizeof(KUN_KOTEK uint16_t))
+#define ZIRCON_DEF_RENDER_CHUNK_POOL_MAX_SOUP_INDEX_COUNT \
+	(ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 3)
 #define zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES \
 	(zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS + 1)
 
@@ -77,11 +92,11 @@ struct zircon_chunk_bounds_t
 // offset. The GPU upload expands this to one uint4 per chunk
 struct zircon_chunk_ranges_t
 {
-	kotek::uint16_t m_vertex_offset;
-	kotek::uint16_t m_vertex_count;
-	kotek::uint32_t m_index_offset;
-	kotek::uint16_t m_index_count;
-	kotek::uint16_t m_spare;
+	KUN_KOTEK uint16_t m_vertex_offset;
+	KUN_KOTEK uint16_t m_vertex_count;
+	KUN_KOTEK uint32_t m_index_offset;
+	KUN_KOTEK uint16_t m_index_count;
+	KUN_KOTEK uint16_t m_spare;
 };
 
 // a bounded free-list range allocator over one pool's [0, capacity)
@@ -99,8 +114,8 @@ class zircon_pool_range_allocator
 public:
 	struct range_t
 	{
-		kotek::uint32_t m_offset;
-		kotek::uint32_t m_count;
+		KUN_KOTEK uint32_t m_offset;
+		KUN_KOTEK uint32_t m_count;
 	};
 
 	// one live segment's move under defragmentation: the elements
@@ -109,54 +124,54 @@ public:
 	// towards zero)
 	struct relocation_t
 	{
-		kotek::uint32_t m_old_offset;
-		kotek::uint32_t m_new_offset;
-		kotek::uint32_t m_count;
+		KUN_KOTEK uint32_t m_old_offset;
+		KUN_KOTEK uint32_t m_new_offset;
+		KUN_KOTEK uint32_t m_count;
 	};
 
 	zircon_pool_range_allocator(void) = default;
 
 	// (re)arms the allocator: one free range spanning the whole capacity
-	void initialize(kotek::uint32_t capacity) noexcept;
+	void initialize(KUN_KOTEK uint32_t capacity) noexcept;
 
 	// first-fit: the first free range large enough donates the range from
 	// its front (splits when larger). false = no single free range fits
 	// (the owner decides: defrag+retry when get_free_total() suffices, or
 	// loud overflow). count == 0 is a caller error
-	bool allocate(kotek::uint32_t count,
-		kotek::uint32_t& out_offset) noexcept;
+	bool allocate(KUN_KOTEK uint32_t count,
+		KUN_KOTEK uint32_t& out_offset) noexcept;
 
 	// returns a range to the free list (sorted insert + coalescing). The
 	// owner guarantees the range is currently allocated (the allocator
 	// cannot detect double-frees — documented contract); offset + count
 	// past the capacity is a caller error
-	bool free(kotek::uint32_t offset, kotek::uint32_t count) noexcept;
+	bool free(KUN_KOTEK uint32_t offset, KUN_KOTEK uint32_t count) noexcept;
 
 	// the defragmentation plan: walks the sorted free list and emits one
 	// relocation per LIVE segment (the complement of the free list),
 	// shifting each down by the free space before it. Returns the
 	// relocation count (0 = already compact); out_new_used_end receives
 	// the post-defrag live end (capacity - free_total)
-	kotek::uint32_t compute_defrag_relocations(relocation_t* p_out_relocations,
-		kotek::uint32_t out_relocations_capacity,
-		kotek::uint32_t& out_new_used_end) const noexcept;
+	KUN_KOTEK uint32_t compute_defrag_relocations(relocation_t* p_out_relocations,
+		KUN_KOTEK uint32_t out_relocations_capacity,
+		KUN_KOTEK uint32_t& out_new_used_end) const noexcept;
 
 	// commits the post-defrag layout after the owner moved the data: the
 	// free list collapses to the single tail range [new_used_end,
 	// capacity)
-	void apply_defrag_layout(kotek::uint32_t new_used_end) noexcept;
+	void apply_defrag_layout(KUN_KOTEK uint32_t new_used_end) noexcept;
 
 	void clear(void) noexcept;
 
-	kotek::uint32_t get_capacity(void) const noexcept;
+	KUN_KOTEK uint32_t get_capacity(void) const noexcept;
 	// the live-element sum (capacity - free_total) and the fragmentation
 	// metric (free range count) for tests/diagnostics
-	kotek::uint32_t get_free_total(void) const noexcept;
-	kotek::uint32_t get_free_range_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_free_total(void) const noexcept;
+	KUN_KOTEK uint32_t get_free_range_count(void) const noexcept;
 
 private:
-	kotek::uint32_t m_capacity{0};
-	kotek::static_vector_t<range_t,
+	KUN_KOTEK uint32_t m_capacity{0};
+	KUN_KOTEK static_vector_t<range_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES>
 		m_free_ranges; // sorted by m_offset at all times
 };
@@ -174,10 +189,10 @@ class zircon_render_chunk_pool
 public:
 	// the invalid chunk id (register_chunk's failure value; tests compare
 	// against it)
-	static constexpr kotek::uint32_t kInvalidChunkId = 0xffffffffu;
+	static constexpr KUN_KOTEK uint32_t kInvalidChunkId = 0xffffffffu;
 	// the live flag's bit pattern in the bounds' spare lane (the shader
 	// tests asuint(bounds_min.w) != 0)
-	static constexpr kotek::uint8_t kFlagLive = 1 << 0;
+	static constexpr KUN_KOTEK uint8_t kFlagLive = 1 << 0;
 
 	zircon_render_chunk_pool(void);
 	~zircon_render_chunk_pool(void) = default;
@@ -191,14 +206,14 @@ public:
 	// spans, zero counts, counts past the per-chunk u16/16-bit-index
 	// caps); out_chunk_id receives kInvalidChunkId then
 	bool register_chunk(const zircon_model_static_vertex_t* p_vertices,
-		kotek::uint32_t vertex_count, const kotek::uint16_t* p_indices,
-		kotek::uint32_t index_count, const float* p_model_matrix_or_null,
-		kotek::uint16_t material_id,
-		kotek::uint32_t& out_chunk_id) noexcept;
+		KUN_KOTEK uint32_t vertex_count, const KUN_KOTEK uint16_t* p_indices,
+		KUN_KOTEK uint32_t index_count, const float* p_model_matrix_or_null,
+		KUN_KOTEK uint16_t material_id,
+		KUN_KOTEK uint32_t& out_chunk_id) noexcept;
 
 	// frees the chunk's ranges and marks it dead (the GPU cull skips it
 	// from the next table upload). false = stale/invalid id (loud no-op)
-	bool remove_chunk(kotek::uint32_t chunk_id) noexcept;
+	bool remove_chunk(KUN_KOTEK uint32_t chunk_id) noexcept;
 
 	void clear(void) noexcept;
 
@@ -224,9 +239,9 @@ public:
 	// pre-check sums the manifest) or at the offending chunk (loud,
 	// false; the chunks registered so far stay — clear() resets).
 	// out_loaded_chunk_count receives the registered count on success.
-	bool load_chunks_from_pack(kotek::core::ktkIFileSystem* p_filesystem,
-		const kotek::static_path_t& pack_path_prefix_relative_to_root,
-		kotek::uint32_t& out_loaded_chunk_count) noexcept;
+	bool load_chunks_from_pack(KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+		const KUN_KOTEK static_path_t& pack_path_prefix_relative_to_root,
+		KUN_KOTEK uint32_t& out_loaded_chunk_count) noexcept;
 
 	// ---- the CPU mirror of the GPU cull (the unit-test seam AND the
 	// pass's cpu-side visible count for the A/B proof): walks the live
@@ -234,9 +249,9 @@ public:
 	// visible ids in registration order. The classification is
 	// one-to-one with the compute shader's zircon_is_aabb_visible —
 	// keep the two in sync
-	kotek::uint32_t cull_chunks_against_frustum(const float* p_planes_6x4,
-		kotek::uint32_t* p_out_visible_chunk_ids,
-		kotek::uint32_t out_visible_capacity) const noexcept;
+	KUN_KOTEK uint32_t cull_chunks_against_frustum(const float* p_planes_6x4,
+		KUN_KOTEK uint32_t* p_out_visible_chunk_ids,
+		KUN_KOTEK uint32_t out_visible_capacity) const noexcept;
 
 	// extracts the six world-space frustum planes from a view-projection
 	// matrix (column-major float[16], the bx/bgfx convention — row-vector
@@ -260,19 +275,19 @@ public:
 	// the pool shadows)
 	const zircon_chunk_bounds_t* get_bounds(void) const noexcept;
 	const zircon_chunk_ranges_t* get_ranges(void) const noexcept;
-	const kotek::uint16_t* get_material_ids(void) const noexcept;
-	kotek::uint32_t get_chunk_slot_count(void) const noexcept;
-	kotek::uint32_t get_live_chunk_count(void) const noexcept;
-	bool is_chunk_live(kotek::uint32_t chunk_id) const noexcept;
+	const KUN_KOTEK uint16_t* get_material_ids(void) const noexcept;
+	KUN_KOTEK uint32_t get_chunk_slot_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_live_chunk_count(void) const noexcept;
+	bool is_chunk_live(KUN_KOTEK uint32_t chunk_id) const noexcept;
 
 	const zircon_model_static_vertex_t* get_vertex_shadow(void) const noexcept;
-	const kotek::uint16_t* get_index_shadow(void) const noexcept;
-	kotek::uint32_t get_vertex_high_water(void) const noexcept;
-	kotek::uint32_t get_index_high_water(void) const noexcept;
+	const KUN_KOTEK uint16_t* get_index_shadow(void) const noexcept;
+	KUN_KOTEK uint32_t get_vertex_high_water(void) const noexcept;
+	KUN_KOTEK uint32_t get_index_high_water(void) const noexcept;
 
 	// the free slot budget (the pack load's capacity pre-check and the
 	// tests): live-capable slots still available
-	kotek::uint32_t get_free_chunk_slot_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_free_chunk_slot_count(void) const noexcept;
 
 	// the upload bookkeeping: the pass re-uploads the used ranges when
 	// dirty, then clears the flags (registration batches and defrag set
@@ -289,17 +304,17 @@ public:
 private:
 	// the register_chunk core after a successful range fit
 	bool register_chunk_with_fit(const zircon_model_static_vertex_t* p_vertices,
-		kotek::uint16_t vertex_count, const kotek::uint16_t* p_indices,
-		kotek::uint16_t index_count, const float* p_model_matrix_or_null,
-		kotek::uint16_t material_id, kotek::uint32_t vertex_offset,
-		kotek::uint32_t index_offset, kotek::uint32_t& out_chunk_id) noexcept;
+		KUN_KOTEK uint16_t vertex_count, const KUN_KOTEK uint16_t* p_indices,
+		KUN_KOTEK uint16_t index_count, const float* p_model_matrix_or_null,
+		KUN_KOTEK uint16_t material_id, KUN_KOTEK uint32_t vertex_offset,
+		KUN_KOTEK uint32_t index_offset, KUN_KOTEK uint32_t& out_chunk_id) noexcept;
 
 	// one pool's defrag half (vertices or indices): moves the shadow per
 	// the relocation plan and rewrites the matching chunk-range fields
 	template <typename Element>
 	static void defrag_one_pool(zircon_pool_range_allocator& allocator,
-		Element* p_shadow, kotek::uint32_t& io_high_water,
-		zircon_chunk_ranges_t* p_ranges, kotek::uint32_t range_count,
+		Element* p_shadow, KUN_KOTEK uint32_t& io_high_water,
+		zircon_chunk_ranges_t* p_ranges, KUN_KOTEK uint32_t range_count,
 		bool is_vertex_pool) noexcept;
 
 private:
@@ -308,19 +323,19 @@ private:
 
 	// the AoSoA chunk tables (slot-indexed; slots recycle through
 	// m_free_chunk_slots)
-	kotek::static_vector_t<zircon_chunk_bounds_t,
+	KUN_KOTEK static_vector_t<zircon_chunk_bounds_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS>
 		m_bounds;
-	kotek::static_vector_t<zircon_chunk_ranges_t,
+	KUN_KOTEK static_vector_t<zircon_chunk_ranges_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS>
 		m_ranges;
-	kotek::static_vector_t<kotek::uint16_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS>
 		m_material_ids;
-	kotek::static_vector_t<kotek::uint8_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS>
 		m_flags;
-	kotek::static_vector_t<kotek::uint16_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS>
 		m_free_chunk_slots;
 
@@ -328,16 +343,16 @@ private:
 	// defrag staging — capacity-bounded per rule 9, this is the
 	// documented memory cost of GPU-side defragmentation without a
 	// readback path)
-	kotek::static_vector_t<zircon_model_static_vertex_t,
+	KUN_KOTEK static_vector_t<zircon_model_static_vertex_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_VERTICES>
 		m_vertex_shadow;
-	kotek::static_vector_t<kotek::uint16_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 		zircon_DEF_RENDER_CHUNK_POOL_MAX_INDICES>
 		m_index_shadow;
 
-	kotek::uint32_t m_vertex_high_water{0};
-	kotek::uint32_t m_index_high_water{0};
-	kotek::uint32_t m_live_chunk_count{0};
+	KUN_KOTEK uint32_t m_vertex_high_water{0};
+	KUN_KOTEK uint32_t m_index_high_water{0};
+	KUN_KOTEK uint32_t m_live_chunk_count{0};
 	bool m_pools_dirty{false};
 	bool m_tables_dirty{false};
 };

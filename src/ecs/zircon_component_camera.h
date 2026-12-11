@@ -19,7 +19,7 @@ public:
 	zircon_component_camera(void);
 	~zircon_component_camera(void);
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -35,10 +35,10 @@ public:
 	/// driver accumulates mouse deltas into this quat instead of
 	/// yaw/pitch when the feature is on; identity == the euler defaults
 	/// (yaw=-90, pitch=0, forward -Z)
-	const kotek::ktk::math::quatf_t& get_rotation_quaternion(void
+	const KUN_KOTEK KUN_KTK KUN_MATH quatf_t& get_rotation_quaternion(void
 	) const noexcept;
 	void set_rotation_quaternion(
-		const kotek::ktk::math::quatf_t& rotation
+		const KUN_KOTEK KUN_KTK KUN_MATH quatf_t& rotation
 	) noexcept;
 
 	float get_plane_near(void) const noexcept;
@@ -50,20 +50,20 @@ public:
 	float get_field_of_view(void) const noexcept;
 	void set_field_of_view(float value) noexcept;
 
-	const kotek::ktk::math::vec3f_t& get_front(void) const noexcept;
-	void set_front(const kotek::ktk::math::vec3f_t& vector) noexcept;
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& get_front(void) const noexcept;
+	void set_front(const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& vector) noexcept;
 
-	const kotek::ktk::math::vec3f_t& get_up(void) const noexcept;
-	void set_up(const kotek::ktk::math::vec3f_t& vector) noexcept;
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& get_up(void) const noexcept;
+	void set_up(const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& vector) noexcept;
 
-	const kotek::ktk::math::vec3f_t& get_right(void) const noexcept;
-	void set_right(const kotek::ktk::math::vec3f_t& data) noexcept;
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& get_right(void) const noexcept;
+	void set_right(const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t& data) noexcept;
 
-	const kotek::ktk::math::mat4x4f_t& get_view(void) const noexcept;
-	void set_view(const kotek::ktk::math::mat4x4f_t& matrix) noexcept;
+	const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t& get_view(void) const noexcept;
+	void set_view(const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t& matrix) noexcept;
 
-	const kotek::ktk::math::matrix4x4f& get_projection(void) const noexcept;
-	void set_projection(const kotek::ktk::math::mat4x4f_t& matrix) noexcept;
+	const KUN_KOTEK KUN_KTK KUN_MATH matrix4x4f& get_projection(void) const noexcept;
+	void set_projection(const KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t& matrix) noexcept;
 
 private:
 	bool m_is_enabled;
@@ -72,22 +72,21 @@ private:
 	float m_fov;
 	float m_yaw;
 	float m_pitch;
-	kotek::ktk::math::vec3f_t m_front;
-	kotek::ktk::math::vec3f_t m_right;
-	kotek::ktk::math::vec3f_t m_up;
-	kotek::ktk::math::mat4x4f_t m_view;
-	kotek::ktk::math::mat4x4f_t m_projection;
-	kotek::ktk::math::quatf_t m_rotation_quaternion;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t m_front;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t m_right;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t m_up;
+	KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t m_view;
+	KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t m_projection;
+	KUN_KOTEK KUN_KTK KUN_MATH quatf_t m_rotation_quaternion;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to, const zircon_component_camera& data)
+inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to, const zircon_component_camera& data)
 {
-	unsigned char p_storage_memory[2048];
-
-	kotek::ktk::json::static_resource storage(p_storage_memory);
-	kotek::ktk::json::object camera(&storage);
+	// Build directly in the destination resource. A temporary DOM plus the
+	// final copy needs two live allocations and overflows the embedded buffer.
+	KUN_KOTEK KUN_KTK KUN_JSON object camera(write_to.storage());
 
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
@@ -100,18 +99,18 @@ inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_YAW] = data.get_yaw();
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_PITCH] = data.get_pitch();
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_FRONT] =
-		kotek::ktk::json::value_from(data.get_front());
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(data.get_front());
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_UP] =
-		kotek::ktk::json::value_from(data.get_up());
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(data.get_up());
 	camera[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_ROTATION_QUATERNION] =
-		kotek::ktk::json::value_from(data.get_rotation_quaternion());
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(data.get_rotation_quaternion());
 
-	write_to = camera;
+	write_to = KUN_KOTEK KUN_KTK move(camera);
 }
 
 inline zircon_component_camera tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_camera>&,
-	const kotek::ktk::json::value& read_from)
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_camera>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from)
 {
 	auto camera = read_from.as_object();
 
@@ -133,12 +132,12 @@ inline zircon_component_camera tag_invoke(
 			.to_number<float>());
 	result.set_pitch(camera.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_PITCH)
 			.to_number<float>());
-	result.set_front(kotek::ktk::json::value_to<kotek::ktk::math::vec3f_t>(
+	result.set_front(KUN_KOTEK KUN_KTK KUN_JSON value_to<KUN_KOTEK KUN_KTK KUN_MATH vec3f_t>(
 		camera.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_FRONT)));
-	result.set_up(kotek::ktk::json::value_to<kotek::ktk::math::vec3f_t>(
+	result.set_up(KUN_KOTEK KUN_KTK KUN_JSON value_to<KUN_KOTEK KUN_KTK KUN_MATH vec3f_t>(
 		camera.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_UP)));
 	result.set_rotation_quaternion(
-		kotek::ktk::json::value_to<kotek::ktk::math::quatf_t>(
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<KUN_KOTEK KUN_KTK KUN_MATH quatf_t>(
 			camera.at(
 				ZIRCON_DEF_GAME_ZIRCON_COMPONENT_CAMERA_FIELD_M_ROTATION_QUATERNION)));
 

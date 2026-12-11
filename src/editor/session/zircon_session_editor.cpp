@@ -46,11 +46,11 @@ namespace
 		return true;
 	}
 
-	kotek::core::ktkIImguiWrapper* zircon_session_cancel_imgui_wrapper(
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* zircon_session_cancel_imgui_wrapper(
 		void* p_owner)
 	{
-		kotek::core::ktkMainManager* p_main_manager =
-			static_cast<kotek::core::ktkMainManager*>(p_owner);
+		KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager =
+			static_cast<KUN_KOTEK KUN_CORE ktkMainManager*>(p_owner);
 
 		return p_main_manager ? p_main_manager->Get_ImguiWrapper()
 							  : nullptr;
@@ -58,7 +58,7 @@ namespace
 
 	bool zircon_session_cancel_popup_is_active(void* p_owner)
 	{
-		kotek::core::ktkIImguiWrapper* p_wrapper =
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 			zircon_session_cancel_imgui_wrapper(p_owner);
 
 		// AnyPopupId + AnyPopupLevel = "any popup/modal open anywhere"
@@ -74,7 +74,7 @@ namespace
 
 	bool zircon_session_cancel_popup_dismiss(void* p_owner)
 	{
-		kotek::core::ktkIImguiWrapper* p_wrapper =
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 			zircon_session_cancel_imgui_wrapper(p_owner);
 
 		if (p_wrapper == nullptr)
@@ -101,7 +101,7 @@ namespace
 
 	bool zircon_session_cancel_text_input_is_active(void* p_owner)
 	{
-		kotek::core::ktkIImguiWrapper* p_wrapper =
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 			zircon_session_cancel_imgui_wrapper(p_owner);
 
 		// imgui refreshes WantTextInput in NewFrame from the previous
@@ -113,7 +113,7 @@ namespace
 
 	bool zircon_session_cancel_text_input_dismiss(void* p_owner)
 	{
-		kotek::core::ktkIImguiWrapper* p_wrapper =
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 			zircon_session_cancel_imgui_wrapper(p_owner);
 
 		if (p_wrapper == nullptr)
@@ -135,7 +135,7 @@ namespace
 
 		return p_ui_state &&
 			p_ui_state->get_selected_entity() !=
-				kotek::ktk::kInvalidECSEntity;
+				KUN_KOTEK KUN_KTK kInvalidECSEntity;
 	}
 
 	bool zircon_session_cancel_selection_dismiss(void* p_owner)
@@ -148,22 +148,23 @@ namespace
 			return false;
 		}
 
-		p_ui_state->set_selected_entity(
-			kotek::entity_t{kotek::ktk::kInvalidECSEntity});
+		p_ui_state->set_selected_entity(KUN_KOTEK KUN_KTK kInvalidECSEntity);
 		return true;
 	}
 } // namespace
 
-constexpr kotek::uint8_t _kInvalidSessionID =
-	std::numeric_limits<kotek::uint8_t>::max();
+enum : KUN_KOTEK uint8_t
+{
+	_kInvalidSessionID = 0xFF
+};
 
-zircon_session_editor::zircon_session_editor(kotek::uint8_t id) :
+zircon_session_editor::zircon_session_editor(KUN_KOTEK uint8_t id) :
 #ifdef KOTEK_DEBUG
 	m_was_allocated_by_manager{}, m_was_destroyed_by_manager{},
 #endif
 	m_was_render_graph_initialized{}, m_was_initialized{},
 	m_is_change_title_once_for_editing_status{}, m_id{id},
-	m_render_graph_id{static_cast<kotek::uint8_t>(-1)}, m_p_world{},
+	m_render_graph_id{static_cast<KUN_KOTEK uint8_t>(-1)}, m_p_world{},
 	m_p_main_manager{}, m_p_config{}, m_name{"not_inited"}
 {
 }
@@ -174,7 +175,7 @@ zircon_session_editor::zircon_session_editor(void) :
 #endif
 	m_was_render_graph_initialized{}, m_was_initialized{},
 	m_is_change_title_once_for_editing_status{}, m_id{_kInvalidSessionID},
-	m_render_graph_id{static_cast<kotek::uint8_t>(-1)}, m_p_world{},
+	m_render_graph_id{static_cast<KUN_KOTEK uint8_t>(-1)}, m_p_world{},
 	m_p_main_manager{}, m_p_config{}, m_name{"not_inited"}
 {
 }
@@ -197,13 +198,13 @@ zircon_session_editor::~zircon_session_editor(void)
 }
 
 void zircon_session_editor::initialize(
-	const kotek::static_cstring_t<ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>&
+	const KUN_KOTEK static_cstring_t<ZIRCON_DEF_MAX_SESSION_NAME_LENGTH>&
 		session_name,
-	kotek::uint8_t id, zircon_world* p_current_world,
+	KUN_KOTEK uint8_t id, zircon_world* p_current_world,
 	zircon_session_editor_manager* p_manager_session_editor,
-	kotek::core::ktkMainManager* p_main_manager,
-	kotek::core::ktkConsole* p_console,
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager,
+	KUN_KOTEK KUN_CORE ktkConsole* p_console,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_config* p_config,
 	const char* p_history_streaming_folder_name)
 {
@@ -268,7 +269,7 @@ void zircon_session_editor::shutdown(void)
 		// registrations so a shutdown->initialize cycle can not stack
 		// duplicates onto stale owners (task Z19)
 		this->m_cancel_arbiter.clear();
-		for (kotek::core::ktkISDKUIElement* p_element :
+		for (KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element :
 			this->m_imgui_ui_elements)
 		{
 			delete p_element;
@@ -302,7 +303,7 @@ void zircon_session_editor::update(void)
 	this->update_csg_rebuilds();
 }
 
-kotek::uint8_t zircon_session_editor::get_id(void) const noexcept
+KUN_KOTEK uint8_t zircon_session_editor::get_id(void) const noexcept
 {
 	return this->m_id;
 }
@@ -331,7 +332,7 @@ void zircon_session_editor::Serialize(
 	}
 	KOTEK_ASSERT(false, "todo: re-write");
 	/*
-	kotek::Core::ktkFileText output(reinterpret_cast<const char*>(
+	KUN_KOTEK KUN_CORE ktkFileText output(reinterpret_cast<const char*>(
 		full_path_to_file.filename().u8string().c_str()));*/
 
 /*
@@ -342,17 +343,17 @@ void zircon_session_editor::Serialize(
 
 /*
 	this->m_p_main_manager->GetResourceManager()->Get_ResourceSaver()->Save(
-		copied, kotek::core::ktkResourceHandle(&output, true));*/
+		copied, KUN_KOTEK KUN_CORE ktkResourceHandle(&output, true));*/
 }
 
 void zircon_session_editor::Serialize_Settings(
 	text_t& output,
-	const kotek::ktk::cstring& scenename) noexcept
+	const KUN_KOTEK KUN_KTK cstring& scenename) noexcept
 {
 	KOTEK_ASSERT(
 		scenename.empty() == false, "you can't pass an empty scene name!");
 
-	kotek::ktk::json::object settings;
+	KUN_KOTEK KUN_KTK KUN_JSON object settings;
 
 	settings["scene_name"] = scenename.c_str();
 
@@ -364,20 +365,20 @@ void zircon_session_editor::Deserialize_Settings(text_t& input
 {
 	if (input.Is_KeyExist("Settings"))
 	{
-		auto settings = input.Get<kotek::ktk::json::object>("Settings");
+		auto settings = input.Get<KUN_KOTEK KUN_KTK KUN_JSON object>("Settings");
 
 		if (settings.find("scene_name") != settings.end())
 		{
-			kotek::static_cstring_t<1024> formatted = "[";
+			KUN_KOTEK static_cstring_t<1024> formatted = "[";
 			formatted += settings.at("scene_name").as_string().c_str();
 			formatted += "]";
 
 			this->m_p_console->Execute_Command(
-				static_cast<kotek::ktk::enum_base_t>(
-					kotek::Core::eConsoleCommandIndex::
+				static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+					KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 						kConsoleCommand_App_AddTextToExistedWindowTitle),
-				{static_cast<kotek::ktk::enum_base_t>(
-					 kotek::Core::eWindowTitleType::kTitle_CurrentSceneName),
+				{static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+					 KUN_KOTEK KUN_CORE eWindowTitleType::kTitle_CurrentSceneName),
 					formatted});
 		}
 	}
@@ -391,28 +392,28 @@ void zircon_session_editor::Serialize_Entities(text_t& output
 	auto p_factory = this->m_p_world->get_factory();
 	if (p_factory)
 	{
-		kotek::ktk::json::array all_entities;
+		KUN_KOTEK KUN_KTK KUN_JSON array all_entities;
 
 		zircon_ecs_context_t* p_context =
 			this->m_p_world->get_ecs_context();
 
-		kotek::entity_t entities
+		KUN_KOTEK entity_t entities
 			[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
-		kotek::uint32_t entities_count =
+		KUN_KOTEK uint32_t entities_count =
 			p_factory->get_all_entities(
 				p_context,
 				this->m_p_world->get_entity_count_max_limit(),
 				entities, ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT
 			);
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 		     entity_index < entities_count; ++entity_index)
 		{
-			kotek::entity_t id = entities[entity_index];
+			KUN_KOTEK entity_t id = entities[entity_index];
 
-			kotek::ktk::json::object entity;
+			KUN_KOTEK KUN_KTK KUN_JSON object entity;
 
-			kotek::static_vector_t<
+			KUN_KOTEK static_vector_t<
 				eZirconComponentType,
 				zircon_DEF_MAXIMUM_ENTITY_COMPONENTS_COUNT>
 				all_components;
@@ -434,14 +435,14 @@ void zircon_session_editor::Serialize_Entities(text_t& output
 						p_context, id, component_type
 					);
 
-				kotek::array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
+				KUN_KOTEK array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
 					state_buffer{};
-				const kotek::size_t state_size =
+				const KUN_KOTEK size_t state_size =
 					zircon_serialize_component_to_buffer(
 						p_component, state_buffer.data(), state_buffer.size());
-				kotek::ktk::json::error_code parse_error;
-				entity[component_name] = kotek::ktk::json::parse(
-					kotek::cstring_view_t(state_buffer.data(), state_size),
+				KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
+				entity[component_name] = KUN_KOTEK KUN_KTK KUN_JSON parse(
+					KUN_KOTEK cstring_view_t(state_buffer.data(), state_size),
 					parse_error);
 				KOTEK_ASSERT(state_size != 0 && !parse_error,
 					"failed to serialize a component to bounded JSON text");
@@ -459,22 +460,13 @@ void zircon_session_editor::Deserialize_Entities(text_t& input
 {
 	if (input.Is_KeyExist("Entities"))
 	{
-		auto entities = input.Get<kotek::ktk::json::array>("Entities");
+		auto entities = input.Get<KUN_KOTEK KUN_KTK KUN_JSON array>("Entities");
 
 		if (entities.empty() == false)
 		{
 			for (auto raw_data : entities)
 			{
 				auto entity = raw_data.as_object();
-
-				kotek::ktk::vector<kotek::ktk::pair<kotek::ktk::cstring,
-					kotek::ktk::json::value>>
-					serialized_data;
-
-				for (auto pair : entity)
-				{
-					serialized_data.push_back({pair.key_c_str(), pair.value()});
-				}
 
 				zircon_factory* p_factory =
 					this->m_p_world->get_factory();
@@ -488,16 +480,13 @@ void zircon_session_editor::Deserialize_Entities(text_t& input
 
 				auto id = p_factory->create_entity(p_context);
 
-				for (auto& [component_name, serialized_component] :
-				     serialized_data)
+				for (auto pair : entity)
 				{
 					p_factory->create_component(
 						p_context,
 						id,
-						p_factory->get_component_enum_by_name(
-							component_name.c_str()
-						),
-						serialized_component
+						p_factory->get_component_enum_by_name(pair.key_c_str()),
+						pair.value()
 					);
 				}
 			}
@@ -505,12 +494,12 @@ void zircon_session_editor::Deserialize_Entities(text_t& input
 	}
 }
 
-kotek::uint8_t zircon_session_editor::get_render_graph_id(void) const noexcept
+KUN_KOTEK uint8_t zircon_session_editor::get_render_graph_id(void) const noexcept
 {
 	return this->m_render_graph_id;
 }
 
-void zircon_session_editor::set_render_graph_id(kotek::uint8_t id) noexcept
+void zircon_session_editor::set_render_graph_id(KUN_KOTEK uint8_t id) noexcept
 {
 	if (this->m_render_graph_id != id)
 	{
@@ -636,7 +625,7 @@ zircon_world* zircon_session_editor::get_world(void) const noexcept
 }
 
 void zircon_session_editor::register_imgui_ui_element(
-	kotek::core::ktkISDKUIElement* p_element) noexcept
+	KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element) noexcept
 {
 	KOTEK_ASSERT(p_element, "must be valid");
 	KOTEK_ASSERT(
@@ -654,15 +643,15 @@ void zircon_session_editor::register_imgui_ui_element(
 	this->m_imgui_ui_elements.push_back(p_element);
 }
 
-kotek::uint8_t zircon_session_editor::get_imgui_ui_element_count(
+KUN_KOTEK uint8_t zircon_session_editor::get_imgui_ui_element_count(
 	void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(this->m_imgui_ui_elements.size());
+	return static_cast<KUN_KOTEK uint8_t>(this->m_imgui_ui_elements.size());
 }
 
-kotek::core::ktkISDKUIElement*
+KUN_KOTEK KUN_CORE ktkISDKUIElement*
 zircon_session_editor::get_imgui_ui_element_at(
-	kotek::uint8_t index) const noexcept
+	KUN_KOTEK uint8_t index) const noexcept
 {
 	return index < this->m_imgui_ui_elements.size()
 		? this->m_imgui_ui_elements[index]
@@ -670,7 +659,7 @@ zircon_session_editor::get_imgui_ui_element_at(
 }
 
 void zircon_session_editor::Deserialize(
-	const kotek::static_path_t& full_path_to_file) noexcept
+	const KUN_KOTEK static_path_t& full_path_to_file) noexcept
 {
 	KOTEK_ASSERT(full_path_to_file.empty() == false,
 		"you can't send an empty path here");
@@ -680,7 +669,7 @@ void zircon_session_editor::Deserialize(
 
 	/*
 	this->m_p_main_manager->GetResourceManager()->Get_ResourceLoader()->Load(
-		full_path_to_file, kotek::core::ktkResourceHandle(&input, true));*/
+		full_path_to_file, KUN_KOTEK KUN_CORE ktkResourceHandle(&input, true));*/
 
 	this->Deserialize_Entities(input);
 	this->Deserialize_Settings(input);
@@ -697,18 +686,18 @@ void zircon_session_editor::update_component_input_sdk(void) noexcept
 
 		// pico has no view<>, so scan entities for the (single)
 		// sdk_input component owner
-		kotek::entity_t entities
+		KUN_KOTEK entity_t entities
 			[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
-		kotek::uint32_t entities_count =
+		KUN_KOTEK uint32_t entities_count =
 			p_game_factory->get_all_entities(
 				p_context,
 				this->m_p_world->get_entity_count_max_limit(),
 				entities, ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT
 			);
 
-		kotek::entity_t id = kotek::ktk::kInvalidECSEntity;
+		KUN_KOTEK entity_t id = KUN_KOTEK KUN_KTK kInvalidECSEntity;
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 		     entity_index < entities_count; ++entity_index)
 		{
 			if (p_game_factory->has_component(
@@ -736,47 +725,51 @@ void zircon_session_editor::update_component_input_sdk(void) noexcept
 				auto& input = p_component_input->get_input();
 
 				auto status = input.is_key_holding(
-					kotek::core::eInputAllKeys::kCM_KEY_RIGHT);
+					KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT);
 
 				if (status)
 				{
 					if (input.get_input_type() !=
-						static_cast<kotek::ktk::enum_base_t>(
-							kotek::Core::eInputType::kInputType_DisabledCursor))
+						static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+							KUN_KOTEK KUN_CORE eInputType::kInputType_DisabledCursor))
 					{
-						input.set_input_type(static_cast<kotek::ktk::enum_base_t>(
-							kotek::Core::eInputType::kInputType_DisabledCursor));
+						input.set_input_type(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+							KUN_KOTEK KUN_CORE eInputType::kInputType_DisabledCursor));
 
 						auto* p_console = this->m_p_console;
 
 						if (p_console)
 						{
+							KUN_KOTEK KUN_KTK console_command_base_t input_args;
+							input_args.emplace_back(input.get_input_type());
 							p_console->Push_Command(
-								static_cast<kotek::ktk::enum_base_t>(
-									kotek::Core::eConsoleCommandIndex::
+								static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+									KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 										kConsoleCommand_Input_Type),
-								{input.get_input_type()});
+								input_args);
 						}
 					}
 				}
 				else
 				{
 					if (input.get_input_type() !=
-						static_cast<kotek::ktk::enum_base_t>(
-							kotek::Core::eInputType::kInputType_Cursor))
+						static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+							KUN_KOTEK KUN_CORE eInputType::kInputType_Cursor))
 					{
-						input.set_input_type(static_cast<kotek::ktk::enum_base_t>(
-							kotek::Core::eInputType::kInputType_Cursor));
+						input.set_input_type(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+							KUN_KOTEK KUN_CORE eInputType::kInputType_Cursor));
 
 						auto* p_console = this->m_p_console;
 
 						if (p_console)
 						{
+							KUN_KOTEK KUN_KTK console_command_base_t input_args;
+							input_args.emplace_back(input.get_input_type());
 							p_console->Push_Command(
-								static_cast<kotek::ktk::enum_base_t>(
-									kotek::Core::eConsoleCommandIndex::
+								static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+									KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 										kConsoleCommand_Input_Type),
-								{input.get_input_type()});
+								input_args);
 						}
 					}
 				}
@@ -793,12 +786,13 @@ void zircon_session_editor::update_editing_status(void) noexcept
 		!this->m_is_change_title_once_for_editing_status)
 	{
 		this->m_p_console->Push_Command(
-			static_cast<kotek::ktk::enum_base_t>(
-				kotek::Core::eConsoleCommandIndex::
+			static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+				KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 					kConsoleCommand_App_AddTextToExistedWindowTitle),
-			{{static_cast<kotek::ktk::enum_base_t>(
-				 kotek::Core::eWindowTitleType::kTitle_CurrentSceneEditStatus)},
-				kotek::static_cstring_t<16>{"-- editing"}});
+			KUN_KOTEK KUN_KTK make_console_command_args(
+				static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+					KUN_KOTEK KUN_CORE eWindowTitleType::kTitle_CurrentSceneEditStatus),
+				KUN_KOTEK static_cstring_t<16>{"-- editing"}));
 
 		this->m_is_change_title_once_for_editing_status = true;
 	}
@@ -829,7 +823,7 @@ void zircon_session_editor::update_csg_rebuilds(void) noexcept
 	zircon_editor_command_history* p_history =
 		&this->m_command_history_manager;
 
-	const kotek::uint64_t history_epoch =
+	const KUN_KOTEK uint64_t history_epoch =
 		(p_history->get_total_recorded_commands() << 32) |
 		p_history->get_cursor_node_id();
 
@@ -849,19 +843,19 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 
 		// pico has no view<>, so scan entities for sdk_camera
 		// owners (must be at most one editor camera)
-		kotek::entity_t entities
+		KUN_KOTEK entity_t entities
 			[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
-		kotek::uint32_t entities_count =
+		KUN_KOTEK uint32_t entities_count =
 			p_game_factory->get_all_entities(
 				p_context,
 				this->m_p_world->get_entity_count_max_limit(),
 				entities, ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT
 			);
 
-		kotek::entity_t id = kotek::ktk::kInvalidECSEntity;
-		kotek::uint32_t sdk_camera_count{};
+		KUN_KOTEK entity_t id = KUN_KOTEK KUN_KTK kInvalidECSEntity;
+		KUN_KOTEK uint32_t sdk_camera_count{};
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 		     entity_index < entities_count; ++entity_index)
 		{
 			if (p_game_factory->has_component(
@@ -939,12 +933,12 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 				float delta_pitch{};
 
 				if (input.is_key_holding(
-						kotek::core::eInputAllKeys::kCM_KEY_RIGHT))
+						KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT))
 				{
-					delta_yaw = input.get_delta_x(kotek::core::eInputControllerType::
+					delta_yaw = input.get_delta_x(KUN_KOTEK KUN_CORE eInputControllerType::
 								   kControllerMouse) *
 						input.get_sensetivity();
-					delta_pitch = input.get_delta_y(kotek::core::
+					delta_pitch = input.get_delta_y(KUN_KOTEK KUN_CORE 
 									 eInputControllerType::kControllerMouse) *
 						input.get_sensetivity();
 				}
@@ -962,11 +956,11 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 							kSDK_Feature_SDKCamera_Rotation_Quaternion
 					);
 
-				kotek::ktk::math::vec3f_t front;
+				KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front;
 
 				if (is_rotation_quaternion)
 				{
-					kotek::ktk::math::quatf_t rotation =
+					KUN_KOTEK KUN_KTK KUN_MATH quatf_t rotation =
 						camera.get_rotation_quaternion();
 
 					zircon_sdk_camera_drive_quaternion(
@@ -994,26 +988,26 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 								 ->ActiveWindow_GetWidth();
 
 				// TODO: projection update only when we zoom
-				camera.set_projection(kotek::ktk::math::perspective(
-					kotek::ktk::math::convert_to_radians(
+				camera.set_projection(KUN_KOTEK KUN_KTK KUN_MATH perspective(
+					KUN_KOTEK KUN_KTK KUN_MATH convert_to_radians(
 						camera.get_field_of_view()),
 					width / height, camera.get_plane_near(),
 					camera.get_plane_far()));
-				camera.set_view(kotek::ktk::math::look_at(
+				camera.set_view(KUN_KOTEK KUN_KTK KUN_MATH look_at(
 					component_transform.get_position(),
 					component_transform.get_position() + front,
 					{0.0f, 1.0f, 0.0f}));
 
 				if (input.is_key_holding(
-						kotek::core::eInputAllKeys::kCM_KEY_RIGHT))
+						KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT))
 				{
 					float movement_speed = 0.1f;
-					const kotek::ktk::math::vector3f& right =
-						kotek::ktk::math::get_math_cross(front,
-							kotek::ktk::math::vector3f(0.0f, 1.0f, 0.0f));
+					const KUN_KOTEK KUN_KTK KUN_MATH vector3f& right =
+						KUN_KOTEK KUN_KTK KUN_MATH get_math_cross(front,
+							KUN_KOTEK KUN_KTK KUN_MATH vector3f(0.0f, 1.0f, 0.0f));
 
 					if (input.is_key_holding(
-							kotek::core::eInputAllKeys::kCK_KEY_A,
+							KUN_KOTEK KUN_CORE eInputAllKeys::kCK_KEY_A,
 							ZIRCON_DEF_INPUT_KEYBOARD_HOLDING_FRAMES))
 					{
 						component_transform.get_position() -=
@@ -1021,7 +1015,7 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 					}
 
 					if (input.is_key_holding(
-							kotek::core::eInputAllKeys::kCK_KEY_D,
+							KUN_KOTEK KUN_CORE eInputAllKeys::kCK_KEY_D,
 							ZIRCON_DEF_INPUT_KEYBOARD_HOLDING_FRAMES))
 					{
 						component_transform.get_position() +=
@@ -1029,7 +1023,7 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 					}
 
 					if (input.is_key_holding(
-							kotek::core::eInputAllKeys::kCK_KEY_W,
+							KUN_KOTEK KUN_CORE eInputAllKeys::kCK_KEY_W,
 							ZIRCON_DEF_INPUT_KEYBOARD_HOLDING_FRAMES))
 					{
 						component_transform.get_position() +=
@@ -1037,7 +1031,7 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 					}
 
 					if (input.is_key_holding(
-							kotek::core::eInputAllKeys::kCK_KEY_S,
+							KUN_KOTEK KUN_CORE eInputAllKeys::kCK_KEY_S,
 							ZIRCON_DEF_INPUT_KEYBOARD_HOLDING_FRAMES))
 					{
 						component_transform.get_position() -=
@@ -1079,15 +1073,15 @@ void zircon_session_editor::update_component_camera_sdk(void) noexcept
 				auto height = this->m_p_main_manager->Get_WindowManager()
 								  ->ActiveWindow_GetHeight();
 
-				camera.set_projection(kotek::math::perspective(
-					kotek::math::convert_to_radians(camera.get_field_of_view()),
+				camera.set_projection(KUN_KOTEK KUN_MATH perspective(
+					KUN_KOTEK KUN_MATH convert_to_radians(camera.get_field_of_view()),
 					width / height, camera.get_plane_near(),
 					camera.get_plane_far()));
 
-				camera.set_view(kotek::ktk::math::look_at(
-					kotek::math::vector3f(0.0f, 0.0f, 3.0f),
-					kotek::math::vector3f(0.0f, 0.0f, -3.0f),
-					kotek::math::vector3f(0.0f, 1.0f, 0.0f)));
+				camera.set_view(KUN_KOTEK KUN_KTK KUN_MATH look_at(
+					KUN_KOTEK KUN_MATH vector3f(0.0f, 0.0f, 3.0f),
+					KUN_KOTEK KUN_MATH vector3f(0.0f, 0.0f, -3.0f),
+					KUN_KOTEK KUN_MATH vector3f(0.0f, 1.0f, 0.0f)));
 			}
 		}
 	}
@@ -1103,16 +1097,16 @@ void zircon_session_editor::try_to_initialize_render_graph(void) noexcept
 
 		// backends without render graphs (NRI phase 1, task K11/Z5) keep
 		// the invalid id — there is nothing to initialize
-		constexpr kotek::uint8_t k_invalid_render_graph_id =
-			static_cast<kotek::uint8_t>(-1);
+		const KUN_KOTEK uint8_t k_invalid_render_graph_id =
+			static_cast<KUN_KOTEK uint8_t>(-1);
 
 		if (this->m_p_console &&
 			this->m_render_graph_id != k_invalid_render_graph_id)
 		{
 			this->m_p_console->Push_Command(
-				static_cast<kotek::enum_base_t>(
+				static_cast<KUN_KOTEK enum_base_t>(
 					eZirconConsoleCommands::initialize_render_graph),
-				{this->m_render_graph_id});
+				KUN_KOTEK KUN_KTK make_console_command_args(this->m_render_graph_id));
 		}
 
 		this->m_was_render_graph_initialized = true;

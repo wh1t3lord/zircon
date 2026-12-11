@@ -13,7 +13,7 @@ void zircon_editor_ui_window_prefab::Initialize(void) {}
 void zircon_editor_ui_window_prefab::Shutdown(void) {}
 
 void zircon_editor_ui_window_prefab::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 }
 

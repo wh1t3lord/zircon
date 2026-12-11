@@ -3,32 +3,32 @@
 zircon_component_csg_primitive::zircon_component_csg_primitive(void) :
 	m_is_enabled{true},
 	m_primitive_type{eZirconCsgPrimitiveType::kBox},
-	m_operation_flags{0}, m_material_id{0},
-	m_dimensions{
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::one(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::one(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::one()},
-	m_position{
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero()},
-	m_rotation{
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero(),
-		zircon_csg_scalar_traits<zircon_csg_scalar_t>::one()}
+	m_operation_flags{0}, m_material_id{0}
 {
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
+	{
+		this->m_dimensions[axis] =
+			zircon_csg_scalar_traits<zircon_csg_scalar_t>::one();
+		this->m_position[axis] =
+			zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero();
+		this->m_rotation[axis] =
+			zircon_csg_scalar_traits<zircon_csg_scalar_t>::zero();
+	}
+
+	this->m_rotation[3] =
+		zircon_csg_scalar_traits<zircon_csg_scalar_t>::one();
+	this->m_custom_brush.m_material_id = 0;
 }
 
 zircon_component_csg_primitive::~zircon_component_csg_primitive(void)
 {
 }
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_csg_primitive::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_csg_primitive
 	);
 }
@@ -58,7 +58,7 @@ void zircon_component_csg_primitive::set_primitive_type(
 	this->m_primitive_type = type;
 }
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_csg_primitive::get_operation_flags(void
 ) const noexcept
 {
@@ -66,7 +66,7 @@ zircon_component_csg_primitive::get_operation_flags(void
 }
 
 void zircon_component_csg_primitive::set_operation_flags(
-	kotek::uint8_t flags
+	KUN_KOTEK uint8_t flags
 ) noexcept
 {
 	this->m_operation_flags = flags;
@@ -94,21 +94,21 @@ void zircon_component_csg_primitive::set_subtractive(bool status
 	}
 }
 
-kotek::uint16_t
+KUN_KOTEK uint16_t
 zircon_component_csg_primitive::get_material_id(void) const noexcept
 {
 	return this->m_material_id;
 }
 
 void zircon_component_csg_primitive::set_material_id(
-	kotek::uint16_t id
+	KUN_KOTEK uint16_t id
 ) noexcept
 {
 	this->m_material_id = id;
 }
 
 zircon_csg_scalar_t
-zircon_component_csg_primitive::get_dimension(kotek::uint8_t axis
+zircon_component_csg_primitive::get_dimension(KUN_KOTEK uint8_t axis
 ) const noexcept
 {
 	KOTEK_ASSERT(axis < 3, "the axis index is a programmer contract");
@@ -120,7 +120,7 @@ zircon_component_csg_primitive::get_dimension(kotek::uint8_t axis
 }
 
 void zircon_component_csg_primitive::set_dimension(
-	kotek::uint8_t axis, zircon_csg_scalar_t value
+	KUN_KOTEK uint8_t axis, zircon_csg_scalar_t value
 ) noexcept
 {
 	KOTEK_ASSERT(axis < 3, "the axis index is a programmer contract");
@@ -141,7 +141,7 @@ void zircon_component_csg_primitive::set_dimensions(
 }
 
 zircon_csg_scalar_t
-zircon_component_csg_primitive::get_position_axis(kotek::uint8_t axis
+zircon_component_csg_primitive::get_position_axis(KUN_KOTEK uint8_t axis
 ) const noexcept
 {
 	KOTEK_ASSERT(axis < 3, "the axis index is a programmer contract");
@@ -153,7 +153,7 @@ zircon_component_csg_primitive::get_position_axis(kotek::uint8_t axis
 }
 
 void zircon_component_csg_primitive::set_position_axis(
-	kotek::uint8_t axis, zircon_csg_scalar_t value
+	KUN_KOTEK uint8_t axis, zircon_csg_scalar_t value
 ) noexcept
 {
 	KOTEK_ASSERT(axis < 3, "the axis index is a programmer contract");
@@ -175,7 +175,7 @@ void zircon_component_csg_primitive::set_position(
 
 zircon_csg_scalar_t
 zircon_component_csg_primitive::get_rotation_component(
-	kotek::uint8_t component
+	KUN_KOTEK uint8_t component
 ) const noexcept
 {
 	KOTEK_ASSERT(
@@ -189,7 +189,7 @@ zircon_component_csg_primitive::get_rotation_component(
 }
 
 void zircon_component_csg_primitive::set_rotation_component(
-	kotek::uint8_t component, zircon_csg_scalar_t value
+	KUN_KOTEK uint8_t component, zircon_csg_scalar_t value
 ) noexcept
 {
 	KOTEK_ASSERT(
@@ -217,19 +217,19 @@ void zircon_component_csg_primitive::fill_desc(
 	zircon_csg_primitive_desc_t<zircon_csg_scalar_t>& out_desc
 ) const noexcept
 {
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 	{
 		out_desc.m_dimensions[axis] = this->m_dimensions[axis];
 		out_desc.m_position[axis] = this->m_position[axis];
 	}
 
-	for (kotek::uint8_t component = 0; component < 4; ++component)
+	for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 	{
 		out_desc.m_rotation[component] = this->m_rotation[component];
 	}
 
 	out_desc.m_material_id = this->m_material_id;
-	out_desc.m_type = static_cast<kotek::uint8_t>(this->m_primitive_type);
+	out_desc.m_type = static_cast<KUN_KOTEK uint8_t>(this->m_primitive_type);
 	out_desc.m_operation = this->m_operation_flags;
 	out_desc.m_use_custom_brush = this->m_use_custom_brush;
 	out_desc.m_p_custom_brush = this->m_use_custom_brush

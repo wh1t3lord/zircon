@@ -28,7 +28,7 @@
 
 /// @brief \~english which leg of the resolution chain produced the set
 /// (logs, tests)
-enum class eZirconRenderPassSetSource : kotek::uint8_t
+enum class eZirconRenderPassSetSource : KUN_KOTEK uint8_t
 {
 	kScene,
 	kConfig,
@@ -44,7 +44,7 @@ enum class eZirconRenderPassSetSource : kotek::uint8_t
 inline bool zircon_validate_render_pass_list(
 	const char* p_comma_separated_names,
 	const char* const* p_registry_pass_names,
-	kotek::uint8_t registry_pass_count,
+	KUN_KOTEK uint8_t registry_pass_count,
 	const char* p_list_origin_for_logs) noexcept
 {
 	if (!p_comma_separated_names || (*p_comma_separated_names == '\0'))
@@ -54,7 +54,7 @@ inline bool zircon_validate_render_pass_list(
 
 	const char* p_cursor = p_comma_separated_names;
 
-	kotek::uint8_t token_count = 0;
+	KUN_KOTEK uint8_t token_count = 0;
 	bool is_valid = true;
 
 	while (*p_cursor != '\0')
@@ -89,19 +89,19 @@ inline bool zircon_validate_render_pass_list(
 
 				// lookup-table-on-vector (rule 2): a handful of names,
 				// linear scan
-				for (kotek::uint8_t registry_index = 0;
+				for (KUN_KOTEK uint8_t registry_index = 0;
 					 registry_index < registry_pass_count; ++registry_index)
 				{
 					const char* p_registered_name =
 						p_registry_pass_names[registry_index];
 
-					const kotek::ktk::size_t registered_length =
-						std::strlen(p_registered_name);
+					const KUN_KOTEK KUN_KTK size_t registered_length =
+						KUN_KOTEK KUN_KTK strlen(p_registered_name);
 
 					if ((registered_length ==
-							static_cast<kotek::ktk::size_t>(
+							static_cast<KUN_KOTEK KUN_KTK size_t>(
 								p_token_end - p_token_begin)) &&
-						(std::strncmp(p_token_begin, p_registered_name,
+						(KUN_KOTEK KUN_KTK strncmp(p_token_begin, p_registered_name,
 							 registered_length) == 0))
 					{
 						is_registered = true;
@@ -115,11 +115,11 @@ inline bool zircon_validate_render_pass_list(
 					// list, so the list capacity can never truncate a
 					// valid token (same argument as
 					// zircon_create_render_passes_from_config)
-					kotek::static_cstring_t<
+					KUN_KOTEK static_cstring_t<
 						ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 						name;
 					name.assign(p_token_begin,
-						static_cast<kotek::ktk::size_t>(
+						static_cast<KUN_KOTEK KUN_KTK size_t>(
 							p_token_end - p_token_begin));
 
 					KOTEK_MESSAGE_ERROR(
@@ -156,19 +156,19 @@ inline bool zircon_validate_render_pass_list(
 /// through, per source)
 inline eZirconRenderPassSetSource
 	zircon_resolve_game_render_pass_set_with_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	const char* p_scene_folder_path,
 	const char* p_config_render_passes_game,
 	const char* const* p_registry_game_pass_names,
-	kotek::uint8_t registry_game_pass_count,
+	KUN_KOTEK uint8_t registry_game_pass_count,
 	const char* p_builtin_default,
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
 		out_resolved_list) noexcept
 {
 	if (p_filesystem && p_scene_folder_path &&
 		p_scene_folder_path[0] != '\0')
 	{
-		kotek::static_cstring_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 			scene_list;
 
@@ -235,12 +235,12 @@ inline eZirconRenderPassSetSource
 /// the named entry of the bgfx path so callers and tests read the same
 /// as before the NRI generalization (task Z5 phase 2 / P4)
 inline eZirconRenderPassSetSource zircon_resolve_game_render_pass_set(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	const char* p_scene_folder_path,
 	const char* p_config_render_passes_game,
 	const char* const* p_registry_game_pass_names,
-	kotek::uint8_t registry_game_pass_count,
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
+	KUN_KOTEK uint8_t registry_game_pass_count,
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>&
 		out_resolved_list) noexcept
 {
 	return zircon_resolve_game_render_pass_set_with_default(p_filesystem,

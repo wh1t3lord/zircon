@@ -11,7 +11,7 @@ namespace
 	// Selectable's zero width means "fill the available row", which makes
 	// SameLine toolbar items overlap. A compact text-sized rectangle keeps
 	// the flat selected style without changing the click target's semantics.
-	bool zircon_editor_toolbar_button(kotek::core::ktkIImguiWrapper* p_wrapper,
+	bool zircon_editor_toolbar_button(KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper,
 		const char* p_label, bool is_selected) noexcept
 	{
 		const ImVec2 text_size = p_wrapper->CalcTextSize(p_label);
@@ -37,9 +37,9 @@ void zircon_editor_ui_window_top_bar::Initialize(void) {}
 void zircon_editor_ui_window_top_bar::Shutdown(void) {}
 
 void zircon_editor_ui_window_top_bar::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 		p_main_manager->Get_ImguiWrapper();
 
 	this->update_modals(p_main_manager);
@@ -86,7 +86,7 @@ void zircon_editor_ui_window_top_bar::Draw(
 						if (GetOpenFileName(&ofn) == TRUE)
 						{
 							const auto& utf8_path =
-								kotek::static_path_t(ofn.lpstrFile);
+								KUN_KOTEK static_path_t(ofn.lpstrFile);
 
 							const char* p_utf8_path =
 								reinterpret_cast<const char*>(
@@ -97,10 +97,10 @@ void zircon_editor_ui_window_top_bar::Draw(
 							p_main_manager->GetGameManager()
 								->GetConsole()
 								->Execute_Command(
-									static_cast<kotek::ktk::enum_base_t>(
-										kotek::core::eConsoleCommandIndex::
+									static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+										KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 											kConsoleCommand_SDK_LoadScene),
-									{utf8_path});
+									KUN_KOTEK KUN_KTK make_console_command_args(utf8_path));
 						}
 #endif
 					}
@@ -114,8 +114,8 @@ void zircon_editor_ui_window_top_bar::Draw(
 						p_main_manager->GetGameManager()
 							->GetConsole()
 							->Execute_Command(
-								static_cast<kotek::ktk::enum_base_t>(
-									kotek::core::eConsoleCommandIndex::
+								static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+									KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 										kConsoleCommand_SDK_SaveScene));
 					}
 
@@ -127,8 +127,8 @@ void zircon_editor_ui_window_top_bar::Draw(
 					{
 						p_main_manager->GetGameManager()
 							->GetConsole()
-							->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-								kotek::core::eConsoleCommandIndex::
+							->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_CloseCurrentScene));
 					}
 
@@ -136,8 +136,8 @@ void zircon_editor_ui_window_top_bar::Draw(
 					{
 						p_main_manager->GetGameManager()
 							->GetConsole()
-							->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-								kotek::core::eConsoleCommandIndex::
+							->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_ShowModalWindow_SaveAndCloseOrCloseScene));
 					}
 
@@ -155,8 +155,8 @@ void zircon_editor_ui_window_top_bar::Draw(
 					{
 						p_main_manager->GetGameManager()
 							->GetConsole()
-							->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-								kotek::core::eConsoleCommandIndex::
+							->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_Undo));
 					}
 
@@ -168,8 +168,8 @@ void zircon_editor_ui_window_top_bar::Draw(
 					{
 						p_main_manager->GetGameManager()
 							->GetConsole()
-							->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-								kotek::core::eConsoleCommandIndex::
+							->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+								KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 									kConsoleCommand_SDK_Redo));
 					}
 
@@ -203,7 +203,7 @@ void zircon_editor_ui_window_top_bar::Draw(
 				{
 					p_main_manager->GetGameManager()
 						->GetConsole()
-						->Push_Command(static_cast<kotek::ktk::enum_base_t>(
+						->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
 							is_simulation_active
 								? eZirconConsoleCommands::sdk_stopsimulate
 								: eZirconConsoleCommands::sdk_startsimulate));
@@ -277,13 +277,13 @@ void zircon_editor_ui_window_top_bar::Draw(
 									this->m_p_manager_session_editor
 										->get_current_session_id());
 
-								const kotek::uint8_t element_count =
+								const KUN_KOTEK uint8_t element_count =
 									p_session->get_imgui_ui_element_count();
 
-								for (kotek::uint8_t element_index = 0;
+								for (KUN_KOTEK uint8_t element_index = 0;
 									element_index < element_count; ++element_index)
 								{
-									kotek::core::ktkISDKUIElement* p_element =
+									KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element =
 										p_session->get_imgui_ui_element_at(element_index);
 									if (p_element == nullptr)
 										continue;
@@ -293,9 +293,9 @@ void zircon_editor_ui_window_top_bar::Draw(
 											static_cast<eZirconWindowIDs>(
 												p_element->Get_ID()));
 
-									kotek::array_t<char, 64> build_window_name{};
+									KUN_KOTEK array_t<char, 64> build_window_name{};
 
-									kotek::ktk::sprintf(build_window_name.data(),
+									KUN_KOTEK KUN_KTK sprintf(build_window_name.data(),
 										build_window_name.size(),
 										"%s##ViewImGui", p_window_name);
 
@@ -309,24 +309,24 @@ void zircon_editor_ui_window_top_bar::Draw(
 											p_main_manager->GetGameManager()
 												->GetConsole()
 												->Push_Command(
-													static_cast<kotek::ktk::
+													static_cast<KUN_KOTEK KUN_KTK 
 															enum_base_t>(
-														kotek::core::
+														KUN_KOTEK KUN_CORE 
 															eConsoleCommandIndex::
 																kConsoleCommand_SDK_ShowWindow),
-													{p_element->Get_ID()});
+													KUN_KOTEK KUN_KTK make_console_command_args(p_element->Get_ID()));
 										}
 										else
 										{
 											p_main_manager->GetGameManager()
 												->GetConsole()
 												->Push_Command(
-													static_cast<kotek::ktk::
+													static_cast<KUN_KOTEK KUN_KTK 
 															enum_base_t>(
-														kotek::core::
+														KUN_KOTEK KUN_CORE 
 															eConsoleCommandIndex::
 																kConsoleCommand_SDK_HideWindow),
-													{p_element->Get_ID()});
+													KUN_KOTEK KUN_KTK make_console_command_args(p_element->Get_ID()));
 										}
 									}
 
@@ -392,16 +392,16 @@ void zircon_editor_ui_window_top_bar::Draw(
 }
 
 void zircon_editor_ui_window_top_bar::track_toolbar(
-	kotek::core::ktkIImguiWrapper* p_wrapper, const char* p_label) noexcept
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper, const char* p_label) noexcept
 {
 	zircon_ui_test_track_widget(p_wrapper, this->m_p_widget_registry,
 		zircon_ui_test_window_names::kTopBar, p_label);
 }
 
 void zircon_editor_ui_window_top_bar::draw_viewport_labels(
-	kotek::core::ktkMainManager* p_main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
-	kotek::core::ktkIImguiWrapper* p_wrapper =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 		p_main_manager ? p_main_manager->Get_ImguiWrapper() : nullptr;
 	if (!p_wrapper || !this->m_p_manager_session_editor)
 		return;
@@ -421,25 +421,25 @@ void zircon_editor_ui_window_top_bar::draw_viewport_labels(
 	const char* overlay_ids[] = {"##ZirconViewportLabel0",
 		"##ZirconViewportLabel1", "##ZirconViewportLabel2",
 		"##ZirconViewportLabel3"};
-	constexpr ImGuiWindowFlags overlay_flags = ImGuiWindowFlags_NoTitleBar |
+	const ImGuiWindowFlags overlay_flags = ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
 		ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoFocusOnAppearing |
 		ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoScrollbar;
 
-	for (kotek::uint8_t index = 0;
+	for (KUN_KOTEK uint8_t index = 0;
 		 index < zircon_editor_active_viewport_count(state); ++index)
 	{
-		kotek::uint16_t x = 0, y = 0, width = 0, height = 0;
+		KUN_KOTEK uint16_t x = 0, y = 0, width = 0, height = 0;
 		if (!zircon_editor_viewport_rect(state, index,
-				static_cast<kotek::uint16_t>(p_viewport->Size.x),
-				static_cast<kotek::uint16_t>(p_viewport->Size.y), x, y, width,
+				static_cast<KUN_KOTEK uint16_t>(p_viewport->Size.x),
+				static_cast<KUN_KOTEK uint16_t>(p_viewport->Size.y), x, y, width,
 				height))
 		{
 			continue;
 		}
 
-		const kotek::uint8_t kind = static_cast<kotek::uint8_t>(
+		const KUN_KOTEK uint8_t kind = static_cast<KUN_KOTEK uint8_t>(
 			zircon_editor_viewport_kind(state, index));
 		const float top_offset = y == 0
 			? this->m_main_menu_bottom - p_viewport->Pos.y +
@@ -457,9 +457,9 @@ void zircon_editor_ui_window_top_bar::draw_viewport_labels(
 }
 
 void zircon_editor_ui_window_top_bar::draw_second_bar(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
-	kotek::core::ktkIImguiWrapper* p_wrapper =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper =
 		p_main_manager ? p_main_manager->Get_ImguiWrapper() : nullptr;
 
 	if (p_wrapper == nullptr || this->m_p_manager_session_editor == nullptr)
@@ -491,7 +491,7 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 	p_wrapper->PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
 	p_wrapper->PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
 
-	constexpr ImGuiWindowFlags toolbar_flags = ImGuiWindowFlags_NoTitleBar |
+	const ImGuiWindowFlags toolbar_flags = ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
 		ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoFocusOnAppearing |
@@ -500,16 +500,16 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 	if (p_wrapper->Begin("##ZirconEditorSecondBar", nullptr, toolbar_flags))
 	{
 		const bool is_csg = state.m_regime ==
-			static_cast<kotek::uint8_t>(eZirconEditorToolRegime::kCsg);
+			static_cast<KUN_KOTEK uint8_t>(eZirconEditorToolRegime::kCsg);
 
 		if (zircon_editor_toolbar_button(p_wrapper, ZIRCON_UI_ICON_CUBE " Object", !is_csg))
 		{
 			state.m_regime =
-				static_cast<kotek::uint8_t>(eZirconEditorToolRegime::kObject);
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorToolRegime::kObject);
 			state.m_selection_mode =
-				static_cast<kotek::uint8_t>(eZirconEditorSelectionMode::kObject);
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorSelectionMode::kObject);
 			state.m_active_operation =
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kNone);
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kNone);
 		}
 		this->track_toolbar(p_wrapper, "regime:Object");
 
@@ -517,12 +517,12 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 		if (zircon_editor_toolbar_button(p_wrapper, ZIRCON_UI_ICON_CUBES " CSG", is_csg))
 		{
 			state.m_regime =
-				static_cast<kotek::uint8_t>(eZirconEditorToolRegime::kCsg);
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorToolRegime::kCsg);
 
-			for (kotek::uint8_t index = 0;
+			for (KUN_KOTEK uint8_t index = 0;
 				 index < p_session->get_imgui_ui_element_count(); ++index)
 			{
-				kotek::core::ktkISDKUIElement* p_element =
+				KUN_KOTEK KUN_CORE ktkISDKUIElement* p_element =
 					p_session->get_imgui_ui_element_at(index);
 				if (p_element && p_element->Get_ID() ==
 					static_cast<int>(eZirconWindowIDs::kWindow_SDK_Csg))
@@ -537,18 +537,18 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 		p_wrapper->TextDisabled("|");
 		p_wrapper->SameLine();
 
-		const kotek::uint8_t selection_modes[] = {
-			static_cast<kotek::uint8_t>(eZirconEditorSelectionMode::kVertex),
-			static_cast<kotek::uint8_t>(eZirconEditorSelectionMode::kEdge),
-			static_cast<kotek::uint8_t>(eZirconEditorSelectionMode::kFace),
-			static_cast<kotek::uint8_t>(eZirconEditorSelectionMode::kObject)};
+		const KUN_KOTEK uint8_t selection_modes[] = {
+			static_cast<KUN_KOTEK uint8_t>(eZirconEditorSelectionMode::kVertex),
+			static_cast<KUN_KOTEK uint8_t>(eZirconEditorSelectionMode::kEdge),
+			static_cast<KUN_KOTEK uint8_t>(eZirconEditorSelectionMode::kFace),
+			static_cast<KUN_KOTEK uint8_t>(eZirconEditorSelectionMode::kObject)};
 		const char* selection_labels[] = {
 			ZIRCON_UI_ICON_VERTEX " 1", ZIRCON_UI_ICON_EDGE " 2",
 			ZIRCON_UI_ICON_FACE " 3", ZIRCON_UI_ICON_CUBE " 4"};
 		const char* selection_track[] = {
 			"mode:Vertex", "mode:Edge", "mode:Face", "mode:Object"};
 
-		for (kotek::uint8_t index = 0; index < 4; ++index)
+		for (KUN_KOTEK uint8_t index = 0; index < 4; ++index)
 		{
 			if (index)
 				p_wrapper->SameLine();
@@ -566,12 +566,12 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 			p_wrapper->TextDisabled("|");
 			p_wrapper->SameLine();
 
-			const kotek::uint8_t operations[] = {
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kExtrude),
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kBevel),
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kBridge),
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kClip),
-				static_cast<kotek::uint8_t>(eZirconEditorMeshOperation::kHollow)};
+			const KUN_KOTEK uint8_t operations[] = {
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kExtrude),
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kBevel),
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kBridge),
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kClip),
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorMeshOperation::kHollow)};
 			const char* operation_labels[] = {
 				ZIRCON_UI_ICON_EXTRUDE " Extrude", "Bevel",
 				ZIRCON_UI_ICON_BRIDGE " Bridge", ZIRCON_UI_ICON_CUT " Cut",
@@ -579,7 +579,7 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 			const char* operation_track[] = {
 				"op:Extrude", "op:Bevel", "op:Bridge", "op:Clip", "op:Hollow"};
 
-			for (kotek::uint8_t index = 0; index < 5; ++index)
+			for (KUN_KOTEK uint8_t index = 0; index < 5; ++index)
 			{
 				if (index)
 					p_wrapper->SameLine();
@@ -589,7 +589,7 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 					state.m_active_operation = operations[index];
 					state.m_is_operation_workspace_requested = true;
 					state.m_is_clip_active = operations[index] ==
-						static_cast<kotek::uint8_t>(
+						static_cast<KUN_KOTEK uint8_t>(
 							eZirconEditorMeshOperation::kClip);
 				}
 				this->track_toolbar(p_wrapper, operation_track[index]);
@@ -601,9 +601,9 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 		p_wrapper->SameLine();
 
 		if (zircon_editor_toolbar_button(p_wrapper, "Single", state.m_viewport_layout ==
-				static_cast<kotek::uint8_t>(eZirconEditorViewportLayout::kSingle)))
+				static_cast<KUN_KOTEK uint8_t>(eZirconEditorViewportLayout::kSingle)))
 		{
-			state.m_viewport_layout = static_cast<kotek::uint8_t>(
+			state.m_viewport_layout = static_cast<KUN_KOTEK uint8_t>(
 				eZirconEditorViewportLayout::kSingle);
 		}
 		this->track_toolbar(p_wrapper, "view:Single");
@@ -617,29 +617,29 @@ void zircon_editor_ui_window_top_bar::draw_second_bar(
 		const char* view_track[] = {
 			"view:Perspective", "view:Top", "view:Front", "view:Right"};
 
-		for (kotek::uint8_t index = 0; index < 4; ++index)
+		for (KUN_KOTEK uint8_t index = 0; index < 4; ++index)
 		{
 			p_wrapper->SameLine();
 			if (zircon_editor_toolbar_button(p_wrapper, view_labels[index],
-					state.m_viewport_layout == static_cast<kotek::uint8_t>(
+					state.m_viewport_layout == static_cast<KUN_KOTEK uint8_t>(
 						eZirconEditorViewportLayout::kSingle) &&
-					state.m_active_viewport == static_cast<kotek::uint8_t>(
+					state.m_active_viewport == static_cast<KUN_KOTEK uint8_t>(
 						view_kinds[index])))
 			{
-				state.m_viewport_layout = static_cast<kotek::uint8_t>(
+				state.m_viewport_layout = static_cast<KUN_KOTEK uint8_t>(
 					eZirconEditorViewportLayout::kSingle);
 				state.m_active_viewport =
-					static_cast<kotek::uint8_t>(view_kinds[index]);
+					static_cast<KUN_KOTEK uint8_t>(view_kinds[index]);
 			}
 			this->track_toolbar(p_wrapper, view_track[index]);
 		}
 
 		p_wrapper->SameLine();
 		if (zircon_editor_toolbar_button(p_wrapper, ZIRCON_UI_ICON_QUAD " Quad",
-				state.m_viewport_layout == static_cast<kotek::uint8_t>(
+				state.m_viewport_layout == static_cast<KUN_KOTEK uint8_t>(
 					eZirconEditorViewportLayout::kQuad)))
 		{
-			state.m_viewport_layout = static_cast<kotek::uint8_t>(
+			state.m_viewport_layout = static_cast<KUN_KOTEK uint8_t>(
 				eZirconEditorViewportLayout::kQuad);
 		}
 		this->track_toolbar(p_wrapper, "view:Quad");
@@ -696,7 +696,7 @@ bool zircon_editor_ui_window_top_bar::Is_Shown(void) const
 }
 
 void zircon_editor_ui_window_top_bar::update_modal_save_scene(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	auto* p_wrapper_imgui = p_main_manager->Get_ImguiWrapper();
 
@@ -737,14 +737,14 @@ void zircon_editor_ui_window_top_bar::update_modal_save_scene(
 				{
 					p_main_manager->GetGameManager()
 						->GetConsole()
-						->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-							kotek::core::eConsoleCommandIndex::
+						->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+							KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 								kConsoleCommand_SDK_SaveScene));
 
 					p_main_manager->GetGameManager()
 						->GetConsole()
-						->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-										   kotek::core::eConsoleCommandIndex::
+						->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+										   KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 											   kConsoleCommand_App_Close),
 							{});
 
@@ -757,8 +757,8 @@ void zircon_editor_ui_window_top_bar::update_modal_save_scene(
 				{
 					p_main_manager->GetGameManager()
 						->GetConsole()
-						->Push_Command(static_cast<kotek::ktk::enum_base_t>(
-										   kotek::core::eConsoleCommandIndex::
+						->Push_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+										   KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 											   kConsoleCommand_App_Close),
 							{});
 
@@ -771,7 +771,7 @@ void zircon_editor_ui_window_top_bar::update_modal_save_scene(
 	}
 }
 void zircon_editor_ui_window_top_bar::update_modals(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	this->update_modal_save_scene(p_main_manager);
 }

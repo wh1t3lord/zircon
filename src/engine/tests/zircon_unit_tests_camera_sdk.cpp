@@ -36,10 +36,10 @@ namespace
 	/// no imgui, no window
 	struct zircon_test_camera_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -63,9 +63,9 @@ namespace
 			this->filesystem.Shutdown();
 		}
 
-		kotek::uint32_t entity_count(void)
+		KUN_KOTEK uint32_t entity_count(void)
 		{
-			kotek::entity_t entities
+			KUN_KOTEK entity_t entities
 				[ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT]{};
 
 			return this->factory.get_all_entities(
@@ -80,7 +80,7 @@ TEST(Zircon_Editor, CameraSdkEulerQuaternionSameDeltasSameFront)
 {
 	float yaw = -90.0f;
 	float pitch = 0.0f;
-	kotek::ktk::math::quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
+	KUN_KOTEK KUN_KTK KUN_MATH quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
 
 	// a representative mouse-drag sequence in degrees (already
 	// sensitivity-scaled, as the driver passes them)
@@ -95,8 +95,8 @@ TEST(Zircon_Editor, CameraSdkEulerQuaternionSameDeltasSameFront)
 
 	for (const auto& delta : deltas)
 	{
-		kotek::ktk::math::vec3f_t front_euler;
-		kotek::ktk::math::vec3f_t front_quat;
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_euler;
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_quat;
 
 		zircon_sdk_camera_drive_euler(
 			yaw, pitch, delta[0], delta[1], front_euler);
@@ -110,20 +110,20 @@ TEST(Zircon_Editor, CameraSdkEulerQuaternionSameDeltasSameFront)
 
 	// the same fronts must build the same view (the driver feeds both
 	// paths into the one look_at)
-	const kotek::ktk::math::vec3f_t position(1.0f, 2.0f, 3.0f);
+	const KUN_KOTEK KUN_KTK KUN_MATH vec3f_t position(1.0f, 2.0f, 3.0f);
 
-	kotek::ktk::math::vec3f_t front_euler;
-	kotek::ktk::math::vec3f_t front_quat;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_euler;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_quat;
 	zircon_sdk_camera_drive_euler(yaw, pitch, 0.0f, 0.0f, front_euler);
 	zircon_sdk_camera_drive_quaternion(
 		rotation, 0.0f, 0.0f, front_quat);
 
-	kotek::ktk::math::mat4x4f_t view_euler = kotek::ktk::math::look_at(
+	KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t view_euler = KUN_KOTEK KUN_KTK KUN_MATH look_at(
 		position, position + front_euler,
-		kotek::ktk::math::vec3f_t(0.0f, 1.0f, 0.0f));
-	kotek::ktk::math::mat4x4f_t view_quat = kotek::ktk::math::look_at(
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t(0.0f, 1.0f, 0.0f));
+	KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t view_quat = KUN_KOTEK KUN_KTK KUN_MATH look_at(
 		position, position + front_quat,
-		kotek::ktk::math::vec3f_t(0.0f, 1.0f, 0.0f));
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t(0.0f, 1.0f, 0.0f));
 
 	for (int column = 0; column < 4; ++column)
 	{
@@ -143,7 +143,7 @@ TEST(Zircon_Editor, CameraSdkPitchClampHoldsOnBothPaths)
 	{
 		float yaw = -90.0f;
 		float pitch = 0.0f;
-		kotek::ktk::math::vec3f_t front;
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front;
 
 		zircon_sdk_camera_drive_euler(yaw, pitch, 0.0f, 500.0f, front);
 
@@ -160,8 +160,8 @@ TEST(Zircon_Editor, CameraSdkPitchClampHoldsOnBothPaths)
 	// result lands on the same window edge and moving back works
 	// immediately (no stuck-at-the-limit)
 	{
-		kotek::ktk::math::quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
-		kotek::ktk::math::vec3f_t front;
+		KUN_KOTEK KUN_KTK KUN_MATH quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
+		KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front;
 
 		zircon_sdk_camera_drive_quaternion(rotation, 0.0f, 500.0f, front);
 
@@ -181,14 +181,14 @@ TEST(Zircon_Editor, CameraSdkPitchClampHoldsOnBothPaths)
 
 TEST(Zircon_Editor, CameraSdkQuaternionLongDragNoNaNNoFlip)
 {
-	kotek::ktk::math::quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
+	KUN_KOTEK KUN_KTK KUN_MATH quatf_t rotation(0.0f, 0.0f, 0.0f, 1.0f);
 	float yaw = -90.0f;
 	float pitch = 0.0f;
 
 	const float max_front_y = 0.9998477f; // sin(89 deg)
 
-	kotek::ktk::math::vec3f_t front_quat;
-	kotek::ktk::math::vec3f_t front_euler;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_quat;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_euler;
 
 	// hundreds of small deltas through straight-up and back: up past
 	// the clamp, down past the opposite clamp, then back — every step
@@ -236,7 +236,7 @@ TEST(Zircon_Editor, SdkBootstrapCreatesExactlyOneEntityAndIsIdempotent)
 
 	ASSERT_EQ(env.entity_count(), 0u);
 
-	kotek::entity_t id = zircon_editor_ensure_sdk_bootstrap_entity(
+	KUN_KOTEK entity_t id = zircon_editor_ensure_sdk_bootstrap_entity(
 		&env.factory, env.world.get_ecs_context(),
 		env.world.get_entity_count_max_limit());
 
@@ -244,7 +244,7 @@ TEST(Zircon_Editor, SdkBootstrapCreatesExactlyOneEntityAndIsIdempotent)
 	EXPECT_EQ(env.entity_count(), 1u);
 
 	// exactly sdk_camera + sdk_input + transform, nothing else
-	kotek::uint32_t component_count{};
+	KUN_KOTEK uint32_t component_count{};
 
 	for (int component_type = 0;
 	     component_type < static_cast<int>(eZirconComponentType::kunknown);
@@ -296,17 +296,17 @@ TEST(Zircon_Editor, SdkBootstrapCreatesExactlyOneEntityAndIsIdempotent)
 	// quat was synced through the driver's own recurrence)
 	float yaw = p_camera->get_camera().get_yaw();
 	float pitch = p_camera->get_camera().get_pitch();
-	kotek::ktk::math::vec3f_t front_euler;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_euler;
 
 	zircon_sdk_camera_drive_euler(yaw, pitch, 0.0f, 0.0f, front_euler);
 
-	kotek::ktk::math::quatf_t rotation =
+	KUN_KOTEK KUN_KTK KUN_MATH quatf_t rotation =
 		p_camera->get_camera().get_rotation_quaternion();
-	kotek::ktk::math::vec3f_t front_quat;
+	KUN_KOTEK KUN_KTK KUN_MATH vec3f_t front_quat;
 
 	zircon_sdk_camera_drive_quaternion(rotation, 0.0f, 0.0f, front_quat);
 
-	constexpr float _kInvSqrt41 = 1.0f / 6.40312423743284869f;
+	const float _kInvSqrt41 = 1.0f / 6.40312423743284869f;
 
 	EXPECT_NEAR(front_euler.x(), -4.0f * _kInvSqrt41, 1e-3f);
 	EXPECT_NEAR(front_euler.y(), -3.0f * _kInvSqrt41, 1e-3f);
@@ -317,7 +317,7 @@ TEST(Zircon_Editor, SdkBootstrapCreatesExactlyOneEntityAndIsIdempotent)
 	EXPECT_NEAR(front_quat.z(), front_euler.z(), 1e-3f);
 
 	// the second call is a no-op returning the same entity
-	kotek::entity_t id_second =
+	KUN_KOTEK entity_t id_second =
 		zircon_editor_ensure_sdk_bootstrap_entity(&env.factory,
 			env.world.get_ecs_context(),
 			env.world.get_entity_count_max_limit());
@@ -337,7 +337,7 @@ TEST(Zircon_Editor, SdkBootstrapPreExistingCameraIsNoOp)
 	// a world that already has a camera (e.g. a scene that loaded its
 	// own) — the helper must not create a second one nor complete the
 	// set on it
-	kotek::entity_t id_existing =
+	KUN_KOTEK entity_t id_existing =
 		env.factory.create_entity(env.world.get_ecs_context());
 
 	ASSERT_FALSE(ecs_is_invalid_entity(id_existing));
@@ -345,7 +345,7 @@ TEST(Zircon_Editor, SdkBootstrapPreExistingCameraIsNoOp)
 	EXPECT_TRUE(env.factory.create_component(env.world.get_ecs_context(),
 		id_existing, eZirconComponentType::kzircon_component_sdk_camera));
 
-	kotek::entity_t id_result =
+	KUN_KOTEK entity_t id_result =
 		zircon_editor_ensure_sdk_bootstrap_entity(&env.factory,
 			env.world.get_ecs_context(),
 			env.world.get_entity_count_max_limit());
@@ -370,13 +370,13 @@ TEST(Zircon_Editor, ComponentCameraQuaternionJsonRoundTrip)
 	camera.set_yaw(12.5f);
 	camera.set_pitch(-30.0f);
 	camera.set_rotation_quaternion(
-		kotek::ktk::math::quatf_t(0.1f, -0.2f, 0.3f, 0.9f));
+		KUN_KOTEK KUN_KTK KUN_MATH quatf_t(0.1f, -0.2f, 0.3f, 0.9f));
 
-	kotek::ktk::json::value serialized =
-		kotek::ktk::json::value_from(camera);
+	KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+		KUN_KOTEK KUN_KTK KUN_JSON value_from(camera);
 
 	zircon_component_camera restored =
-		kotek::ktk::json::value_to<zircon_component_camera>(serialized);
+		KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_camera>(serialized);
 
 	EXPECT_FLOAT_EQ(restored.get_yaw(), 12.5f);
 	EXPECT_FLOAT_EQ(restored.get_pitch(), -30.0f);
@@ -397,31 +397,31 @@ TEST(Zircon_Game, ConsoleEntityIdUint32ArgInvokesTheCommand)
 	// signature
 	// heap allocated like every console-touching fixture (the console
 	// alone is ~1 MB of stack)
-	kotek::core::ktkConsole* p_console = new kotek::core::ktkConsole();
+	KUN_KOTEK KUN_CORE ktkConsole* p_console = new KUN_KOTEK KUN_CORE ktkConsole();
 
 	bool ran{};
-	kotek::uint32_t received{};
+	KUN_KOTEK uint32_t received{};
 
 	p_console->Register_Command(
-		[&](const char* p_name, kotek::uint32_t entity) -> bool
+		[&](const char* p_name, KUN_KOTEK uint32_t entity) -> bool
 		{
 			ran = true;
 			received = entity;
 			return true;
 		},
-		static_cast<kotek::ktk::enum_base_t>(
-			kotek::core::eConsoleCommandIndex::
+		static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+			KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				kConsoleCommand_SDK_DeleteEntity));
 
-	kotek::ktk::console_command_base_t args;
-	args.push_back(kotek::ktk::console_command_variant_t{
+	KUN_KOTEK KUN_KTK console_command_base_t args;
+	args.push_back(KUN_KOTEK KUN_KTK console_command_variant_t{
 		static_cast<const char*>("zircon_component_transform")});
 	args.push_back(
-		kotek::ktk::console_command_variant_t{kotek::uint32_t{42}});
+		KUN_KOTEK KUN_KTK console_command_variant_t{KUN_KOTEK uint32_t{42}});
 
 	p_console->Execute_Command(
-		static_cast<kotek::ktk::enum_base_t>(
-			kotek::core::eConsoleCommandIndex::
+		static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+			KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				kConsoleCommand_SDK_DeleteEntity),
 		args);
 
@@ -438,7 +438,7 @@ TEST(Zircon_Game, ConsoleEntityIdVariantValidationIsExactType)
 {
 	// the regression pin behind the fix: check_args (through the
 	// vfunction the console stores) validates the variant alternatives
-	// EXACTLY per position — a (const char*, kotek::entity_t) command
+	// EXACTLY per position — a (const char*, KUN_KOTEK entity_t) command
 	// does NOT validate against {const char*, uint32} args (the PICO-era
 	// signatures made every UI button a silent no-op), the uint32
 	// signature against the SAME args does. Driven through the vfunction
@@ -450,30 +450,30 @@ TEST(Zircon_Game, ConsoleEntityIdVariantValidationIsExactType)
 	// named locals: vfunction's ctor takes the callable by non-const
 	// lvalue reference, so make_vfunction cannot bind a prvalue lambda
 	auto lambda_entity =
-		[&](const char* p_name, kotek::entity_t entity) -> bool
+		[&](const char* p_name, KUN_KOTEK entity_t entity) -> bool
 		{
 			ran_entity = true;
 			return true;
 		};
 
 	auto command_entity =
-		kotek::ktk::make_vfunction<kotek::ktk::console_command_variant_t>(
+		KUN_KOTEK KUN_KTK make_vfunction<KUN_KOTEK KUN_KTK console_command_variant_t>(
 			lambda_entity);
 
-	kotek::ktk::console_command_base_t args;
-	args.push_back(kotek::ktk::console_command_variant_t{
+	KUN_KOTEK KUN_KTK console_command_base_t args;
+	args.push_back(KUN_KOTEK KUN_KTK console_command_variant_t{
 		static_cast<const char*>("zircon_component_transform")});
 	args.push_back(
-		kotek::ktk::console_command_variant_t{kotek::uint32_t{42}});
+		KUN_KOTEK KUN_KTK console_command_variant_t{KUN_KOTEK uint32_t{42}});
 
 	EXPECT_FALSE(command_entity(args));
 	EXPECT_FALSE(ran_entity);
 
 	bool ran_uint{};
-	kotek::uint32_t received_uint{};
+	KUN_KOTEK uint32_t received_uint{};
 
 	auto lambda_uint32 =
-		[&](const char* p_name, kotek::uint32_t entity) -> bool
+		[&](const char* p_name, KUN_KOTEK uint32_t entity) -> bool
 		{
 			ran_uint = true;
 			received_uint = entity;
@@ -481,7 +481,7 @@ TEST(Zircon_Game, ConsoleEntityIdVariantValidationIsExactType)
 		};
 
 	auto command_uint32 =
-		kotek::ktk::make_vfunction<kotek::ktk::console_command_variant_t>(
+		KUN_KOTEK KUN_KTK make_vfunction<KUN_KOTEK KUN_KTK console_command_variant_t>(
 			lambda_uint32);
 
 	EXPECT_TRUE(command_uint32(args));
@@ -493,15 +493,15 @@ TEST(Zircon_Game, ConfigSdkCameraRotationQuaternionRoundTrip)
 {
 	// heap allocated like every fixture that touches these classes (the
 	// filesystem's reserved read buffer alone is ~1 MB of stack)
-	kotek::core::ktkFrameworkConfig* p_framework_config =
-		new kotek::core::ktkFrameworkConfig();
-	kotek::core::ktkFileSystem* p_filesystem =
-		new kotek::core::ktkFileSystem();
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig* p_framework_config =
+		new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+	KUN_KOTEK KUN_CORE ktkFileSystem* p_filesystem =
+		new KUN_KOTEK KUN_CORE ktkFileSystem();
 	p_filesystem->Initialize(p_framework_config);
 
 	ktk_filesystem_path path_to_file;
 	p_filesystem->Make_Path(
-		path_to_file, kotek::core::eFolderIndex::kFolderIndex_DataUser);
+		path_to_file, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 	path_to_file /= kZirconConfig_FileName;
 
 	if (p_filesystem->Is_Exists(path_to_file) == false)
@@ -516,8 +516,8 @@ TEST(Zircon_Game, ConfigSdkCameraRotationQuaternionRoundTrip)
 	// backup the working copy — the serialize under test writes the
 	// real data_user/game_config.json, the bytes go back at the end so
 	// the test never drifts the user's settings
-	kotek::array_t<unsigned char, 2048> backup{};
-	kotek::ktk::size_t backup_size = backup.size();
+	KUN_KOTEK array_t<unsigned char, 2048> backup{};
+	KUN_KOTEK KUN_KTK size_t backup_size = backup.size();
 	unsigned char* p_backup_data = backup.data();
 
 	bool status =
@@ -585,15 +585,15 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 	// a written false must override the in-memory default, a written
 	// true must persist — same backup/restore discipline as the
 	// quaternion-key roundtrip above
-	kotek::core::ktkFrameworkConfig* p_framework_config =
-		new kotek::core::ktkFrameworkConfig();
-	kotek::core::ktkFileSystem* p_filesystem =
-		new kotek::core::ktkFileSystem();
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig* p_framework_config =
+		new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+	KUN_KOTEK KUN_CORE ktkFileSystem* p_filesystem =
+		new KUN_KOTEK KUN_CORE ktkFileSystem();
 	p_filesystem->Initialize(p_framework_config);
 
 	ktk_filesystem_path path_to_file;
 	p_filesystem->Make_Path(
-		path_to_file, kotek::core::eFolderIndex::kFolderIndex_DataUser);
+		path_to_file, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 	path_to_file /= kZirconConfig_FileName;
 
 	if (p_filesystem->Is_Exists(path_to_file) == false)
@@ -605,8 +605,8 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 						"needs the real file to preserve";
 	}
 
-	kotek::array_t<unsigned char, 2048> backup{};
-	kotek::ktk::size_t backup_size = backup.size();
+	KUN_KOTEK array_t<unsigned char, 2048> backup{};
+	KUN_KOTEK KUN_KTK size_t backup_size = backup.size();
 	unsigned char* p_backup_data = backup.data();
 
 	bool status =
@@ -671,6 +671,8 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 }
 
 		#endif
+
+void zircon_register_unit_tests_camera_sdk() {}
 
 	#endif
 #endif

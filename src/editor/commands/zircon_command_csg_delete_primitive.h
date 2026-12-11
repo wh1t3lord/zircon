@@ -21,15 +21,15 @@ class zircon_factory;
 struct zircon_ecs_context_t;
 
 class zircon_command_csg_delete_primitive
-	: public kotek::core::ktkISDKRedoUndo,
+	: public KUN_KOTEK KUN_CORE ktkISDKRedoUndo,
 	  public zircon_interface_command_delta
 {
 public:
 	zircon_command_csg_delete_primitive(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t compound_id,
-		kotek::entity_t primitive_id
+		KUN_KOTEK entity_t compound_id,
+		KUN_KOTEK entity_t primitive_id
 	);
 
 	// for command history (journal reconstruction)
@@ -44,14 +44,14 @@ public:
 	void Undo(void) override;
 	const char* GetName(void) override;
 
-	kotek::entity_t GetEntityID(void) const noexcept override;
-	void SetEntityID(kotek::entity_t id) noexcept override;
+	KUN_KOTEK entity_t GetEntityID(void) const noexcept override;
+	void SetEntityID(KUN_KOTEK entity_t id) noexcept override;
 
-	kotek::enum_base_t GetCommandType(void) noexcept override;
+	KUN_KOTEK enum_base_t GetCommandType(void) noexcept override;
 
 	/// @brief \~english deprecated file serialization from the old
 	/// streaming design, the journal uses Serialize_Delta instead
-	kotek::size_t Serialize(kotek::core::ktkFileHandleType file
+	KUN_KOTEK size_t Serialize(KUN_KOTEK KUN_CORE ktkFileHandleType file
 	) noexcept override;
 
 	bool Serialize_Delta(
@@ -70,10 +70,10 @@ private:
 	) noexcept;
 
 private:
-	kotek::entity_t m_compound_id;
-	kotek::entity_t m_primitive_id;
+	KUN_KOTEK entity_t m_compound_id;
+	KUN_KOTEK entity_t m_primitive_id;
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;
 	zircon_factory* m_p_factory;
-	kotek::static_cstring_t<zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
+	KUN_KOTEK static_cstring_t<zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
 		m_state_buffer;
 };

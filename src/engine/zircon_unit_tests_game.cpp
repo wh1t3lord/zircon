@@ -23,13 +23,13 @@ TEST(Zircon_Game, ResourceManagerCtorDtor)
 
 TEST(Zircon_Game, ResourceManagerInitShutdown)
 {
-	kotek::core::ktkFrameworkConfig cfg;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig cfg;
 
-	kotek::core::ktkFileSystem fs;
+	KUN_KOTEK KUN_CORE ktkFileSystem fs;
 
 	fs.Initialize(&cfg);
 
-	kotek::core::ktkMainManager main_manager;
+	KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 
 	main_manager.Set_FileSystem(&fs);
 	main_manager.Set_FrameworkConfig(&cfg);
@@ -46,21 +46,21 @@ TEST(Zircon_Game, ResourceManagerInitShutdown)
 
 TEST(Zircon_Game, ResourceManagerLoadTextResourceNoCache)
 {
-	kotek::core::ktkFrameworkConfig cfg;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig cfg;
 
-	kotek::core::ktkFileSystem fs;
+	KUN_KOTEK KUN_CORE ktkFileSystem fs;
 
 	fs.Initialize(&cfg);
 
-	kotek::static_path_t test_path;
+	KUN_KOTEK static_path_t test_path;
 	fs.Make_Path(
 		test_path,
-		kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests
 	);
 
 	test_path /= "rsltrnc.json";
 
-	constexpr const char _kContent[] =
+	const char _kContent[] =
 		R"({"test_name": "ResourceManagerLoadTextResourceNoCache"})";
 
 	// note: sizeof on a char ARRAY is the payload length + the NUL —
@@ -74,7 +74,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceNoCache)
 		fs_status, "failed to write file by path: {}", test_path
 	);
 
-	kotek::core::ktkMainManager main_manager;
+	KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 
 	main_manager.Set_FileSystem(&fs);
 	main_manager.Set_FrameworkConfig(&cfg);
@@ -84,7 +84,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceNoCache)
 
 	p_rm->initialize(&main_manager);
 
-	kotek::shared_ptr_t<zircon_resource_t> result =
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
 		p_rm->load(test_path, eZirconResourceLoadingFlags::kSync);
 
 	// B3: the kText branch does REAL IO through the streaming API now —
@@ -105,14 +105,14 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceNoCache)
 	ASSERT_TRUE(p_view->p_view != nullptr);
 
 	const auto* p_text_view =
-		static_cast<const kotek::core::ktkResourceViewText*>(
+		static_cast<const KUN_KOTEK KUN_CORE ktkResourceViewText*>(
 			p_view->p_view
 		);
 
 	EXPECT_TRUE(p_text_view->Is_KeyExist("test_name"));
 
 	const auto loaded_value =
-		p_text_view->Get<kotek::static_cstring_t<96>>("test_name");
+		p_text_view->Get<KUN_KOTEK static_cstring_t<96>>("test_name");
 
 	EXPECT_TRUE(loaded_value == "ResourceManagerLoadTextResourceNoCache");
 
@@ -130,16 +130,16 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceNoCache)
 
 TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 {
-	kotek::core::ktkFrameworkConfig cfg;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig cfg;
 
-	kotek::core::ktkFileSystem fs;
+	KUN_KOTEK KUN_CORE ktkFileSystem fs;
 
 	fs.Initialize(&cfg);
 
-	kotek::static_path_t test_path;
+	KUN_KOTEK static_path_t test_path;
 	fs.Make_Path(
 		test_path,
-		kotek::core::eFolderIndex::kFolderIndex_DataUser_Tests
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_Tests
 	);
 
 	test_path /= "rmworkerstream.json";
@@ -148,14 +148,14 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 	// the whole file really streamed through the worker's chunked read
 	char content[3072];
 
-	int used = snprintf(
+	int used = KUN_KOTEK KUN_KTK sprintf(
 		content, sizeof(content),
 		R"({"test_name": "ResourceManagerLoadTextResourceThroughWorkerStream", "payload": ")"
 	);
 
 	ASSERT_TRUE(used > 0 && used < 128);
 
-	constexpr int kPayloadLength = 2800;
+	const int kPayloadLength = 2800;
 
 	for (int i = 0; i < kPayloadLength; ++i)
 		content[used + i] = static_cast<char>('a' + (i % 26));
@@ -170,7 +170,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 		fs.Write_File(test_path, content, static_cast<size_t>(used))
 	);
 
-	kotek::core::ktkMainManager main_manager;
+	KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 
 	main_manager.Set_FileSystem(&fs);
 	main_manager.Set_FrameworkConfig(&cfg);
@@ -181,7 +181,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 	p_rm->initialize(&main_manager);
 
 	// the ASYNC path: the worker thread performs the real streamed IO
-	kotek::shared_ptr_t<zircon_resource_t> result =
+	KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
 		p_rm->load(test_path, eZirconResourceLoadingFlags::kAsync);
 
 	ASSERT_TRUE(result.get() != nullptr);
@@ -192,7 +192,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 	// the manager's own worker handshake)
 	bool is_loaded = false;
 
-	for (kotek::uint32_t spin = 0; spin < 100000000; ++spin)
+	for (KUN_KOTEK uint32_t spin = 0; spin < 100000000; ++spin)
 	{
 		const zircon_resource_desc_t* p_desc =
 			p_rm->get_desc(result->desc_id);
@@ -215,7 +215,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 	ASSERT_TRUE(p_view->p_view != nullptr);
 
 	const auto* p_text_view =
-		static_cast<const kotek::core::ktkResourceViewText*>(
+		static_cast<const KUN_KOTEK KUN_CORE ktkResourceViewText*>(
 			p_view->p_view
 		);
 
@@ -223,14 +223,14 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 	ASSERT_TRUE(p_text_view->Is_KeyExist("payload"));
 
 	const auto loaded_name =
-		p_text_view->Get<kotek::static_cstring_t<96>>("test_name");
+		p_text_view->Get<KUN_KOTEK static_cstring_t<96>>("test_name");
 
 	EXPECT_TRUE(
 		loaded_name == "ResourceManagerLoadTextResourceThroughWorkerStream"
 	);
 
 	const auto loaded_payload =
-		p_text_view->Get<kotek::static_cstring_t<4096>>("payload");
+		p_text_view->Get<KUN_KOTEK static_cstring_t<4096>>("payload");
 
 	EXPECT_TRUE(
 		loaded_payload.size() ==
@@ -251,9 +251,9 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 
 	// the direct one-shot read of the same file agrees byte-for-byte
 	// (the worker's streamed content matches the one-shot contract)
-	kotek::uint8_t oneshot[3072 + 16];
-	kotek::uint8_t* p_oneshot = oneshot;
-	kotek::size_t oneshot_size = sizeof(oneshot);
+	KUN_KOTEK uint8_t oneshot[3072 + 16];
+	KUN_KOTEK uint8_t* p_oneshot = oneshot;
+	KUN_KOTEK size_t oneshot_size = sizeof(oneshot);
 
 	ASSERT_TRUE(fs.Read_File(test_path, p_oneshot, oneshot_size));
 	EXPECT_TRUE(oneshot_size == static_cast<size_t>(used));
@@ -263,7 +263,7 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 
 	for (int i = 0; oneshot_matches && i < used; ++i)
 	{
-		if (oneshot[i] != static_cast<kotek::uint8_t>(content[i]))
+		if (oneshot[i] != static_cast<KUN_KOTEK uint8_t>(content[i]))
 			oneshot_matches = false;
 	}
 

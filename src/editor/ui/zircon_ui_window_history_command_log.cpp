@@ -27,7 +27,7 @@ void zircon_editor_ui_window_history_command_log::Initialize(void) {}
 void zircon_editor_ui_window_history_command_log::Shutdown(void) {}
 
 void zircon_editor_ui_window_history_command_log::Draw(
-	kotek::Core::ktkMainManager* main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* main_manager)
 {
 	if (!this->m_is_show_window)
 		return;
@@ -66,16 +66,16 @@ void zircon_editor_ui_window_history_command_log::Draw(
 
 				if (p_history)
 				{
-					kotek::array_t<char, 64> button_name{};
+					KUN_KOTEK array_t<char, 64> button_name{};
 					for (int i = 0;
 						i < zircon_DEF_STREAMING_COMMAND_STORAGE_SIZE; ++i)
 					{
 						auto* p_command = p_history->get_command_at_slot(
-							static_cast<kotek::uint8_t>(i));
+							static_cast<KUN_KOTEK uint8_t>(i));
 
 						if (p_command)
 						{
-							kotek::ktk::sprintf(button_name.data(),
+							KUN_KOTEK KUN_KTK sprintf(button_name.data(),
 								button_name.size(), "[%d] %s", i,
 								p_command->GetName());
 
@@ -101,8 +101,8 @@ void zircon_editor_ui_window_history_command_log::Draw(
 								this->m_p_widget_registry
 									->is_unbounded_row_tracking_enabled())
 							{
-								kotek::array_t<char, 24> row_label{};
-								kotek::ktk::sprintf(row_label.data(),
+								KUN_KOTEK array_t<char, 24> row_label{};
+								KUN_KOTEK KUN_KTK sprintf(row_label.data(),
 									row_label.size(), "row:%d", i);
 
 								zircon_ui_test_track_widget(p_wrapper_imgui,

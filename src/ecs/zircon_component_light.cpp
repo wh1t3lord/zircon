@@ -9,21 +9,23 @@
 zircon_component_light::zircon_component_light() :
 	m_is_enabled{true},
 	m_light_type{eZirconLightType::kPoint},
-	m_color{1.0f, 1.0f, 1.0f},
 	m_intensity{1.0f},
 	m_range{10.0f},
 	m_spot_inner_angle_degrees{25.0f},
 	m_spot_outer_angle_degrees{45.0f},
 	m_flags{ZIRCON_DEF_COMPONENT_LIGHT_FLAG_CASTS_SHADOW}
 {
+	this->m_color[0] = 1.0f;
+	this->m_color[1] = 1.0f;
+	this->m_color[2] = 1.0f;
 }
 
 zircon_component_light::~zircon_component_light() {}
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_light::get_component_type(void) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_light);
 }
 
@@ -48,7 +50,7 @@ void zircon_component_light::set_light_type(eZirconLightType type) noexcept
 	this->m_light_type = type;
 }
 
-float zircon_component_light::get_color(kotek::uint8_t channel) const noexcept
+float zircon_component_light::get_color(KUN_KOTEK uint8_t channel) const noexcept
 {
 	KOTEK_ASSERT(channel < 3, "the color channel index is out of range");
 
@@ -114,12 +116,12 @@ void zircon_component_light::set_shadow_caster(bool status) noexcept
 {
 	if (status)
 	{
-		this->m_flags = static_cast<kotek::uint8_t>(
+		this->m_flags = static_cast<KUN_KOTEK uint8_t>(
 			this->m_flags | ZIRCON_DEF_COMPONENT_LIGHT_FLAG_CASTS_SHADOW);
 	}
 	else
 	{
-		this->m_flags = static_cast<kotek::uint8_t>(
+		this->m_flags = static_cast<KUN_KOTEK uint8_t>(
 			this->m_flags & ~ZIRCON_DEF_COMPONENT_LIGHT_FLAG_CASTS_SHADOW);
 	}
 }

@@ -47,11 +47,14 @@ namespace
 	// debug runtime is a budget; the heavy tier needs
 	// -DZIRCON_TESTS_HEAVY=ON at configure time
 	#ifdef ZIRCON_USE_TESTS_HEAVY
-	constexpr kotek::uint32_t _k_test_command_count = 100000;
+	constexpr KUN_KOTEK uint32_t _k_test_command_count = 100000;
 	#else
-	constexpr kotek::uint32_t _k_test_command_count = 100;
+	constexpr KUN_KOTEK uint32_t _k_test_command_count = 100;
 	#endif
-	constexpr kotek::uint32_t _k_test_max_alive_entities = 200;
+	constexpr KUN_KOTEK uint32_t _k_test_max_alive_entities = 200;
+	// canonical serialization covers both the 200-entity stress model and the
+	// 700-command linear restore proof; keep its stack storage explicitly bounded
+	constexpr KUN_KOTEK uint32_t _k_test_max_serialized_entities = 1024;
 
 	// every registered component participates in randomized combinations;
 	// transform stays first because the edit generator specializes pool slot 0
@@ -76,14 +79,14 @@ namespace
 		eZirconComponentType::kzircon_component_sdk_camera,
 		eZirconComponentType::kzircon_component_sdk_input};
 
-	constexpr kotek::uint32_t _k_component_pool_size =
+	constexpr KUN_KOTEK uint32_t _k_component_pool_size =
 		sizeof(_k_component_pool) / sizeof(_k_component_pool[0]);
 
 	struct zircon_test_entity_model
 	{
-		kotek::uint32_t m_recorded_id;
-		kotek::uint32_t m_live_id;
-		kotek::uint32_t m_components_mask;
+		KUN_KOTEK uint32_t m_recorded_id;
+		KUN_KOTEK uint32_t m_live_id;
+		KUN_KOTEK uint32_t m_components_mask;
 		bool m_alive;
 	};
 
@@ -95,21 +98,26 @@ namespace
 	{
 		// 1 = create entity, 2 = delete entity, 3 = add component,
 		// 4 = delete component, 5 = edit component state
-		kotek::uint32_t m_type;
+		KUN_KOTEK uint32_t m_type;
 		/// @brief \~english index into the entity model vector
-		kotek::uint32_t m_model_index;
-		kotek::uint32_t m_component_index;
+		KUN_KOTEK uint32_t m_model_index;
+		KUN_KOTEK uint32_t m_component_index;
 	};
 
-	kotek::uint64_t zircon_test_fnv1a(
-		const void* p_data, kotek::size_t size,
-		kotek::uint64_t hash = 14695981039346656037ULL
+	using zircon_test_byte_buffer_t = KUN_KOTEK static_vector_t<char,
+		zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE>;
+	using zircon_test_entity_buffer_t = KUN_KOTEK static_vector_t<
+		KUN_KOTEK entity_t, zircon_DEF_COMMAND_HISTORY_MAX_ENTITY_ID_COUNT>;
+
+	KUN_KOTEK uint64_t zircon_test_fnv1a(
+		const void* p_data, KUN_KOTEK size_t size,
+		KUN_KOTEK uint64_t hash = 14695981039346656037ULL
 	) noexcept
 	{
 		const unsigned char* p_bytes =
 			reinterpret_cast<const unsigned char*>(p_data);
 
-		for (kotek::size_t i = 0; i < size; ++i)
+		for (KUN_KOTEK size_t i = 0; i < size; ++i)
 		{
 			hash ^= p_bytes[i];
 			hash *= 1099511628211ULL;
@@ -118,18 +126,18 @@ namespace
 		return hash;
 	}
 
-	kotek::ktk::json::value zircon_test_serialize_component_json(
+	KUN_KOTEK KUN_KTK KUN_JSON value zircon_test_serialize_component_json(
 		zircon_component_interface* p_component)
 	{
-		kotek::array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
+		KUN_KOTEK array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
 			buffer{};
-		const kotek::size_t size = zircon_serialize_component_to_buffer(
+		const KUN_KOTEK size_t size = zircon_serialize_component_to_buffer(
 			p_component, buffer.data(), buffer.size());
 		KOTEK_ASSERT(size != 0, "component serialization failed");
 
-		kotek::ktk::json::error_code parse_error;
-		kotek::ktk::json::value result = kotek::ktk::json::parse(
-			kotek::cstring_view_t(buffer.data(), size), parse_error);
+		KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
+		KUN_KOTEK KUN_KTK KUN_JSON value result = KUN_KOTEK KUN_KTK KUN_JSON parse(
+			KUN_KOTEK cstring_view_t(buffer.data(), size), parse_error);
 		KOTEK_ASSERT(!parse_error, "component JSON roundtrip failed");
 		return result;
 	}
@@ -142,37 +150,47 @@ namespace
 	void zircon_test_serialize_world(
 		zircon_factory* p_factory,
 		zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_watermark,
-		kotek::hybrid_vector_t<char, 4096>& output
+		KUN_KOTEK uint32_t entity_watermark,
+		zircon_test_byte_buffer_t& output
 	)
 	{
 		output.clear();
 
-		kotek::hybrid_vector_t<kotek::entity_t, 256> entities;
+		KUN_KOTEK unique_ptr_t<zircon_test_entity_buffer_t> p_entities(
+			new zircon_test_entity_buffer_t());
+		auto& entities = *p_entities;
 		entities.resize(entity_watermark + 16);
 
-		const kotek::uint32_t entity_count =
+		const KUN_KOTEK uint32_t entity_count =
 			p_factory->get_all_entities(
 				p_context,
 				entity_watermark + 16,
 				entities.data(),
-				static_cast<kotek::uint32_t>(entities.size())
+				static_cast<KUN_KOTEK uint32_t>(entities.size())
 			);
 
 		entities.resize(entity_count);
 
-		kotek::hybrid_vector_t<char, 4096> flat;
-		kotek::hybrid_vector_t<
-			kotek::pair_t<kotek::uint32_t, kotek::uint32_t>,
-			256>
+		KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_flat(
+			new zircon_test_byte_buffer_t());
+		auto& flat = *p_flat;
+		KUN_KOTEK static_vector_t<
+			KUN_KOTEK pair_t<KUN_KOTEK uint32_t, KUN_KOTEK uint32_t>,
+			_k_test_max_serialized_entities>
 			spans;
-
-		for (const kotek::entity_t& entity : entities)
+		if (entity_count > spans.capacity())
 		{
-			const kotek::uint32_t span_offset =
-				static_cast<kotek::uint32_t>(flat.size());
+			output.clear();
+			KOTEK_ASSERT(false, "world serialization entity capacity exceeded");
+			return;
+		}
 
-			for (kotek::uint32_t comp_index = 0;
+		for (const KUN_KOTEK entity_t& entity : entities)
+		{
+			const KUN_KOTEK uint32_t span_offset =
+				static_cast<KUN_KOTEK uint32_t>(flat.size());
+
+			for (KUN_KOTEK uint32_t comp_index = 0;
 			     comp_index < _k_component_pool_size;
 			     ++comp_index)
 			{
@@ -194,16 +212,16 @@ namespace
 				if (p_component == nullptr)
 					continue;
 
-				kotek::ktk::json::value serialized_state =
+				KUN_KOTEK KUN_KTK KUN_JSON value serialized_state =
 					zircon_test_serialize_component_json(p_component);
 
 				auto state_string =
-					kotek::ktk::json::serialize(
+					KUN_KOTEK KUN_KTK KUN_JSON serialize(
 						serialized_state
 					);
 
-				const kotek::uint32_t type_as_int =
-					static_cast<kotek::uint32_t>(
+				const KUN_KOTEK uint32_t type_as_int =
+					static_cast<KUN_KOTEK uint32_t>(
 						component_type
 					);
 
@@ -226,26 +244,26 @@ namespace
 				flat.push_back(';');
 			}
 
-			const kotek::uint32_t span_size =
-				static_cast<kotek::uint32_t>(flat.size()) -
+			const KUN_KOTEK uint32_t span_size =
+				static_cast<KUN_KOTEK uint32_t>(flat.size()) -
 				span_offset;
 
 			spans.push_back({span_offset, span_size});
 		}
 
-		std::sort(
+		KUN_KOTEK KUN_KTK sort(
 			spans.begin(),
 			spans.end(),
 			[&flat](
-				const kotek::pair_t<
-					kotek::uint32_t,
-					kotek::uint32_t>& left,
-				const kotek::pair_t<
-					kotek::uint32_t,
-					kotek::uint32_t>& right
+				const KUN_KOTEK pair_t<
+					KUN_KOTEK uint32_t,
+					KUN_KOTEK uint32_t>& left,
+				const KUN_KOTEK pair_t<
+					KUN_KOTEK uint32_t,
+					KUN_KOTEK uint32_t>& right
 			)
 			{
-				const kotek::uint32_t compare_size =
+				const KUN_KOTEK uint32_t compare_size =
 					left.second < right.second
 					? left.second
 					: right.second;
@@ -276,11 +294,11 @@ namespace
 		}
 	}
 
-	kotek::uint64_t zircon_test_world_hash(
+	KUN_KOTEK uint64_t zircon_test_world_hash(
 		zircon_factory* p_factory,
 		zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_watermark,
-		kotek::hybrid_vector_t<char, 4096>& scratch
+		KUN_KOTEK uint32_t entity_watermark,
+		zircon_test_byte_buffer_t& scratch
 	)
 	{
 		zircon_test_serialize_world(
@@ -290,11 +308,10 @@ namespace
 		return zircon_test_fnv1a(scratch.data(), scratch.size());
 	}
 
-	/// @brief \~english byte comparison for hybrid byte vectors
-	/// (the hybrid vector has no operator==)
+	/// @brief \~english byte comparison for fixed byte vectors
 	bool zircon_test_byte_vectors_equal(
-		const kotek::hybrid_vector_t<char, 4096>& left,
-		const kotek::hybrid_vector_t<char, 4096>& right
+		const zircon_test_byte_buffer_t& left,
+		const zircon_test_byte_buffer_t& right
 	)
 	{
 		if (left.size() != right.size())
@@ -311,11 +328,11 @@ namespace
 	/// session and its command history
 	struct zircon_test_history_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkMainManager main_manager;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -323,7 +340,7 @@ namespace
 
 		void initialize(
 			const char* p_streaming_folder_name,
-			kotek::uint32_t entity_count_max_limit = 65536
+			KUN_KOTEK uint32_t entity_count_max_limit = 65536
 		)
 		{
 			this->filesystem.Initialize(&this->framework_config);
@@ -350,7 +367,7 @@ namespace
 				&this->engine_config, &this->main_manager
 			);
 
-			kotek::uint8_t session_id =
+			KUN_KOTEK uint8_t session_id =
 				this->session_manager.create_session();
 
 			this->session_manager.set_current_session_id(
@@ -398,7 +415,7 @@ namespace
 	};
 
 	void zircon_test_remove_streaming_folder(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_folder_name
 	)
 	{
@@ -406,7 +423,7 @@ namespace
 
 		p_filesystem->Make_Path(
 			path,
-			kotek::core::eFolderIndex::
+			KUN_KOTEK KUN_CORE eFolderIndex::
 				kFolderIndex_DataUser_SDK_Scenes
 		);
 
@@ -414,13 +431,8 @@ namespace
 
 		if (p_filesystem->Is_Exists(path))
 		{
-			std::filesystem::remove_all(
-				std::filesystem::path(
-					reinterpret_cast<const char*>(
-						path.u8string().data()
-					)
-				)
-			);
+			KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+				reinterpret_cast<const char*>(path.u8string().data()));
 		}
 	}
 } // namespace
@@ -431,8 +443,8 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 	// fresh journal per run
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -458,11 +470,17 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 	ASSERT_NE(p_history, nullptr);
 	ASSERT_TRUE(p_history->get_total_recorded_commands() == 0);
 
-	kotek::hybrid_vector_t<char, 4096> world_state_origin;
-	kotek::hybrid_vector_t<char, 4096> world_state_final;
-	kotek::hybrid_vector_t<char, 4096> world_state_restored;
+	KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_world_state_origin(
+		new zircon_test_byte_buffer_t());
+	KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_world_state_final(
+		new zircon_test_byte_buffer_t());
+	KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_world_state_restored(
+		new zircon_test_byte_buffer_t());
+	auto& world_state_origin = *p_world_state_origin;
+	auto& world_state_final = *p_world_state_final;
+	auto& world_state_restored = *p_world_state_restored;
 
-	kotek::uint32_t entity_watermark = 16;
+	KUN_KOTEK uint32_t entity_watermark = 16;
 
 	zircon_test_serialize_world(
 		&env.factory,
@@ -471,23 +489,31 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		world_state_origin
 	);
 
-	const kotek::uint64_t origin_hash = zircon_test_fnv1a(
+	const KUN_KOTEK uint64_t origin_hash = zircon_test_fnv1a(
 		world_state_origin.data(), world_state_origin.size()
 	);
 
-	kotek::hybrid_vector_t<zircon_test_entity_model, 256> model;
-	kotek::hybrid_vector_t<zircon_test_op_record, 1024> model_log;
-	kotek::uint32_t model_cursor = 0;
+	using model_t = KUN_KOTEK static_vector_t<zircon_test_entity_model,
+		zircon_DEF_COMMAND_HISTORY_MAX_NODE_COUNT>;
+	using model_log_t = KUN_KOTEK static_vector_t<zircon_test_op_record,
+		zircon_DEF_COMMAND_HISTORY_MAX_NODE_COUNT>;
+	KUN_KOTEK unique_ptr_t<model_t> p_model(new model_t());
+	KUN_KOTEK unique_ptr_t<model_log_t> p_model_log(new model_log_t());
+	auto& model = *p_model;
+	auto& model_log = *p_model_log;
+	KUN_KOTEK uint32_t model_cursor = 0;
 
 	/// @brief \~english indices of alive entities inside model,
 	/// kept small by _k_test_max_alive_entities so picks are O(n)
 	/// over a tiny vector
-	kotek::hybrid_vector_t<kotek::uint32_t, 256> alive_indices;
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+		_k_test_max_alive_entities>
+		alive_indices;
 
 	auto model_remove_from_alive =
-		[&alive_indices](kotek::uint32_t model_index)
+		[&alive_indices](KUN_KOTEK uint32_t model_index)
 	{
-		for (kotek::uint32_t i = 0; i < alive_indices.size(); ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < alive_indices.size(); ++i)
 		{
 			if (alive_indices[i] == model_index)
 			{
@@ -498,12 +524,12 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		}
 	};
 
-	kotek::uint64_t executed_count = 0;
+	KUN_KOTEK uint64_t executed_count = 0;
 
-	std::mt19937_64 rng(0x26'07'23);
+	KUN_KOTEK KUN_KTK mt19937_64 rng(0x26'07'23);
 
 	auto pick_alive_entity =
-		[&alive_indices, &rng]() -> kotek::uint32_t
+		[&alive_indices, &rng]() -> KUN_KOTEK uint32_t
 	{
 		if (alive_indices.empty())
 			return zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID;
@@ -511,9 +537,9 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		return alive_indices[rng() % alive_indices.size()];
 	};
 
-	auto count_alive = [&alive_indices]() -> kotek::uint32_t
+	auto count_alive = [&alive_indices]() -> KUN_KOTEK uint32_t
 	{
-		return static_cast<kotek::uint32_t>(alive_indices.size());
+		return static_cast<KUN_KOTEK uint32_t>(alive_indices.size());
 	};
 
 	auto issue_create = [&]()
@@ -531,16 +557,16 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 		p_history->ExecuteCommand(p_command);
 
-		const kotek::uint32_t new_id =
-			static_cast<kotek::uint32_t>(
+		const KUN_KOTEK uint32_t new_id =
+			static_cast<KUN_KOTEK uint32_t>(
 				p_command->GetEntityID().id
 			);
 
 		if (new_id > entity_watermark)
 			entity_watermark = new_id;
 
-		const kotek::uint32_t model_index =
-			static_cast<kotek::uint32_t>(model.size());
+		const KUN_KOTEK uint32_t model_index =
+			static_cast<KUN_KOTEK uint32_t>(model.size());
 
 		model.push_back({new_id, new_id, 0, true});
 		alive_indices.push_back(model_index);
@@ -555,7 +581,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		++executed_count;
 	};
 
-	auto issue_delete = [&](kotek::uint32_t model_index)
+	auto issue_delete = [&](KUN_KOTEK uint32_t model_index)
 	{
 		zircon_test_entity_model& entry = model[model_index];
 
@@ -575,7 +601,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			new (p_memory) zircon_command_delete_entity(
 				&env.session_manager,
 				&env.factory,
-				kotek::entity_t{entry.m_live_id}
+				KUN_KOTEK entity_t{entry.m_live_id}
 			);
 
 		p_history->ExecuteCommand(p_command);
@@ -593,17 +619,17 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		++executed_count;
 	};
 
-	auto issue_add_component = [&](kotek::uint32_t model_index)
+	auto issue_add_component = [&](KUN_KOTEK uint32_t model_index)
 	{
 		zircon_test_entity_model& entry = model[model_index];
 
-		kotek::uint32_t component_index =
+		KUN_KOTEK uint32_t component_index =
 			zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID;
 
 		{
-			kotek::hybrid_vector_t<kotek::uint32_t, _k_component_pool_size> missing;
+			KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t, _k_component_pool_size> missing;
 
-			for (kotek::uint32_t i = 0;
+			for (KUN_KOTEK uint32_t i = 0;
 			     i < _k_component_pool_size;
 			     ++i)
 			{
@@ -640,7 +666,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			new (p_memory)
 				zircon_command_add_component_to_entity(
 					&env.session_manager,
-					kotek::entity_t{entry.m_live_id},
+					KUN_KOTEK entity_t{entry.m_live_id},
 					p_component_name
 				);
 
@@ -658,17 +684,17 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		++executed_count;
 	};
 
-	auto issue_delete_component = [&](kotek::uint32_t model_index)
+	auto issue_delete_component = [&](KUN_KOTEK uint32_t model_index)
 	{
 		zircon_test_entity_model& entry = model[model_index];
 
-		kotek::uint32_t component_index =
+		KUN_KOTEK uint32_t component_index =
 			zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID;
 
 		{
-			kotek::hybrid_vector_t<kotek::uint32_t, _k_component_pool_size> present;
+			KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t, _k_component_pool_size> present;
 
-			for (kotek::uint32_t i = 0;
+			for (KUN_KOTEK uint32_t i = 0;
 			     i < _k_component_pool_size;
 			     ++i)
 			{
@@ -709,7 +735,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 				zircon_command_delete_component_from_entity(
 					&env.session_manager,
 					&env.factory,
-					kotek::entity_t{entry.m_live_id},
+					KUN_KOTEK entity_t{entry.m_live_id},
 					p_component_name
 				);
 
@@ -731,7 +757,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		// other command: the redo/restore replay reproduces the
 		// world from the journal only, a direct in-place edit
 		// would diverge (the "same final state" promise, task Z6)
-	auto issue_edit_component = [&](kotek::uint32_t model_index)
+	auto issue_edit_component = [&](KUN_KOTEK uint32_t model_index)
 	{
 		zircon_test_entity_model& entry = model[model_index];
 
@@ -743,7 +769,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			static_cast<zircon_component_transform*>(
 				env.factory.get_component_by_enum(
 					env.ecs_context(),
-					kotek::entity_t{entry.m_live_id},
+					KUN_KOTEK entity_t{entry.m_live_id},
 					eZirconComponentType::
 						kzircon_component_transform
 				)
@@ -752,22 +778,22 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		if (p_transform == nullptr)
 			return;
 
-		const kotek::uint32_t salt =
-			static_cast<kotek::uint32_t>(rng());
+		const KUN_KOTEK uint32_t salt =
+			static_cast<KUN_KOTEK uint32_t>(rng());
 
 		// integer valued floats keep the json text
 		// deterministic across serialize/deserialize
-		const kotek::math::vec3f_t previous_position =
+		const KUN_KOTEK KUN_MATH vec3f_t previous_position =
 			p_transform->get_position();
 
 		p_transform->set_position(
-			kotek::math::vec3f_t{
+			KUN_KOTEK KUN_MATH vec3f_t{
 				static_cast<float>(salt % 97),
 				static_cast<float>((salt / 7) % 89),
 				static_cast<float>((salt / 13) % 83)}
 		);
 
-		kotek::ktk::json::value state_after =
+		KUN_KOTEK KUN_KTK KUN_JSON value state_after =
 			zircon_test_serialize_component_json(p_transform);
 
 		p_transform->set_position(previous_position);
@@ -788,7 +814,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			new (p_memory) zircon_command_edit_component_state(
 				&env.session_manager,
 				&env.factory,
-				kotek::entity_t{entry.m_live_id},
+				KUN_KOTEK entity_t{entry.m_live_id},
 				zircon_translate_component_type_enum_to_string(
 					eZirconComponentType::
 						kzircon_component_transform
@@ -810,11 +836,11 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 	auto issue_undo = [&]()
 	{
-		const kotek::uint32_t cursor_before =
+		const KUN_KOTEK uint32_t cursor_before =
 			p_history->get_cursor_node_id();
 		p_history->Undo();
 
-		const kotek::uint32_t cursor_after =
+		const KUN_KOTEK uint32_t cursor_after =
 			p_history->get_cursor_node_id();
 
 		if (cursor_after == cursor_before)
@@ -844,10 +870,10 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		case 2:
 		{
 			p_entry->m_alive = true;
-			p_entry->m_live_id = static_cast<kotek::uint32_t>(
+			p_entry->m_live_id = static_cast<KUN_KOTEK uint32_t>(
 				p_history
 					->get_live_entity_id(
-						kotek::entity_t{p_entry->m_recorded_id}
+						KUN_KOTEK entity_t{p_entry->m_recorded_id}
 					)
 					.id
 			);
@@ -885,12 +911,12 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 	auto issue_redo = [&]()
 	{
-		const kotek::uint32_t cursor_before =
+		const KUN_KOTEK uint32_t cursor_before =
 			p_history->get_cursor_node_id();
 
 		p_history->Redo();
 
-		const kotek::uint32_t cursor_after =
+		const KUN_KOTEK uint32_t cursor_after =
 			p_history->get_cursor_node_id();
 
 		if (cursor_after == cursor_before)
@@ -914,10 +940,10 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		case 1:
 		{
 			p_entry->m_alive = true;
-			p_entry->m_live_id = static_cast<kotek::uint32_t>(
+			p_entry->m_live_id = static_cast<KUN_KOTEK uint32_t>(
 				p_history
 					->get_live_entity_id(
-						kotek::entity_t{p_entry->m_recorded_id}
+						KUN_KOTEK entity_t{p_entry->m_recorded_id}
 					)
 					.id
 			);
@@ -959,12 +985,12 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		++model_cursor;
 	};
 
-	for (kotek::uint32_t iteration = 0;
+	for (KUN_KOTEK uint32_t iteration = 0;
 	     iteration < _k_test_command_count;
 	     ++iteration)
 	{
-		const kotek::uint32_t roll =
-			static_cast<kotek::uint32_t>(rng() % 100);
+		const KUN_KOTEK uint32_t roll =
+			static_cast<KUN_KOTEK uint32_t>(rng() % 100);
 
 		fprintf(
 			stderr, "[z6 op]: %u roll %u cursor %u\n", iteration,
@@ -979,7 +1005,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			}
 			else
 			{
-				const kotek::uint32_t target =
+				const KUN_KOTEK uint32_t target =
 					pick_alive_entity();
 
 				if (target !=
@@ -995,7 +1021,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		}
 		else if (roll < 30)
 		{
-			const kotek::uint32_t target = pick_alive_entity();
+			const KUN_KOTEK uint32_t target = pick_alive_entity();
 
 			if (target !=
 			    zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
@@ -1009,7 +1035,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		}
 		else if (roll < 50)
 		{
-			const kotek::uint32_t target = pick_alive_entity();
+			const KUN_KOTEK uint32_t target = pick_alive_entity();
 
 			if (target !=
 			    zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
@@ -1023,7 +1049,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		}
 		else if (roll < 65)
 		{
-			const kotek::uint32_t target = pick_alive_entity();
+			const KUN_KOTEK uint32_t target = pick_alive_entity();
 
 			if (target !=
 			    zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
@@ -1037,7 +1063,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		}
 		else if (roll < 75)
 		{
-			const kotek::uint32_t target = pick_alive_entity();
+			const KUN_KOTEK uint32_t target = pick_alive_entity();
 
 			if (target !=
 			    zircon_DEF_COMMAND_HISTORY_INVALID_ENTITY_ID)
@@ -1065,7 +1091,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		p_history->get_total_recorded_commands()
 	);
 
-	const kotek::uint32_t final_node_id =
+	const KUN_KOTEK uint32_t final_node_id =
 		p_history->get_cursor_node_id();
 
 	// the history's watermark tracks every entity id it has ever
@@ -1083,12 +1109,12 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		world_state_final
 	);
 
-	const kotek::uint64_t final_hash = zircon_test_fnv1a(
+	const KUN_KOTEK uint64_t final_hash = zircon_test_fnv1a(
 		world_state_final.data(), world_state_final.size()
 	);
 
 	// (b) full undo to the origin restores the initial state
-	kotek::uint64_t undone_steps = 0;
+	KUN_KOTEK uint64_t undone_steps = 0;
 
 	while (p_history->get_cursor_node_id() != 0)
 	{
@@ -1117,7 +1143,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		world_state_restored
 	);
 
-	const kotek::uint64_t undone_hash = zircon_test_fnv1a(
+	const KUN_KOTEK uint64_t undone_hash = zircon_test_fnv1a(
 		world_state_restored.data(),
 		world_state_restored.size()
 	);
@@ -1146,7 +1172,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 		world_state_restored
 	);
 
-	const kotek::uint64_t redone_hash = zircon_test_fnv1a(
+	const KUN_KOTEK uint64_t redone_hash = zircon_test_fnv1a(
 		world_state_restored.data(),
 		world_state_restored.size()
 	);
@@ -1162,14 +1188,14 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 	if (is_redone_equal == false)
 	{
-		const kotek::size_t min_size =
+		const KUN_KOTEK size_t min_size =
 			world_state_final.size() < world_state_restored.size()
 			? world_state_final.size()
 			: world_state_restored.size();
 
-		kotek::size_t first_diff = min_size;
+		KUN_KOTEK size_t first_diff = min_size;
 
-		for (kotek::size_t k = 0; k < min_size; ++k)
+		for (KUN_KOTEK size_t k = 0; k < min_size; ++k)
 		{
 			if (world_state_final[k] != world_state_restored[k])
 			{
@@ -1186,7 +1212,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 			world_state_restored.size(), first_diff
 		);
 
-		const kotek::size_t dump_from =
+		const KUN_KOTEK size_t dump_from =
 			first_diff > 200 ? first_diff - 200 : 0;
 
 		int final_left = static_cast<int>(
@@ -1217,11 +1243,11 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 	// (d) disk budget: the journal must compress to at least half
 	// of its raw size (zstd on repetitive command payloads), and
 	// the total disk usage must stay under an absolute cap
-	const kotek::uint64_t journal_disk_size =
+	const KUN_KOTEK uint64_t journal_disk_size =
 		p_history->get_journal_file_size();
-	const kotek::uint64_t snapshot_disk_size =
+	const KUN_KOTEK uint64_t snapshot_disk_size =
 		p_history->get_snapshot_file_size();
-	const kotek::uint64_t journal_raw_size =
+	const KUN_KOTEK uint64_t journal_raw_size =
 		p_history->get_journal_raw_entry_bytes();
 
 	KOTEK_MESSAGE(
@@ -1236,7 +1262,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 	EXPECT_LE(journal_disk_size * 2, journal_raw_size + 4096)
 		<< "journal compression must be at least 2x";
 
-	constexpr kotek::uint64_t _k_disk_budget_bytes =
+	constexpr KUN_KOTEK uint64_t _k_disk_budget_bytes =
 		64ULL * 1024ULL * 1024ULL;
 
 	EXPECT_LE(
@@ -1276,8 +1302,8 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 	fprintf(stderr, "[z6]: restore test phase 1 (wipe)\n");
 
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -1305,22 +1331,26 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 	// dense snapshots for the spot checks
 	p_history->set_snapshot_interval(64);
 
-	kotek::hybrid_vector_t<char, 4096> world_state_scratch;
+	KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_world_state_scratch(
+		new zircon_test_byte_buffer_t());
+	auto& world_state_scratch = *p_world_state_scratch;
 
-	kotek::uint32_t entity_watermark = 16;
+	KUN_KOTEK uint32_t entity_watermark = 16;
 
-	kotek::hybrid_vector_t<
-		kotek::pair_t<kotek::uint32_t, kotek::uint64_t>,
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK pair_t<KUN_KOTEK uint32_t, KUN_KOTEK uint64_t>,
 		1024>
 		node_hashes;
 
 	// the world state text at node 64 (the first snapshot node)
 	// for diffing against the restored state
-	kotek::hybrid_vector_t<char, 4096> world_state_at_64;
+	KUN_KOTEK unique_ptr_t<zircon_test_byte_buffer_t> p_world_state_at_64(
+		new zircon_test_byte_buffer_t());
+	auto& world_state_at_64 = *p_world_state_at_64;
 
 	auto record_current_hash = [&]()
 	{
-		const kotek::uint64_t hash = zircon_test_world_hash(
+		const KUN_KOTEK uint64_t hash = zircon_test_world_hash(
 			&env.factory,
 			env.ecs_context(),
 			entity_watermark,
@@ -1344,16 +1374,18 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 
 	// linear history: creates + component edits, no undo
 	// interleaving
-	constexpr kotek::uint32_t _k_linear_command_count = 700;
+	constexpr KUN_KOTEK uint32_t _k_linear_command_count = 700;
 
-	kotek::hybrid_vector_t<kotek::uint32_t, 256> alive_entities;
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
+		_k_linear_command_count>
+		alive_entities;
 
-	std::mt19937_64 rng(0xC0FFEE);
+	KUN_KOTEK KUN_KTK mt19937_64 rng(0xC0FFEE);
 
-	for (kotek::uint32_t i = 0; i < _k_linear_command_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < _k_linear_command_count; ++i)
 	{
-		const kotek::uint32_t roll =
-			static_cast<kotek::uint32_t>(rng() % 100);
+		const KUN_KOTEK uint32_t roll =
+			static_cast<KUN_KOTEK uint32_t>(rng() % 100);
 
 		if (roll < 40 || alive_entities.empty())
 		{
@@ -1370,8 +1402,8 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 
 			p_history->ExecuteCommand(p_command);
 
-			const kotek::uint32_t new_id =
-				static_cast<kotek::uint32_t>(
+			const KUN_KOTEK uint32_t new_id =
+				static_cast<KUN_KOTEK uint32_t>(
 					p_command->GetEntityID().id
 				);
 
@@ -1382,11 +1414,11 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 		}
 		else
 		{
-			const kotek::uint32_t live_id =
+			const KUN_KOTEK uint32_t live_id =
 				alive_entities[rng() % alive_entities.size()];
 
-			const kotek::uint32_t component_index =
-				static_cast<kotek::uint32_t>(
+			const KUN_KOTEK uint32_t component_index =
+				static_cast<KUN_KOTEK uint32_t>(
 					rng() % _k_component_pool_size
 				);
 
@@ -1395,7 +1427,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 
 			if (env.factory.has_component(
 					env.ecs_context(),
-					kotek::entity_t{live_id},
+					KUN_KOTEK entity_t{live_id},
 					component_type
 				))
 			{
@@ -1411,7 +1443,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 							env.factory
 								.get_component_by_enum(
 									env.ecs_context(),
-									kotek::entity_t{live_id},
+									KUN_KOTEK entity_t{live_id},
 									component_type
 								)
 						);
@@ -1419,7 +1451,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 					if (p_transform)
 					{
 						p_transform->set_position(
-							kotek::math::vec3f_t{
+							KUN_KOTEK KUN_MATH vec3f_t{
 								static_cast<float>(i % 50),
 								static_cast<float>(
 									(i / 3) % 40
@@ -1445,7 +1477,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 						zircon_command_delete_component_from_entity(
 							&env.session_manager,
 							&env.factory,
-							kotek::entity_t{live_id},
+							KUN_KOTEK entity_t{live_id},
 							zircon_translate_component_type_enum_to_string(
 								component_type
 							)
@@ -1467,7 +1499,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 					p_command = new (p_memory)
 						zircon_command_add_component_to_entity(
 							&env.session_manager,
-							kotek::entity_t{live_id},
+							KUN_KOTEK entity_t{live_id},
 							zircon_translate_component_type_enum_to_string(
 								component_type
 							)
@@ -1482,14 +1514,14 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 
 	ASSERT_EQ(
 		node_hashes.size(),
-		static_cast<kotek::size_t>(_k_linear_command_count) + 1
+		static_cast<KUN_KOTEK size_t>(_k_linear_command_count) + 1
 	);
 
 	fprintf(stderr, "[z6]: restore test phase 4 (restore probes)\n");
 
 	// deterministic bisect: restoring the snapshot node itself must
 	// be exact, then step forward to find the first divergence
-	for (kotek::uint32_t node_id = 64; node_id <= 256; ++node_id)
+	for (KUN_KOTEK uint32_t node_id = 64; node_id <= 256; ++node_id)
 	{
 		if (p_history->restore_node(node_id) == false)
 		{
@@ -1506,7 +1538,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 				p_history->get_entity_watermark();
 		}
 
-		const kotek::uint64_t restored_hash =
+		const KUN_KOTEK uint64_t restored_hash =
 			zircon_test_world_hash(
 				&env.factory,
 				env.ecs_context(),
@@ -1526,15 +1558,15 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 
 			if (node_id == 64)
 			{
-				const kotek::size_t min_size =
+				const KUN_KOTEK size_t min_size =
 					world_state_at_64.size() <
 							world_state_scratch.size()
 					? world_state_at_64.size()
 					: world_state_scratch.size();
 
-				kotek::size_t first_diff = min_size;
+				KUN_KOTEK size_t first_diff = min_size;
 
-				for (kotek::size_t k = 0; k < min_size; ++k)
+				for (KUN_KOTEK size_t k = 0; k < min_size; ++k)
 				{
 					if (world_state_at_64[k] !=
 					    world_state_scratch[k])
@@ -1552,7 +1584,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 					world_state_scratch.size(), first_diff
 				);
 
-				const kotek::size_t dump_from =
+				const KUN_KOTEK size_t dump_from =
 					first_diff > 40 ? first_diff - 40 : 0;
 
 				fprintf(
@@ -1578,17 +1610,16 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 	// spot check: restoring arbitrary nodes must reproduce the
 	// world state captured at that node (snapshot + journal
 	// replay path)
-	for (kotek::uint32_t probe = 0; probe < 64; ++probe)
+	for (KUN_KOTEK uint32_t probe = 0; probe < 64; ++probe)
 	{
-		const kotek::uint32_t node_id = static_cast<
-			kotek::uint32_t>(rng() % node_hashes.size());
+		const KUN_KOTEK uint32_t node_id = static_cast<
+			KUN_KOTEK uint32_t>(rng() % node_hashes.size());
 
 		fprintf(
 			stderr, "[z6]: probe %u restore_node(%u)\n", probe,
 			node_id
 		);
 
-		try
 		{
 			ASSERT_TRUE(p_history->restore_node(node_id));
 
@@ -1601,7 +1632,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 					p_history->get_entity_watermark();
 			}
 
-			const kotek::uint64_t restored_hash =
+			const KUN_KOTEK uint64_t restored_hash =
 				zircon_test_world_hash(
 					&env.factory,
 					env.ecs_context(),
@@ -1613,16 +1644,11 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 				<< "restore_node(" << node_id
 				<< ") produced a different world state";
 		}
-		catch (const std::exception& exception)
-		{
-			FAIL() << "restore_node(" << node_id
-			       << ") threw: " << exception.what();
-		}
 	}
 
 	// restoring the last node must equal the final state
 	ASSERT_TRUE(p_history->restore_node(
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			p_history->get_total_recorded_commands()
 		)
 	));
@@ -1632,7 +1658,7 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 		entity_watermark = p_history->get_entity_watermark();
 	}
 
-	const kotek::uint64_t restored_final_hash =
+	const KUN_KOTEK uint64_t restored_final_hash =
 		zircon_test_world_hash(
 			&env.factory,
 			env.ecs_context(),
@@ -1665,8 +1691,8 @@ TEST(Zircon_Editor, CommandHistory_GizmoDragEndEditCommand)
 
 	// fresh journal per run
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -1692,7 +1718,7 @@ TEST(Zircon_Editor, CommandHistory_GizmoDragEndEditCommand)
 
 	// unjournaled scene setup: one entity with a transform (the test
 	// tracks the gizmo's edit command only)
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	env.factory.create_component(env.ecs_context(), entity,
@@ -1705,10 +1731,10 @@ TEST(Zircon_Editor, CommandHistory_GizmoDragEndEditCommand)
 
 	ASSERT_NE(p_transform, nullptr);
 
-	p_transform->set_position(kotek::math::vec3f_t(1.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(1.0f, 1.0f, 1.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 1.0f, 1.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
 
 	// the pass's drag flow: the start state is captured at mouse-down
 	// (these PODs are the drag context's start capture)...
@@ -1718,7 +1744,7 @@ TEST(Zircon_Editor, CommandHistory_GizmoDragEndEditCommand)
 
 	// ...the live preview writes the dragged state straight into the
 	// component (an X-axis drag of +3)...
-	p_transform->set_position(kotek::math::vec3f_t(4.0f, 2.0f, 3.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(4.0f, 2.0f, 3.0f));
 
 	// ...and mouse release commits through the pass's static — the
 	// exact call the pass makes from OnUpdate
@@ -1786,8 +1812,8 @@ TEST(Zircon_Editor, CommandHistory_GizmoImguizmoDragEndEditCommand)
 
 	// fresh journal per run
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -1812,7 +1838,7 @@ TEST(Zircon_Editor, CommandHistory_GizmoImguizmoDragEndEditCommand)
 	ASSERT_EQ(p_history->get_total_recorded_commands(), 0);
 
 	// unjournaled scene setup: one entity with a transform
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	env.factory.create_component(env.ecs_context(), entity,
@@ -1827,10 +1853,10 @@ TEST(Zircon_Editor, CommandHistory_GizmoImguizmoDragEndEditCommand)
 
 	const float half_sqrt2 = 0.70710678118654752f;
 
-	p_transform->set_position(kotek::math::vec3f_t(1.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(1.0f, 1.0f, 1.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 1.0f, 1.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
 
 	// the window's drag flow: the start state is the pre-Manipulate
 	// capture of the drag's first frame (position xyz, scale xyz, the
@@ -1842,9 +1868,9 @@ TEST(Zircon_Editor, CommandHistory_GizmoImguizmoDragEndEditCommand)
 	// ...the live preview decomposes Manipulate's matrix straight into
 	// the component (here: a translate AND a 90-degree-Y rotate, the
 	// mixed edit a universal drag produces)...
-	p_transform->set_position(kotek::math::vec3f_t(4.0f, 2.0f, 3.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(4.0f, 2.0f, 3.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, half_sqrt2, 0.0f, half_sqrt2));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, half_sqrt2, 0.0f, half_sqrt2));
 
 	// ...and the release edge commits through the shared helper — the
 	// exact call the imguizmo window makes from its Draw
@@ -1920,8 +1946,8 @@ TEST(Zircon_Editor, CommandHistory_PassSetExcludedFromJournal)
 
 	// fresh journal per run
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -1948,7 +1974,7 @@ TEST(Zircon_Editor, CommandHistory_PassSetExcludedFromJournal)
 	// one real journaled command, so the journal holds content the
 	// metadata write could pollute (the gizmo drag-end commit — the
 	// simplest single-command flow this suite already drives)
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	env.factory.create_component(env.ecs_context(), entity,
@@ -1961,16 +1987,16 @@ TEST(Zircon_Editor, CommandHistory_PassSetExcludedFromJournal)
 
 	ASSERT_NE(p_transform, nullptr);
 
-	p_transform->set_position(kotek::math::vec3f_t(1.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(1.0f, 1.0f, 1.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 1.0f, 1.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
 
 	const float start_position[3] = {1.0f, 2.0f, 3.0f};
 	const float start_scale[3] = {1.0f, 1.0f, 1.0f};
 	const float start_rotation[4] = {0.0f, 0.0f, 0.0f, 1.0f};
 
-	p_transform->set_position(kotek::math::vec3f_t(4.0f, 2.0f, 3.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(4.0f, 2.0f, 3.0f));
 
 	ASSERT_TRUE(zircon_gizmo_commit_transform_drag_edit(
 		&env.session_manager, &env.factory, p_history,
@@ -1979,7 +2005,7 @@ TEST(Zircon_Editor, CommandHistory_PassSetExcludedFromJournal)
 
 	ASSERT_EQ(p_history->get_total_recorded_commands(), 1);
 
-	const kotek::uint64_t journal_size_before =
+	const KUN_KOTEK uint64_t journal_size_before =
 		p_history->get_journal_file_size();
 
 	// the P2h persistence moment: the active game pass set lands in
@@ -2002,7 +2028,7 @@ TEST(Zircon_Editor, CommandHistory_PassSetExcludedFromJournal)
 	EXPECT_TRUE(env.filesystem.Is_Exists(scene_metadata_path));
 
 	// roundtrip through the real scene folder
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		loaded;
 
@@ -2050,8 +2076,8 @@ TEST(Zircon_Editor, CommandHistory_SdkCameraComponentAddDeleteUndoRedo)
 	constexpr const char* _k_test_folder = "z6_sdk_camera_component_test";
 
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -2072,7 +2098,7 @@ TEST(Zircon_Editor, CommandHistory_SdkCameraComponentAddDeleteUndoRedo)
 	ASSERT_EQ(p_history->get_total_recorded_commands(), 0);
 
 	// unjournaled scene setup: the fresh entity the repro starts from
-	kotek::entity_t entity =
+	KUN_KOTEK entity_t entity =
 		env.factory.create_entity(env.ecs_context());
 
 	EXPECT_TRUE(env.factory.is_valid_entity(env.ecs_context(), entity));
@@ -2155,8 +2181,8 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 	constexpr const char* _k_test_folder = "z6_sdk_input_repro_test";
 
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -2174,14 +2200,14 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 	// mirror the app's boot: initialize the engine input manager
 	// (zircon_game_manager::initialize_input does exactly this)
 	env.input.Initialize(
-		kotek::core::eInputPlatformBackend::kPlatformBackend_GLFW3);
+		KUN_KOTEK KUN_CORE eInputPlatformBackend::kPlatformBackend_GLFW3);
 
 	zircon_editor_command_history* p_history = env.history();
 
 	ASSERT_NE(p_history, nullptr);
 	ASSERT_EQ(p_history->get_total_recorded_commands(), 0);
 
-	kotek::entity_t id = zircon_editor_ensure_sdk_bootstrap_entity(
+	KUN_KOTEK entity_t id = zircon_editor_ensure_sdk_bootstrap_entity(
 		&env.factory, env.ecs_context(),
 		env.world.get_entity_count_max_limit());
 
@@ -2195,7 +2221,7 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 
 	ASSERT_NE(p_sdk_input, nullptr);
 	EXPECT_FALSE(p_sdk_input->get_input().is_key_holding(
-		kotek::core::eInputAllKeys::kCM_KEY_RIGHT));
+		KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT));
 
 	// delete sdk_input through the journaled command, then undo it back
 	{
@@ -2229,7 +2255,7 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 
 	ASSERT_NE(p_sdk_input, nullptr);
 	EXPECT_FALSE(p_sdk_input->get_input().is_key_holding(
-		kotek::core::eInputAllKeys::kCM_KEY_RIGHT));
+		KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT));
 
 	// redo deletes it again, undo recreates it once more — the contract
 	// must hold on EVERY recreation, not only the first
@@ -2246,7 +2272,7 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 
 	ASSERT_NE(p_sdk_input, nullptr);
 	EXPECT_FALSE(p_sdk_input->get_input().is_key_holding(
-		kotek::core::eInputAllKeys::kCM_KEY_RIGHT));
+		KUN_KOTEK KUN_CORE eInputAllKeys::kCM_KEY_RIGHT));
 
 	env.shutdown();
 	delete &env;
@@ -2258,12 +2284,12 @@ TEST(Zircon_Editor, SdkInputComponentDeleteUndoRedoRecreationIsWired)
 
 namespace
 {
-	kotek::uint16_t zircon_test_json_leaf_count(
-		const kotek::ktk::json::value& value)
+	KUN_KOTEK uint16_t zircon_test_json_leaf_count(
+		const KUN_KOTEK KUN_KTK KUN_JSON value& value)
 	{
 		if (value.is_object())
 		{
-			kotek::uint16_t count = 0;
+			KUN_KOTEK uint16_t count = 0;
 			for (const auto& entry : value.as_object())
 				count += zircon_test_json_leaf_count(entry.value());
 			return count;
@@ -2275,7 +2301,7 @@ namespace
 			if (array.empty())
 				return 1;
 
-			kotek::uint16_t count = 0;
+			KUN_KOTEK uint16_t count = 0;
 			for (const auto& child : array)
 				count += zircon_test_json_leaf_count(child);
 			return count;
@@ -2287,8 +2313,8 @@ namespace
 	// Changes exactly one serialized scalar (or an empty array) selected by
 	// ordinal. Floats become small integers so json -> float -> json is exact;
 	// enum defaults + 1 select another valid enumerator for the current types.
-	bool zircon_test_mutate_json_leaf(kotek::ktk::json::value& value,
-		kotek::uint16_t target, kotek::uint16_t& cursor)
+	bool zircon_test_mutate_json_leaf(KUN_KOTEK KUN_KTK KUN_JSON value& value,
+		KUN_KOTEK uint16_t target, KUN_KOTEK uint16_t& cursor)
 	{
 		if (value.is_object())
 		{
@@ -2316,7 +2342,7 @@ namespace
 
 			if (cursor++ != target)
 				return false;
-			array.push_back(kotek::uint64_t{1});
+			array.push_back(KUN_KOTEK uint64_t{1});
 			return true;
 		}
 
@@ -2356,8 +2382,8 @@ namespace
 
 	void zircon_test_reset_history_folder(const char* p_folder_name)
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 		p_filesystem->Initialize(p_config);
 		zircon_test_remove_streaming_folder(p_filesystem, p_folder_name);
 		p_filesystem->Shutdown();
@@ -2366,7 +2392,7 @@ namespace
 	}
 
 	void zircon_test_history_add_component(zircon_test_history_env& env,
-		zircon_editor_command_history* p_history, kotek::entity_t entity,
+		zircon_editor_command_history* p_history, KUN_KOTEK entity_t entity,
 		eZirconComponentType component_type)
 	{
 		unsigned char* p_memory = p_history->allocate_memory_for_command(
@@ -2379,7 +2405,7 @@ namespace
 	}
 
 	void zircon_test_history_delete_component(zircon_test_history_env& env,
-		zircon_editor_command_history* p_history, kotek::entity_t entity,
+		zircon_editor_command_history* p_history, KUN_KOTEK entity_t entity,
 		eZirconComponentType component_type)
 	{
 		unsigned char* p_memory = p_history->allocate_memory_for_command(
@@ -2393,9 +2419,9 @@ namespace
 	}
 
 	void zircon_test_history_edit_component(zircon_test_history_env& env,
-		zircon_editor_command_history* p_history, kotek::entity_t entity,
+		zircon_editor_command_history* p_history, KUN_KOTEK entity_t entity,
 		eZirconComponentType component_type,
-		const kotek::ktk::json::value& state_after)
+		const KUN_KOTEK KUN_KTK KUN_JSON value& state_after)
 	{
 		unsigned char* p_memory = p_history->allocate_memory_for_command(
 			sizeof(zircon_command_edit_component_state),
@@ -2408,8 +2434,8 @@ namespace
 	}
 
 	void zircon_test_expect_component_state(zircon_test_history_env& env,
-		kotek::entity_t entity, eZirconComponentType component_type,
-		const kotek::ktk::json::value& expected, const char* p_stage)
+		KUN_KOTEK entity_t entity, eZirconComponentType component_type,
+		const KUN_KOTEK KUN_KTK KUN_JSON value& expected, const char* p_stage)
 	{
 		const char* p_component_name =
 			zircon_translate_component_type_enum_to_string(component_type);
@@ -2417,9 +2443,9 @@ namespace
 			env.ecs_context(), entity, component_type);
 		ASSERT_NE(p_component, nullptr) << p_component_name << ": " << p_stage;
 
-		const auto actual_text = kotek::ktk::json::serialize(
+		const auto actual_text = KUN_KOTEK KUN_KTK KUN_JSON serialize(
 			zircon_test_serialize_component_json(p_component));
-		const auto expected_text = kotek::ktk::json::serialize(expected);
+		const auto expected_text = KUN_KOTEK KUN_KTK KUN_JSON serialize(expected);
 		EXPECT_STREQ(actual_text.c_str(), expected_text.c_str())
 			<< p_component_name << ": " << p_stage;
 	}
@@ -2439,10 +2465,10 @@ TEST(Zircon_Editor, CommandHistory_AllComponentsEverySerializedFieldUndoRedo)
 	zircon_editor_command_history* p_history = env.history();
 	ASSERT_NE(p_history, nullptr);
 
-	kotek::entity_t entity = env.factory.create_entity(env.ecs_context());
+	KUN_KOTEK entity_t entity = env.factory.create_entity(env.ecs_context());
 	ASSERT_TRUE(env.factory.is_valid_entity(env.ecs_context(), entity));
 
-	kotek::uint64_t field_case_count = 0;
+	KUN_KOTEK uint64_t field_case_count = 0;
 	constexpr int component_count =
 		static_cast<int>(eZirconComponentType::kunknown);
 
@@ -2466,24 +2492,24 @@ TEST(Zircon_Editor, CommandHistory_AllComponentsEverySerializedFieldUndoRedo)
 			env.ecs_context(), entity, component_type);
 		ASSERT_NE(p_component, nullptr);
 		const auto default_state = zircon_test_serialize_component_json(p_component);
-		const kotek::uint16_t leaf_count =
+		const KUN_KOTEK uint16_t leaf_count =
 			zircon_test_json_leaf_count(default_state);
 		ASSERT_GT(leaf_count, 0)
 			<< "a component without serialized state can not be journaled";
 
-		for (kotek::uint16_t field_index = 0; field_index < leaf_count;
+		for (KUN_KOTEK uint16_t field_index = 0; field_index < leaf_count;
 		     ++field_index)
 		{
 			SCOPED_TRACE(field_index);
 			const auto state_before = zircon_test_serialize_component_json(p_component);
 			auto state_after = state_before;
-			kotek::uint16_t mutation_cursor = 0;
+			KUN_KOTEK uint16_t mutation_cursor = 0;
 			ASSERT_TRUE(zircon_test_mutate_json_leaf(
 				state_after, field_index, mutation_cursor));
 
 			const auto before_text =
-				kotek::ktk::json::serialize(state_before);
-			const auto after_text = kotek::ktk::json::serialize(state_after);
+				KUN_KOTEK KUN_KTK KUN_JSON serialize(state_before);
+			const auto after_text = KUN_KOTEK KUN_KTK KUN_JSON serialize(state_after);
 			ASSERT_STRNE(before_text.c_str(), after_text.c_str())
 				<< "the field variation must be meaningful";
 
@@ -2539,8 +2565,8 @@ TEST(Zircon_Editor, CommandHistory_AllComponentsEverySerializedFieldUndoRedo)
 			zircon_DEF_COMMAND_HISTORY_ROOT_NODE_ID);
 	}
 
-	const kotek::uint64_t expected_command_count =
-		field_case_count + static_cast<kotek::uint64_t>(component_count) * 2;
+	const KUN_KOTEK uint64_t expected_command_count =
+		field_case_count + static_cast<KUN_KOTEK uint64_t>(component_count) * 2;
 	EXPECT_EQ(p_history->get_total_recorded_commands(), expected_command_count);
 	EXPECT_GT(field_case_count, 0);
 
@@ -2570,12 +2596,12 @@ TEST(Zircon_Editor, CommandHistory_AllComponentsCombinationUndoRedo)
 	env.initialize(_k_test_folder);
 	zircon_editor_command_history* p_history = env.history();
 	ASSERT_NE(p_history, nullptr);
-	kotek::entity_t entity = env.factory.create_entity(env.ecs_context());
+	KUN_KOTEK entity_t entity = env.factory.create_entity(env.ecs_context());
 	ASSERT_TRUE(env.factory.is_valid_entity(env.ecs_context(), entity));
 
 	constexpr int component_count =
 		static_cast<int>(eZirconComponentType::kunknown);
-	kotek::array_t<kotek::ktk::json::value,
+	KUN_KOTEK array_t<KUN_KOTEK KUN_KTK KUN_JSON value,
 		zircon_DEF_MAXIMUM_ENTITY_COMPONENTS_COUNT>
 		expected_states{};
 
@@ -2678,7 +2704,7 @@ TEST(Zircon_Editor, CommandHistory_AllComponentsCombinationUndoRedo)
 	}
 
 	EXPECT_EQ(p_history->get_total_recorded_commands(),
-		static_cast<kotek::uint64_t>(component_count) * 2);
+		static_cast<KUN_KOTEK uint64_t>(component_count) * 2);
 	EXPECT_EQ(p_history->get_cursor_node_id(),
 		p_history->get_total_recorded_commands());
 

@@ -18,8 +18,8 @@ namespace
 	/// zircon_game_manager's zircon_create_render_passes_from_config —
 	/// used for the dirty check (live set vs saved set)
 	void zircon_split_render_pass_list(const char* p_comma_separated_names,
-		kotek::static_vector_t<
-			kotek::static_cstring_t<
+		KUN_KOTEK static_vector_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH>,
 			KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>&
 			out_names) noexcept
@@ -68,13 +68,13 @@ namespace
 					return;
 				}
 
-				kotek::static_cstring_t<
+				KUN_KOTEK static_cstring_t<
 					ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH>
 					name;
 
 				// a token longer than the name capacity is not a
 				// registered pass anyway — truncate-free guard
-				if (static_cast<kotek::ktk::size_t>(
+				if (static_cast<KUN_KOTEK KUN_KTK size_t>(
 						p_token_end - p_token_begin) >
 					ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH)
 				{
@@ -85,7 +85,7 @@ namespace
 				}
 
 				name.assign(p_token_begin,
-					static_cast<kotek::ktk::size_t>(
+					static_cast<KUN_KOTEK KUN_KTK size_t>(
 						p_token_end - p_token_begin));
 
 				out_names.push_back(name);
@@ -105,25 +105,25 @@ namespace
 	const char* zircon_render_pass_display_name(
 		const char* p_pass_name) noexcept
 	{
-		constexpr const char* _kPrefixNamespace = "no_streaming::";
-		constexpr const char* _kPrefixClass =
+		const char* const _kPrefixNamespace = "no_streaming::";
+		const char* const _kPrefixClass =
 			"zircon_render_graph_pass_";
 
 		const char* p_result = p_pass_name;
 
-		const kotek::ktk::size_t prefix_namespace_length =
-			std::strlen(_kPrefixNamespace);
+		const KUN_KOTEK KUN_KTK size_t prefix_namespace_length =
+			KUN_KOTEK KUN_KTK strlen(_kPrefixNamespace);
 
-		if (std::strncmp(p_result, _kPrefixNamespace,
+		if (KUN_KOTEK KUN_KTK strncmp(p_result, _kPrefixNamespace,
 				prefix_namespace_length) == 0)
 		{
 			p_result += prefix_namespace_length;
 		}
 
-		const kotek::ktk::size_t prefix_class_length =
-			std::strlen(_kPrefixClass);
+		const KUN_KOTEK KUN_KTK size_t prefix_class_length =
+			KUN_KOTEK KUN_KTK strlen(_kPrefixClass);
 
-		if (std::strncmp(p_result, _kPrefixClass, prefix_class_length) ==
+		if (KUN_KOTEK KUN_KTK strncmp(p_result, _kPrefixClass, prefix_class_length) ==
 			0)
 		{
 			p_result += prefix_class_length;
@@ -134,17 +134,17 @@ namespace
 	/// builds the tracked label "<verb>:<session>:<full pass name>" the
 	/// harness's tables spell (task Z17)
 	void zircon_render_pass_track_widget(
-		kotek::core::ktkIImguiWrapper* p_wrapper_imgui,
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui,
 		zircon_ui_test_widget_registry* p_registry, const char* p_verb,
 		bool is_game_session, const char* p_pass_name) noexcept
 	{
 		if (p_registry == nullptr || p_registry->is_active() == false)
 			return;
 
-		kotek::array_t<char, ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
+		KUN_KOTEK array_t<char, ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
 			label{};
 
-		kotek::ktk::sprintf(label.data(), label.size(), "%s:%s:%s", p_verb,
+		KUN_KOTEK KUN_KTK sprintf(label.data(), label.size(), "%s:%s:%s", p_verb,
 			is_game_session ? "game" : "editor", p_pass_name);
 
 		zircon_ui_test_track_widget(p_wrapper_imgui, p_registry,
@@ -156,9 +156,9 @@ zircon_editor_ui_window_render_passes::
 	zircon_editor_ui_window_render_passes(zircon_config* p_config,
 		zircon_editor_renderer_interface* p_renderer_bgfx,
 		const char* const* p_registry_editor_pass_names,
-		kotek::uint8_t registry_editor_pass_count,
+		KUN_KOTEK uint8_t registry_editor_pass_count,
 		const char* const* p_registry_game_pass_names,
-		kotek::uint8_t registry_game_pass_count,
+		KUN_KOTEK uint8_t registry_game_pass_count,
 		zircon_editor_render_pass_baseline_interface*
 			p_render_passes_game_resolved_baseline,
 		zircon_ui_test_widget_registry* p_widget_registry) :
@@ -193,7 +193,7 @@ void zircon_editor_ui_window_render_passes::Initialize(void) {}
 void zircon_editor_ui_window_render_passes::Shutdown(void) {}
 
 void zircon_editor_ui_window_render_passes::Draw(
-	kotek::Core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (!this->m_is_window_show)
 		return;
@@ -213,7 +213,7 @@ void zircon_editor_ui_window_render_passes::Draw(
 	// and this Draw runs inside the imgui pass of the same frame)
 	if (this->m_p_renderer_bgfx)
 	{
-		const kotek::uint32_t registry_generation =
+		const KUN_KOTEK uint32_t registry_generation =
 			this->m_p_renderer_bgfx->get_pass_library_registry_generation();
 
 		if (registry_generation != this->m_registry_generation_seen)
@@ -356,9 +356,9 @@ void zircon_editor_ui_window_render_passes::refresh_registry(void) noexcept
 		return;
 
 	const char* const* p_editor_pass_names = nullptr;
-	kotek::uint8_t editor_pass_count = 0;
+	KUN_KOTEK uint8_t editor_pass_count = 0;
 	const char* const* p_game_pass_names = nullptr;
-	kotek::uint8_t game_pass_count = 0;
+	KUN_KOTEK uint8_t game_pass_count = 0;
 
 	if (this->m_p_renderer_bgfx->get_pass_library_registry(
 			p_editor_pass_names, editor_pass_count, p_game_pass_names,
@@ -376,7 +376,7 @@ void zircon_editor_ui_window_render_passes::refresh_registry(void) noexcept
 }
 
 void zircon_editor_ui_window_render_passes::draw_session_section(
-	kotek::Core::ktkIImguiWrapper* p_wrapper_imgui,
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui,
 	bool is_game_session) noexcept
 {
 	const char* p_section_title =
@@ -395,7 +395,7 @@ void zircon_editor_ui_window_render_passes::draw_session_section(
 	// hover/active state leaks across the sections
 	p_wrapper_imgui->PushID(p_section_title);
 
-	const kotek::uint8_t render_graph_id =
+	const KUN_KOTEK uint8_t render_graph_id =
 		this->m_p_renderer_bgfx->get_render_graph_id_for_session_kind(
 			is_game_session);
 
@@ -412,12 +412,12 @@ void zircon_editor_ui_window_render_passes::draw_session_section(
 	// remove) stops the row pass immediately — the list it was drawn
 	// from just changed under it, and imgui redraws everything next
 	// frame anyway
-	const kotek::uint8_t pass_count =
+	const KUN_KOTEK uint8_t pass_count =
 		this->m_p_renderer_bgfx->get_render_graph_pass_count(render_graph_id);
 
 	bool is_structure_changed = false;
 
-	for (kotek::uint8_t i = 0; i < pass_count; ++i)
+	for (KUN_KOTEK uint8_t i = 0; i < pass_count; ++i)
 	{
 		p_wrapper_imgui->PushID(static_cast<int>(i));
 
@@ -528,26 +528,26 @@ void zircon_editor_ui_window_render_passes::draw_session_section(
 		is_game_session ? this->m_p_registry_game_pass_names
 		                : this->m_p_registry_editor_pass_names;
 
-	const kotek::uint8_t registry_count =
+	const KUN_KOTEK uint8_t registry_count =
 		is_game_session ? this->m_registry_game_pass_count
 		                : this->m_registry_editor_pass_count;
 
 	bool is_available_header_shown = false;
 
-	for (kotek::uint8_t i = 0; i < registry_count; ++i)
+	for (KUN_KOTEK uint8_t i = 0; i < registry_count; ++i)
 	{
 		const char* p_pass_name = p_registry_names[i];
 
 		bool is_in_live_set = false;
 
-		for (kotek::uint8_t live_index = 0; live_index < pass_count;
+		for (KUN_KOTEK uint8_t live_index = 0; live_index < pass_count;
 		     ++live_index)
 		{
 			const char* p_live_name =
 				this->m_p_renderer_bgfx->get_render_graph_pass_name(
 					render_graph_id, live_index);
 
-			if (p_live_name && std::strcmp(p_live_name, p_pass_name) == 0)
+			if (p_live_name && KUN_KOTEK KUN_KTK strcmp(p_live_name, p_pass_name) == 0)
 			{
 				is_in_live_set = true;
 				break;
@@ -611,19 +611,19 @@ void zircon_editor_ui_window_render_passes::draw_session_section(
 
 int zircon_editor_ui_window_render_passes::compute_gizmo_exclusion(
 	const char* p_just_enabled_pass_name, const char* const* p_pass_names,
-	kotek::uint8_t pass_count) noexcept
+	KUN_KOTEK uint8_t pass_count) noexcept
 {
 	if (p_just_enabled_pass_name == nullptr || p_pass_names == nullptr)
 		return -1;
 
 	const char* p_sibling_name = nullptr;
 
-	if (std::strcmp(p_just_enabled_pass_name,
+	if (KUN_KOTEK KUN_KTK strcmp(p_just_enabled_pass_name,
 			kZirconConfig_RenderPassEditorGizmoOwnName) == 0)
 	{
 		p_sibling_name = kZirconConfig_RenderPassEditorGizmoImguizmoName;
 	}
-	else if (std::strcmp(p_just_enabled_pass_name,
+	else if (KUN_KOTEK KUN_KTK strcmp(p_just_enabled_pass_name,
 				   kZirconConfig_RenderPassEditorGizmoImguizmoName) == 0)
 	{
 		p_sibling_name = kZirconConfig_RenderPassEditorGizmoOwnName;
@@ -634,10 +634,10 @@ int zircon_editor_ui_window_render_passes::compute_gizmo_exclusion(
 	}
 
 	// lookup-table-on-vector (rule 2): a handful of names, linear scan
-	for (kotek::uint8_t i = 0; i < pass_count; ++i)
+	for (KUN_KOTEK uint8_t i = 0; i < pass_count; ++i)
 	{
 		if (p_pass_names[i] &&
-			std::strcmp(p_pass_names[i], p_sibling_name) == 0)
+			KUN_KOTEK KUN_KTK strcmp(p_pass_names[i], p_sibling_name) == 0)
 		{
 			return static_cast<int>(i);
 		}
@@ -647,7 +647,7 @@ int zircon_editor_ui_window_render_passes::compute_gizmo_exclusion(
 }
 
 void zircon_editor_ui_window_render_passes::apply_gizmo_exclusion(
-	kotek::uint8_t render_graph_id,
+	KUN_KOTEK uint8_t render_graph_id,
 	const char* p_just_enabled_pass_name) noexcept
 {
 	if (this->m_p_renderer_bgfx == nullptr)
@@ -656,7 +656,7 @@ void zircon_editor_ui_window_render_passes::apply_gizmo_exclusion(
 	const char* p_names
 		[KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT]{};
 
-	kotek::uint8_t name_count =
+	KUN_KOTEK uint8_t name_count =
 		this->m_p_renderer_bgfx->get_render_graph_pass_count(render_graph_id);
 
 	if (name_count >
@@ -666,7 +666,7 @@ void zircon_editor_ui_window_render_passes::apply_gizmo_exclusion(
 			KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT;
 	}
 
-	for (kotek::uint8_t i = 0; i < name_count; ++i)
+	for (KUN_KOTEK uint8_t i = 0; i < name_count; ++i)
 	{
 		p_names[i] = this->m_p_renderer_bgfx->get_render_graph_pass_name(
 			render_graph_id, i);
@@ -678,7 +678,7 @@ void zircon_editor_ui_window_render_passes::apply_gizmo_exclusion(
 	if (sibling_index >= 0)
 	{
 		this->m_p_renderer_bgfx->set_render_pass_enabled(render_graph_id,
-			static_cast<kotek::uint8_t>(sibling_index), false);
+			static_cast<KUN_KOTEK uint8_t>(sibling_index), false);
 	}
 }
 
@@ -689,14 +689,14 @@ bool zircon_editor_ui_window_render_passes::is_registered(
 		is_game_session ? this->m_p_registry_game_pass_names
 		                : this->m_p_registry_editor_pass_names;
 
-	const kotek::uint8_t registry_count =
+	const KUN_KOTEK uint8_t registry_count =
 		is_game_session ? this->m_registry_game_pass_count
 		                : this->m_registry_editor_pass_count;
 
 	// lookup-table-on-vector (rule 2): a handful of names, linear scan
-	for (kotek::uint8_t i = 0; i < registry_count; ++i)
+	for (KUN_KOTEK uint8_t i = 0; i < registry_count; ++i)
 	{
-		if (std::strcmp(p_registry_names[i], p_pass_name) == 0)
+		if (KUN_KOTEK KUN_KTK strcmp(p_registry_names[i], p_pass_name) == 0)
 		{
 			return true;
 		}
@@ -713,7 +713,7 @@ bool zircon_editor_ui_window_render_passes::is_session_dirty(
 		return false;
 	}
 
-	const kotek::uint8_t render_graph_id =
+	const KUN_KOTEK uint8_t render_graph_id =
 		this->m_p_renderer_bgfx->get_render_graph_id_for_session_kind(
 			is_game_session);
 
@@ -723,8 +723,8 @@ bool zircon_editor_ui_window_render_passes::is_session_dirty(
 	}
 
 
-	kotek::static_vector_t<
-		kotek::static_cstring_t<
+	KUN_KOTEK static_vector_t<
+		KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_RENDERER_BGFX_PASS_NAME_MAX_LENGTH>,
 		KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT>
 		saved_names;
@@ -755,7 +755,7 @@ bool zircon_editor_ui_window_render_passes::is_session_dirty(
 
 	zircon_split_render_pass_list(p_saved_list, saved_names);
 
-	const kotek::uint8_t live_pass_count =
+	const KUN_KOTEK uint8_t live_pass_count =
 		this->m_p_renderer_bgfx->get_render_graph_pass_count(render_graph_id);
 
 	if (saved_names.size() != live_pass_count)
@@ -763,14 +763,14 @@ bool zircon_editor_ui_window_render_passes::is_session_dirty(
 		return true;
 	}
 
-	for (kotek::ktk::size_t i = 0; i < saved_names.size(); ++i)
+	for (KUN_KOTEK KUN_KTK size_t i = 0; i < saved_names.size(); ++i)
 	{
 		const char* p_live_name =
 			this->m_p_renderer_bgfx->get_render_graph_pass_name(
-				render_graph_id, static_cast<kotek::uint8_t>(i));
+				render_graph_id, static_cast<KUN_KOTEK uint8_t>(i));
 
 		if (p_live_name == nullptr ||
-			std::strcmp(saved_names[i].c_str(), p_live_name) != 0)
+			KUN_KOTEK KUN_KTK strcmp(saved_names[i].c_str(), p_live_name) != 0)
 		{
 			return true;
 		}
@@ -780,7 +780,7 @@ bool zircon_editor_ui_window_render_passes::is_session_dirty(
 }
 
 void zircon_editor_ui_window_render_passes::save(
-	kotek::Core::ktkMainManager* p_main_manager) noexcept
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept
 {
 	KOTEK_ASSERT(this->m_p_config,
 		"you must pass a valid zircon_config instance!");
@@ -794,12 +794,12 @@ void zircon_editor_ui_window_render_passes::save(
 	{
 		// both live sets flow into the config members (a session
 		// without a graph keeps its saved list untouched)
-		for (kotek::uint8_t session_kind = 0; session_kind < 2;
+		for (KUN_KOTEK uint8_t session_kind = 0; session_kind < 2;
 		     ++session_kind)
 		{
 			const bool is_game_session = session_kind == 1;
 
-			const kotek::uint8_t render_graph_id =
+			const KUN_KOTEK uint8_t render_graph_id =
 				this->m_p_renderer_bgfx
 					->get_render_graph_id_for_session_kind(
 						is_game_session);
@@ -810,25 +810,25 @@ void zircon_editor_ui_window_render_passes::save(
 				continue;
 			}
 
-			const kotek::uint8_t pass_count =
+			const KUN_KOTEK uint8_t pass_count =
 				this->m_p_renderer_bgfx->get_render_graph_pass_count(
 					render_graph_id);
 
-			kotek::static_cstring_t<
+			KUN_KOTEK static_cstring_t<
 				ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 				joined;
 
 			// measure first: etl::string asserts on overflow, the
 			// window must fail loudly but gracefully instead
-			kotek::ktk::size_t joined_length = 0;
+			KUN_KOTEK KUN_KTK size_t joined_length = 0;
 
-			for (kotek::uint8_t i = 0; i < pass_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < pass_count; ++i)
 			{
 				const char* p_name =
 					this->m_p_renderer_bgfx->get_render_graph_pass_name(
 						render_graph_id, i);
 				if (p_name)
-					joined_length += std::strlen(p_name) + 1; // ','/NUL
+					joined_length += KUN_KOTEK KUN_KTK strlen(p_name) + 1; // ','/NUL
 			}
 
 			if (joined_length >
@@ -844,7 +844,7 @@ void zircon_editor_ui_window_render_passes::save(
 
 			bool is_first = true;
 
-			for (kotek::uint8_t i = 0; i < pass_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < pass_count; ++i)
 			{
 				const char* p_name =
 					this->m_p_renderer_bgfx->get_render_graph_pass_name(
@@ -881,6 +881,8 @@ void zircon_editor_ui_window_render_passes::save(
 			{
 				this->m_p_config->set_render_passes_editor(
 					joined.c_str());
+				KOTEK_MESSAGE(
+					"Render Passes window: editor pass set is '{}'", joined.c_str());
 			}
 		}
 	}

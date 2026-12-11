@@ -3,7 +3,7 @@
 class zircon_session_editor_manager_interface;
 class zircon_ui_test_widget_registry;
 
-class zircon_editor_ui_window_top_bar : public kotek::core::ktkISDKUIElement
+class zircon_editor_ui_window_top_bar : public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_top_bar(zircon_session_editor_manager_interface* p_manager_session_editor,
@@ -12,7 +12,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 
 	int Get_ID(void) const override;
 
@@ -21,11 +21,11 @@ public:
 	bool Is_Shown(void) const override;
 
 private:
-	void update_modal_save_scene(kotek::core::ktkMainManager* p_main_manager);
-	void update_modals(kotek::core::ktkMainManager* p_main_manager);
-	void draw_second_bar(kotek::core::ktkMainManager* p_main_manager);
-	void draw_viewport_labels(kotek::core::ktkMainManager* p_main_manager) noexcept;
-	void track_toolbar(kotek::core::ktkIImguiWrapper* p_wrapper,
+	void update_modal_save_scene(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
+	void update_modals(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
+	void draw_second_bar(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);
+	void draw_viewport_labels(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept;
+	void track_toolbar(KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper,
 		const char* p_label) noexcept;
 
 private:

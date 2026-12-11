@@ -98,9 +98,9 @@
 // scratch is free once the build returns)
 struct zircon_terrain_heightfield_view_t
 {
-	const kotek::uint8_t* m_p_samples; // res_x * res_y * (1|2) bytes
-	kotek::uint16_t m_resolution_x;
-	kotek::uint16_t m_resolution_y;
+	const KUN_KOTEK uint8_t* m_p_samples; // res_x * res_y * (1|2) bytes
+	KUN_KOTEK uint16_t m_resolution_x;
+	KUN_KOTEK uint16_t m_resolution_y;
 	eZirconTerrainHeightmapFormat m_format;
 };
 
@@ -111,7 +111,7 @@ struct zircon_terrain_heightfield_view_t
 // loops, never by this function)
 float zircon_terrain_sample_height_meters(
 	const zircon_terrain_heightfield_view_t& heightfield,
-	kotek::uint16_t texel_x, kotek::uint16_t texel_y,
+	KUN_KOTEK uint16_t texel_x, KUN_KOTEK uint16_t texel_y,
 	float height_scale) noexcept;
 
 // one lattice vertex of the grid mesh: the centered-XZ position (see
@@ -123,7 +123,7 @@ float zircon_terrain_sample_height_meters(
 // with the material system, not here)
 void zircon_terrain_compute_vertex(
 	const zircon_terrain_heightfield_view_t& heightfield,
-	kotek::uint16_t texel_x, kotek::uint16_t texel_y, float world_size_x,
+	KUN_KOTEK uint16_t texel_x, KUN_KOTEK uint16_t texel_y, float world_size_x,
 	float world_size_z, float height_scale,
 	zircon_model_static_vertex_t& out_vertex) noexcept;
 
@@ -131,16 +131,16 @@ void zircon_terrain_compute_vertex(
 // min(zircon_DEF_TERRAIN_CHUNK_CELLS, quads) cells, front-loaded (cell c
 // gets base + (c < remainder) quads) — the fixed, deterministic layout
 // function the chunk count and the build share
-kotek::uint16_t zircon_terrain_cells_per_side(
-	kotek::uint16_t resolution) noexcept;
-void zircon_terrain_cell_quad_range(kotek::uint16_t quads_per_side,
-	kotek::uint16_t cells_per_side, kotek::uint16_t cell,
-	kotek::uint16_t& out_quad_begin, kotek::uint16_t& out_quad_count) noexcept;
+KUN_KOTEK uint16_t zircon_terrain_cells_per_side(
+	KUN_KOTEK uint16_t resolution) noexcept;
+void zircon_terrain_cell_quad_range(KUN_KOTEK uint16_t quads_per_side,
+	KUN_KOTEK uint16_t cells_per_side, KUN_KOTEK uint16_t cell,
+	KUN_KOTEK uint16_t& out_quad_begin, KUN_KOTEK uint16_t& out_quad_count) noexcept;
 
 // the total chunk count a resolution produces (cells_x * cells_y) — the
 // pass's log and the tests' expectation
-kotek::uint32_t zircon_terrain_chunk_count_total(
-	kotek::uint16_t resolution_x, kotek::uint16_t resolution_y) noexcept;
+KUN_KOTEK uint32_t zircon_terrain_chunk_count_total(
+	KUN_KOTEK uint16_t resolution_x, KUN_KOTEK uint16_t resolution_y) noexcept;
 
 // reads + validates the heightmap through the filesystem dispatcher
 // (the pack-first priority chain; the caller resolves the path — the
@@ -153,11 +153,11 @@ kotek::uint32_t zircon_terrain_chunk_count_total(
 // zircon_DEF_TERRAIN_MAX_RESOLUTION] or an unknown format are rejected
 // before any read
 bool zircon_terrain_load_heightfield(
-	kotek::core::ktkIFileSystem* p_filesystem,
-	const kotek::static_path_t& heightmap_path,
-	eZirconTerrainHeightmapFormat format, kotek::uint16_t resolution_x,
-	kotek::uint16_t resolution_y, kotek::uint8_t* p_scratch,
-	kotek::size_t scratch_capacity,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
+	const KUN_KOTEK static_path_t& heightmap_path,
+	eZirconTerrainHeightmapFormat format, KUN_KOTEK uint16_t resolution_x,
+	KUN_KOTEK uint16_t resolution_y, KUN_KOTEK uint8_t* p_scratch,
+	KUN_KOTEK size_t scratch_capacity,
 	zircon_terrain_heightfield_view_t& out_heightfield) noexcept;
 
 // builds the whole heightfield into the chunk pool: one chunk per grid
@@ -172,9 +172,9 @@ bool zircon_terrain_load_heightfield(
 // derived caps size them; the defines guarantee the fit by
 // construction). Returns the registered chunk count (0 on every
 // rejection/failure — the reason is always logged)
-kotek::uint32_t zircon_terrain_build_chunks(zircon_render_chunk_pool& pool,
+KUN_KOTEK uint32_t zircon_terrain_build_chunks(zircon_render_chunk_pool& pool,
 	const zircon_terrain_heightfield_view_t& heightfield,
 	float world_size_x, float world_size_z, float height_scale,
-	kotek::uint16_t material_id, const float* p_model_matrix_or_null,
+	KUN_KOTEK uint16_t material_id, const float* p_model_matrix_or_null,
 	zircon_model_static_vertex_t* p_vertex_scratch,
-	kotek::uint16_t* p_index_scratch) noexcept;
+	KUN_KOTEK uint16_t* p_index_scratch) noexcept;

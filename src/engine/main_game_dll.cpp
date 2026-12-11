@@ -6,21 +6,22 @@
 #include "../editor/session/zircon_session_editor.h"
 #include "../editor/session/zircon_session_editor_manager.h"
 
-#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
+#if defined(KOTEK_PLATFORM_WINDOWS) && \
+	(defined(KOTEK_DEBUG) || defined(KOTEK_USE_ASSERT_STDERR_ROUTING))
 	#include <crtdbg.h>
 #endif
 
 zircon_game_manager g_main_manager;
 
-constexpr const char* kUserInfoField_RendererForLoading =
+const char* const kUserInfoField_RendererForLoading =
 	("RendererForLoading");
-constexpr const char* kUserInfoField_RendererFallback = ("RendererFallback");
-constexpr const char* kUserInfoField_RendererForLoadingVersion =
+const char* const kUserInfoField_RendererFallback = ("RendererFallback");
+const char* const kUserInfoField_RendererForLoadingVersion =
 	("RendererForLoading_Version");
-constexpr const char* kUserInfoField_RendererFallbackVersion =
+const char* const kUserInfoField_RendererFallbackVersion =
 	("RendererFallback_Version");
 
-bool SerializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
+bool SerializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	auto* p_casted =
 		dynamic_cast<zircon_game_manager*>(p_main_manager->GetGameManager());
@@ -38,7 +39,7 @@ bool SerializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 // TODO: rethink, maybe you need to delete it, because we load information from
 // user settings for multiple renderers the same thing we have startup renderer.
 // So if we failed to load user settings we use what engine has
-void DeserializeRendererConfig(kotek::Core::ktkMainManager* p_main_manager)
+void DeserializeRendererConfig(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_Splash())
 	{
@@ -48,7 +49,7 @@ void DeserializeRendererConfig(kotek::Core::ktkMainManager* p_main_manager)
 	}
 }
 
-bool DeserializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
+bool DeserializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_Splash())
 	{
@@ -73,20 +74,27 @@ bool DeserializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool InitializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
+bool InitializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
-#if defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME)
-	setvbuf(stderr, nullptr, _IONBF, 0);
 #ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
+	setvbuf(stderr, nullptr, _IONBF, 0);
+	#ifdef KOTEK_PLATFORM_WINDOWS
 	// automation configuration (-DKOTEK_ASSERT_STDERR_ROUTING=ON): route
 	// CRT asserts to stderr instead of the modal dialog as early as
 	// possible (the game library is the first user code that runs after
 	// the engine core). Default configuration keeps the modal dialog.
+	// Match kotek.exe's CLI-only debug-heap policy before any game/UI
+	// allocation: later cross-module frees must not walk separate CRT lists.
+	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
+		~_CRTDBG_ALLOC_MEM_DF & ~_CRTDBG_LEAK_CHECK_DF);
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ERROR, _CRTDBG_FILE_STDERR);
+	#endif
 #endif
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING) || \
+	(defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME))
 	fprintf(stderr, "[boot]: InitializeModule_Game entered\n");
 #endif
 
@@ -106,15 +114,15 @@ bool InitializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 	p_main_manager->SetGameManager(&g_main_manager);
 
 #ifdef KOTEK_USE_DEVELOPMENT_TYPE_SHARED
-	kotek::Set_LoggerMain(
-		p_main_manager->Get_Logger()->Get(kotek::kLoggerMainName));
-	kotek::Set_LoggerMsvcOutput(
-		p_main_manager->Get_Logger()->Get(kotek::kLoggerMsvcOutputWindowName));
+	KUN_KOTEK Set_LoggerMain(
+		p_main_manager->Get_Logger()->Get(KUN_KOTEK kLoggerMainName));
+	KUN_KOTEK Set_LoggerMsvcOutput(
+		p_main_manager->Get_Logger()->Get(KUN_KOTEK kLoggerMsvcOutputWindowName));
 #endif
 
 	if (p_main_manager->Get_EngineConfig()
 			->IsContainsConsoleCommandLineArgument(
-				kotek::kConsoleCommandArg_Editor))
+				KUN_KOTEK kConsoleCommandArg_Editor))
 	{
 #ifdef KOTEK_USE_SDK
 		KOTEK_MESSAGE("SDK is running...");
@@ -133,20 +141,21 @@ bool InitializeModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 
 	if (p_main_manager->Get_EngineConfig()
 			->IsContainsConsoleCommandLineArgument(
-				kotek::kConsoleCommandArg_Editor_ImGui))
+				KUN_KOTEK kConsoleCommandArg_Editor_ImGui))
 	{
 		p_main_manager->Get_EngineConfig()->SetFeatureStatus(
-			kotek::Core::eEngineFeatureSDK::kEngine_Feature_SDK_ImGui, true);
+			KUN_KOTEK KUN_CORE eEngineFeatureSDK::kEngine_Feature_SDK_ImGui, true);
 	}
 
-#if defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME)
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING) || \
+	(defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME))
 	fprintf(stderr, "[boot]: InitializeModule_Game finished\n");
 #endif
 
 	return true;
 }
 
-bool ShutdownModule_Game(kotek::Core::ktkMainManager* p_main_manager)
+bool ShutdownModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 #if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
 #ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
@@ -170,7 +179,7 @@ bool ShutdownModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 
 	if (p_main_manager->Get_EngineConfig()
 			->IsContainsConsoleCommandLineArgument(
-				kotek::kConsoleCommandArg_Editor))
+				KUN_KOTEK kConsoleCommandArg_Editor))
 	{
 #ifdef KOTEK_USE_SDK
 		wxTheApp->OnExit();
@@ -194,11 +203,11 @@ bool ShutdownModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
+void UpdateModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_EngineConfig()
 			->IsContainsConsoleCommandLineArgument(
-				kotek::kConsoleCommandArg_Editor))
+				KUN_KOTEK kConsoleCommandArg_Editor))
 	{
 		// TODO: rethink about architecture duplicating code is not good....
 #ifdef KOTEK_USE_SDK
@@ -210,20 +219,20 @@ void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 	}
 	else
 	{
-		kotek::Core::ktkIConsole* p_console =
+		KUN_KOTEK KUN_CORE ktkIConsole* p_console =
 			p_main_manager->GetGameManager()->GetConsole();
 
 		auto* p_game_manager =
 			static_cast<zircon_game_manager*>(p_main_manager->GetGameManager());
 
-		kotek::Core::ktkIWindowManager* p_window_manager =
+		KUN_KOTEK KUN_CORE ktkIWindowManager* p_window_manager =
 			p_main_manager->Get_WindowManager();
 
 		auto* p_renderer = p_game_manager->GetRenderer();
 
 		// --kotek_frames=N (smoke testing / CI): exit the loop after N frames
-		kotek::uint32_t frames_executed{};
-		const kotek::uint32_t frames_limit =
+		KUN_KOTEK uint32_t frames_executed{};
+		const KUN_KOTEK uint32_t frames_limit =
 			p_main_manager->Get_EngineConfig()->Get_FramesLimit();
 
 		KOTEK_MESSAGE("[zircon]: entering frame loop (frames_limit=%u)",
@@ -237,7 +246,7 @@ void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 			{
 				if (p_main_manager->Get_EngineConfig()
 						->IsContainsConsoleCommandLineArgument(
-							kotek::kConsoleCommandArg_Editor_ImGui))
+							KUN_KOTEK kConsoleCommandArg_Editor_ImGui))
 				{
 					is_should_close = false;
 
@@ -255,8 +264,8 @@ void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 							->is_imgui_show_modal_save_scene() == false)
 					{
 						p_game_manager->GetConsole()->Push_Command(static_cast<
-							kotek::enum_base_t>(
-							kotek::core::eConsoleCommandIndex::
+							KUN_KOTEK enum_base_t>(
+							KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 								kConsoleCommand_SDK_ShowModalWindow_SaveAndCloseOrCloseScene));
 					}
 				}
@@ -264,8 +273,8 @@ void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 				{
 					g_main_manager.GetWindow()->HideWindow();
 					p_console->Push_Command(
-						static_cast<kotek::enum_base_t>(
-							kotek::core::eConsoleCommandIndex::
+						static_cast<KUN_KOTEK enum_base_t>(
+							KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 								kConsoleCommand_App_Close),
 						{});
 				}
@@ -296,7 +305,7 @@ void UpdateModule_Game(kotek::Core::ktkMainManager* p_main_manager)
 	}
 }
 
-bool InitializeModule_Render(kotek::core::ktkMainManager* p_main_manager)
+bool InitializeModule_Render(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_Splash())
 	{
@@ -307,13 +316,15 @@ bool InitializeModule_Render(kotek::core::ktkMainManager* p_main_manager)
 
 	DeserializeRendererConfig(p_main_manager);
 
-#if defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME)
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING) || \
+	(defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME))
 	fprintf(stderr, "[boot]: before kotek render module init\n");
 #endif
 
 	KOTEK_INVOKE_MODULE(INIT, RENDER, InitializeModule_Render, p_main_manager);
 
-#if defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME)
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING) || \
+	(defined(KOTEK_DEBUG) && defined(KOTEK_USE_TESTS_RUNTIME))
 	fprintf(stderr, "[boot]: after kotek render module init\n");
 #endif
 

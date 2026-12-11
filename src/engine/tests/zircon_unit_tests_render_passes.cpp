@@ -47,7 +47,7 @@ TEST(Zircon_Game, RenderPassModelStaticCubeMeshFixture)
 {
 	zircon_model_static_vertex_t
 		vertices[zircon_pass_model_static::kCubeVertexCount];
-	kotek::uint16_t
+	KUN_KOTEK uint16_t
 		indices[zircon_pass_model_static::kCubeIndexCount];
 
 	zircon_pass_model_static::build_cube_mesh(vertices, indices);
@@ -61,7 +61,7 @@ TEST(Zircon_Game, RenderPassModelStaticCubeMeshFixture)
 	float aabb_min[3] = {0.0f, 0.0f, 0.0f};
 	float aabb_max[3] = {0.0f, 0.0f, 0.0f};
 
-	for (kotek::uint8_t vertex_index = 0;
+	for (KUN_KOTEK uint8_t vertex_index = 0;
 		 vertex_index < zircon_pass_model_static::kCubeVertexCount;
 		 ++vertex_index)
 	{
@@ -90,7 +90,7 @@ TEST(Zircon_Game, RenderPassModelStaticCubeMeshFixture)
 
 	// every vertex carries its face's unit axis normal (face f of 6,
 	// 4 vertices each; the pass fixture order is +X,-X,+Y,-Y,+Z,-Z)
-	for (kotek::uint8_t vertex_index = 0;
+	for (KUN_KOTEK uint8_t vertex_index = 0;
 		 vertex_index < zircon_pass_model_static::kCubeVertexCount;
 		 ++vertex_index)
 	{
@@ -112,7 +112,7 @@ TEST(Zircon_Game, RenderPassModelStaticCubeMeshFixture)
 	}
 
 	// indices stay inside the vertex range and cover full quads
-	for (kotek::uint8_t index_offset = 0;
+	for (KUN_KOTEK uint8_t index_offset = 0;
 		 index_offset < zircon_pass_model_static::kCubeIndexCount;
 		 ++index_offset)
 	{
@@ -129,8 +129,8 @@ namespace
 	// default thread stack
 	struct zircon_test_model_static_env
 	{
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -153,7 +153,7 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItems)
 	zircon_render_pass_model_static_draw_item_t
 		draw_items[zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT];
 
-	kotek::uint32_t draw_count =
+	KUN_KOTEK uint32_t draw_count =
 		zircon_pass_model_static::collect_draw_items(&env.factory,
 			p_context, env.world.get_entity_count_max_limit(), draw_items,
 			zircon_DEF_RENDER_PASS_MODEL_STATIC_MAX_DRAW_COUNT);
@@ -162,7 +162,7 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItems)
 
 	// one drawable cube entity: translation + non-uniform scale,
 	// identity rotation
-	kotek::entity_t entity_cube = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_cube = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_cube,
 		eZirconComponentType::kzircon_component_transform);
@@ -182,16 +182,16 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItems)
 	ASSERT_NE(p_transform, nullptr);
 	ASSERT_NE(p_geometry, nullptr);
 
-	p_transform->set_position(kotek::math::vec3f_t(1.0f, 2.0f, 3.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(2.0f, 3.0f, 4.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 2.0f, 3.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(2.0f, 3.0f, 4.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, 0.0f, 1.0f));
 	p_geometry->set_geometry_type(
-		kotek::core::eStaticGeometryType::kBox);
+		KUN_KOTEK KUN_CORE eStaticGeometryType::kBox);
 
 	// a non-drawable companion: transform but a geometry kind the pass
 	// has no mesh source for yet (kUnknown)
-	kotek::entity_t entity_other = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_other = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_other,
 		eZirconComponentType::kzircon_component_transform);
@@ -230,10 +230,10 @@ TEST(Zircon_Game, RenderPassModelStaticCollectDrawItems)
 	// reading — stored column-major that is m[1] == -1 and m[4] == +1
 	const float half_sqrt2 = 0.70710678118654752f;
 
-	p_transform->set_position(kotek::math::vec3f_t(0.0f, 0.0f, 0.0f));
-	p_transform->set_scale(kotek::math::vec3f_t(1.0f, 1.0f, 1.0f));
+	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(0.0f, 0.0f, 0.0f));
+	p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(1.0f, 1.0f, 1.0f));
 	p_transform->set_rotation(
-		kotek::math::quatf_t(0.0f, 0.0f, half_sqrt2, half_sqrt2));
+		KUN_KOTEK KUN_MATH quatf_t(0.0f, 0.0f, half_sqrt2, half_sqrt2));
 
 	draw_count = zircon_pass_model_static::collect_draw_items(
 		&env.factory, p_context, env.world.get_entity_count_max_limit(),
@@ -428,7 +428,7 @@ TEST(Zircon_Editor, RenderPassEditorGridRayMath)
 	float ray_direction[3] = {point_far[0] - point_near[0],
 		point_far[1] - point_near[1], point_far[2] - point_near[2]};
 
-	const float direction_length = std::sqrt(
+	const float direction_length = KUN_KOTEK KUN_KTK sqrt(
 		ray_direction[0] * ray_direction[0] +
 		ray_direction[1] * ray_direction[1] +
 		ray_direction[2] * ray_direction[2]);
@@ -521,14 +521,14 @@ TEST(Zircon_Editor, RenderPassEditorCameraMatrixGuard)
 
 	// nor is anything carrying a NaN/inf element
 	float nan_matrix[16];
-	std::memcpy(nan_matrix, identity, sizeof(identity));
-	nan_matrix[5] = std::numeric_limits<float>::quiet_NaN();
+	KUN_KOTEK KUN_KTK memcpy(nan_matrix, identity, sizeof(identity));
+	nan_matrix[5] = KUN_KOTEK KUN_KTK numeric_limits<float>::quiet_NaN();
 
 	EXPECT_FALSE(zircon_pass_editor_grid::is_matrix_usable(nan_matrix));
 
 	float inf_matrix[16];
-	std::memcpy(inf_matrix, identity, sizeof(identity));
-	inf_matrix[12] = std::numeric_limits<float>::infinity();
+	KUN_KOTEK KUN_KTK memcpy(inf_matrix, identity, sizeof(identity));
+	inf_matrix[12] = KUN_KOTEK KUN_KTK numeric_limits<float>::infinity();
 
 	EXPECT_FALSE(zircon_pass_editor_grid::is_matrix_usable(inf_matrix));
 
@@ -587,7 +587,7 @@ TEST(Zircon_Editor, RenderPassEditorGizmoOwnSnapAndScreenSize)
 		zircon_pass_editor_gizmo_own::compute_gizmo_scale(
 			camera_near, origin, 0.0f, 0.0f);
 
-	EXPECT_TRUE(std::isfinite(scale_guarded));
+	EXPECT_TRUE(KUN_KOTEK KUN_KTK isfinite(scale_guarded));
 	EXPECT_GT(scale_guarded, 0.0f);
 }
 
@@ -993,7 +993,7 @@ TEST(Zircon_Editor, RenderPassEditorGizmoOwnClickSelect)
 
 	// entity A: bare transform at (10,0,0) — the fixed 0.5 m fallback
 	// sphere
-	kotek::entity_t entity_a = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_a = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_a,
 		eZirconComponentType::kzircon_component_transform);
@@ -1005,11 +1005,11 @@ TEST(Zircon_Editor, RenderPassEditorGizmoOwnClickSelect)
 
 	ASSERT_NE(p_transform_a, nullptr);
 
-	p_transform_a->set_position(kotek::math::vec3f_t(10.0f, 0.0f, 0.0f));
+	p_transform_a->set_position(KUN_KOTEK KUN_MATH vec3f_t(10.0f, 0.0f, 0.0f));
 
 	// entity B: transform at (10,5,0) with a bounding sphere of radius
 	// 1 — the component's sphere replaces the fallback
-	kotek::entity_t entity_b = env.factory.create_entity(p_context);
+	KUN_KOTEK entity_t entity_b = env.factory.create_entity(p_context);
 
 	env.factory.create_component(p_context, entity_b,
 		eZirconComponentType::kzircon_component_transform);
@@ -1029,11 +1029,11 @@ TEST(Zircon_Editor, RenderPassEditorGizmoOwnClickSelect)
 	ASSERT_NE(p_transform_b, nullptr);
 	ASSERT_NE(p_sphere_b, nullptr);
 
-	p_transform_b->set_position(kotek::math::vec3f_t(10.0f, 5.0f, 0.0f));
+	p_transform_b->set_position(KUN_KOTEK KUN_MATH vec3f_t(10.0f, 5.0f, 0.0f));
 	p_sphere_b->set_radius(1.0f);
 	p_sphere_b->set_enabled(true);
 
-	kotek::entity_t picked{kotek::ktk::kInvalidECSEntity};
+	KUN_KOTEK entity_t picked{KUN_KOTEK KUN_KTK kInvalidECSEntity};
 	const float ray_direction[3] = {0.0f, 0.0f, -1.0f};
 
 	// a ray straight at A picks A (and not B further along the ray —
@@ -1276,7 +1276,7 @@ TEST(Zircon_Editor, GizmoImguizmoTrsMatrixRoundTrip)
 		for (int component = 0; component < 4; ++component)
 			dot += out_rotation[component] * rotation[component];
 
-		EXPECT_NEAR(std::fabs(dot), 1.0f, 0.0001f);
+		EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(dot), 1.0f, 0.0001f);
 	}
 
 	// a degenerate scale column carries no rotation — a loud failure,
@@ -1307,17 +1307,17 @@ namespace
 	/// history streams into), so the metadata file lands exactly where
 	/// production reads it
 	void zircon_test_compose_scene_folder(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_folder_name,
 		ktk_filesystem_path& out_path)
 	{
 		p_filesystem->Make_Path(out_path,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_SDK_Scenes);
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_SDK_Scenes);
 		out_path /= p_folder_name;
 	}
 
 	void zircon_test_reset_scene_folder(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_folder_name)
 	{
 		ktk_filesystem_path path;
@@ -1327,13 +1327,12 @@ namespace
 
 		if (p_filesystem->Is_Exists(path))
 		{
-			std::filesystem::remove_all(std::filesystem::path(
-				reinterpret_cast<const char*>(
-					path.u8string().data())));
+			KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+			reinterpret_cast<const char*>(path.u8string().data()));
 		}
 
 		p_filesystem->Create_Directory(
-			path, kotek::core::eFolderVisibilityType::kVisible);
+			path, KUN_KOTEK KUN_CORE eFolderVisibilityType::kVisible);
 	}
 } // namespace
 
@@ -1350,8 +1349,8 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 		"no_streaming::zircon_render_graph_pass_model_static_bgfx,"
 		"no_streaming::zircon_render_graph_pass_present_bgfx";
 
-	kotek::core::ktkFrameworkConfig framework_config;
-	kotek::core::ktkFileSystem filesystem;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+	KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 	filesystem.Initialize(&framework_config);
 
@@ -1361,7 +1360,7 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 	zircon_test_compose_scene_folder(
 		&filesystem, _k_test_folder, folder_path);
 
-	kotek::static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
+	KUN_KOTEK static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 		folder_path_string;
 	{
 		auto u8_string = folder_path.u8string();
@@ -1371,7 +1370,7 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 	}
 
 	// absent file -> no override
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		loaded;
 
 	EXPECT_FALSE(zircon_scene_metadata::load_render_passes(
@@ -1413,7 +1412,7 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 
 		ASSERT_TRUE(filesystem.Write_File(scene_file_path,
 			p_empty_value_json,
-			std::strlen(p_empty_value_json)));
+			KUN_KOTEK KUN_KTK strlen(p_empty_value_json)));
 
 		EXPECT_FALSE(zircon_scene_metadata::load_render_passes(
 			&filesystem, folder_path_string.c_str(), loaded));
@@ -1426,7 +1425,7 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 
 		ASSERT_TRUE(filesystem.Write_File(scene_file_path,
 			p_typed_value_json,
-			std::strlen(p_typed_value_json)));
+			KUN_KOTEK KUN_KTK strlen(p_typed_value_json)));
 
 		EXPECT_FALSE(zircon_scene_metadata::load_render_passes(
 			&filesystem, folder_path_string.c_str(), loaded));
@@ -1438,9 +1437,8 @@ TEST(Zircon_Game, RenderPassSetSceneMetadataRoundTrip)
 		zircon_test_compose_scene_folder(
 			&filesystem, _k_test_folder, path);
 
-		std::filesystem::remove_all(std::filesystem::path(
-			reinterpret_cast<const char*>(
-				path.u8string().data())));
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+			reinterpret_cast<const char*>(path.u8string().data()));
 	}
 
 	filesystem.Shutdown();
@@ -1468,7 +1466,7 @@ TEST(Zircon_Game, RenderPassSetResolutionOrder)
 
 	const char* const* p_registry = zircon_render_game_passes_registry;
 
-	const kotek::uint8_t registry_count = static_cast<kotek::uint8_t>(
+	const KUN_KOTEK uint8_t registry_count = static_cast<KUN_KOTEK uint8_t>(
 		zircon_render_game_passes_registry_count);
 
 	// the validator's own contract first — the chain's fallback
@@ -1495,8 +1493,8 @@ TEST(Zircon_Game, RenderPassSetResolutionOrder)
 		"no_streaming::zircon_render_graph_pass_editor_grid_bgfx",
 		p_registry, registry_count, "test"));
 
-	kotek::core::ktkFrameworkConfig framework_config;
-	kotek::core::ktkFileSystem filesystem;
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+	KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
 
 	filesystem.Initialize(&framework_config);
 
@@ -1504,7 +1502,7 @@ TEST(Zircon_Game, RenderPassSetResolutionOrder)
 	zircon_test_compose_scene_folder(
 		&filesystem, _k_test_folder, folder_path);
 
-	kotek::static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
+	KUN_KOTEK static_cstring_t<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 		folder_path_string;
 	{
 		auto u8_string = folder_path.u8string();
@@ -1513,7 +1511,7 @@ TEST(Zircon_Game, RenderPassSetResolutionOrder)
 			u8_string.size());
 	}
 
-	kotek::static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_CONFIG_RENDER_PASS_LIST_MAX_LENGTH>
 		resolved;
 
 	// --- no scene loaded (nullptr folder path, the non-SDK boot
@@ -1594,9 +1592,8 @@ TEST(Zircon_Game, RenderPassSetResolutionOrder)
 		zircon_test_compose_scene_folder(
 			&filesystem, _k_test_folder, path);
 
-		std::filesystem::remove_all(std::filesystem::path(
-			reinterpret_cast<const char*>(
-				path.u8string().data())));
+		KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+			reinterpret_cast<const char*>(path.u8string().data()));
 	}
 
 	filesystem.Shutdown();

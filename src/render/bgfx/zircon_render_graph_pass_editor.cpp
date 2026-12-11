@@ -3,7 +3,7 @@
 #include "../../editor/session/zircon_session_editor_manager.h"
 
 zircon_render_graph_pass_editor_bgfx::zircon_render_graph_pass_editor_bgfx() :
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass(),
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass(),
 	m_p_manager_session_editor{}
 {
 }

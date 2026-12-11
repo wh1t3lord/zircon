@@ -14,7 +14,7 @@ void zircon_editor_ui_window_render_stats::Initialize(void) {}
 void zircon_editor_ui_window_render_stats::Shutdown(void) {}
 
 void zircon_editor_ui_window_render_stats::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (!this->m_is_show_window)
 		return;
@@ -41,7 +41,7 @@ void zircon_editor_ui_window_render_stats::Draw(
 						zircon_editor_gpu_stats_t stats{};
 						if (p_renderer && p_renderer->get_editor_gpu_stats(stats))
 						{
-							constexpr float bytes_to_mib = 1.0f / (1024.0f * 1024.0f);
+							const float bytes_to_mib = 1.0f / (1024.0f * 1024.0f);
 
 							p_wrapper_imgui->Text("Texture memory: %.2f MiB",
 								static_cast<float>(stats.m_texture_memory_used) * bytes_to_mib);
@@ -75,17 +75,17 @@ void zircon_editor_ui_window_render_stats::Draw(
 
 						auto* p_stat_index_buffer =
 							p_render_resource_manager->Get_Statistic(
-								kotek::core::eRenderStatistics::
+								KUN_KOTEK KUN_CORE eRenderStatistics::
 									kStat_Buffer_Index);
 
 						auto* p_stat_vertex_buffer =
 							p_render_resource_manager->Get_Statistic(
-								kotek::core::eRenderStatistics::
+								KUN_KOTEK KUN_CORE eRenderStatistics::
 									kStat_Buffer_Vertex);
 
 						auto* p_stat_ssbo_matrix_buffer =
 							p_render_resource_manager->Get_Statistic(
-								kotek::core::eRenderStatistics::
+								KUN_KOTEK KUN_CORE eRenderStatistics::
 									kStat_Buffer_SSBO_Matrix);
 
 						if (p_stat_vertex_buffer)
@@ -156,7 +156,7 @@ void zircon_editor_ui_window_render_stats::Draw(
 							p_wrapper_imgui->Text("Instance count: %d",
 								p_stat_ssbo_matrix_buffer
 										->Get_AllocatedMemory() /
-									sizeof(kotek::ktk::math::mat4x4f_t));
+									sizeof(KUN_KOTEK KUN_KTK KUN_MATH mat4x4f_t));
 						}
 					}
 				}

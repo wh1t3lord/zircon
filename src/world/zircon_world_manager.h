@@ -14,11 +14,11 @@ public:
 	void initialize(void);
 	void shutdown(zircon_factory* p_factory);
 
-	kotek::uint8_t create_world(void) noexcept;
-	zircon_world* get_world(kotek::uint8_t id) const noexcept;
-	void destroy_world(kotek::uint8_t id, zircon_factory* p_factory);
+	KUN_KOTEK uint8_t create_world(void) noexcept;
+	zircon_world* get_world(KUN_KOTEK uint8_t id) const noexcept;
+	void destroy_world(KUN_KOTEK uint8_t id, zircon_factory* p_factory);
 
 private:
-	kotek::static_vector_t<zircon_world*, ZIRCON_DEF_MAX_WORLD_COUNT>
+	KUN_KOTEK static_vector_t<zircon_world*, ZIRCON_DEF_MAX_WORLD_COUNT>
 		m_worlds;
 };

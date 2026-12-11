@@ -16,8 +16,13 @@
 # (the CUSTOM backend needs nothing). Included from the root CMakeLists.txt.
 
 set(ZIRCON_BCN_BAKE_BUILD_DIR "${CMAKE_BINARY_DIR}/zircon_tools_bcn_bake")
-set(ZIRCON_BCN_BAKE_EXE
-	"${ZIRCON_BCN_BAKE_BUILD_DIR}/$<CONFIG>/zircon_bcn_bake.exe")
+if (WIN32)
+	set(ZIRCON_BCN_BAKE_EXE
+		"${ZIRCON_BCN_BAKE_BUILD_DIR}/$<CONFIG>/zircon_bcn_bake.exe")
+else()
+	set(ZIRCON_BCN_BAKE_EXE
+		"${ZIRCON_BCN_BAKE_BUILD_DIR}/$<CONFIG>/zircon_bcn_bake")
+endif()
 set(ZIRCON_BCN_BAKE_STAMP
 	"${ZIRCON_BCN_BAKE_BUILD_DIR}/zircon_bcn_bake-$<CONFIG>.stamp")
 
@@ -29,12 +34,14 @@ add_custom_command(
 	COMMAND ${CMAKE_COMMAND}
 		-S "${ZIRCON_BCN_BAKE_TOOL_DIR}"
 		-B "${ZIRCON_BCN_BAKE_BUILD_DIR}"
+		"-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"
+		"-DCMAKE_CXX_COMPILER=${CMAKE_CXX_COMPILER}"
 		"-DZIRCON_KOTEK_SOURCE_DIR=${CMAKE_SOURCE_DIR}/kotek/src"
 		"-DZIRCON_KOTEK_GENERATED_DIR=${CMAKE_BINARY_DIR}/kotek/src"
 		"-DZIRCON_KOTEK_DEVELOPMENT_TYPE=${KOTEK_DEVELOPMENT_TYPE}"
 		"-DZIRCON_KOTEK_LOG_LIBRARY=${KOTEK_LOG_LIBRARY}"
 		"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_SOURCE_DIR}/kotek/vcpkg/scripts/buildsystems/vcpkg.cmake"
-		"-DVCPKG_TARGET_TRIPLET=x64-windows-static"
+		"-DVCPKG_TARGET_TRIPLET=${KOTEK_VCPKG_TRIPLET}"
 	COMMAND ${CMAKE_COMMAND}
 		--build "${ZIRCON_BCN_BAKE_BUILD_DIR}"
 		--config $<CONFIG>

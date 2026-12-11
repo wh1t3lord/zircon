@@ -26,7 +26,7 @@ class zircon_ui_test_widget_registry;
 /// window is always reopenable from View > Show windows All like every
 /// other editor window.
 class zircon_editor_ui_window_render_passes
-	: public kotek::Core::ktkISDKUIElement
+	: public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	/// the registry tables enumerate the passes registered in the pass
@@ -39,9 +39,9 @@ public:
 	zircon_editor_ui_window_render_passes(zircon_config* p_config,
 		zircon_editor_renderer_interface* p_renderer_bgfx,
 		const char* const* p_registry_editor_pass_names,
-		kotek::uint8_t registry_editor_pass_count,
+		KUN_KOTEK uint8_t registry_editor_pass_count,
 		const char* const* p_registry_game_pass_names,
-		kotek::uint8_t registry_game_pass_count,
+		KUN_KOTEK uint8_t registry_game_pass_count,
 		/// task Z3 P2h: the game session's dirty-check comparison
 		/// source — the RESOLVED pass set the running game session was
 		/// created with (scene file -> config -> built-in), owned by
@@ -58,7 +58,7 @@ public:
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::Core::ktkMainManager* main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* main_manager) override;
 
 	int Get_ID(void) const override;
 	void Show(void) override;
@@ -76,7 +76,7 @@ public:
 	static int compute_gizmo_exclusion(
 		const char* p_just_enabled_pass_name,
 		const char* const* p_pass_names,
-		kotek::uint8_t pass_count) noexcept;
+		KUN_KOTEK uint8_t pass_count) noexcept;
 
 private:
 	/// re-reads the registered-pass name tables; called from Show() so
@@ -88,7 +88,7 @@ private:
 	void refresh_registry(void) noexcept;
 
 	void draw_session_section(
-		kotek::Core::ktkIImguiWrapper* p_wrapper_imgui,
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui,
 		bool is_game_session) noexcept;
 
 	bool is_registered(
@@ -100,13 +100,13 @@ private:
 	/// present in the slot) is disabled through the executor's instant
 	/// skip flag. Called from the enable-checkbox path and from the add
 	/// path (a freshly added pass starts enabled at the rebuild)
-	void apply_gizmo_exclusion(kotek::uint8_t render_graph_id,
+	void apply_gizmo_exclusion(KUN_KOTEK uint8_t render_graph_id,
 		const char* p_just_enabled_pass_name) noexcept;
 
 	/// writes both live sets into the config members + the
 	/// don't-show-on-start choice into its feature flag, then persists
 	/// everything through the config's own serialize
-	void save(kotek::Core::ktkMainManager* p_main_manager) noexcept;
+	void save(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) noexcept;
 
 private:
 	bool m_is_window_show;
@@ -122,9 +122,9 @@ private:
 	zircon_editor_renderer_interface* m_p_renderer_bgfx;
 
 	const char* const* m_p_registry_editor_pass_names;
-	kotek::uint8_t m_registry_editor_pass_count;
+	KUN_KOTEK uint8_t m_registry_editor_pass_count;
 	const char* const* m_p_registry_game_pass_names;
-	kotek::uint8_t m_registry_game_pass_count;
+	KUN_KOTEK uint8_t m_registry_game_pass_count;
 
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 	/// the last pass-library registry generation this window picked up
@@ -133,7 +133,7 @@ private:
 	/// hot-reload registry handoff (the manager publishes, the window
 	/// picks up on its own thread-confined draw — no callback into the
 	/// executor needed)
-	kotek::uint32_t m_registry_generation_seen{};
+	KUN_KOTEK uint32_t m_registry_generation_seen{};
 #endif
 
 	/// the game session's dirty-check baseline (task Z3 P2h): the

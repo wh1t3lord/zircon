@@ -25,7 +25,7 @@ namespace
 	// unit X/Y/Z (the kAxisNone slot maps to zero, never used as a
 	// direction)
 	inline void zircon_gizmo_axis_vector(
-		kotek::uint8_t axis, float* p_out) noexcept
+		KUN_KOTEK uint8_t axis, float* p_out) noexcept
 	{
 		p_out[0] = axis == 0 ? 1.0f : 0.0f;
 		p_out[1] = axis == 1 ? 1.0f : 0.0f;
@@ -47,7 +47,7 @@ namespace
 
 	inline float zircon_gizmo_length(const float* p_v) noexcept
 	{
-		return std::sqrt(zircon_gizmo_dot(p_v, p_v));
+		return KUN_KOTEK KUN_KTK sqrt(zircon_gizmo_dot(p_v, p_v));
 	}
 
 	inline void zircon_gizmo_normalize(float* p_v) noexcept
@@ -80,7 +80,7 @@ namespace
 
 		const float denominator = 1.0f - b * b;
 
-		if (std::fabs(denominator) < 1e-8f)
+		if (KUN_KOTEK KUN_KTK fabs(denominator) < 1e-8f)
 		{
 			// parallel: the approach distance is constant — pin the ray
 			// parameter to the ray point closest to the line point and
@@ -101,29 +101,29 @@ namespace
 	};
 
 	// section vertex/index counts (see build_handle_meshes)
-	constexpr kotek::uint32_t _kCircleSegments =
+	constexpr KUN_KOTEK uint32_t _kCircleSegments =
 		zircon_DEF_RENDER_PASS_GIZMO_CIRCLE_SEGMENTS;
-	constexpr kotek::uint32_t _kCylinderVertexCount = 2 * _kCircleSegments + 1;
-	constexpr kotek::uint32_t _kCylinderIndexCount = 9 * _kCircleSegments;
-	constexpr kotek::uint32_t _kConeVertexCount = _kCircleSegments + 2;
-	constexpr kotek::uint32_t _kConeIndexCount = 6 * _kCircleSegments;
-	constexpr kotek::uint32_t _kCubeVertexCount = 8;
-	constexpr kotek::uint32_t _kCubeIndexCount = 36;
-	constexpr kotek::uint32_t _kRingVertexCount =
+	constexpr KUN_KOTEK uint32_t _kCylinderVertexCount = 2 * _kCircleSegments + 1;
+	constexpr KUN_KOTEK uint32_t _kCylinderIndexCount = 9 * _kCircleSegments;
+	constexpr KUN_KOTEK uint32_t _kConeVertexCount = _kCircleSegments + 2;
+	constexpr KUN_KOTEK uint32_t _kConeIndexCount = 6 * _kCircleSegments;
+	constexpr KUN_KOTEK uint32_t _kCubeVertexCount = 8;
+	constexpr KUN_KOTEK uint32_t _kCubeIndexCount = 36;
+	constexpr KUN_KOTEK uint32_t _kRingVertexCount =
 		zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS *
 		zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS;
-	constexpr kotek::uint32_t _kRingIndexCount =
+	constexpr KUN_KOTEK uint32_t _kRingIndexCount =
 		zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS *
 		zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS * 6;
-	constexpr kotek::uint32_t _kQuadVertexCount = 4;
-	constexpr kotek::uint32_t _kQuadIndexCount = 6;
+	constexpr KUN_KOTEK uint32_t _kQuadVertexCount = 4;
+	constexpr KUN_KOTEK uint32_t _kQuadIndexCount = 6;
 
 	// section order = eZirconRenderPassGizmoMeshSection
-	constexpr kotek::uint32_t _kTotalVertexCount =
+	constexpr KUN_KOTEK uint32_t _kTotalVertexCount =
 		(_kCylinderVertexCount + _kConeVertexCount) // arrow
 		+ (_kCylinderVertexCount + _kCubeVertexCount) // scale axis
 		+ _kRingVertexCount + _kCubeVertexCount + _kQuadVertexCount;
-	constexpr kotek::uint32_t _kTotalIndexCount =
+	constexpr KUN_KOTEK uint32_t _kTotalIndexCount =
 		(_kCylinderIndexCount + _kConeIndexCount) +
 		(_kCylinderIndexCount + _kCubeIndexCount) + _kRingIndexCount +
 		_kCubeIndexCount + _kQuadIndexCount;
@@ -133,17 +133,17 @@ namespace
 
 	// cylinder along +X from x=0 to x=length with a bottom cap
 	void zircon_gizmo_build_cylinder(zircon_gizmo_vertex_t* p_out_vertices,
-		kotek::uint16_t* p_out_indices, kotek::uint16_t base_vertex,
+		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
 		float length, float radius) noexcept
 	{
-		for (kotek::uint32_t segment = 0; segment < _kCircleSegments;
+		for (KUN_KOTEK uint32_t segment = 0; segment < _kCircleSegments;
 			 ++segment)
 		{
 			const float angle =
 				2.0f * _kPi * static_cast<float>(segment) /
 				static_cast<float>(_kCircleSegments);
-			const float y = std::cos(angle) * radius;
-			const float z = std::sin(angle) * radius;
+			const float y = KUN_KOTEK KUN_KTK cos(angle) * radius;
+			const float z = KUN_KOTEK KUN_KTK sin(angle) * radius;
 
 			p_out_vertices[segment].m_position[0] = 0.0f;
 			p_out_vertices[segment].m_position[1] = y;
@@ -159,12 +159,12 @@ namespace
 		p_out_vertices[2 * _kCircleSegments].m_position[1] = 0.0f;
 		p_out_vertices[2 * _kCircleSegments].m_position[2] = 0.0f;
 
-		kotek::uint32_t index_cursor = 0;
+		KUN_KOTEK uint32_t index_cursor = 0;
 
-		for (kotek::uint16_t segment = 0; segment < _kCircleSegments;
+		for (KUN_KOTEK uint16_t segment = 0; segment < _kCircleSegments;
 			 ++segment)
 		{
-			const kotek::uint16_t next = static_cast<kotek::uint16_t>(
+			const KUN_KOTEK uint16_t next = static_cast<KUN_KOTEK uint16_t>(
 				(segment + 1) % _kCircleSegments);
 
 			// side quad
@@ -190,10 +190,10 @@ namespace
 	// cone along +X: base ring at x=base_x radius radius, apex at
 	// x=apex_x, with a base cap
 	void zircon_gizmo_build_cone(zircon_gizmo_vertex_t* p_out_vertices,
-		kotek::uint16_t* p_out_indices, kotek::uint16_t base_vertex,
+		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
 		float base_x, float apex_x, float radius) noexcept
 	{
-		for (kotek::uint32_t segment = 0; segment < _kCircleSegments;
+		for (KUN_KOTEK uint32_t segment = 0; segment < _kCircleSegments;
 			 ++segment)
 		{
 			const float angle =
@@ -202,9 +202,9 @@ namespace
 
 			p_out_vertices[segment].m_position[0] = base_x;
 			p_out_vertices[segment].m_position[1] =
-				std::cos(angle) * radius;
+				KUN_KOTEK KUN_KTK cos(angle) * radius;
 			p_out_vertices[segment].m_position[2] =
-				std::sin(angle) * radius;
+				KUN_KOTEK KUN_KTK sin(angle) * radius;
 		}
 
 		p_out_vertices[_kCircleSegments].m_position[0] = apex_x;
@@ -215,12 +215,12 @@ namespace
 		p_out_vertices[_kCircleSegments + 1].m_position[1] = 0.0f;
 		p_out_vertices[_kCircleSegments + 1].m_position[2] = 0.0f;
 
-		kotek::uint32_t index_cursor = 0;
+		KUN_KOTEK uint32_t index_cursor = 0;
 
-		for (kotek::uint16_t segment = 0; segment < _kCircleSegments;
+		for (KUN_KOTEK uint16_t segment = 0; segment < _kCircleSegments;
 			 ++segment)
 		{
-			const kotek::uint16_t next = static_cast<kotek::uint16_t>(
+			const KUN_KOTEK uint16_t next = static_cast<KUN_KOTEK uint16_t>(
 				(segment + 1) % _kCircleSegments);
 
 			// side
@@ -239,10 +239,10 @@ namespace
 
 	// axis-aligned cube, half extent half_size, centered at (center_x,0,0)
 	void zircon_gizmo_build_cube(zircon_gizmo_vertex_t* p_out_vertices,
-		kotek::uint16_t* p_out_indices, kotek::uint16_t base_vertex,
+		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
 		float center_x, float half_size) noexcept
 	{
-		for (kotek::uint8_t corner = 0; corner < 8; ++corner)
+		for (KUN_KOTEK uint8_t corner = 0; corner < 8; ++corner)
 		{
 			p_out_vertices[corner].m_position[0] =
 				center_x + ((corner & 1) ? half_size : -half_size);
@@ -253,7 +253,7 @@ namespace
 		}
 
 		// 12 triangles over the 8 corners (x-lexicographic corner order)
-		const kotek::uint16_t _kCubeIndices[_kCubeIndexCount] = {
+		const KUN_KOTEK uint16_t _kCubeIndices[_kCubeIndexCount] = {
 			// -X / +X faces
 			0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6,
 			// -Y / +Y faces
@@ -261,7 +261,7 @@ namespace
 			// -Z / +Z faces
 			0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5};
 
-		for (kotek::uint32_t index = 0; index < _kCubeIndexCount; ++index)
+		for (KUN_KOTEK uint32_t index = 0; index < _kCubeIndexCount; ++index)
 		{
 			p_out_indices[index] = base_vertex + _kCubeIndices[index];
 		}
@@ -269,57 +269,57 @@ namespace
 
 	// torus in the XY plane (normal +Z), centerline radius 1
 	void zircon_gizmo_build_ring(zircon_gizmo_vertex_t* p_out_vertices,
-		kotek::uint16_t* p_out_indices, kotek::uint16_t base_vertex,
+		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
 		float tube_radius) noexcept
 	{
-		constexpr kotek::uint32_t _kRadial =
+		constexpr KUN_KOTEK uint32_t _kRadial =
 			zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS;
-		constexpr kotek::uint32_t _kTube =
+		constexpr KUN_KOTEK uint32_t _kTube =
 			zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS;
 
-		for (kotek::uint32_t radial = 0; radial < _kRadial; ++radial)
+		for (KUN_KOTEK uint32_t radial = 0; radial < _kRadial; ++radial)
 		{
 			const float angle_radial =
 				2.0f * _kPi * static_cast<float>(radial) /
 				static_cast<float>(_kRadial);
-			const float cos_radial = std::cos(angle_radial);
-			const float sin_radial = std::sin(angle_radial);
+			const float cos_radial = KUN_KOTEK KUN_KTK cos(angle_radial);
+			const float sin_radial = KUN_KOTEK KUN_KTK sin(angle_radial);
 
-			for (kotek::uint32_t tube = 0; tube < _kTube; ++tube)
+			for (KUN_KOTEK uint32_t tube = 0; tube < _kTube; ++tube)
 			{
 				const float angle_tube = 2.0f * _kPi *
 					static_cast<float>(tube) / static_cast<float>(_kTube);
 				const float radius = 1.0f + tube_radius *
-					std::cos(angle_tube);
+					KUN_KOTEK KUN_KTK cos(angle_tube);
 
 				zircon_gizmo_vertex_t& vertex =
 					p_out_vertices[radial * _kTube + tube];
 
 				vertex.m_position[0] = radius * cos_radial;
 				vertex.m_position[1] = radius * sin_radial;
-				vertex.m_position[2] = tube_radius * std::sin(angle_tube);
+				vertex.m_position[2] = tube_radius * KUN_KOTEK KUN_KTK sin(angle_tube);
 			}
 		}
 
-		kotek::uint32_t index_cursor = 0;
+		KUN_KOTEK uint32_t index_cursor = 0;
 
-		for (kotek::uint16_t radial = 0; radial < _kRadial; ++radial)
+		for (KUN_KOTEK uint16_t radial = 0; radial < _kRadial; ++radial)
 		{
-			const kotek::uint16_t radial_next =
-				static_cast<kotek::uint16_t>((radial + 1) % _kRadial);
+			const KUN_KOTEK uint16_t radial_next =
+				static_cast<KUN_KOTEK uint16_t>((radial + 1) % _kRadial);
 
-			for (kotek::uint16_t tube = 0; tube < _kTube; ++tube)
+			for (KUN_KOTEK uint16_t tube = 0; tube < _kTube; ++tube)
 			{
-				const kotek::uint16_t tube_next =
-					static_cast<kotek::uint16_t>((tube + 1) % _kTube);
+				const KUN_KOTEK uint16_t tube_next =
+					static_cast<KUN_KOTEK uint16_t>((tube + 1) % _kTube);
 
-				const kotek::uint16_t v00 =
+				const KUN_KOTEK uint16_t v00 =
 					base_vertex + radial * _kTube + tube;
-				const kotek::uint16_t v01 =
+				const KUN_KOTEK uint16_t v01 =
 					base_vertex + radial * _kTube + tube_next;
-				const kotek::uint16_t v10 =
+				const KUN_KOTEK uint16_t v10 =
 					base_vertex + radial_next * _kTube + tube;
-				const kotek::uint16_t v11 =
+				const KUN_KOTEK uint16_t v11 =
 					base_vertex + radial_next * _kTube + tube_next;
 
 				p_out_indices[index_cursor++] = v00;
@@ -522,8 +522,8 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::OnCreateResources(
-		kotek::core::ktkMainManager* p_manager_main,
-		kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+		KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 	{
 		KOTEK_ASSERT(p_manager_main, "must be valid!");
 
@@ -629,9 +629,9 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::OnUpdate(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		frame_context_t frame = this->resolve_frame_context();
 
@@ -640,12 +640,12 @@ namespace no_streaming
 		// (this pass updates before the imgui pass's NewFrame, so the
 		// values are the previous frame's — a one-frame latency the
 		// hover/drag never notices)
-		kotek::core::ktkIImguiWrapper* p_imgui_wrapper = nullptr;
+		KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_imgui_wrapper = nullptr;
 
 		if (this->m_p_manager_main &&
 			this->m_p_manager_main->Get_EngineConfig() &&
 			this->m_p_manager_main->Get_EngineConfig()->IsFeatureEnabled(
-				kotek::Core::eEngineFeatureSDK::
+				KUN_KOTEK KUN_CORE eEngineFeatureSDK::
 					kEngine_Feature_SDK_ImGui_Initialized))
 		{
 			p_imgui_wrapper = this->m_p_manager_main->Get_ImguiWrapper();
@@ -657,15 +657,15 @@ namespace no_streaming
 			// the start state back so the preview does not stick
 			if (this->m_drag.m_is_active && frame.m_p_transform)
 			{
-				frame.m_p_transform->set_position(kotek::math::vec3f_t(
+				frame.m_p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(
 					this->m_drag.m_start_position[0],
 					this->m_drag.m_start_position[1],
 					this->m_drag.m_start_position[2]));
-				frame.m_p_transform->set_scale(kotek::math::vec3f_t(
+				frame.m_p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(
 					this->m_drag.m_start_scale[0],
 					this->m_drag.m_start_scale[1],
 					this->m_drag.m_start_scale[2]));
-				frame.m_p_transform->set_rotation(kotek::math::quatf_t(
+				frame.m_p_transform->set_rotation(KUN_KOTEK KUN_MATH quatf_t(
 					this->m_drag.m_start_rotation[0],
 					this->m_drag.m_start_rotation[1],
 					this->m_drag.m_start_rotation[2],
@@ -803,15 +803,15 @@ namespace no_streaming
 					// drag-end commit restores the start state and issues
 					// ONE journaled command, so the history sees a single
 					// edit
-					frame.m_p_transform->set_position(kotek::math::vec3f_t(
+					frame.m_p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(
 						this->m_drag.m_result_position[0],
 						this->m_drag.m_result_position[1],
 						this->m_drag.m_result_position[2]));
-					frame.m_p_transform->set_scale(kotek::math::vec3f_t(
+					frame.m_p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(
 						this->m_drag.m_result_scale[0],
 						this->m_drag.m_result_scale[1],
 						this->m_drag.m_result_scale[2]));
-					frame.m_p_transform->set_rotation(kotek::math::quatf_t(
+					frame.m_p_transform->set_rotation(KUN_KOTEK KUN_MATH quatf_t(
 						this->m_drag.m_result_rotation[0],
 						this->m_drag.m_result_rotation[1],
 						this->m_drag.m_result_rotation[2],
@@ -851,11 +851,11 @@ namespace no_streaming
 			{
 				if (this->m_hovered_handle >= 0)
 				{
-					const kotek::math::vec3f_t& position =
+					const KUN_KOTEK KUN_MATH vec3f_t& position =
 						frame.m_p_transform->get_position();
-					const kotek::math::vec3f_t& scale =
+					const KUN_KOTEK KUN_MATH vec3f_t& scale =
 						frame.m_p_transform->get_scale();
-					const kotek::math::quatf_t& rotation =
+					const KUN_KOTEK KUN_MATH quatf_t& rotation =
 						frame.m_p_transform->get_rotation();
 
 					const float start_position[3] = {position.x(),
@@ -905,8 +905,8 @@ namespace no_streaming
 				{
 					this->m_is_click_candidate = false;
 
-					kotek::entity_t picked_entity{
-						kotek::ktk::kInvalidECSEntity};
+					KUN_KOTEK entity_t picked_entity{
+						KUN_KOTEK KUN_KTK kInvalidECSEntity};
 
 					pick_entity(frame.m_p_factory, frame.m_p_ecs_context,
 						frame.m_p_world->get_entity_count_max_limit(),
@@ -932,9 +932,9 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::OnRender(
-		const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
+		const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
 			p_previous_pass,
-		kotek::ktk::uint32_t my_id_in_queue)
+		KUN_KOTEK KUN_KTK uint32_t my_id_in_queue)
 	{
 		if (bgfx::isValid(this->m_program) == false)
 		{
@@ -972,34 +972,34 @@ namespace no_streaming
 		float perspective_view[16];
 		float perspective_projection[16];
 
-		for (kotek::uint8_t element = 0; element < 16; ++element)
+		for (KUN_KOTEK uint8_t element = 0; element < 16; ++element)
 		{
 			perspective_view[element] = view[element];
 			perspective_projection[element] = projection[element];
 		}
 
-		kotek::uint16_t window_width = 0;
-		kotek::uint16_t window_height = 0;
+		KUN_KOTEK uint16_t window_width = 0;
+		KUN_KOTEK uint16_t window_height = 0;
 
 		if (this->m_p_manager_main &&
 			this->m_p_manager_main->Get_WindowManager())
 		{
-			window_width = static_cast<kotek::uint16_t>(
+			window_width = static_cast<KUN_KOTEK uint16_t>(
 				this->m_p_manager_main->Get_WindowManager()
 					->ActiveWindow_GetWidth());
-			window_height = static_cast<kotek::uint16_t>(
+			window_height = static_cast<KUN_KOTEK uint16_t>(
 				this->m_p_manager_main->Get_WindowManager()
 					->ActiveWindow_GetHeight());
 		}
 
-		for (kotek::uint8_t viewport_index = 0;
+		for (KUN_KOTEK uint8_t viewport_index = 0;
 			 viewport_index < zircon_editor_active_viewport_count(*p_state);
 			 ++viewport_index)
 		{
-			kotek::uint16_t rect_x = 0;
-			kotek::uint16_t rect_y = 0;
-			kotek::uint16_t rect_width = 0;
-			kotek::uint16_t rect_height = 0;
+			KUN_KOTEK uint16_t rect_x = 0;
+			KUN_KOTEK uint16_t rect_y = 0;
+			KUN_KOTEK uint16_t rect_width = 0;
+			KUN_KOTEK uint16_t rect_height = 0;
 
 			if (zircon_editor_viewport_rect(*p_state, viewport_index,
 					window_width, window_height, rect_x, rect_y, rect_width,
@@ -1037,12 +1037,12 @@ namespace no_streaming
 
 		// depth-test-off overlay: no depth write, alpha blend — the pass
 		// runs after the grid so the handles always read over the scene
-		constexpr kotek::uint64_t _kState = BGFX_STATE_WRITE_RGB |
+		constexpr KUN_KOTEK uint64_t _kState = BGFX_STATE_WRITE_RGB |
 			BGFX_STATE_WRITE_A |
 			BGFX_STATE_BLEND_FUNC(BGFX_STATE_BLEND_SRC_ALPHA,
 				BGFX_STATE_BLEND_INV_SRC_ALPHA);
 
-		for (kotek::uint8_t handle_index = 0; handle_index < kHandleCount;
+		for (KUN_KOTEK uint8_t handle_index = 0; handle_index < kHandleCount;
 			 ++handle_index)
 		{
 			const zircon_render_pass_gizmo_handle_t& handle =
@@ -1064,9 +1064,9 @@ namespace no_streaming
 				eZirconRenderPassGizmoHandleClass::kPlane)
 			{
 				// the normal axis is the one NOT spanned by the quad
-				kotek::uint8_t normal_axis = 0;
+				KUN_KOTEK uint8_t normal_axis = 0;
 
-				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				{
 					if (axis != handle.m_axis_a &&
 						axis != handle.m_axis_b)
@@ -1110,7 +1110,7 @@ namespace no_streaming
 					: 1.0f};
 
 			const mesh_section_range_t& section =
-				this->m_mesh_sections[static_cast<kotek::uint8_t>(
+				this->m_mesh_sections[static_cast<KUN_KOTEK uint8_t>(
 					handle.m_mesh_section)];
 
 			bgfx::setUniform(this->m_uniform_color, color);
@@ -1140,7 +1140,7 @@ namespace no_streaming
 		if (step <= 0.0f)
 			return value;
 
-		return std::round(value / step) * step;
+		return KUN_KOTEK KUN_KTK round(value / step) * step;
 	}
 
 	float zircon_render_graph_pass_editor_gizmo_own_bgfx::
@@ -1262,7 +1262,7 @@ namespace no_streaming
 		// the nearer intersection; a ray starting inside the sphere
 		// counts as a hit at the exit face's near side (0)
 		const float half_chord =
-			std::sqrt(radius_squared - distance_squared);
+			KUN_KOTEK KUN_KTK sqrt(radius_squared - distance_squared);
 
 		float ray_length = projection - half_chord;
 
@@ -1302,7 +1302,7 @@ namespace no_streaming
 		const float denominator =
 			zircon_gizmo_dot(p_ray_direction, p_plane_normal);
 
-		if (std::fabs(denominator) < 1e-8f)
+		if (KUN_KOTEK KUN_KTK fabs(denominator) < 1e-8f)
 			return false;
 
 		const float to_plane[3] = {p_plane_point[0] - p_ray_origin[0],
@@ -1376,12 +1376,12 @@ namespace no_streaming
 		KOTEK_ASSERT(p_out_quat, "must be valid storage");
 
 		const float half_angle = angle_radians * 0.5f;
-		const float sine = std::sin(half_angle);
+		const float sine = KUN_KOTEK KUN_KTK sin(half_angle);
 
 		p_out_quat[0] = p_axis[0] * sine;
 		p_out_quat[1] = p_axis[1] * sine;
 		p_out_quat[2] = p_axis[2] * sine;
-		p_out_quat[3] = std::cos(half_angle);
+		p_out_quat[3] = KUN_KOTEK KUN_KTK cos(half_angle);
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::quat_multiply(
@@ -1413,7 +1413,7 @@ namespace no_streaming
 		KOTEK_ASSERT(p_quat, "must be valid");
 
 		const float length =
-			std::sqrt(p_quat[0] * p_quat[0] + p_quat[1] * p_quat[1] +
+			KUN_KOTEK KUN_KTK sqrt(p_quat[0] * p_quat[0] + p_quat[1] * p_quat[1] +
 				p_quat[2] * p_quat[2] + p_quat[3] * p_quat[3]);
 
 		if (length > 1e-8f)
@@ -1446,7 +1446,7 @@ namespace no_streaming
 		float best_lengths[3] = {-1.0f, -1.0f, -1.0f};
 		int best_handles[3] = {-1, -1, -1};
 
-		for (kotek::uint8_t handle_index = 0; handle_index < kHandleCount;
+		for (KUN_KOTEK uint8_t handle_index = 0; handle_index < kHandleCount;
 			 ++handle_index)
 		{
 			const zircon_render_pass_gizmo_handle_t& handle =
@@ -1464,8 +1464,8 @@ namespace no_streaming
 				continue;
 			}
 
-			const kotek::uint8_t class_index =
-				static_cast<kotek::uint8_t>(handle.m_class);
+			const KUN_KOTEK uint8_t class_index =
+				static_cast<KUN_KOTEK uint8_t>(handle.m_class);
 
 			if (best_handles[class_index] == -1 ||
 				ray_length < best_lengths[class_index])
@@ -1475,7 +1475,7 @@ namespace no_streaming
 			}
 		}
 
-		for (kotek::uint8_t class_index = 0; class_index < 3;
+		for (KUN_KOTEK uint8_t class_index = 0; class_index < 3;
 			 ++class_index)
 		{
 			if (best_handles[class_index] != -1)
@@ -1590,8 +1590,8 @@ namespace no_streaming
 namespace no_streaming
 {
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::
-		build_model_along_axis(kotek::uint8_t axis_a,
-			kotek::uint8_t axis_b, const float* p_gizmo_origin,
+		build_model_along_axis(KUN_KOTEK uint8_t axis_a,
+			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept
 	{
 		KOTEK_ASSERT(axis_a < 3, "the along-axis builders need an axis");
@@ -1629,7 +1629,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::build_model_ring(
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		const float* p_gizmo_origin, float gizmo_scale,
 		float* p_out_model) noexcept
 	{
@@ -1668,7 +1668,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::
-		build_model_center(kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		build_model_center(KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 			const float* p_gizmo_origin, float gizmo_scale,
 			float* p_out_model) noexcept
 	{
@@ -1688,7 +1688,7 @@ namespace no_streaming
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::build_model_quad(
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		const float* p_gizmo_origin, float gizmo_scale,
 		float* p_out_model) noexcept
 	{
@@ -1726,7 +1726,7 @@ namespace no_streaming
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_axis(
 		const float* p_ray_origin, const float* p_ray_direction,
 		const float* p_gizmo_origin, float gizmo_scale,
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		float* p_out_ray_length) noexcept
 	{
 		KOTEK_ASSERT(axis_a < 3, "the axis pick needs an axis");
@@ -1811,7 +1811,7 @@ namespace no_streaming
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_ring(
 		const float* p_ray_origin, const float* p_ray_direction,
 		const float* p_gizmo_origin, float gizmo_scale,
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		float* p_out_ray_length) noexcept
 	{
 		KOTEK_ASSERT(axis_a < 3, "the ring pick needs an axis");
@@ -1838,7 +1838,7 @@ namespace no_streaming
 		// the radial band around the unit-radius centerline
 		const float radial = zircon_gizmo_length(delta);
 
-		if (std::fabs(radial - gizmo_scale) >
+		if (KUN_KOTEK KUN_KTK fabs(radial - gizmo_scale) >
 			zircon_DEF_RENDER_PASS_GIZMO_PICK_RING_HALF_WIDTH * gizmo_scale)
 		{
 			return false;
@@ -1852,7 +1852,7 @@ namespace no_streaming
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_quad(
 		const float* p_ray_origin, const float* p_ray_direction,
 		const float* p_gizmo_origin, float gizmo_scale,
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		float* p_out_ray_length) noexcept
 	{
 		KOTEK_ASSERT(axis_a < 3 && axis_b < 3,
@@ -1910,7 +1910,7 @@ namespace no_streaming
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_center(
 		const float* p_ray_origin, const float* p_ray_direction,
 		const float* p_gizmo_origin, float gizmo_scale,
-		kotek::uint8_t axis_a, kotek::uint8_t axis_b,
+		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
 		float* p_out_ray_length) noexcept
 	{
 		return intersect_ray_sphere(p_ray_origin, p_ray_direction,
@@ -2047,7 +2047,7 @@ namespace no_streaming
 		zircon_gizmo_cross(vector_start, vector_now, crossed);
 
 		// the signed angle start -> now around the ring axis
-		float angle_degrees = std::atan2(
+		float angle_degrees = KUN_KOTEK KUN_KTK atan2(
 								  zircon_gizmo_dot(crossed, p_axis),
 								  zircon_gizmo_dot(
 									  vector_start, vector_now)) *
@@ -2100,7 +2100,7 @@ namespace no_streaming
 				delta, zircon_DEF_RENDER_PASS_GIZMO_SNAP_SCALE_STEP);
 		}
 
-		const kotek::uint8_t axis = context.m_p_handle->m_axis_a;
+		const KUN_KOTEK uint8_t axis = context.m_p_handle->m_axis_a;
 
 		for (int component = 0; component < 3; ++component)
 		{
@@ -2168,9 +2168,9 @@ namespace no_streaming
 
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::pick_entity(
 		zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_count_max_limit,
+		KUN_KOTEK uint32_t entity_count_max_limit,
 		const float* p_ray_origin, const float* p_ray_direction,
-		kotek::entity_t* p_out_entity) noexcept
+		KUN_KOTEK entity_t* p_out_entity) noexcept
 	{
 		KOTEK_ASSERT(p_factory, "must be valid");
 		KOTEK_ASSERT(p_context, "must be valid");
@@ -2185,21 +2185,21 @@ namespace no_streaming
 			return false;
 		}
 
-		kotek::entity_t entity_ids
+		KUN_KOTEK entity_t entity_ids
 			[zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_MAX_ENTITY_SCAN_COUNT];
 
-		kotek::uint32_t entity_count = p_factory->get_all_entities(
+		KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 			p_context, entity_count_max_limit, entity_ids,
 			zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_MAX_ENTITY_SCAN_COUNT);
 
 		float best_ray_length = 3.402823466e+38f;
 		bool is_found = false;
-		kotek::entity_t best_entity{kotek::ktk::kInvalidECSEntity};
+		KUN_KOTEK entity_t best_entity{KUN_KOTEK KUN_KTK kInvalidECSEntity};
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 			 entity_index < entity_count; ++entity_index)
 		{
-			const kotek::entity_t& entity = entity_ids[entity_index];
+			const KUN_KOTEK entity_t& entity = entity_ids[entity_index];
 
 			if (p_factory->has_component(p_context, entity,
 					eZirconComponentType::kzircon_component_transform) ==
@@ -2225,7 +2225,7 @@ namespace no_streaming
 			if (p_transform == nullptr)
 				continue;
 
-			const kotek::math::vec3f_t& position =
+			const KUN_KOTEK KUN_MATH vec3f_t& position =
 				p_transform->get_position();
 
 			float sphere_center[3] = {
@@ -2246,9 +2246,9 @@ namespace no_streaming
 				if (p_bounding_sphere &&
 					p_bounding_sphere->is_enabled())
 				{
-					const kotek::math::vec3f_t& center =
+					const KUN_KOTEK KUN_MATH vec3f_t& center =
 						p_bounding_sphere->get_center();
-					const kotek::math::vec3f_t& scale =
+					const KUN_KOTEK KUN_MATH vec3f_t& scale =
 						p_transform->get_scale();
 
 					sphere_center[0] += center.x();
@@ -2257,13 +2257,13 @@ namespace no_streaming
 
 					// the sphere scales with the largest axis (the
 					// conservative uniform fit)
-					float max_scale = std::fabs(scale.x());
-					max_scale = max_scale > std::fabs(scale.y())
+					float max_scale = KUN_KOTEK KUN_KTK fabs(scale.x());
+					max_scale = max_scale > KUN_KOTEK KUN_KTK fabs(scale.y())
 						? max_scale
-						: std::fabs(scale.y());
-					max_scale = max_scale > std::fabs(scale.z())
+						: KUN_KOTEK KUN_KTK fabs(scale.y());
+					max_scale = max_scale > KUN_KOTEK KUN_KTK fabs(scale.z())
 						? max_scale
-						: std::fabs(scale.z());
+						: KUN_KOTEK KUN_KTK fabs(scale.z());
 
 					sphere_radius =
 						p_bounding_sphere->get_radius() * max_scale;
@@ -2292,7 +2292,7 @@ namespace no_streaming
 		zircon_session_editor_manager* p_manager_session_editor,
 		zircon_factory* p_factory,
 		zircon_editor_command_history* p_history,
-		zircon_ecs_context_t* p_context, kotek::entity_t entity,
+		zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 		const float* p_start_position, const float* p_start_scale,
 		const float* p_start_rotation_quat) noexcept
 	{
@@ -2309,7 +2309,7 @@ namespace no_streaming
 
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::cancel_drag_edit(
 		zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-		kotek::entity_t entity, const float* p_start_position,
+		KUN_KOTEK entity_t entity, const float* p_start_position,
 		const float* p_start_scale,
 		const float* p_start_rotation_quat) noexcept
 	{
@@ -2337,12 +2337,12 @@ namespace no_streaming
 		// the whole cancel: put the drag-START capture back — unlike
 		// commit_drag_edit nothing is serialized and no command is
 		// placement-new'd, so the journal never sees the aborted drag
-		p_transform->set_position(kotek::math::vec3f_t(p_start_position[0],
+		p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(p_start_position[0],
 			p_start_position[1], p_start_position[2]));
-		p_transform->set_scale(kotek::math::vec3f_t(p_start_scale[0],
+		p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(p_start_scale[0],
 			p_start_scale[1], p_start_scale[2]));
 		p_transform->set_rotation(
-			kotek::math::quatf_t(p_start_rotation_quat[0],
+			KUN_KOTEK KUN_MATH quatf_t(p_start_rotation_quat[0],
 				p_start_rotation_quat[1], p_start_rotation_quat[2],
 				p_start_rotation_quat[3]));
 
@@ -2359,7 +2359,7 @@ namespace no_streaming
 		frame_context_t result{};
 
 		result.m_selected_entity =
-			kotek::entity_t{kotek::ktk::kInvalidECSEntity};
+			KUN_KOTEK entity_t{KUN_KOTEK KUN_KTK kInvalidECSEntity};
 
 		if (this->m_p_manager_session_editor)
 		{
@@ -2405,7 +2405,7 @@ namespace no_streaming
 				result.m_selected_entity) == false)
 		{
 			result.m_selected_entity =
-				kotek::entity_t{kotek::ktk::kInvalidECSEntity};
+				KUN_KOTEK entity_t{KUN_KOTEK KUN_KTK kInvalidECSEntity};
 			return result;
 		}
 
@@ -2473,7 +2473,7 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_grid_bgfx::compute_camera_position(
 			p_out_view, p_out_camera_position);
 
-		const kotek::math::vec3f_t& position =
+		const KUN_KOTEK KUN_MATH vec3f_t& position =
 			context.m_p_transform->get_position();
 
 		p_out_gizmo_origin[0] = position.x();
@@ -2536,14 +2536,14 @@ namespace no_streaming
 		if (p_factory == nullptr || p_context == nullptr)
 			return false;
 
-		kotek::entity_t entity_ids
+		KUN_KOTEK entity_t entity_ids
 			[zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_MAX_ENTITY_SCAN_COUNT];
 
-		kotek::uint32_t entity_count = p_factory->get_all_entities(
+		KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 			p_context, p_world->get_entity_count_max_limit(), entity_ids,
 			zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_MAX_ENTITY_SCAN_COUNT);
 
-		for (kotek::uint32_t entity_index = 0;
+		for (KUN_KOTEK uint32_t entity_index = 0;
 			 entity_index < entity_count; ++entity_index)
 		{
 			if (p_factory->has_component(p_context,
@@ -2568,9 +2568,9 @@ namespace no_streaming
 				p_sdk_camera->get_camera();
 
 			const float* p_camera_view =
-				kotek::math::value_ptr(camera.get_view());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_view());
 			const float* p_camera_projection =
-				kotek::math::value_ptr(camera.get_projection());
+				KUN_KOTEK KUN_MATH value_ptr(camera.get_projection());
 
 			// the camera component is USER data (scene content): a
 			// default-constructed or corrupt camera (zero/NaN matrices)
@@ -2603,23 +2603,23 @@ namespace no_streaming
 		build_handle_meshes(void) noexcept
 	{
 		zircon_gizmo_vertex_t vertices[_kTotalVertexCount];
-		kotek::uint16_t indices[_kTotalIndexCount];
+		KUN_KOTEK uint16_t indices[_kTotalIndexCount];
 
-		kotek::uint32_t vertex_cursor = 0;
-		kotek::uint32_t index_cursor = 0;
+		KUN_KOTEK uint32_t vertex_cursor = 0;
+		KUN_KOTEK uint32_t index_cursor = 0;
 
-		constexpr kotek::uint8_t _kSectionCount =
-			static_cast<kotek::uint8_t>(
+		constexpr KUN_KOTEK uint8_t _kSectionCount =
+			static_cast<KUN_KOTEK uint8_t>(
 				eZirconRenderPassGizmoMeshSection::kCount);
 
-		for (kotek::uint8_t section_index = 0;
+		for (KUN_KOTEK uint8_t section_index = 0;
 			 section_index < _kSectionCount; ++section_index)
 		{
 			const eZirconRenderPassGizmoMeshSection section =
 				static_cast<eZirconRenderPassGizmoMeshSection>(
 					section_index);
 
-			const kotek::uint32_t section_index_offset = index_cursor;
+			const KUN_KOTEK uint32_t section_index_offset = index_cursor;
 
 			switch (section)
 			{
@@ -2627,7 +2627,7 @@ namespace no_streaming
 			{
 				zircon_gizmo_build_cylinder(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor),
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
 					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_LENGTH,
 					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_RADIUS);
 
@@ -2636,7 +2636,7 @@ namespace no_streaming
 
 				zircon_gizmo_build_cone(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor),
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
 					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_LENGTH, 1.0f,
 					zircon_DEF_RENDER_PASS_GIZMO_ARROW_TIP_RADIUS);
 
@@ -2648,7 +2648,7 @@ namespace no_streaming
 			{
 				zircon_gizmo_build_cylinder(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor), 1.0f,
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 1.0f,
 					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_RADIUS);
 
 				vertex_cursor += _kCylinderVertexCount;
@@ -2656,7 +2656,7 @@ namespace no_streaming
 
 				zircon_gizmo_build_cube(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor), 1.0f,
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 1.0f,
 					zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE);
 
 				vertex_cursor += _kCubeVertexCount;
@@ -2667,7 +2667,7 @@ namespace no_streaming
 			{
 				zircon_gizmo_build_ring(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor),
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
 					zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_RADIUS);
 
 				vertex_cursor += _kRingVertexCount;
@@ -2678,7 +2678,7 @@ namespace no_streaming
 			{
 				zircon_gizmo_build_cube(vertices + vertex_cursor,
 					indices + index_cursor,
-					static_cast<kotek::uint16_t>(vertex_cursor), 0.0f,
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 0.0f,
 					zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE);
 
 				vertex_cursor += _kCubeVertexCount;
@@ -2714,9 +2714,9 @@ namespace no_streaming
 					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX;
 				p_quad_vertices[3].m_position[2] = 0.0f;
 
-				kotek::uint16_t* p_quad_indices = indices + index_cursor;
-				const kotek::uint16_t base =
-					static_cast<kotek::uint16_t>(vertex_cursor);
+				KUN_KOTEK uint16_t* p_quad_indices = indices + index_cursor;
+				const KUN_KOTEK uint16_t base =
+					static_cast<KUN_KOTEK uint16_t>(vertex_cursor);
 
 				p_quad_indices[0] = base + 0;
 				p_quad_indices[1] = base + 1;
@@ -2771,7 +2771,7 @@ namespace no_streaming
 		zircon_gizmo_overlay_state_t& state =
 			p_ui_state->get_gizmo_overlay_state();
 
-		state.m_mode = static_cast<kotek::uint8_t>(this->m_mode);
+		state.m_mode = static_cast<KUN_KOTEK uint8_t>(this->m_mode);
 		state.m_is_snap_enabled = this->m_is_snap_enabled;
 		state.m_is_gizmo_active = context.m_p_transform != nullptr;
 		state.m_is_dragging = this->m_drag.m_is_active;
@@ -2838,7 +2838,7 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::core::ktkIFileSystem* p_filesystem =
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem =
 			this->m_p_manager_main->GetFileSystem();
 
 		KOTEK_ASSERT(p_filesystem, "must be valid");
@@ -2895,10 +2895,10 @@ namespace no_streaming
 			return result;
 		}
 
-		kotek::static_path_t shader_path;
+		KUN_KOTEK static_path_t shader_path;
 
-		kotek::core::path_for(p_filesystem,
-			kotek::core::eFolderIndex::kFolderIndex_DataUser_ShaderCache,
+		KUN_KOTEK KUN_CORE path_for(p_filesystem,
+			KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser_ShaderCache,
 			"bgfx", shader_path);
 
 		shader_path /= p_dialect_directory;
@@ -2910,12 +2910,12 @@ namespace no_streaming
 		if (p_filesystem->Is_Exists(shader_path) == false)
 			return result;
 
-		kotek::uint8_t buffer
+		KUN_KOTEK uint8_t buffer
 			[zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_SHADER_BIN_MAX_SIZE];
 
-		kotek::size_t blob_size = 0;
+		KUN_KOTEK size_t blob_size = 0;
 
-		bool read_status = kotek::core::read_file(p_filesystem, shader_path,
+		bool read_status = KUN_KOTEK KUN_CORE read_file(p_filesystem, shader_path,
 			buffer, sizeof(buffer), blob_size);
 
 		if (read_status && blob_size)

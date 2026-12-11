@@ -43,7 +43,7 @@
 
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
-// std::sqrt / std::fabs for the float/double scalar traits (the
+// KUN_KOTEK KUN_KTK sqrt / KUN_KOTEK KUN_KTK fabs for the float/double scalar traits (the
 // chunk-pool precedent: plain C math inside the pure-POD kernels)
 #include <cmath>
 
@@ -110,9 +110,12 @@
 // with headroom; overflow is the same loud drop class as the soup caps
 #define ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT 256
 #define ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES 4096
-// full edited-brush JSON storage (planes + welded vertices + face rings);
-// sized for the 64-plane/256-vertex caps with numeric values, never growth
-#define ZIRCON_DEF_CSG_JSON_STORAGE_SIZE 65536
+// Full edited-brush JSON DOM storage (planes + vertices + face rings).
+// Measured on v120: one extrusion produces 64 vertices and overflows 64 KiB
+// even with move-only, same-arena assembly. The 64-plane/256-vertex schema
+// needs the larger bounded arena; streaming CSG deltas remain the long-term
+// memory reduction, not silent truncation of the brush.
+#define ZIRCON_DEF_CSG_JSON_STORAGE_SIZE 262144
 
 // ------------------------------------------------------------------
 // epsilon policy (named, per mode, SCALED to the brush size): the
@@ -146,7 +149,7 @@
 // the primitive kinds (zircon_component_csg_primitive::m_primitive_type);
 // kWedge is evaluated exactly (5-plane ramp brush), kCylinder is
 // box-approximated this phase (its AABB) — see zircon_csg_evaluate.h
-enum class eZirconCsgPrimitiveType : kotek::uint8_t
+enum class eZirconCsgPrimitiveType : KUN_KOTEK uint8_t
 {
 	kBox = 0,
 	kWedge,
@@ -156,7 +159,7 @@ enum class eZirconCsgPrimitiveType : kotek::uint8_t
 
 // the evaluation result (the gltf loader's status-enum pattern: graceful,
 // never an assert, user content is not a programmer error)
-enum class eZirconCsgEvaluationStatus : kotek::uint8_t
+enum class eZirconCsgEvaluationStatus : KUN_KOTEK uint8_t
 {
 	kSuccess = 0,
 	// null pointers / zero counts / non-positive dimensions
@@ -175,7 +178,7 @@ enum class eZirconCsgEvaluationStatus : kotek::uint8_t
 };
 
 // the evaluated-mesh state of zircon_component_csg::m_mesh_handle
-enum class eZirconCsgMeshState : kotek::uint8_t
+enum class eZirconCsgMeshState : KUN_KOTEK uint8_t
 {
 	kUnevaluated = 0,
 	kValid,
@@ -187,12 +190,12 @@ enum class eZirconCsgMeshState : kotek::uint8_t
 // and the tests observe the evaluation without any render dependency)
 struct zircon_csg_mesh_handle_t
 {
-	kotek::uint32_t m_vertex_count;
-	kotek::uint32_t m_triangle_count;
+	KUN_KOTEK uint32_t m_vertex_count;
+	KUN_KOTEK uint32_t m_triangle_count;
 	// bumps per successful evaluation (a stale handle is detectable)
-	kotek::uint32_t m_generation;
+	KUN_KOTEK uint32_t m_generation;
 	// eZirconCsgMeshState
-	kotek::uint8_t m_state;
+	KUN_KOTEK uint8_t m_state;
 };
 
 // ------------------------------------------------------------------
@@ -218,20 +221,20 @@ struct zircon_csg_mesh_handle_t
 // top of this file).
 struct zircon_csg_scalar_u32f_t
 {
-	kotek::uint32_t m_raw_bits;
+	KUN_KOTEK uint32_t m_raw_bits;
 };
 
 // raw-lane views (C++20 two's-complement casts are exact and portable)
-inline kotek::int32_t
-zircon_csg_u32f_as_signed(kotek::uint32_t raw_bits) noexcept
+inline KUN_KOTEK int32_t
+zircon_csg_u32f_as_signed(KUN_KOTEK uint32_t raw_bits) noexcept
 {
-	return static_cast<kotek::int32_t>(raw_bits);
+	return static_cast<KUN_KOTEK int32_t>(raw_bits);
 }
 
-inline kotek::uint32_t
-zircon_csg_u32f_as_raw(kotek::int32_t value) noexcept
+inline KUN_KOTEK uint32_t
+zircon_csg_u32f_as_raw(KUN_KOTEK int32_t value) noexcept
 {
-	return static_cast<kotek::uint32_t>(value);
+	return static_cast<KUN_KOTEK uint32_t>(value);
 }
 
 inline bool zircon_csg_u32f_is_zero(zircon_csg_scalar_u32f_t value
@@ -263,12 +266,12 @@ zircon_csg_u32f_from_double(double value) noexcept
 	}
 
 	const double shifted = scaled + (scaled >= 0.0 ? 0.5 : -0.5);
-	const kotek::int64_t quantized =
-		static_cast<kotek::int64_t>(shifted);
+	const KUN_KOTEK int64_t quantized =
+		static_cast<KUN_KOTEK int64_t>(shifted);
 
 	if (quantized !=
-	    static_cast<kotek::int64_t>(
-			static_cast<kotek::int32_t>(quantized)))
+	    static_cast<KUN_KOTEK int64_t>(
+			static_cast<KUN_KOTEK int32_t>(quantized)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] from_double overflow (wraps, not clamps): {}",
@@ -277,7 +280,7 @@ zircon_csg_u32f_from_double(double value) noexcept
 	}
 
 	return zircon_csg_scalar_u32f_t{zircon_csg_u32f_as_raw(
-		static_cast<kotek::int32_t>(quantized))};
+		static_cast<KUN_KOTEK int32_t>(quantized))};
 }
 
 inline double zircon_csg_u32f_to_double(zircon_csg_scalar_u32f_t value
@@ -290,14 +293,14 @@ inline double zircon_csg_u32f_to_double(zircon_csg_scalar_u32f_t value
 }
 
 inline zircon_csg_scalar_u32f_t
-zircon_csg_u32f_from_int(kotek::int32_t value) noexcept
+zircon_csg_u32f_from_int(KUN_KOTEK int32_t value) noexcept
 {
-	const kotek::int64_t shifted =
-		static_cast<kotek::int64_t>(value) << 16;
+	const KUN_KOTEK int64_t shifted =
+		static_cast<KUN_KOTEK int64_t>(value) << 16;
 
 	if (shifted !=
-	    static_cast<kotek::int64_t>(
-			static_cast<kotek::int32_t>(shifted)))
+	    static_cast<KUN_KOTEK int64_t>(
+			static_cast<KUN_KOTEK int32_t>(shifted)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] from_int overflow (wraps, not clamps): {}",
@@ -306,7 +309,7 @@ zircon_csg_u32f_from_int(kotek::int32_t value) noexcept
 	}
 
 	return zircon_csg_scalar_u32f_t{zircon_csg_u32f_as_raw(
-		static_cast<kotek::int32_t>(shifted))};
+		static_cast<KUN_KOTEK int32_t>(shifted))};
 }
 
 inline zircon_csg_scalar_u32f_t
@@ -315,14 +318,14 @@ operator+(
 ) noexcept
 {
 	// exact wrap; the i64 intermediate exists only for the loud check
-	const kotek::int64_t sum =
-		static_cast<kotek::int64_t>(
+	const KUN_KOTEK int64_t sum =
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(left.m_raw_bits)) +
-		static_cast<kotek::int64_t>(
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(right.m_raw_bits));
 
 	if (sum !=
-	    static_cast<kotek::int64_t>(static_cast<kotek::int32_t>(sum)))
+	    static_cast<KUN_KOTEK int64_t>(static_cast<KUN_KOTEK int32_t>(sum)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] add overflow (wraps, not clamps)"
@@ -338,15 +341,15 @@ operator-(
 	zircon_csg_scalar_u32f_t left, zircon_csg_scalar_u32f_t right
 ) noexcept
 {
-	const kotek::int64_t difference =
-		static_cast<kotek::int64_t>(
+	const KUN_KOTEK int64_t difference =
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(left.m_raw_bits)) -
-		static_cast<kotek::int64_t>(
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(right.m_raw_bits));
 
 	if (difference !=
-	    static_cast<kotek::int64_t>(
-			static_cast<kotek::int32_t>(difference)))
+	    static_cast<KUN_KOTEK int64_t>(
+			static_cast<KUN_KOTEK int32_t>(difference)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] sub overflow (wraps, not clamps)"
@@ -378,17 +381,17 @@ operator*(
 {
 	// the exact 62-bit product; one arithmetic shift (floor) — the only
 	// rounding a fixed-point mul can have, identical everywhere
-	const kotek::int64_t product =
-		static_cast<kotek::int64_t>(
+	const KUN_KOTEK int64_t product =
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(left.m_raw_bits)) *
-		static_cast<kotek::int64_t>(
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(right.m_raw_bits));
 
-	const kotek::int64_t result = product >> 16;
+	const KUN_KOTEK int64_t result = product >> 16;
 
 	if (result !=
-	    static_cast<kotek::int64_t>(
-			static_cast<kotek::int32_t>(result)))
+	    static_cast<KUN_KOTEK int64_t>(
+			static_cast<KUN_KOTEK int32_t>(result)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] mul overflow (wraps, not clamps)"
@@ -396,7 +399,7 @@ operator*(
 	}
 
 	return zircon_csg_scalar_u32f_t{zircon_csg_u32f_as_raw(
-		static_cast<kotek::int32_t>(result))};
+		static_cast<KUN_KOTEK int32_t>(result))};
 }
 
 inline zircon_csg_scalar_u32f_t
@@ -413,19 +416,19 @@ operator/(
 		return zircon_csg_scalar_u32f_t{0u};
 	}
 
-	const kotek::int64_t dividend =
-		static_cast<kotek::int64_t>(
+	const KUN_KOTEK int64_t dividend =
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(left.m_raw_bits))
 		<< 16;
 
-	const kotek::int64_t quotient =
+	const KUN_KOTEK int64_t quotient =
 		dividend /
-		static_cast<kotek::int64_t>(
+		static_cast<KUN_KOTEK int64_t>(
 			zircon_csg_u32f_as_signed(right.m_raw_bits));
 
 	if (quotient !=
-	    static_cast<kotek::int64_t>(
-			static_cast<kotek::int32_t>(quotient)))
+	    static_cast<KUN_KOTEK int64_t>(
+			static_cast<KUN_KOTEK int32_t>(quotient)))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg][u32f] div overflow (wraps, not clamps)"
@@ -433,7 +436,7 @@ operator/(
 	}
 
 	return zircon_csg_scalar_u32f_t{zircon_csg_u32f_as_raw(
-		static_cast<kotek::int32_t>(quotient))};
+		static_cast<KUN_KOTEK int32_t>(quotient))};
 }
 
 // comparisons are signed integer compares over the raw bits — exact
@@ -502,15 +505,15 @@ struct zircon_csg_scalar_traits<float>
 		return static_cast<float>(value);
 	}
 	static double to_double(float value) noexcept { return value; }
-	static float from_int(kotek::int32_t value) noexcept
+	static float from_int(KUN_KOTEK int32_t value) noexcept
 	{
 		return static_cast<float>(value);
 	}
 	// std math in the pure-POD kernel follows the chunk-pool precedent
-	// (zircon_render_chunk_pool.cpp's std::sqrt); kotek's math wrappers
+	// (zircon_render_chunk_pool.cpp's KUN_KOTEK KUN_KTK sqrt); kotek's math wrappers
 	// are float-VECTOR types and cannot serve a scalar-templated core
-	static float sqrt(float value) noexcept { return std::sqrt(value); }
-	static float abs(float value) noexcept { return std::fabs(value); }
+	static float sqrt(float value) noexcept { return KUN_KOTEK KUN_KTK sqrt(value); }
+	static float abs(float value) noexcept { return KUN_KOTEK KUN_KTK fabs(value); }
 	static float dot(const float left[3], const float right[3]) noexcept
 	{
 		return left[0] * right[0] + left[1] * right[1] +
@@ -542,17 +545,17 @@ struct zircon_csg_scalar_traits<double>
 	static double one(void) noexcept { return 1.0; }
 	static double from_double(double value) noexcept { return value; }
 	static double to_double(double value) noexcept { return value; }
-	static double from_int(kotek::int32_t value) noexcept
+	static double from_int(KUN_KOTEK int32_t value) noexcept
 	{
 		return value;
 	}
 	static double sqrt(double value) noexcept
 	{
-		return std::sqrt(value);
+		return KUN_KOTEK KUN_KTK sqrt(value);
 	}
 	static double abs(double value) noexcept
 	{
-		return std::fabs(value);
+		return KUN_KOTEK KUN_KTK fabs(value);
 	}
 	static double dot(const double left[3], const double right[3]) noexcept
 	{
@@ -595,7 +598,7 @@ struct zircon_csg_scalar_traits<zircon_csg_scalar_u32f_t>
 	{
 		return zircon_csg_u32f_to_double(value);
 	}
-	static zircon_csg_scalar_u32f_t from_int(kotek::int32_t value
+	static zircon_csg_scalar_u32f_t from_int(KUN_KOTEK int32_t value
 	) noexcept
 	{
 		return zircon_csg_u32f_from_int(value);
@@ -611,7 +614,7 @@ struct zircon_csg_scalar_traits<zircon_csg_scalar_u32f_t>
 			return zero();
 
 		return zircon_csg_u32f_from_double(
-			std::sqrt(zircon_csg_u32f_to_double(value)));
+			KUN_KOTEK KUN_KTK sqrt(zircon_csg_u32f_to_double(value)));
 	}
 	static zircon_csg_scalar_u32f_t
 	abs(zircon_csg_scalar_u32f_t value) noexcept
@@ -637,21 +640,21 @@ struct zircon_csg_scalar_traits<zircon_csg_scalar_u32f_t>
 	dot(const zircon_csg_scalar_u32f_t left[3],
 		const zircon_csg_scalar_u32f_t right[3]) noexcept
 	{
-		kotek::int64_t sum = 0;
+		KUN_KOTEK int64_t sum = 0;
 
 		for (int axis = 0; axis < 3; ++axis)
 		{
-			sum += static_cast<kotek::int64_t>(
+			sum += static_cast<KUN_KOTEK int64_t>(
 					   zircon_csg_u32f_as_signed(left[axis].m_raw_bits)) *
-				static_cast<kotek::int64_t>(
+				static_cast<KUN_KOTEK int64_t>(
 					zircon_csg_u32f_as_signed(right[axis].m_raw_bits));
 		}
 
-		const kotek::int64_t result = sum >> 16;
+		const KUN_KOTEK int64_t result = sum >> 16;
 
 		if (result !=
-		    static_cast<kotek::int64_t>(
-				static_cast<kotek::int32_t>(result)))
+		    static_cast<KUN_KOTEK int64_t>(
+				static_cast<KUN_KOTEK int32_t>(result)))
 		{
 			KOTEK_MESSAGE_WARNING(
 				"[csg][u32f] dot overflow beyond the 16.16 range "
@@ -660,7 +663,7 @@ struct zircon_csg_scalar_traits<zircon_csg_scalar_u32f_t>
 		}
 
 		return zircon_csg_scalar_u32f_t{zircon_csg_u32f_as_raw(
-			static_cast<kotek::int32_t>(result))};
+			static_cast<KUN_KOTEK int32_t>(result))};
 	}
 
 	// the weld/classification comparison widened to i64: two in-range
@@ -671,18 +674,18 @@ struct zircon_csg_scalar_traits<zircon_csg_scalar_u32f_t>
 		zircon_csg_scalar_u32f_t left, zircon_csg_scalar_u32f_t right,
 		zircon_csg_scalar_u32f_t eps) noexcept
 	{
-		const kotek::int64_t difference =
-			static_cast<kotek::int64_t>(
+		const KUN_KOTEK int64_t difference =
+			static_cast<KUN_KOTEK int64_t>(
 				zircon_csg_u32f_as_signed(left.m_raw_bits)) -
-			static_cast<kotek::int64_t>(
+			static_cast<KUN_KOTEK int64_t>(
 				zircon_csg_u32f_as_signed(right.m_raw_bits));
 
-		const kotek::uint64_t magnitude =
-			difference < 0 ? static_cast<kotek::uint64_t>(-difference)
-						   : static_cast<kotek::uint64_t>(difference);
+		const KUN_KOTEK uint64_t magnitude =
+			difference < 0 ? static_cast<KUN_KOTEK uint64_t>(-difference)
+						   : static_cast<KUN_KOTEK uint64_t>(difference);
 
 		return magnitude <=
-			static_cast<kotek::uint64_t>(static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint64_t>(static_cast<KUN_KOTEK uint32_t>(
 				zircon_csg_u32f_as_signed(eps.m_raw_bits)));
 	}
 

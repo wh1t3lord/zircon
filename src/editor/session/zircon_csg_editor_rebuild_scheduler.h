@@ -88,15 +88,15 @@ struct zircon_ecs_context_t;
 // the position array
 struct zircon_csg_rebuild_result_view_t
 {
-	kotek::uint64_t m_compound_id;
-	kotek::uint32_t m_status; // eZirconCsgEvaluationStatus
-	kotek::uint32_t m_position_count;
-	kotek::uint32_t m_triangle_count;
-	kotek::uint32_t m_sliver_drop_count;
-	kotek::uint32_t m_capacity_drop_count;
+	KUN_KOTEK uint64_t m_compound_id;
+	KUN_KOTEK uint32_t m_status; // eZirconCsgEvaluationStatus
+	KUN_KOTEK uint32_t m_position_count;
+	KUN_KOTEK uint32_t m_triangle_count;
+	KUN_KOTEK uint32_t m_sliver_drop_count;
+	KUN_KOTEK uint32_t m_capacity_drop_count;
 	const zircon_csg_vec3_t<zircon_csg_scalar_t>* m_p_positions;
 	const zircon_csg_vec3_t<zircon_csg_scalar_t>* m_p_normals;
-	const kotek::uint32_t* m_p_indices;
+	const KUN_KOTEK uint32_t* m_p_indices;
 };
 
 class zircon_csg_editor_rebuild_scheduler
@@ -104,7 +104,7 @@ class zircon_csg_editor_rebuild_scheduler
 public:
 	// the millisecond clock seam (injectable for the tests — they
 	// advance a counter, no sleeping); nullptr = the steady clock
-	using now_ms_fn_t = kotek::uint32_t (*)(void* p_owner);
+	using now_ms_fn_t = KUN_KOTEK uint32_t (*)(void* p_owner);
 
 	zircon_csg_editor_rebuild_scheduler(void);
 	~zircon_csg_editor_rebuild_scheduler(void);
@@ -124,8 +124,8 @@ public:
 	// applies the two triggers, enqueues the snapshots
 	void update(zircon_factory* p_factory,
 		zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_count_max_limit,
-		kotek::uint64_t history_epoch) noexcept;
+		KUN_KOTEK uint32_t entity_count_max_limit,
+		KUN_KOTEK uint64_t history_epoch) noexcept;
 
 	// the consumer (render thread): non-blocking checkout of the
 	// completed slot; false = nothing ready. The view aliases the
@@ -136,13 +136,13 @@ public:
 	// the consumer's ack for the checkout of compound_id (the view's
 	// m_compound_id): the slot may be reused; a re-dirty that arrived
 	// while the result was in flight re-arms the debounce
-	void return_completed(kotek::uint64_t compound_id) noexcept;
+	void return_completed(KUN_KOTEK uint64_t compound_id) noexcept;
 
 	// the blocking variant for shutdown drains and the worker
 	// handoff test: waits up to timeout_ms for a completion
 	bool wait_pop_completed(
 		zircon_csg_rebuild_result_view_t& out_view,
-		kotek::uint32_t timeout_ms
+		KUN_KOTEK uint32_t timeout_ms
 	) noexcept;
 
 	// tests: execute scheduled jobs inline on the calling thread (the
@@ -151,17 +151,17 @@ public:
 	void set_synchronous_execution(bool status) noexcept;
 
 	// diagnostics (test-pinned)
-	kotek::uint32_t get_scheduled_count(void) const noexcept;
-	kotek::uint32_t get_completed_count(void) const noexcept;
-	kotek::uint32_t get_pending_count(void) const noexcept;
-	kotek::uint32_t get_tracked_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_scheduled_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_completed_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_pending_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_tracked_count(void) const noexcept;
 	bool is_worker_running(void) const noexcept;
 
 private:
 	struct rebuild_job_t
 	{
-		kotek::uint64_t m_compound_id;
-		kotek::uint32_t m_primitive_count;
+		KUN_KOTEK uint64_t m_compound_id;
+		KUN_KOTEK uint32_t m_primitive_count;
 		zircon_csg_primitive_desc_t<zircon_csg_scalar_t>
 			m_primitives[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
 		// deep-owned custom geometry; desc pointers bind only at evaluation
@@ -171,34 +171,34 @@ private:
 
 	struct result_slot_t
 	{
-		kotek::static_vector_t<
+		KUN_KOTEK static_vector_t<
 			zircon_csg_vec3_t<zircon_csg_scalar_t>,
 			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 			m_positions;
-		kotek::static_vector_t<
+		KUN_KOTEK static_vector_t<
 			zircon_csg_vec3_t<zircon_csg_scalar_t>,
 			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION>
 			m_normals;
-		kotek::static_vector_t<
-			kotek::uint32_t,
+		KUN_KOTEK static_vector_t<
+			KUN_KOTEK uint32_t,
 			ZIRCON_DEF_CSG_MAX_INDICES_PER_EVALUATION>
 			m_indices;
 	};
 
 	struct tracked_compound_t
 	{
-		kotek::uint64_t m_compound_id;
-		kotek::uint32_t m_last_dirty_ms;
-		kotek::uint8_t m_state;   // eTrackedState
-		kotek::uint8_t m_redirty;
+		KUN_KOTEK uint64_t m_compound_id;
+		KUN_KOTEK uint32_t m_last_dirty_ms;
+		KUN_KOTEK uint8_t m_state;   // eTrackedState
+		KUN_KOTEK uint8_t m_redirty;
 		// the dirty GENERATION last observed (the component bumps a
 		// u8 counter per mark_dirty — a level flag could not express
 		// "edited again while still dirty"; raw inequality is
 		// wrap-safe)
-		kotek::uint8_t m_seen_dirty;
+		KUN_KOTEK uint8_t m_seen_dirty;
 	};
 
-	enum eTrackedState : kotek::uint8_t
+	enum eTrackedState : KUN_KOTEK uint8_t
 	{
 		kIdle = 0,    // in the table, not waiting for anything
 		kWaiting,     // dirty observed, the debounce clock runs
@@ -207,7 +207,7 @@ private:
 
 private:
 	void worker_main(void);
-	kotek::uint32_t now_ms(void) const noexcept;
+	KUN_KOTEK uint32_t now_ms(void) const noexcept;
 	void fill_view_locked(
 		zircon_csg_rebuild_result_view_t& out_view
 	) const noexcept;
@@ -218,7 +218,7 @@ private:
 	void dispatch_locked(
 		zircon_factory* p_factory,
 		zircon_ecs_context_t* p_context,
-		kotek::uint64_t compound_id
+		KUN_KOTEK uint64_t compound_id
 	) noexcept;
 
 	// the synchronous-test-mode drain: evaluates the queued jobs
@@ -227,17 +227,17 @@ private:
 	void drain_queue_synchronous_locked(void) noexcept;
 
 private:
-	mutable kotek::mt::mutex_t m_mutex;
-	kotek::mt::condition_variable_t m_queue_cv;
-	kotek::mt::condition_variable_t m_slot_cv;
-	kotek::mt::thread_t m_worker;
+	mutable KUN_KOTEK mt::mutex_t m_mutex;
+	KUN_KOTEK mt::condition_variable_t m_queue_cv;
+	KUN_KOTEK mt::condition_variable_t m_slot_cv;
+	KUN_KOTEK mt::thread_t m_worker;
 
-	kotek::static_vector_t<tracked_compound_t,
+	KUN_KOTEK static_vector_t<tracked_compound_t,
 		ZIRCON_DEF_CSG_EDITOR_MAX_TRACKED_COMPOUNDS>
 		m_tracked;
 	// heap-only: eight full custom-brush snapshots are several MiB, never
 	// allowed inside a stack-resident scheduler fixture
-	kotek::static_vector_t<rebuild_job_t,
+	KUN_KOTEK static_vector_t<rebuild_job_t,
 		ZIRCON_DEF_CSG_EDITOR_REBUILD_QUEUE_SIZE>* m_p_queue;
 
 	// heap-only (the ~6 MB evaluation context + the ~2.3 MB slot —
@@ -247,17 +247,17 @@ private:
 
 	// the completion slot's metadata (the slot itself holds the
 	// arrays only); written by the producer, read by fill_view_locked
-	kotek::uint64_t m_slot_compound_id;
-	kotek::uint32_t m_slot_status;
-	kotek::uint32_t m_slot_sliver_drops;
-	kotek::uint32_t m_slot_capacity_drops;
+	KUN_KOTEK uint64_t m_slot_compound_id;
+	KUN_KOTEK uint32_t m_slot_status;
+	KUN_KOTEK uint32_t m_slot_sliver_drops;
+	KUN_KOTEK uint32_t m_slot_capacity_drops;
 
 	now_ms_fn_t m_pfn_now_ms;
 	void* m_p_now_ms_owner;
 
-	kotek::uint64_t m_last_history_epoch;
-	kotek::uint32_t m_scheduled_count;
-	kotek::uint32_t m_completed_count;
+	KUN_KOTEK uint64_t m_last_history_epoch;
+	KUN_KOTEK uint32_t m_scheduled_count;
+	KUN_KOTEK uint32_t m_completed_count;
 	bool m_is_epoch_baselined;
 	bool m_is_slot_full;
 	bool m_is_slot_checked_out;

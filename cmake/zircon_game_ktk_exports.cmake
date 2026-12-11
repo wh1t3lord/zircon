@@ -98,8 +98,9 @@ function(zircon_setup_game_ktk_exports game_target)
 		"kotek.core.main_manager.tests.plugin.lib"
 		# import library of the glad dll
 		"kotek.render.gl.glad.lib"
-		# the passes DLL's own import library
+		# pass DLL import libraries (import stubs, never definitions)
 		"zircon.render.passes.bgfx.lib"
+		"zircon.render.passes.nri.lib"
 		# dead/alternative backends and unused subsystems
 		"kotek.render.gl.lib"
 		"kotek.render.vk.lib"
@@ -108,6 +109,7 @@ function(zircon_setup_game_ktk_exports game_target)
 		"kotek.render.shared.vk.lib"
 		"kotek.render.shared.dx.lib"
 		"kotek.render.nri.lib"
+		"kotek.render.sokol.lib"
 		"NRI_D3D12.lib"
 		"NRI_Shared.lib"
 		"NRI_Validation.lib"

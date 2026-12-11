@@ -7,10 +7,10 @@
 zircon_command_delete_entity::zircon_command_delete_entity(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
 	zircon_factory* p_factory,
-	kotek::entity_t entity_to_delete
+	KUN_KOTEK entity_t entity_to_delete
 ) :
 	m_entity_created{entity_to_delete},
-	m_entity_previous_id{kotek::ktk::kInvalidECSEntity},
+	m_entity_previous_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_factory{p_factory}, m_components{}, m_states_index{},
 	m_states_used{}, m_states_buffer{}
@@ -125,7 +125,7 @@ void zircon_command_delete_entity::Execute(void)
 				this->m_entity_created.id)
 		{
 			p_ui_state->set_selected_entity(
-				kotek::ktk::kInvalidECSEntity);
+				KUN_KOTEK KUN_KTK kInvalidECSEntity);
 		}
 
 		this->m_p_factory->destroy_entity(
@@ -133,13 +133,13 @@ void zircon_command_delete_entity::Execute(void)
 		);
 
 		if (this->m_entity_created.id !=
-		    kotek::ktk::kInvalidECSEntity.id)
+		    KUN_KOTEK KUN_KTK kInvalidECSEntity.id)
 		{
 			this->m_entity_previous_id = this->m_entity_created;
 
 			KOTEK_MESSAGE(
 				"[history] removed entity: {}",
-				this->m_entity_created
+				static_cast<KUN_KOTEK uint32_t>(this->m_entity_created.id)
 			);
 		}
 	}
@@ -245,17 +245,17 @@ void zircon_command_delete_entity::Undo(void)
 					"[history][undo] failed to recreate "
 					"component {} for entity {}",
 					entry.m_component_type,
-					static_cast<kotek::uint32_t>(
+					static_cast<KUN_KOTEK uint32_t>(
 						this->m_entity_created.id
 					)
 				);
 				continue;
 			}
 
-			kotek::ktk::json::error_code parse_error;
-			kotek::ktk::json::value component_state =
-				kotek::ktk::json::parse(
-					kotek::cstring_view_t(
+			KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
+			KUN_KOTEK KUN_KTK KUN_JSON value component_state =
+				KUN_KOTEK KUN_KTK KUN_JSON parse(
+					KUN_KOTEK cstring_view_t(
 						reinterpret_cast<const char*>(
 							this->m_states_buffer +
 							entry.m_state_offset
@@ -282,7 +282,7 @@ void zircon_command_delete_entity::Undo(void)
 
 		KOTEK_MESSAGE(
 			"[history][undo] created entity: {}",
-			static_cast<kotek::uint32_t>(this->m_entity_created.id)
+			static_cast<KUN_KOTEK uint32_t>(this->m_entity_created.id)
 		);
 	}
 }
@@ -292,30 +292,30 @@ const char* zircon_command_delete_entity::GetName()
 	return "delete entity";
 }
 
-kotek::entity_t zircon_command_delete_entity::GetEntityID(void
+KUN_KOTEK entity_t zircon_command_delete_entity::GetEntityID(void
 ) const noexcept
 {
 	return this->m_entity_created;
 }
 
 void zircon_command_delete_entity::SetEntityID(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	this->m_entity_created = id;
 }
 
-kotek::enum_base_t
+KUN_KOTEK enum_base_t
 zircon_command_delete_entity::GetCommandType() noexcept
 {
-	return static_cast<kotek::ktk::enum_base_t>(
-		kotek::core::eConsoleCommandIndex::
+	return static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+		KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 			kConsoleCommand_SDK_DeleteEntity
 	);
 }
 
-kotek::size_t zircon_command_delete_entity::Serialize(
-	kotek::core::ktkFileHandleType file
+KUN_KOTEK size_t zircon_command_delete_entity::Serialize(
+	KUN_KOTEK KUN_CORE ktkFileHandleType file
 ) noexcept
 {
 	KOTEK_MESSAGE_WARNING(
@@ -334,12 +334,12 @@ bool zircon_command_delete_entity::Serialize_Delta(
 ) noexcept
 {
 	bool status = writer.write_u32(
-		static_cast<kotek::uint32_t>(this->m_entity_created.id)
+		static_cast<KUN_KOTEK uint32_t>(this->m_entity_created.id)
 	);
 
 	status = status &&
 		writer.write_u32(
-			static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint32_t>(
 				this->m_states_index.size()
 			)
 		);
@@ -366,7 +366,7 @@ bool zircon_command_delete_entity::Deserialize_Delta(
 {
 	bool status{};
 
-	const kotek::uint32_t entity_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t entity_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
@@ -374,7 +374,7 @@ bool zircon_command_delete_entity::Deserialize_Delta(
 	this->m_entity_created.id = entity_id;
 	this->m_entity_previous_id = this->m_entity_created;
 
-	const kotek::uint32_t component_count =
+	const KUN_KOTEK uint32_t component_count =
 		reader.read_u32(&status);
 
 	if (status == false)
@@ -384,9 +384,9 @@ bool zircon_command_delete_entity::Deserialize_Delta(
 	this->m_states_index.clear();
 	this->m_states_used = 0;
 
-	for (kotek::uint32_t i = 0; i < component_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < component_count; ++i)
 	{
-		const kotek::uint32_t component_type =
+		const KUN_KOTEK uint32_t component_type =
 			reader.read_u32(&status);
 
 		if (status == false)
@@ -402,7 +402,7 @@ bool zircon_command_delete_entity::Deserialize_Delta(
 		if (status == false)
 			return false;
 
-		const kotek::size_t state_size =
+		const KUN_KOTEK size_t state_size =
 			strlen(state_buffer);
 
 		if (this->m_states_used + state_size + 1 >
@@ -418,21 +418,21 @@ bool zircon_command_delete_entity::Deserialize_Delta(
 
 		zircon_delete_entity_component_state_entry entry{};
 		entry.m_component_type =
-			static_cast<kotek::uint16_t>(component_type);
-		entry.m_state_offset = static_cast<kotek::uint16_t>(
+			static_cast<KUN_KOTEK uint16_t>(component_type);
+		entry.m_state_offset = static_cast<KUN_KOTEK uint16_t>(
 			this->m_states_used
 		);
 		entry.m_state_size =
-			static_cast<kotek::uint16_t>(state_size);
+			static_cast<KUN_KOTEK uint16_t>(state_size);
 
-		kotek::ktk::memory::memcpy(
+		KUN_KOTEK KUN_KTK memory::memcpy(
 			this->m_states_buffer + this->m_states_used,
 			state_buffer,
 			state_size + 1
 		);
 
 		this->m_states_used +=
-			static_cast<kotek::uint32_t>(state_size + 1);
+			static_cast<KUN_KOTEK uint32_t>(state_size + 1);
 
 		this->m_states_index.push_back(entry);
 		this->m_components.push_back(
@@ -502,7 +502,7 @@ void zircon_command_delete_entity::capture_component_states(
 				"entity {}, increase "
 				"zircon_DEF_COMMAND_DELETE_ENTITY_STATE_BUFFER_"
 				"SIZE",
-				static_cast<kotek::uint32_t>(
+				static_cast<KUN_KOTEK uint32_t>(
 					this->m_entity_created.id
 				)
 			);
@@ -510,7 +510,7 @@ void zircon_command_delete_entity::capture_component_states(
 			KOTEK_MESSAGE_ERROR(
 				"[history]: not all component states of entity "
 				"{} were captured, its undo will be partial",
-				static_cast<kotek::uint32_t>(
+				static_cast<KUN_KOTEK uint32_t>(
 					this->m_entity_created.id
 				)
 			);
@@ -520,15 +520,15 @@ void zircon_command_delete_entity::capture_component_states(
 
 		zircon_delete_entity_component_state_entry entry{};
 		entry.m_component_type =
-			static_cast<kotek::uint16_t>(component_type);
-		entry.m_state_offset = static_cast<kotek::uint16_t>(
+			static_cast<KUN_KOTEK uint16_t>(component_type);
+		entry.m_state_offset = static_cast<KUN_KOTEK uint16_t>(
 			this->m_states_used
 		);
-		entry.m_state_size = static_cast<kotek::uint16_t>(
+		entry.m_state_size = static_cast<KUN_KOTEK uint16_t>(
 			serialized_string.size()
 		);
 
-		kotek::ktk::memory::memcpy(
+		KUN_KOTEK KUN_KTK memory::memcpy(
 			this->m_states_buffer + this->m_states_used,
 			serialized_string.data(),
 			serialized_string.size()
@@ -537,7 +537,7 @@ void zircon_command_delete_entity::capture_component_states(
 		this->m_states_buffer
 			[this->m_states_used + serialized_string.size()] = 0;
 
-		this->m_states_used += static_cast<kotek::uint32_t>(
+		this->m_states_used += static_cast<KUN_KOTEK uint32_t>(
 			serialized_string.size() + 1
 		);
 

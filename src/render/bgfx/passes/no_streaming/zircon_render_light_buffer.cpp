@@ -13,25 +13,25 @@ zircon_render_light_buffer::zircon_render_light_buffer(void) :
 {
 }
 
-kotek::uint32_t zircon_render_light_buffer::collect_from_world(
+KUN_KOTEK uint32_t zircon_render_light_buffer::collect_from_world(
 	zircon_factory* p_factory, zircon_ecs_context_t* p_context,
-	kotek::uint32_t entity_count_max_limit) noexcept
+	KUN_KOTEK uint32_t entity_count_max_limit) noexcept
 {
 	this->clear();
 
 	if (p_factory == nullptr || p_context == nullptr)
 		return 0;
 
-	const kotek::uint32_t entity_count = p_factory->get_all_entities(
+	const KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(
 		p_context, entity_count_max_limit, this->m_entity_scan,
 		ZIRCON_DEF_LIGHT_MAX_ENTITY_SCAN);
 
-	kotek::uint32_t collected = 0;
+	KUN_KOTEK uint32_t collected = 0;
 
-	for (kotek::uint32_t entity_index = 0; entity_index < entity_count;
+	for (KUN_KOTEK uint32_t entity_index = 0; entity_index < entity_count;
 		 ++entity_index)
 	{
-		const kotek::entity_t& entity = this->m_entity_scan[entity_index];
+		const KUN_KOTEK entity_t& entity = this->m_entity_scan[entity_index];
 
 		if (p_factory->has_component(p_context, entity,
 				eZirconComponentType::kzircon_component_light) == false)
@@ -63,7 +63,7 @@ kotek::uint32_t zircon_render_light_buffer::collect_from_world(
 
 			if (p_transform && p_transform->is_enabled())
 			{
-				const kotek::math::vec3f_t& position =
+				const KUN_KOTEK KUN_MATH vec3f_t& position =
 					p_transform->get_position();
 
 				position_xyz[0] = position.x();
@@ -72,9 +72,9 @@ kotek::uint32_t zircon_render_light_buffer::collect_from_world(
 
 				// the house forward (0,0,-1) rotated by the entity's
 				// rotation — the sdk camera's quaternion-drive convention
-				const kotek::math::vec3f_t forward =
-					kotek::math::get_math_rotate(p_transform->get_rotation(),
-						kotek::math::vec3f_t(0.0f, 0.0f, -1.0f));
+				const KUN_KOTEK KUN_MATH vec3f_t forward =
+					KUN_KOTEK KUN_MATH get_math_rotate(p_transform->get_rotation(),
+						KUN_KOTEK KUN_MATH vec3f_t(0.0f, 0.0f, -1.0f));
 
 				direction_xyz[0] = forward.x();
 				direction_xyz[1] = forward.y();
@@ -85,7 +85,7 @@ kotek::uint32_t zircon_render_light_buffer::collect_from_world(
 		// normalize defensively (a degenerate user quat must not propagate
 		// NaN into the GPU table); a zero-length direction falls back to
 		// the identity forward
-		const float direction_length = std::sqrt(direction_xyz[0] * direction_xyz[0] +
+		const float direction_length = KUN_KOTEK KUN_KTK sqrt(direction_xyz[0] * direction_xyz[0] +
 			direction_xyz[1] * direction_xyz[1] + direction_xyz[2] * direction_xyz[2]);
 
 		if (direction_length > 1e-6f)
@@ -117,7 +117,7 @@ kotek::uint32_t zircon_render_light_buffer::collect_from_world(
 				KOTEK_MESSAGE_WARNING(
 					"[light_buffer] a light with the unknown type {} "
 					"degrades to kPoint",
-					static_cast<kotek::uint32_t>(type_raw));
+					static_cast<KUN_KOTEK uint32_t>(type_raw));
 
 				this->m_is_warned_about_type = true;
 			}
@@ -136,7 +136,7 @@ kotek::uint32_t zircon_render_light_buffer::collect_from_world(
 				p_light->get_spot_inner_angle_degrees(),
 				p_light->get_spot_outer_angle_degrees(),
 				p_light->is_shadow_caster() ? kLightFlagCastsShadow
-											: static_cast<kotek::uint8_t>(
+											: static_cast<KUN_KOTEK uint8_t>(
 												  0)) == false)
 		{
 			break;
@@ -155,7 +155,7 @@ bool zircon_render_light_buffer::append_light(eZirconLightType type,
 	const float* p_position_xyz, const float* p_dir_from_xyz,
 	const float* p_color_rgb, float intensity, float range,
 	float spot_inner_degrees, float spot_outer_degrees,
-	kotek::uint8_t flags) noexcept
+	KUN_KOTEK uint8_t flags) noexcept
 {
 	KOTEK_ASSERT(p_color_rgb, "must be valid");
 
@@ -198,9 +198,9 @@ bool zircon_render_light_buffer::append_light(eZirconLightType type,
 	if (spot_inner_degrees > spot_outer_degrees)
 		spot_inner_degrees = spot_outer_degrees;
 
-	const float cos_inner = std::cos(
+	const float cos_inner = KUN_KOTEK KUN_KTK cos(
 		spot_inner_degrees * 0.017453292519943295769f /* pi/180 */);
-	const float cos_outer = std::cos(
+	const float cos_outer = KUN_KOTEK KUN_KTK cos(
 		spot_outer_degrees * 0.017453292519943295769f);
 
 	const float position_xyz[3] = {p_position_xyz ? p_position_xyz[0] : 0.0f,
@@ -241,15 +241,15 @@ bool zircon_render_light_buffer::append_light(eZirconLightType type,
 	params_record.m_v[0] = cos_inner;
 	params_record.m_v[1] = cos_outer;
 
-	const kotek::uint32_t type_bits = static_cast<kotek::uint32_t>(type);
+	const KUN_KOTEK uint32_t type_bits = static_cast<KUN_KOTEK uint32_t>(type);
 
-	std::memcpy(&params_record.m_v[2], &type_bits, sizeof(kotek::uint32_t));
+	KUN_KOTEK KUN_KTK memcpy(&params_record.m_v[2], &type_bits, sizeof(KUN_KOTEK uint32_t));
 
 	this->m_positions.push_back(position_record);
 	this->m_directions.push_back(direction_record);
 	this->m_colors.push_back(color_record);
 	this->m_params.push_back(params_record);
-	this->m_types.push_back(static_cast<kotek::uint8_t>(type));
+	this->m_types.push_back(static_cast<KUN_KOTEK uint8_t>(type));
 	// flags: bit 0 = casts_shadow (task Z24 B5c — live; consumed for
 	// directionals by find_shadow_caster)
 	this->m_flags.push_back(flags);
@@ -257,19 +257,19 @@ bool zircon_render_light_buffer::append_light(eZirconLightType type,
 	return true;
 }
 
-kotek::uint32_t zircon_render_light_buffer::find_shadow_caster(void) noexcept
+KUN_KOTEK uint32_t zircon_render_light_buffer::find_shadow_caster(void) noexcept
 {
-	kotek::uint32_t first = kNoShadowCaster;
+	KUN_KOTEK uint32_t first = kNoShadowCaster;
 	bool multiple = false;
 
-	const kotek::uint32_t count =
-		static_cast<kotek::uint32_t>(this->m_types.size());
+	const KUN_KOTEK uint32_t count =
+		static_cast<KUN_KOTEK uint32_t>(this->m_types.size());
 
-	for (kotek::uint32_t light_index = 0; light_index < count;
+	for (KUN_KOTEK uint32_t light_index = 0; light_index < count;
 		 ++light_index)
 	{
 		if (this->m_types[light_index] !=
-				static_cast<kotek::uint8_t>(eZirconLightType::kDirectional) ||
+				static_cast<KUN_KOTEK uint8_t>(eZirconLightType::kDirectional) ||
 			(this->m_flags[light_index] & kLightFlagCastsShadow) == 0)
 		{
 			continue;
@@ -312,9 +312,9 @@ void zircon_render_light_buffer::clear(void) noexcept
 	this->m_flags.clear();
 }
 
-kotek::uint32_t zircon_render_light_buffer::get_count(void) const noexcept
+KUN_KOTEK uint32_t zircon_render_light_buffer::get_count(void) const noexcept
 {
-	return static_cast<kotek::uint32_t>(this->m_positions.size());
+	return static_cast<KUN_KOTEK uint32_t>(this->m_positions.size());
 }
 
 const zircon_light_stream_record_t*
@@ -341,22 +341,22 @@ const zircon_light_stream_record_t* zircon_render_light_buffer::get_params(
 	return this->m_params.data();
 }
 
-const kotek::uint8_t* zircon_render_light_buffer::get_types(
+const KUN_KOTEK uint8_t* zircon_render_light_buffer::get_types(
 	void) const noexcept
 {
 	return this->m_types.data();
 }
 
-const kotek::uint8_t* zircon_render_light_buffer::get_flags(
+const KUN_KOTEK uint8_t* zircon_render_light_buffer::get_flags(
 	void) const noexcept
 {
 	return this->m_flags.data();
 }
 
 bool zircon_render_light_buffer::derive_tile_grid(
-	kotek::uint32_t screen_width, kotek::uint32_t screen_height,
-	kotek::uint32_t tile_pixels, kotek::uint32_t& out_tiles_x,
-	kotek::uint32_t& out_tiles_y) noexcept
+	KUN_KOTEK uint32_t screen_width, KUN_KOTEK uint32_t screen_height,
+	KUN_KOTEK uint32_t tile_pixels, KUN_KOTEK uint32_t& out_tiles_x,
+	KUN_KOTEK uint32_t& out_tiles_y) noexcept
 {
 	if (screen_width == 0 || screen_height == 0 || tile_pixels == 0)
 	{
@@ -415,7 +415,7 @@ void zircon_render_light_buffer::spot_bounding_sphere(
 	// tan from the cosine: sin = sqrt(1 - cos^2), tan = sin/cos
 	const float cos_sq = cos_outer * cos_outer;
 	const float sin_outer =
-		std::sqrt(1.0f - cos_sq > 0.0f ? 1.0f - cos_sq : 0.0f);
+		KUN_KOTEK KUN_KTK sqrt(1.0f - cos_sq > 0.0f ? 1.0f - cos_sq : 0.0f);
 	const float tan_outer = sin_outer / cos_outer;
 
 	const float half_range = range * 0.5f;
@@ -436,7 +436,7 @@ void zircon_render_light_buffer::spot_bounding_sphere(
 	//     rejects that regime; inf/NaN fail the < comparison)
 	const float rim = range * tan_outer;
 	const float mid_radius =
-		std::sqrt(half_range * half_range + rim * rim);
+		KUN_KOTEK KUN_KTK sqrt(half_range * half_range + rim * rim);
 
 	if (cos_outer > 0.0f && mid_radius < range)
 	{
@@ -456,11 +456,11 @@ void zircon_render_light_buffer::spot_bounding_sphere(
 
 bool zircon_render_light_buffer::project_sphere_to_tile_range(
 	const float* p_view_projection, const float* p_center_xyz, float radius,
-	kotek::uint32_t screen_width, kotek::uint32_t screen_height,
-	kotek::uint32_t tile_pixels, kotek::uint32_t tiles_x,
-	kotek::uint32_t tiles_y, kotek::uint32_t& out_tile_min_x,
-	kotek::uint32_t& out_tile_min_y, kotek::uint32_t& out_tile_max_x,
-	kotek::uint32_t& out_tile_max_y) noexcept
+	KUN_KOTEK uint32_t screen_width, KUN_KOTEK uint32_t screen_height,
+	KUN_KOTEK uint32_t tile_pixels, KUN_KOTEK uint32_t tiles_x,
+	KUN_KOTEK uint32_t tiles_y, KUN_KOTEK uint32_t& out_tile_min_x,
+	KUN_KOTEK uint32_t& out_tile_min_y, KUN_KOTEK uint32_t& out_tile_max_x,
+	KUN_KOTEK uint32_t& out_tile_max_y) noexcept
 {
 	KOTEK_ASSERT(p_view_projection, "must be valid");
 	KOTEK_ASSERT(p_center_xyz, "must be valid");
@@ -484,7 +484,7 @@ bool zircon_render_light_buffer::project_sphere_to_tile_range(
 	// of a convex set fully in front of the camera is bounded by the
 	// projected corners (projective maps preserve convexity where w > 0),
 	// and the sphere sits inside its AABB — conservative
-	for (kotek::uint32_t corner = 0; corner < 8; ++corner)
+	for (KUN_KOTEK uint32_t corner = 0; corner < 8; ++corner)
 	{
 		const float corner_x = p_center_xyz[0] +
 			((corner & 1) ? radius : -radius);
@@ -549,7 +549,7 @@ bool zircon_render_light_buffer::project_sphere_to_tile_range(
 
 	auto pixel_to_tile = [inv_tile](float pixel) -> int
 	{
-		return static_cast<int>(std::floor(pixel * inv_tile));
+		return static_cast<int>(KUN_KOTEK KUN_KTK floor(pixel * inv_tile));
 	};
 
 	const int raw_min_x = pixel_to_tile(min_px);
@@ -557,13 +557,13 @@ bool zircon_render_light_buffer::project_sphere_to_tile_range(
 	const int raw_min_y = pixel_to_tile(min_py);
 	const int raw_max_y = pixel_to_tile(max_py);
 
-	auto clamp_tile = [](int tile, int tile_count) -> kotek::uint32_t
+	auto clamp_tile = [](int tile, int tile_count) -> KUN_KOTEK uint32_t
 	{
 		if (tile < 0)
 			return 0;
 		if (tile >= tile_count)
-			return static_cast<kotek::uint32_t>(tile_count - 1);
-		return static_cast<kotek::uint32_t>(tile);
+			return static_cast<KUN_KOTEK uint32_t>(tile_count - 1);
+		return static_cast<KUN_KOTEK uint32_t>(tile);
 	};
 
 	out_tile_min_x = clamp_tile(raw_min_x, static_cast<int>(tiles_x));
@@ -577,12 +577,12 @@ bool zircon_render_light_buffer::project_sphere_to_tile_range(
 void zircon_render_light_buffer::bin_lights(
 	const zircon_light_stream_record_t* p_positions,
 	const zircon_light_stream_record_t* p_directions,
-	const zircon_light_stream_record_t* p_params, kotek::uint32_t light_count,
+	const zircon_light_stream_record_t* p_params, KUN_KOTEK uint32_t light_count,
 	const float* p_planes_6x4, const float* p_view_projection,
-	kotek::uint32_t screen_width, kotek::uint32_t screen_height,
-	kotek::uint32_t tile_pixels, kotek::uint32_t tiles_x,
-	kotek::uint32_t tiles_y, kotek::uint32_t max_lights_per_tile,
-	kotek::uint32_t* p_out_tile_counts, kotek::uint32_t* p_out_tile_indices,
+	KUN_KOTEK uint32_t screen_width, KUN_KOTEK uint32_t screen_height,
+	KUN_KOTEK uint32_t tile_pixels, KUN_KOTEK uint32_t tiles_x,
+	KUN_KOTEK uint32_t tiles_y, KUN_KOTEK uint32_t max_lights_per_tile,
+	KUN_KOTEK uint32_t* p_out_tile_counts, KUN_KOTEK uint32_t* p_out_tile_indices,
 	zircon_light_bin_stats_t& out_stats) noexcept
 {
 	KOTEK_ASSERT(p_positions, "must be valid");
@@ -606,23 +606,23 @@ void zircon_render_light_buffer::bin_lights(
 		return;
 	}
 
-	const kotek::uint32_t tile_count = tiles_x * tiles_y;
+	const KUN_KOTEK uint32_t tile_count = tiles_x * tiles_y;
 
-	for (kotek::uint32_t light_index = 0; light_index < light_count;
+	for (KUN_KOTEK uint32_t light_index = 0; light_index < light_count;
 		 ++light_index)
 	{
-		kotek::uint32_t type_bits = 0;
+		KUN_KOTEK uint32_t type_bits = 0;
 
-		std::memcpy(&type_bits, &p_params[light_index].m_v[2],
-			sizeof(kotek::uint32_t));
+		KUN_KOTEK KUN_KTK memcpy(&type_bits, &p_params[light_index].m_v[2],
+			sizeof(KUN_KOTEK uint32_t));
 
-		kotek::uint32_t tile_min_x = 0;
-		kotek::uint32_t tile_min_y = 0;
-		kotek::uint32_t tile_max_x = 0;
-		kotek::uint32_t tile_max_y = 0;
+		KUN_KOTEK uint32_t tile_min_x = 0;
+		KUN_KOTEK uint32_t tile_min_y = 0;
+		KUN_KOTEK uint32_t tile_max_x = 0;
+		KUN_KOTEK uint32_t tile_max_y = 0;
 
 		if (type_bits ==
-			static_cast<kotek::uint32_t>(eZirconLightType::kDirectional))
+			static_cast<KUN_KOTEK uint32_t>(eZirconLightType::kDirectional))
 		{
 			// the directional touches every tile
 			tile_max_x = tiles_x - 1;
@@ -636,7 +636,7 @@ void zircon_render_light_buffer::bin_lights(
 			float radius = p_positions[light_index].m_v[3];
 
 			if (type_bits ==
-				static_cast<kotek::uint32_t>(eZirconLightType::kSpot))
+				static_cast<KUN_KOTEK uint32_t>(eZirconLightType::kSpot))
 			{
 				// the cone classifies through its bounding sphere (the v1
 				// conservative bound — see spot_bounding_sphere)
@@ -670,13 +670,13 @@ void zircon_render_light_buffer::bin_lights(
 			}
 		}
 
-		for (kotek::uint32_t tile_y = tile_min_y; tile_y <= tile_max_y;
+		for (KUN_KOTEK uint32_t tile_y = tile_min_y; tile_y <= tile_max_y;
 			 ++tile_y)
 		{
-			for (kotek::uint32_t tile_x = tile_min_x; tile_x <= tile_max_x;
+			for (KUN_KOTEK uint32_t tile_x = tile_min_x; tile_x <= tile_max_x;
 				 ++tile_x)
 			{
-				const kotek::uint32_t tile = tile_y * tiles_x + tile_x;
+				const KUN_KOTEK uint32_t tile = tile_y * tiles_x + tile_x;
 
 				KOTEK_ASSERT(tile < tile_count, "tile index overflow");
 
@@ -685,8 +685,8 @@ void zircon_render_light_buffer::bin_lights(
 				// matches it); the write happens while the pre-increment
 				// slot is in range, else the drop lands in the counter.
 				// The fragment side clamps min(count, cap)
-				kotek::uint32_t& tile_light_count = p_out_tile_counts[tile];
-				const kotek::uint32_t slot = tile_light_count;
+				KUN_KOTEK uint32_t& tile_light_count = p_out_tile_counts[tile];
+				const KUN_KOTEK uint32_t slot = tile_light_count;
 
 				++tile_light_count;
 
@@ -756,7 +756,7 @@ void zircon_render_light_buffer::evaluate_point_diffuse(
 		p_light_pos_xyz[1] - p_world_pos_xyz[1],
 		p_light_pos_xyz[2] - p_world_pos_xyz[2]};
 
-	const float distance = std::sqrt(to_light[0] * to_light[0] +
+	const float distance = KUN_KOTEK KUN_KTK sqrt(to_light[0] * to_light[0] +
 		to_light[1] * to_light[1] + to_light[2] * to_light[2]);
 
 	// the safe direction (the degenerate overlap contributes 0 — the
@@ -806,7 +806,7 @@ void zircon_render_light_buffer::evaluate_spot_diffuse(
 		p_light_pos_xyz[1] - p_world_pos_xyz[1],
 		p_light_pos_xyz[2] - p_world_pos_xyz[2]};
 
-	const float distance = std::sqrt(to_light[0] * to_light[0] +
+	const float distance = KUN_KOTEK KUN_KTK sqrt(to_light[0] * to_light[0] +
 		to_light[1] * to_light[1] + to_light[2] * to_light[2]);
 
 	const float inv_distance =

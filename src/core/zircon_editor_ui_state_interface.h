@@ -6,7 +6,7 @@
 /// it and editor windows read it without a render-module link edge.
 struct zircon_gizmo_overlay_state_t
 {
-	kotek::uint8_t m_mode;
+	KUN_KOTEK uint8_t m_mode;
 	bool m_is_gizmo_active;
 	bool m_is_dragging;
 	bool m_is_snap_enabled;
@@ -21,8 +21,8 @@ class zircon_editor_ui_state_interface
 public:
 	virtual ~zircon_editor_ui_state_interface() {}
 
-	virtual kotek::entity_t get_selected_entity() const = 0;
-	virtual void set_selected_entity(kotek::entity_t id) = 0;
+	virtual KUN_KOTEK entity_t get_selected_entity() const = 0;
+	virtual void set_selected_entity(KUN_KOTEK entity_t id) = 0;
 
 	virtual bool is_need_to_show_component_in_widget(
 		const char* p_component_name) = 0;
@@ -41,7 +41,7 @@ public:
 	get_modelling_state(void) const noexcept = 0;
 
 	virtual bool is_simulation_active(void) const noexcept = 0;
-	virtual kotek::uint32_t get_simulation_start_count(
+	virtual KUN_KOTEK uint32_t get_simulation_start_count(
 		void) const noexcept = 0;
 	virtual void set_simulation_active(bool status) noexcept = 0;
 	virtual void increment_simulation_start_count(void) noexcept = 0;

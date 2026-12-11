@@ -83,7 +83,7 @@ TEST(Zircon_Game, ChunkPoolAllocatorOps)
 	EXPECT_EQ(allocator.get_free_total(), 64u);
 	EXPECT_EQ(allocator.get_free_range_count(), 1u);
 
-	kotek::uint32_t offset = 0xffffffffu;
+	KUN_KOTEK uint32_t offset = 0xffffffffu;
 
 	// first-fit donates from the front of the first fitting range:
 	// allocated [0,10) [10,30) [30,45), free [45,64)
@@ -143,10 +143,10 @@ TEST(Zircon_Game, ChunkPoolAllocatorDefrag)
 
 	allocator.initialize(32);
 
-	kotek::uint32_t offset_a = 0;
-	kotek::uint32_t offset_b = 0;
-	kotek::uint32_t offset_c = 0;
-	kotek::uint32_t offset_d = 0;
+	KUN_KOTEK uint32_t offset_a = 0;
+	KUN_KOTEK uint32_t offset_b = 0;
+	KUN_KOTEK uint32_t offset_c = 0;
+	KUN_KOTEK uint32_t offset_d = 0;
 
 	ASSERT_TRUE(allocator.allocate(8, offset_a));
 	ASSERT_TRUE(allocator.allocate(8, offset_b));
@@ -161,14 +161,14 @@ TEST(Zircon_Game, ChunkPoolAllocatorDefrag)
 	EXPECT_EQ(allocator.get_free_range_count(), 2u);
 
 	// a 12-element fit fails fragmented though 16 are free in total
-	kotek::uint32_t offset = 0;
+	KUN_KOTEK uint32_t offset = 0;
 	EXPECT_FALSE(allocator.allocate(12, offset));
 
 	zircon_pool_range_allocator::relocation_t relocations[4];
 
-	kotek::uint32_t new_used_end = 0;
+	KUN_KOTEK uint32_t new_used_end = 0;
 
-	const kotek::uint32_t relocation_count =
+	const KUN_KOTEK uint32_t relocation_count =
 		allocator.compute_defrag_relocations(
 			relocations, 4, new_used_end);
 
@@ -231,7 +231,7 @@ TEST(Zircon_Game, ChunkPoolFrustumClassification)
 	for (int plane_index = 0; plane_index < 6; ++plane_index)
 	{
 		const float* p_plane = planes + plane_index * 4;
-		const float length = std::sqrt(p_plane[0] * p_plane[0] +
+		const float length = KUN_KOTEK KUN_KTK sqrt(p_plane[0] * p_plane[0] +
 			p_plane[1] * p_plane[1] + p_plane[2] * p_plane[2]);
 
 		EXPECT_NEAR(length, 1.0f, 1e-4f);
@@ -283,9 +283,9 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 	// (see the fixture note in zircon_unit_tests_game.cpp)
 	zircon_render_chunk_pool& pool = *new zircon_render_chunk_pool();
 
-	constexpr kotek::uint16_t _kGridSide = 2;
+	constexpr KUN_KOTEK uint16_t _kGridSide = 2;
 
-	const kotek::uint32_t registered =
+	const KUN_KOTEK uint32_t registered =
 		zircon_gpu_driven_pass::build_synthetic_grid(pool, _kGridSide);
 
 	EXPECT_EQ(registered, 8u);
@@ -305,8 +305,8 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 
 	// the live flag rides the spare lane as the bit pattern the shader
 	// tests
-	kotek::uint32_t live_bits = 0;
-	std::memcpy(&live_bits, &p_bounds[0].m_aabb_min[3], sizeof(float));
+	KUN_KOTEK uint32_t live_bits = 0;
+	KUN_KOTEK KUN_KTK memcpy(&live_bits, &p_bounds[0].m_aabb_min[3], sizeof(float));
 	EXPECT_EQ(live_bits, 1u);
 
 	// every grid chunk is visible from the test camera (the grid wraps
@@ -314,10 +314,10 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 	float planes[24];
 	build_test_planes(planes);
 
-	kotek::uint32_t visible_ids
+	KUN_KOTEK uint32_t visible_ids
 		[zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS];
 
-	kotek::uint32_t visible_count = pool.cull_chunks_against_frustum(
+	KUN_KOTEK uint32_t visible_count = pool.cull_chunks_against_frustum(
 		planes, visible_ids, zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS);
 
 	EXPECT_EQ(visible_count, 8u);
@@ -356,7 +356,7 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 
 	ASSERT_EQ(visible_count, 7u);
 
-	for (kotek::uint32_t visible_index = 0; visible_index < visible_count;
+	for (KUN_KOTEK uint32_t visible_index = 0; visible_index < visible_count;
 		 ++visible_index)
 	{
 		EXPECT_NE(visible_ids[visible_index], 3u);
@@ -368,7 +368,7 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 			cube_vertices
 				[zircon_pass_model_static::
 						kCubeVertexCount];
-		kotek::uint16_t
+		KUN_KOTEK uint16_t
 			cube_indices
 				[zircon_pass_model_static::
 						kCubeIndexCount];
@@ -376,7 +376,7 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 		zircon_pass_model_static::build_cube_mesh(
 			cube_vertices, cube_indices);
 
-		kotek::uint32_t recycled_id =
+		KUN_KOTEK uint32_t recycled_id =
 			zircon_render_chunk_pool::kInvalidChunkId;
 
 		ASSERT_TRUE(pool.register_chunk(cube_vertices,
@@ -396,7 +396,7 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 			cube_vertices
 				[zircon_pass_model_static::
 						kCubeVertexCount];
-		kotek::uint16_t
+		KUN_KOTEK uint16_t
 			cube_indices
 				[zircon_pass_model_static::
 						kCubeIndexCount];
@@ -413,7 +413,7 @@ TEST(Zircon_Game, ChunkPoolRegisterAndCull)
 		zircon_gpu_driven_pass::compose_model_matrix(
 			position, rotation, scale, model);
 
-		kotek::uint32_t baked_id =
+		KUN_KOTEK uint32_t baked_id =
 			zircon_render_chunk_pool::kInvalidChunkId;
 
 		ASSERT_TRUE(pool.register_chunk(cube_vertices,
@@ -469,7 +469,7 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 	zircon_model_static_vertex_t
 		cube_vertices
 			[zircon_pass_model_static::kCubeVertexCount];
-	kotek::uint16_t
+	KUN_KOTEK uint16_t
 		cube_indices
 			[zircon_pass_model_static::kCubeIndexCount];
 
@@ -478,11 +478,11 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 
 	// fill the chunk table (1024 cubes = 24576 vertices — the pools
 	// stay far from their caps, so only the table bound is exercised)
-	for (kotek::uint32_t chunk_index = 0;
+	for (KUN_KOTEK uint32_t chunk_index = 0;
 		 chunk_index < zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS;
 		 ++chunk_index)
 	{
-		kotek::uint32_t chunk_id =
+		KUN_KOTEK uint32_t chunk_id =
 			zircon_render_chunk_pool::kInvalidChunkId;
 
 		ASSERT_TRUE(pool.register_chunk(cube_vertices,
@@ -495,7 +495,7 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 	}
 
 	// the 1025th: the table is full
-	kotek::uint32_t overflow_id = 0;
+	KUN_KOTEK uint32_t overflow_id = 0;
 
 	EXPECT_FALSE(pool.register_chunk(cube_vertices,
 		zircon_pass_model_static::kCubeVertexCount,
@@ -505,7 +505,7 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 
 	EXPECT_EQ(overflow_id, zircon_render_chunk_pool::kInvalidChunkId);
 	EXPECT_EQ(pool.get_live_chunk_count(),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS));
 
 	pool.clear();
@@ -513,14 +513,25 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 	// the vertex pool: one 40000-vertex chunk fits, the second one does
 	// not (25536 free < 40000, and defragmentation cannot help — the
 	// failed fit is rolled back cleanly)
-	constexpr kotek::uint32_t _kBigVertexCount = 40000;
-	constexpr kotek::uint32_t _kBigIndexCount = 40000;
+	constexpr KUN_KOTEK uint32_t _kBigVertexCount = 40000;
+	constexpr KUN_KOTEK uint32_t _kBigIndexCount = 40000;
 
-	zircon_model_static_vertex_t* p_big_vertices =
-		new zircon_model_static_vertex_t[_kBigVertexCount];
-	kotek::uint16_t* p_big_indices = new kotek::uint16_t[_kBigIndexCount];
+	using big_vertices_t = KUN_KOTEK static_vector_t<zircon_model_static_vertex_t,
+		_kBigVertexCount>;
+	using big_indices_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
+		_kBigIndexCount>;
+	KUN_KOTEK unique_ptr_t<big_vertices_t> p_big_vertices_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) big_vertices_t());
+	KUN_KOTEK unique_ptr_t<big_indices_t> p_big_indices_owner(
+		new (KUN_KOTEK KUN_KTK nothrow) big_indices_t());
+	ASSERT_NE(p_big_vertices_owner, nullptr);
+	ASSERT_NE(p_big_indices_owner, nullptr);
+	p_big_vertices_owner->resize(_kBigVertexCount);
+	p_big_indices_owner->resize(_kBigIndexCount);
+	zircon_model_static_vertex_t* p_big_vertices = p_big_vertices_owner->data();
+	KUN_KOTEK uint16_t* p_big_indices = p_big_indices_owner->data();
 
-	for (kotek::uint32_t vertex_index = 0;
+	for (KUN_KOTEK uint32_t vertex_index = 0;
 		 vertex_index < _kBigVertexCount; ++vertex_index)
 	{
 		p_big_vertices[vertex_index].m_position[0] = 0.0f;
@@ -532,14 +543,14 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 		p_big_vertices[vertex_index].m_color_abgr = 0xffffffffu;
 	}
 
-	for (kotek::uint32_t index_index = 0; index_index < _kBigIndexCount;
+	for (KUN_KOTEK uint32_t index_index = 0; index_index < _kBigIndexCount;
 		 ++index_index)
 	{
-		p_big_indices[index_index] = static_cast<kotek::uint16_t>(
+		p_big_indices[index_index] = static_cast<KUN_KOTEK uint16_t>(
 			index_index % _kBigVertexCount);
 	}
 
-	kotek::uint32_t big_id = zircon_render_chunk_pool::kInvalidChunkId;
+	KUN_KOTEK uint32_t big_id = zircon_render_chunk_pool::kInvalidChunkId;
 
 	ASSERT_TRUE(pool.register_chunk(p_big_vertices, _kBigVertexCount,
 		p_big_indices, _kBigIndexCount, nullptr, 0, big_id));
@@ -552,8 +563,8 @@ TEST(Zircon_Game, ChunkPoolOverflowLoud)
 	// the rolled-back half-fit: only the first chunk's elements are used
 	EXPECT_EQ(pool.get_vertex_high_water(), _kBigVertexCount);
 
-	delete[] p_big_indices;
-	delete[] p_big_vertices;
+	p_big_indices_owner.reset();
+	p_big_vertices_owner.reset();
 
 	delete &pool;
 }

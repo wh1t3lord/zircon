@@ -110,25 +110,25 @@ struct zircon_csg_plane_t
 // the brush)
 struct zircon_csg_face_t
 {
-	kotek::uint16_t m_vertex_start;
-	kotek::uint8_t m_vertex_count;
-	kotek::uint8_t m_plane_index;
+	KUN_KOTEK uint16_t m_vertex_start;
+	KUN_KOTEK uint8_t m_vertex_count;
+	KUN_KOTEK uint8_t m_plane_index;
 };
 
 // the convex brush: plane set + polygon soup
 template <typename Scalar>
 struct zircon_csg_brush_t
 {
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_csg_plane_t<Scalar>, ZIRCON_DEF_CSG_MAX_PLANES_PER_BRUSH>
 		m_planes;
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_csg_vec3_t<Scalar>, ZIRCON_DEF_CSG_MAX_VERTICES_PER_BRUSH>
 		m_vertices;
-	kotek::static_vector_t<
+	KUN_KOTEK static_vector_t<
 		zircon_csg_face_t, ZIRCON_DEF_CSG_MAX_FACES_PER_BRUSH>
 		m_faces;
-	kotek::uint16_t m_material_id;
+	KUN_KOTEK uint16_t m_material_id;
 };
 
 // the ECS/render-agnostic primitive descriptor (the components fill
@@ -139,9 +139,9 @@ struct zircon_csg_primitive_desc_t
 	Scalar m_dimensions[3]; // full extents per axis (meters)
 	Scalar m_position[3];
 	Scalar m_rotation[4];   // quaternion x, y, z, w
-	kotek::uint16_t m_material_id;
-	kotek::uint8_t m_type;      // eZirconCsgPrimitiveType
-	kotek::uint8_t m_operation; // zircon_DEF_CSG_OPERATION_*
+	KUN_KOTEK uint16_t m_material_id;
+	KUN_KOTEK uint8_t m_type;      // eZirconCsgPrimitiveType
+	KUN_KOTEK uint8_t m_operation; // zircon_DEF_CSG_OPERATION_*
 	bool m_use_custom_brush{false};
 	// null = build from the parametric primitive; non-null = an edited
 	// convex brush whose world-space planes/topology are already baked.
@@ -154,20 +154,20 @@ struct zircon_csg_primitive_desc_t
 template <typename Scalar>
 struct zircon_csg_polygon_t
 {
-	kotek::uint32_t m_vertex_start;
-	kotek::uint32_t m_vertex_count;
+	KUN_KOTEK uint32_t m_vertex_start;
+	KUN_KOTEK uint32_t m_vertex_count;
 	zircon_csg_vec3_t<Scalar> m_normal;
-	kotek::uint16_t m_material_id;
-	kotek::uint8_t m_spare[2];
+	KUN_KOTEK uint16_t m_material_id;
+	KUN_KOTEK uint8_t m_spare[2];
 };
 
 template <typename Scalar>
 struct zircon_csg_soup_t
 {
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 		m_vertices;
-	kotek::static_vector_t<zircon_csg_polygon_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_polygon_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_POLYGONS_PER_EVALUATION>
 		m_polygons;
 };
@@ -179,16 +179,16 @@ struct zircon_csg_soup_t
 template <typename Scalar>
 struct zircon_csg_mesh_t
 {
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 		m_positions;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_CSG_MAX_INDICES_PER_EVALUATION>
 		m_indices;
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION>
 		m_normals;
-	kotek::static_vector_t<kotek::uint16_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint16_t,
 		ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION>
 		m_materials;
 };
@@ -196,18 +196,18 @@ struct zircon_csg_mesh_t
 // a fragment in flight (indexes a piece pool's flat vertex array)
 struct zircon_csg_piece_t
 {
-	kotek::uint32_t m_vertex_start;
-	kotek::uint32_t m_vertex_count;
+	KUN_KOTEK uint32_t m_vertex_start;
+	KUN_KOTEK uint32_t m_vertex_count;
 };
 
-enum class eZirconCsgBoolean : kotek::uint8_t
+enum class eZirconCsgBoolean : KUN_KOTEK uint8_t
 {
 	kUnion = 0,
 	kSubtract,
 	kIntersect
 };
 
-enum class eZirconCsgCoplanar : kotek::uint8_t
+enum class eZirconCsgCoplanar : KUN_KOTEK uint8_t
 {
 	kNone = 0,
 	kSame,
@@ -258,9 +258,9 @@ struct zircon_csg_evaluation_t
 	eZirconCsgEvaluationStatus m_status;
 	// fragments dropped by the sliver policy / by post-weld degeneracy
 	// / by the capacity guards (the loud-degradation counters)
-	kotek::uint32_t m_sliver_drop_count;
-	kotek::uint32_t m_weld_degenerate_drop_count;
-	kotek::uint32_t m_capacity_drop_count;
+	KUN_KOTEK uint32_t m_sliver_drop_count;
+	KUN_KOTEK uint32_t m_weld_degenerate_drop_count;
+	KUN_KOTEK uint32_t m_capacity_drop_count;
 	// the scaled epsilons of the LAST evaluation (test-observable)
 	Scalar m_plane_eps;
 	Scalar m_weld_eps;
@@ -270,37 +270,37 @@ struct zircon_csg_evaluation_t
 	zircon_csg_soup_t<Scalar> m_soup;
 	// the ping-pong soup of the subtraction cut
 	zircon_csg_soup_t<Scalar> m_soup_b;
-	kotek::static_vector_t<zircon_csg_brush_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_brush_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND>
 		m_brushes;
 	// weld scratch (sort order + merge-sort temp + original->welded)
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 		m_weld_order;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 		m_weld_scratch;
-	kotek::static_vector_t<kotek::uint32_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 		ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION>
 		m_weld_map;
 	// the fragment-in-flight ping-pong pools (a/b) + the cavity
 	// candidate list (c)
-	kotek::static_vector_t<zircon_csg_piece_t,
+	KUN_KOTEK static_vector_t<zircon_csg_piece_t,
 		ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT>
 		m_pieces_a;
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES>
 		m_piece_vertices_a;
-	kotek::static_vector_t<zircon_csg_piece_t,
+	KUN_KOTEK static_vector_t<zircon_csg_piece_t,
 		ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT>
 		m_pieces_b;
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES>
 		m_piece_vertices_b;
-	kotek::static_vector_t<zircon_csg_piece_t,
+	KUN_KOTEK static_vector_t<zircon_csg_piece_t,
 		ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT>
 		m_pieces_c;
-	kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+	KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 		ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES>
 		m_piece_vertices_c;
 };
@@ -404,16 +404,16 @@ inline Scalar zircon_csg_plane_distance(
 // mode by IEEE correct rounding
 template <typename Scalar>
 inline double zircon_csg_ring_area_double(
-	const zircon_csg_vec3_t<Scalar>* p_ring, kotek::uint32_t count
+	const zircon_csg_vec3_t<Scalar>* p_ring, KUN_KOTEK uint32_t count
 ) noexcept
 {
 	using traits_t = zircon_csg_scalar_traits<Scalar>;
 
 	double sum[3] = {0.0, 0.0, 0.0};
 
-	for (kotek::uint32_t i = 0; i < count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < count; ++i)
 	{
-		const kotek::uint32_t next = (i + 1) % count;
+		const KUN_KOTEK uint32_t next = (i + 1) % count;
 
 		const double ax = traits_t::to_double(p_ring[i].m[0]);
 		const double ay = traits_t::to_double(p_ring[i].m[1]);
@@ -427,7 +427,7 @@ inline double zircon_csg_ring_area_double(
 		sum[2] += ax * by - ay * bx;
 	}
 
-	return 0.5 * std::sqrt(
+	return 0.5 * KUN_KOTEK KUN_KTK sqrt(
 		sum[0] * sum[0] + sum[1] * sum[1] + sum[2] * sum[2]);
 }
 
@@ -445,7 +445,7 @@ namespace zircon_csg_detail
 	inline void zircon_csg_brush_push_face(
 		zircon_csg_brush_t<Scalar>& out_brush,
 		const zircon_csg_vec3_t<Scalar>* p_ring,
-		kotek::uint8_t vertex_count, kotek::uint8_t plane_index) noexcept
+		KUN_KOTEK uint8_t vertex_count, KUN_KOTEK uint8_t plane_index) noexcept
 	{
 		if (vertex_count < 3)
 			return;
@@ -485,14 +485,14 @@ namespace zircon_csg_detail
 		}
 
 		zircon_csg_face_t face;
-		face.m_vertex_start = static_cast<kotek::uint16_t>(
+		face.m_vertex_start = static_cast<KUN_KOTEK uint16_t>(
 			out_brush.m_vertices.size());
 		face.m_vertex_count = vertex_count;
 		face.m_plane_index = plane_index;
 
 		if (flip)
 		{
-			for (kotek::uint8_t i = 0; i < vertex_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < vertex_count; ++i)
 			{
 				out_brush.m_vertices.push_back(
 					p_ring[vertex_count - 1 - i]);
@@ -500,7 +500,7 @@ namespace zircon_csg_detail
 		}
 		else
 		{
-			for (kotek::uint8_t i = 0; i < vertex_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < vertex_count; ++i)
 			{
 				out_brush.m_vertices.push_back(p_ring[i]);
 			}
@@ -752,11 +752,11 @@ inline bool zircon_csg_build_brush(
 	}
 
 	if (desc.m_type >=
-	    static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kCount))
+	    static_cast<KUN_KOTEK uint8_t>(eZirconCsgPrimitiveType::kCount))
 	{
 		KOTEK_MESSAGE_WARNING(
 			"[csg] unknown primitive type {} — rejected",
-			static_cast<kotek::uint32_t>(desc.m_type));
+			static_cast<KUN_KOTEK uint32_t>(desc.m_type));
 		return false;
 	}
 
@@ -839,7 +839,7 @@ inline bool zircon_csg_build_brush(
 	const zircon_csg_vec3_t<Scalar> position{
 		desc.m_position[0], desc.m_position[1], desc.m_position[2]};
 
-	for (kotek::size_t plane_index = 0;
+	for (KUN_KOTEK size_t plane_index = 0;
 	     plane_index < out_brush.m_planes.size(); ++plane_index)
 	{
 		zircon_csg_plane_t<Scalar>& plane =
@@ -853,7 +853,7 @@ inline bool zircon_csg_build_brush(
 			plane.m_dist + zircon_csg_vec_dot(rotated_normal, position);
 	}
 
-	for (kotek::size_t vertex_index = 0;
+	for (KUN_KOTEK size_t vertex_index = 0;
 	     vertex_index < out_brush.m_vertices.size(); ++vertex_index)
 	{
 		zircon_csg_vec3_t<Scalar>& vertex =
@@ -877,12 +877,12 @@ inline bool zircon_csg_build_brush(
 // ------------------------------------------------------------------
 template <typename Scalar>
 inline void zircon_csg_split_ring(
-	const zircon_csg_vec3_t<Scalar>* p_in, kotek::uint32_t in_count,
+	const zircon_csg_vec3_t<Scalar>* p_in, KUN_KOTEK uint32_t in_count,
 	const zircon_csg_plane_t<Scalar>& plane, Scalar plane_eps,
 	zircon_csg_vec3_t<Scalar>* p_out_front,
-	kotek::uint32_t& out_front_count,
+	KUN_KOTEK uint32_t& out_front_count,
 	zircon_csg_vec3_t<Scalar>* p_out_back,
-	kotek::uint32_t& out_back_count, bool& out_has_strict_front,
+	KUN_KOTEK uint32_t& out_back_count, bool& out_has_strict_front,
 	bool& out_all_on) noexcept
 {
 	Scalar distances[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
@@ -890,9 +890,9 @@ inline void zircon_csg_split_ring(
 
 	const Scalar negative_eps = -plane_eps;
 
-	kotek::uint32_t on_count = 0;
+	KUN_KOTEK uint32_t on_count = 0;
 
-	for (kotek::uint32_t i = 0; i < in_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < in_count; ++i)
 	{
 		const Scalar distance =
 			zircon_csg_plane_distance(plane, p_in[i]);
@@ -919,9 +919,9 @@ inline void zircon_csg_split_ring(
 	out_has_strict_front = false;
 	out_all_on = (on_count == in_count);
 
-	for (kotek::uint32_t i = 0; i < in_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < in_count; ++i)
 	{
-		const kotek::uint32_t next = (i + 1) % in_count;
+		const KUN_KOTEK uint32_t next = (i + 1) % in_count;
 
 		if (classes[i] > 0)
 		{
@@ -990,9 +990,9 @@ namespace zircon_csg_detail
 	template <typename Scalar>
 	struct zircon_csg_piece_pool_t
 	{
-		kotek::static_vector_t<zircon_csg_piece_t,
+		KUN_KOTEK static_vector_t<zircon_csg_piece_t,
 			ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT>* p_pieces;
-		kotek::static_vector_t<zircon_csg_vec3_t<Scalar>,
+		KUN_KOTEK static_vector_t<zircon_csg_vec3_t<Scalar>,
 			ZIRCON_DEF_CSG_MAX_FRAGMENT_SCRATCH_VERTICES>* p_vertices;
 	};
 
@@ -1002,7 +1002,7 @@ namespace zircon_csg_detail
 	inline bool zircon_csg_pool_append(
 		zircon_csg_piece_pool_t<Scalar>& pool,
 		const zircon_csg_vec3_t<Scalar>* p_ring,
-		kotek::uint32_t vertex_count) noexcept
+		KUN_KOTEK uint32_t vertex_count) noexcept
 	{
 		if (pool.p_pieces->size() >=
 		        ZIRCON_DEF_CSG_MAX_FRAGMENTS_IN_FLIGHT ||
@@ -1013,11 +1013,11 @@ namespace zircon_csg_detail
 		}
 
 		zircon_csg_piece_t piece;
-		piece.m_vertex_start = static_cast<kotek::uint32_t>(
+		piece.m_vertex_start = static_cast<KUN_KOTEK uint32_t>(
 			pool.p_vertices->size());
 		piece.m_vertex_count = vertex_count;
 
-		for (kotek::uint32_t i = 0; i < vertex_count; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < vertex_count; ++i)
 		{
 			pool.p_vertices->push_back(p_ring[i]);
 		}
@@ -1037,12 +1037,12 @@ namespace zircon_csg_detail
 	inline void zircon_csg_split_piece_vs_brush(
 		zircon_csg_evaluation_t<Scalar>& evaluation,
 		const zircon_csg_vec3_t<Scalar>* p_piece_ring,
-		kotek::uint32_t piece_vertex_count,
+		KUN_KOTEK uint32_t piece_vertex_count,
 		const zircon_csg_vec3_t<Scalar>* p_piece_normal,
 		const zircon_csg_brush_t<Scalar>& brush,
 		zircon_csg_piece_pool_t<Scalar>& out_pool,
 		zircon_csg_vec3_t<Scalar>* p_out_survivor_ring,
-		kotek::uint32_t& out_survivor_count,
+		KUN_KOTEK uint32_t& out_survivor_count,
 		eZirconCsgCoplanar& out_survivor_coplanar) noexcept
 	{
 		// the ping-pong split buffers (a split adds at most one vertex
@@ -1053,12 +1053,12 @@ namespace zircon_csg_detail
 			buffer_b[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
 		const zircon_csg_vec3_t<Scalar>* p_current = p_piece_ring;
-		kotek::uint32_t current_count = piece_vertex_count;
+		KUN_KOTEK uint32_t current_count = piece_vertex_count;
 
 		out_survivor_count = 0;
 		out_survivor_coplanar = eZirconCsgCoplanar::kNone;
 
-		for (kotek::size_t plane_index = 0;
+		for (KUN_KOTEK size_t plane_index = 0;
 		     plane_index < brush.m_planes.size(); ++plane_index)
 		{
 			if (current_count == 0)
@@ -1077,8 +1077,8 @@ namespace zircon_csg_detail
 			zircon_csg_vec3_t<Scalar>* p_front = buffer_a;
 			zircon_csg_vec3_t<Scalar>* p_back = buffer_b;
 
-			kotek::uint32_t front_count = 0;
-			kotek::uint32_t back_count = 0;
+			KUN_KOTEK uint32_t front_count = 0;
+			KUN_KOTEK uint32_t back_count = 0;
 			bool has_strict_front = false;
 			bool all_on = false;
 
@@ -1148,7 +1148,7 @@ namespace zircon_csg_detail
 			}
 
 			// continue with the inside-or-on part
-			for (kotek::uint32_t i = 0; i < back_count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < back_count; ++i)
 			{
 				p_out_survivor_ring[i] = p_back[i];
 			}
@@ -1173,9 +1173,9 @@ namespace zircon_csg_detail
 		zircon_csg_evaluation_t<Scalar>& evaluation,
 		zircon_csg_soup_t<Scalar>& soup,
 		const zircon_csg_vec3_t<Scalar>* p_ring,
-		kotek::uint32_t vertex_count,
+		KUN_KOTEK uint32_t vertex_count,
 		const zircon_csg_vec3_t<Scalar>& normal,
-		kotek::uint16_t material_id) noexcept
+		KUN_KOTEK uint16_t material_id) noexcept
 	{
 		if (vertex_count < 3)
 			return false;
@@ -1195,7 +1195,7 @@ namespace zircon_csg_detail
 		}
 
 		zircon_csg_polygon_t<Scalar> polygon;
-		polygon.m_vertex_start = static_cast<kotek::uint32_t>(
+		polygon.m_vertex_start = static_cast<KUN_KOTEK uint32_t>(
 			soup.m_vertices.size());
 		polygon.m_vertex_count = vertex_count;
 		polygon.m_normal = normal;
@@ -1203,7 +1203,7 @@ namespace zircon_csg_detail
 		polygon.m_spare[0] = 0;
 		polygon.m_spare[1] = 0;
 
-		for (kotek::uint32_t i = 0; i < vertex_count; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < vertex_count; ++i)
 		{
 			soup.m_vertices.push_back(p_ring[i]);
 		}
@@ -1230,11 +1230,11 @@ namespace zircon_csg_detail
 		}
 
 		if (desc.m_type >=
-		    static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kCount))
+		    static_cast<KUN_KOTEK uint8_t>(eZirconCsgPrimitiveType::kCount))
 		{
 			KOTEK_MESSAGE_WARNING(
 				"[csg] unknown primitive type {}",
-				static_cast<kotek::uint32_t>(desc.m_type));
+				static_cast<KUN_KOTEK uint32_t>(desc.m_type));
 			return eZirconCsgEvaluationStatus::kError_UnknownPrimitiveType;
 		}
 
@@ -1247,29 +1247,29 @@ namespace zircon_csg_detail
 	template <typename Scalar>
 	inline void zircon_csg_compute_epsilons(
 		const zircon_csg_primitive_desc_t<Scalar>* p_primitives,
-		kotek::uint32_t primitive_count,
+		KUN_KOTEK uint32_t primitive_count,
 		zircon_csg_evaluation_t<Scalar>& evaluation) noexcept
 	{
 		using traits_t = zircon_csg_scalar_traits<Scalar>;
 
 		double span = 0.0;
 
-		for (kotek::uint32_t i = 0; i < primitive_count; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < primitive_count; ++i)
 		{
 			const double half_x =
-				std::fabs(traits_t::to_double(
+				KUN_KOTEK KUN_KTK fabs(traits_t::to_double(
 					p_primitives[i].m_dimensions[0])) *
 				0.5;
 			const double half_y =
-				std::fabs(traits_t::to_double(
+				KUN_KOTEK KUN_KTK fabs(traits_t::to_double(
 					p_primitives[i].m_dimensions[1])) *
 				0.5;
 			const double half_z =
-				std::fabs(traits_t::to_double(
+				KUN_KOTEK KUN_KTK fabs(traits_t::to_double(
 					p_primitives[i].m_dimensions[2])) *
 				0.5;
 
-			const double half_diagonal = std::sqrt(
+			const double half_diagonal = KUN_KOTEK KUN_KTK sqrt(
 				half_x * half_x + half_y * half_y + half_z * half_z);
 
 			const double position_x = traits_t::to_double(
@@ -1279,7 +1279,7 @@ namespace zircon_csg_detail
 			const double position_z = traits_t::to_double(
 				p_primitives[i].m_position[2]);
 
-			const double reach = std::sqrt(
+			const double reach = KUN_KOTEK KUN_KTK sqrt(
 									 position_x * position_x +
 									 position_y * position_y +
 									 position_z * position_z) +
@@ -1316,9 +1316,9 @@ namespace zircon_csg_detail
 	template <typename Scalar>
 	inline void zircon_csg_union_face(
 		zircon_csg_evaluation_t<Scalar>& evaluation,
-		kotek::uint32_t brush_index_i, kotek::uint32_t face_index,
-		const kotek::uint32_t* p_additive_indices,
-		kotek::uint32_t additive_count) noexcept
+		KUN_KOTEK uint32_t brush_index_i, KUN_KOTEK uint32_t face_index,
+		const KUN_KOTEK uint32_t* p_additive_indices,
+		KUN_KOTEK uint32_t additive_count) noexcept
 	{
 		const zircon_csg_brush_t<Scalar>& brush_i =
 			evaluation.m_brushes[brush_index_i];
@@ -1350,11 +1350,11 @@ namespace zircon_csg_detail
 		zircon_csg_vec3_t<Scalar>
 			survivor_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-		for (kotek::uint32_t additive = 0;
+		for (KUN_KOTEK uint32_t additive = 0;
 		     additive < additive_count && p_in->p_pieces->empty() == false;
 		     ++additive)
 		{
-			const kotek::uint32_t j = p_additive_indices[additive];
+			const KUN_KOTEK uint32_t j = p_additive_indices[additive];
 
 			if (j == brush_index_i)
 				continue;
@@ -1365,13 +1365,13 @@ namespace zircon_csg_detail
 			const zircon_csg_brush_t<Scalar>& brush_j =
 				evaluation.m_brushes[j];
 
-			for (kotek::uint32_t piece_index = 0;
+			for (KUN_KOTEK uint32_t piece_index = 0;
 			     piece_index < p_in->p_pieces->size(); ++piece_index)
 			{
 				const zircon_csg_piece_t& piece =
 					(*p_in->p_pieces)[piece_index];
 
-				kotek::uint32_t survivor_count = 0;
+				KUN_KOTEK uint32_t survivor_count = 0;
 				eZirconCsgCoplanar coplanar = eZirconCsgCoplanar::kNone;
 
 				zircon_csg_split_piece_vs_brush(evaluation,
@@ -1402,7 +1402,7 @@ namespace zircon_csg_detail
 			p_out = p_swap;
 		}
 
-		for (kotek::uint32_t piece_index = 0;
+		for (KUN_KOTEK uint32_t piece_index = 0;
 		     piece_index < p_in->p_pieces->size(); ++piece_index)
 		{
 			const zircon_csg_piece_t& piece =
@@ -1431,10 +1431,10 @@ namespace zircon_csg_detail
 		zircon_csg_vec3_t<Scalar>
 			survivor_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-		const kotek::size_t polygon_count =
+		const KUN_KOTEK size_t polygon_count =
 			evaluation.m_soup.m_polygons.size();
 
-		for (kotek::size_t polygon_index = 0;
+		for (KUN_KOTEK size_t polygon_index = 0;
 		     polygon_index < polygon_count; ++polygon_index)
 		{
 			const zircon_csg_polygon_t<Scalar>& polygon =
@@ -1443,7 +1443,7 @@ namespace zircon_csg_detail
 			front_pool.p_pieces->clear();
 			front_pool.p_vertices->clear();
 
-			kotek::uint32_t survivor_count = 0;
+			KUN_KOTEK uint32_t survivor_count = 0;
 			eZirconCsgCoplanar coplanar = eZirconCsgCoplanar::kNone;
 
 			zircon_csg_split_piece_vs_brush(evaluation,
@@ -1451,7 +1451,7 @@ namespace zircon_csg_detail
 				polygon.m_vertex_count, &polygon.m_normal, subtractive,
 				front_pool, survivor_ring, survivor_count, coplanar);
 
-			for (kotek::uint32_t piece_index = 0;
+			for (KUN_KOTEK uint32_t piece_index = 0;
 			     piece_index < front_pool.p_pieces->size();
 			     ++piece_index)
 			{
@@ -1485,11 +1485,11 @@ namespace zircon_csg_detail
 	template <typename Scalar>
 	inline void zircon_csg_subtract_cavity_walls(
 		zircon_csg_evaluation_t<Scalar>& evaluation,
-		kotek::uint32_t subtractive_index,
-		const kotek::uint32_t* p_additive_indices,
-		kotek::uint32_t additive_count,
-		const kotek::uint32_t* p_previous_subtractive_indices,
-		kotek::uint32_t previous_subtractive_count) noexcept
+		KUN_KOTEK uint32_t subtractive_index,
+		const KUN_KOTEK uint32_t* p_additive_indices,
+		KUN_KOTEK uint32_t additive_count,
+		const KUN_KOTEK uint32_t* p_previous_subtractive_indices,
+		KUN_KOTEK uint32_t previous_subtractive_count) noexcept
 	{
 		const zircon_csg_brush_t<Scalar>& brush_s =
 			evaluation.m_brushes[subtractive_index];
@@ -1504,7 +1504,7 @@ namespace zircon_csg_detail
 		zircon_csg_vec3_t<Scalar>
 			survivor_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-		for (kotek::size_t face_index = 0;
+		for (KUN_KOTEK size_t face_index = 0;
 		     face_index < brush_s.m_faces.size(); ++face_index)
 		{
 			const zircon_csg_face_t& face = brush_s.m_faces[face_index];
@@ -1533,7 +1533,7 @@ namespace zircon_csg_detail
 			zircon_csg_piece_pool_t<Scalar>* p_in = &pool_a;
 			zircon_csg_piece_pool_t<Scalar>* p_out = &pool_b;
 
-			for (kotek::uint32_t additive = 0;
+			for (KUN_KOTEK uint32_t additive = 0;
 			     additive < additive_count &&
 			     p_in->p_pieces->empty() == false;
 			     ++additive)
@@ -1544,13 +1544,13 @@ namespace zircon_csg_detail
 				p_out->p_pieces->clear();
 				p_out->p_vertices->clear();
 
-				for (kotek::uint32_t piece_index = 0;
+				for (KUN_KOTEK uint32_t piece_index = 0;
 				     piece_index < p_in->p_pieces->size(); ++piece_index)
 				{
 					const zircon_csg_piece_t& piece =
 						(*p_in->p_pieces)[piece_index];
 
-					kotek::uint32_t survivor_count = 0;
+					KUN_KOTEK uint32_t survivor_count = 0;
 					eZirconCsgCoplanar coplanar =
 						eZirconCsgCoplanar::kNone;
 
@@ -1581,7 +1581,7 @@ namespace zircon_csg_detail
 			// stage 2: the candidates clipped strictly outside every
 			// previously applied subtractive (the survivor is dropped
 			// — the documented carve-ordering simplification)
-			for (kotek::uint32_t previous = 0;
+			for (KUN_KOTEK uint32_t previous = 0;
 			     previous < previous_subtractive_count &&
 			     pool_c.p_pieces->empty() == false;
 			     ++previous)
@@ -1593,13 +1593,13 @@ namespace zircon_csg_detail
 				pool_b.p_pieces->clear();
 				pool_b.p_vertices->clear();
 
-				for (kotek::uint32_t piece_index = 0;
+				for (KUN_KOTEK uint32_t piece_index = 0;
 				     piece_index < pool_c.p_pieces->size(); ++piece_index)
 				{
 					const zircon_csg_piece_t& piece =
 						(*pool_c.p_pieces)[piece_index];
 
-					kotek::uint32_t survivor_count = 0;
+					KUN_KOTEK uint32_t survivor_count = 0;
 					eZirconCsgCoplanar coplanar =
 						eZirconCsgCoplanar::kNone;
 
@@ -1622,7 +1622,7 @@ namespace zircon_csg_detail
 				zircon_csg_vec_scale(
 					face_normal, -traits_t::one());
 
-			for (kotek::uint32_t piece_index = 0;
+			for (KUN_KOTEK uint32_t piece_index = 0;
 			     piece_index < pool_c.p_pieces->size(); ++piece_index)
 			{
 				const zircon_csg_piece_t& piece =
@@ -1631,7 +1631,7 @@ namespace zircon_csg_detail
 				zircon_csg_vec3_t<Scalar>
 					flipped_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-				for (kotek::uint32_t i = 0; i < piece.m_vertex_count;
+				for (KUN_KOTEK uint32_t i = 0; i < piece.m_vertex_count;
 				     ++i)
 				{
 					flipped_ring[i] =
@@ -1660,7 +1660,7 @@ namespace zircon_csg_detail
 		zircon_csg_vec3_t<Scalar>
 			survivor_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-		for (kotek::uint32_t side = 0; side < 2; ++side)
+		for (KUN_KOTEK uint32_t side = 0; side < 2; ++side)
 		{
 			const zircon_csg_brush_t<Scalar>& brush_x =
 				evaluation.m_brushes[side];
@@ -1668,7 +1668,7 @@ namespace zircon_csg_detail
 				evaluation.m_brushes[1 - side];
 			const bool is_a_side = (side == 0);
 
-			for (kotek::size_t face_index = 0;
+			for (KUN_KOTEK size_t face_index = 0;
 			     face_index < brush_x.m_faces.size(); ++face_index)
 			{
 				const zircon_csg_face_t& face =
@@ -1679,7 +1679,7 @@ namespace zircon_csg_detail
 				discard_pool.p_pieces->clear();
 				discard_pool.p_vertices->clear();
 
-				kotek::uint32_t survivor_count = 0;
+				KUN_KOTEK uint32_t survivor_count = 0;
 				eZirconCsgCoplanar coplanar = eZirconCsgCoplanar::kNone;
 
 				zircon_csg_split_piece_vs_brush(evaluation,
@@ -1705,7 +1705,7 @@ namespace zircon_csg_detail
 
 	// the deterministic merge sort of vertex indices by (x, y, z)
 	// (bottom-up, stable — equal keys keep the index order; hand-rolled
-	// per the wrappers-only rule, no std::sort)
+	// per the wrappers-only rule, no KUN_KOTEK KUN_KTK sort)
 	template <typename Scalar>
 	inline int zircon_csg_compare_vertices(
 		const zircon_csg_vec3_t<Scalar>& left,
@@ -1725,27 +1725,27 @@ namespace zircon_csg_detail
 	template <typename Scalar>
 	inline void zircon_csg_merge_sort_indices(
 		const zircon_csg_vec3_t<Scalar>* p_vertices,
-		kotek::uint32_t* p_order, kotek::uint32_t* p_scratch,
-		kotek::uint32_t count) noexcept
+		KUN_KOTEK uint32_t* p_order, KUN_KOTEK uint32_t* p_scratch,
+		KUN_KOTEK uint32_t count) noexcept
 	{
-		for (kotek::uint32_t i = 0; i < count; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < count; ++i)
 		{
 			p_order[i] = i;
 		}
 
-		for (kotek::uint32_t width = 1; width < count; width <<= 1)
+		for (KUN_KOTEK uint32_t width = 1; width < count; width <<= 1)
 		{
-			for (kotek::uint32_t start = 0; start < count;
+			for (KUN_KOTEK uint32_t start = 0; start < count;
 			     start += 2 * width)
 			{
-				const kotek::uint32_t middle =
+				const KUN_KOTEK uint32_t middle =
 					start + width < count ? start + width : count;
-				const kotek::uint32_t end =
+				const KUN_KOTEK uint32_t end =
 					start + 2 * width < count ? start + 2 * width : count;
 
-				kotek::uint32_t left = start;
-				kotek::uint32_t right = middle;
-				kotek::uint32_t output = start;
+				KUN_KOTEK uint32_t left = start;
+				KUN_KOTEK uint32_t right = middle;
+				KUN_KOTEK uint32_t output = start;
 
 				while (left < middle && right < end)
 				{
@@ -1772,7 +1772,7 @@ namespace zircon_csg_detail
 				}
 			}
 
-			for (kotek::uint32_t i = 0; i < count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < count; ++i)
 			{
 				p_order[i] = p_scratch[i];
 			}
@@ -1798,8 +1798,8 @@ namespace zircon_csg_detail
 	{
 		using traits_t = zircon_csg_scalar_traits<Scalar>;
 
-		const kotek::uint32_t vertex_count =
-			static_cast<kotek::uint32_t>(
+		const KUN_KOTEK uint32_t vertex_count =
+			static_cast<KUN_KOTEK uint32_t>(
 				evaluation.m_soup.m_vertices.size());
 
 		if (vertex_count == 0)
@@ -1809,7 +1809,7 @@ namespace zircon_csg_detail
 		evaluation.m_weld_scratch.clear();
 		evaluation.m_weld_map.clear();
 
-		for (kotek::uint32_t i = 0; i < vertex_count; ++i)
+		for (KUN_KOTEK uint32_t i = 0; i < vertex_count; ++i)
 		{
 			evaluation.m_weld_order.push_back(0);
 			evaluation.m_weld_scratch.push_back(0);
@@ -1826,9 +1826,9 @@ namespace zircon_csg_detail
 		// a cluster and absorbs every later unassigned vertex within
 		// eps on ALL axes (x within eps first — the sort key)
 		{
-			for (kotek::uint32_t i = 0; i < vertex_count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < vertex_count; ++i)
 			{
-				const kotek::uint32_t representative_index =
+				const KUN_KOTEK uint32_t representative_index =
 					evaluation.m_weld_order[i];
 
 				if (evaluation.m_weld_map[representative_index] !=
@@ -1841,16 +1841,16 @@ namespace zircon_csg_detail
 				const zircon_csg_vec3_t<Scalar>& representative =
 					evaluation.m_soup.m_vertices[representative_index];
 
-				const kotek::uint32_t welded_id =
-					static_cast<kotek::uint32_t>(
+				const KUN_KOTEK uint32_t welded_id =
+					static_cast<KUN_KOTEK uint32_t>(
 						evaluation.m_mesh.m_positions.size());
 
 				evaluation.m_mesh.m_positions.push_back(representative);
 				evaluation.m_weld_map[representative_index] = welded_id;
 
-				for (kotek::uint32_t j = i + 1; j < vertex_count; ++j)
+				for (KUN_KOTEK uint32_t j = i + 1; j < vertex_count; ++j)
 				{
-					const kotek::uint32_t candidate_index =
+					const KUN_KOTEK uint32_t candidate_index =
 						evaluation.m_weld_order[j];
 					const zircon_csg_vec3_t<Scalar>& candidate =
 						evaluation.m_soup.m_vertices[candidate_index];
@@ -1884,20 +1884,20 @@ namespace zircon_csg_detail
 		}
 
 		// rewrite the polygons on welded ids + fan triangulate
-		for (kotek::size_t polygon_index = 0;
+		for (KUN_KOTEK size_t polygon_index = 0;
 		     polygon_index < evaluation.m_soup.m_polygons.size();
 		     ++polygon_index)
 		{
 			const zircon_csg_polygon_t<Scalar>& polygon =
 				evaluation.m_soup.m_polygons[polygon_index];
 
-			kotek::uint32_t
+			KUN_KOTEK uint32_t
 				ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
-			kotek::uint32_t ring_count = 0;
+			KUN_KOTEK uint32_t ring_count = 0;
 
-			for (kotek::uint32_t i = 0; i < polygon.m_vertex_count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < polygon.m_vertex_count; ++i)
 			{
-				const kotek::uint32_t welded_id =
+				const KUN_KOTEK uint32_t welded_id =
 					evaluation.m_weld_map
 						[polygon.m_vertex_start + i];
 
@@ -1913,13 +1913,13 @@ namespace zircon_csg_detail
 			}
 
 			// the distinct-id count (a degenerate ring has < 3)
-			kotek::uint32_t distinct_count = 0;
+			KUN_KOTEK uint32_t distinct_count = 0;
 
-			for (kotek::uint32_t i = 0; i < ring_count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < ring_count; ++i)
 			{
 				bool seen = false;
 
-				for (kotek::uint32_t k = 0; k < i; ++k)
+				for (KUN_KOTEK uint32_t k = 0; k < i; ++k)
 				{
 					if (ring[k] == ring[i])
 					{
@@ -1942,7 +1942,7 @@ namespace zircon_csg_detail
 			zircon_csg_vec3_t<Scalar>
 				position_ring[ZIRCON_DEF_CSG_MAX_POLYGON_VERTICES];
 
-			for (kotek::uint32_t i = 0; i < ring_count; ++i)
+			for (KUN_KOTEK uint32_t i = 0; i < ring_count; ++i)
 			{
 				position_ring[i] =
 					evaluation.m_mesh.m_positions[ring[i]];
@@ -1959,7 +1959,7 @@ namespace zircon_csg_detail
 			// the fan (convex ring): (0, k, k+1) — triangle and index
 			// caps hold by construction (triangles <= soup vertices),
 			// guarded defensively anyway
-			for (kotek::uint32_t k = 1; k + 1 < ring_count; ++k)
+			for (KUN_KOTEK uint32_t k = 1; k + 1 < ring_count; ++k)
 			{
 				if (evaluation.m_mesh.m_normals.size() >=
 				        ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION ||
@@ -1999,7 +1999,7 @@ namespace zircon_csg_detail
 template <typename Scalar>
 inline eZirconCsgEvaluationStatus zircon_csg_evaluate_compound(
 	const zircon_csg_primitive_desc_t<Scalar>* p_primitives,
-	kotek::uint32_t primitive_count,
+	KUN_KOTEK uint32_t primitive_count,
 	zircon_csg_evaluation_t<Scalar>& evaluation) noexcept
 {
 	evaluation.reset();
@@ -2021,19 +2021,19 @@ inline eZirconCsgEvaluationStatus zircon_csg_evaluate_compound(
 		KOTEK_MESSAGE_WARNING(
 			"[csg] {} primitives exceed the compound cap {}",
 			primitive_count,
-			static_cast<kotek::uint32_t>(
+			static_cast<KUN_KOTEK uint32_t>(
 				ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND));
 		return eZirconCsgEvaluationStatus::kError_TooManyPrimitives;
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		additive_indices[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		subtractive_indices[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
-	kotek::uint32_t additive_count = 0;
-	kotek::uint32_t subtractive_count = 0;
+	KUN_KOTEK uint32_t additive_count = 0;
+	KUN_KOTEK uint32_t subtractive_count = 0;
 
-	for (kotek::uint32_t i = 0; i < primitive_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < primitive_count; ++i)
 	{
 		const eZirconCsgEvaluationStatus validation =
 			zircon_csg_detail::zircon_csg_validate_desc(
@@ -2062,7 +2062,7 @@ inline eZirconCsgEvaluationStatus zircon_csg_evaluate_compound(
 	zircon_csg_detail::zircon_csg_compute_epsilons(
 		p_primitives, primitive_count, evaluation);
 
-	for (kotek::uint32_t i = 0; i < primitive_count; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < primitive_count; ++i)
 	{
 		zircon_csg_brush_t<Scalar> brush;
 
@@ -2075,14 +2075,14 @@ inline eZirconCsgEvaluationStatus zircon_csg_evaluate_compound(
 		evaluation.m_brushes.push_back(brush);
 	}
 
-	for (kotek::uint32_t additive = 0; additive < additive_count;
+	for (KUN_KOTEK uint32_t additive = 0; additive < additive_count;
 	     ++additive)
 	{
-		const kotek::uint32_t brush_index = additive_indices[additive];
+		const KUN_KOTEK uint32_t brush_index = additive_indices[additive];
 		const zircon_csg_brush_t<Scalar>& brush =
 			evaluation.m_brushes[brush_index];
 
-		for (kotek::uint32_t face_index = 0;
+		for (KUN_KOTEK uint32_t face_index = 0;
 		     face_index < brush.m_faces.size(); ++face_index)
 		{
 			zircon_csg_detail::zircon_csg_union_face(evaluation,
@@ -2091,14 +2091,14 @@ inline eZirconCsgEvaluationStatus zircon_csg_evaluate_compound(
 		}
 	}
 
-	kotek::uint32_t
+	KUN_KOTEK uint32_t
 		previous_subtractives[ZIRCON_DEF_CSG_MAX_PRIMITIVES_PER_COMPOUND];
-	kotek::uint32_t previous_subtractive_count = 0;
+	KUN_KOTEK uint32_t previous_subtractive_count = 0;
 
-	for (kotek::uint32_t subtractive = 0;
+	for (KUN_KOTEK uint32_t subtractive = 0;
 	     subtractive < subtractive_count; ++subtractive)
 	{
-		const kotek::uint32_t brush_index =
+		const KUN_KOTEK uint32_t brush_index =
 			subtractive_indices[subtractive];
 
 		zircon_csg_detail::zircon_csg_subtract_cut_soup(
@@ -2164,7 +2164,7 @@ inline eZirconCsgEvaluationStatus zircon_csg_evaluate_pair(
 
 	zircon_csg_detail::zircon_csg_compute_epsilons(descs, 2, evaluation);
 
-	for (kotek::uint32_t i = 0; i < 2; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 2; ++i)
 	{
 		zircon_csg_brush_t<Scalar> brush;
 

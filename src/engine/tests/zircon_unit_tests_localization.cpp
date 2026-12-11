@@ -38,9 +38,9 @@ namespace
 	/// known marker strings
 	struct zircon_test_localization_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
 		zircon_localization_manager localization;
 
 		void initialize(void)
@@ -157,7 +157,7 @@ TEST(Zircon_Core, LocalizationWarnedSetCapsGracefully)
 	// 40 distinct missing keys against a 32-entry dedupe set: every
 	// lookup still echoes its key, the set stops growing at the cap and
 	// nothing asserts (the log stays sane by design)
-	for (kotek::uint32_t i = 0; i < 40; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 40; ++i)
 	{
 		char key[64];
 		snprintf(key, sizeof(key), "missing.key.%u", i);
@@ -169,7 +169,7 @@ TEST(Zircon_Core, LocalizationWarnedSetCapsGracefully)
 
 	EXPECT_EQ(env.localization.get_warned_missing_count(
 				  eZirconLocalizationInstance::kEditor),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			ZIRCON_DEF_LOCALIZATION_MAX_WARNED_KEYS));
 
 	env.shutdown();
@@ -230,7 +230,7 @@ TEST(Zircon_Core, LocalizationMalformedJsonIsGraceful)
 	const char* broken = "{ this is not json";
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zz", broken,
-		std::strlen(broken)));
+		KUN_KOTEK KUN_KTK strlen(broken)));
 
 	EXPECT_STREQ(env.localization.get_language(
 					 eZirconLocalizationInstance::kEditor),
@@ -244,18 +244,18 @@ TEST(Zircon_Core, LocalizationMalformedJsonIsGraceful)
 	const char* not_object = "[1, 2, 3]";
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zz", not_object,
-		std::strlen(not_object)));
+		KUN_KOTEK KUN_KTK strlen(not_object)));
 
 	const char* no_entries = "{\"language\":\"zz\"}";
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zz", no_entries,
-		std::strlen(no_entries)));
+		KUN_KOTEK KUN_KTK strlen(no_entries)));
 
 	const char* entries_not_object =
 		"{\"language\":\"zz\",\"entries\":[1]}";
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zz", entries_not_object,
-		std::strlen(entries_not_object)));
+		KUN_KOTEK KUN_KTK strlen(entries_not_object)));
 
 	EXPECT_STREQ(env.localization.translate(
 					 eZirconLocalizationInstance::kEditor,
@@ -289,11 +289,11 @@ TEST(Zircon_Core, LocalizationOverlongAndDuplicateEntriesAreSkipped)
 		"\"second\"}}",
 		key_long, value_long);
 	ASSERT_GT(written, 0);
-	ASSERT_LT(static_cast<kotek::size_t>(written), sizeof(document));
+	ASSERT_LT(static_cast<KUN_KOTEK size_t>(written), sizeof(document));
 
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zz", document,
-		static_cast<kotek::size_t>(written)));
+		static_cast<KUN_KOTEK size_t>(written)));
 
 	// ok.key + dup.key (a same-key duplicate is collapsed by the json
 	// DOM before the table ever sees it — boost's parse keeps the LAST
@@ -329,27 +329,27 @@ TEST(Zircon_Core, LocalizationCapacityOverflowIsLoudButGraceful)
 		"{\"language\":\"zzf\",\"entries\":{");
 	ASSERT_GT(used, 0);
 
-	for (kotek::uint32_t i = 0; i < 520; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 520; ++i)
 	{
 		const int appended = snprintf(document + used,
-			sizeof(document) - static_cast<kotek::size_t>(used),
+			sizeof(document) - static_cast<KUN_KOTEK size_t>(used),
 			"%s\"k%04u\":\"v%04u\"", i == 0 ? "" : ",", i, i);
 		ASSERT_GT(appended, 0);
 		used += appended;
 	}
 
 	const int closed = snprintf(document + used,
-		sizeof(document) - static_cast<kotek::size_t>(used), "}}");
+		sizeof(document) - static_cast<KUN_KOTEK size_t>(used), "}}");
 	ASSERT_GT(closed, 0);
 	used += closed;
 
 	EXPECT_FALSE(env.localization.load_language_from_text(
 		eZirconLocalizationInstance::kEditor, "zzf", document,
-		static_cast<kotek::size_t>(used)));
+		static_cast<KUN_KOTEK size_t>(used)));
 
 	EXPECT_EQ(env.localization.get_entry_count(
 				  eZirconLocalizationInstance::kEditor),
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			ZIRCON_DEF_LOCALIZATION_MAX_ENTRIES));
 
 	// the first entries survived; entry 519 (past the cap) echoes
@@ -464,7 +464,7 @@ TEST(Zircon_Core, LocalizationSingleResidencySwitchReplacesTable)
 	env.localization.set_language(
 		eZirconLocalizationInstance::kEditor, "qa");
 
-	const kotek::uint32_t qa_count = env.localization.get_entry_count(
+	const KUN_KOTEK uint32_t qa_count = env.localization.get_entry_count(
 		eZirconLocalizationInstance::kEditor);
 
 	EXPECT_GT(qa_count, 0u);
@@ -496,15 +496,15 @@ TEST(Zircon_Core, LocalizationConfigEditorLanguageRoundTrip)
 {
 	// heap allocated like every fixture that touches these classes (the
 	// filesystem's reserved read buffer alone is ~1 MB of stack)
-	kotek::core::ktkFrameworkConfig* p_framework_config =
-		new kotek::core::ktkFrameworkConfig();
-	kotek::core::ktkFileSystem* p_filesystem =
-		new kotek::core::ktkFileSystem();
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig* p_framework_config =
+		new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+	KUN_KOTEK KUN_CORE ktkFileSystem* p_filesystem =
+		new KUN_KOTEK KUN_CORE ktkFileSystem();
 	p_filesystem->Initialize(p_framework_config);
 
 	ktk_filesystem_path path_to_file;
 	p_filesystem->Make_Path(
-		path_to_file, kotek::core::eFolderIndex::kFolderIndex_DataUser);
+		path_to_file, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 	path_to_file /= kZirconConfig_FileName;
 
 	if (p_filesystem->Is_Exists(path_to_file) == false)
@@ -519,8 +519,8 @@ TEST(Zircon_Core, LocalizationConfigEditorLanguageRoundTrip)
 	// backup the working copy — the serialize under test writes the
 	// real data_user/game_config.json, the bytes go back at the end so
 	// the test never drifts the user's settings
-	kotek::array_t<unsigned char, 2048> backup{};
-	kotek::ktk::size_t backup_size = backup.size();
+	KUN_KOTEK array_t<unsigned char, 2048> backup{};
+	KUN_KOTEK KUN_KTK size_t backup_size = backup.size();
 	unsigned char* p_backup_data = backup.data();
 
 	bool status =
@@ -578,15 +578,15 @@ TEST(Zircon_Core, LocalizationConfigEditorLanguageRoundTrip)
 TEST(Zircon_Core, LocalizationConfigGameLanguageRoundTrip)
 {
 	// same backup/restore discipline as the editor-key roundtrip above
-	kotek::core::ktkFrameworkConfig* p_framework_config =
-		new kotek::core::ktkFrameworkConfig();
-	kotek::core::ktkFileSystem* p_filesystem =
-		new kotek::core::ktkFileSystem();
+	KUN_KOTEK KUN_CORE ktkFrameworkConfig* p_framework_config =
+		new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+	KUN_KOTEK KUN_CORE ktkFileSystem* p_filesystem =
+		new KUN_KOTEK KUN_CORE ktkFileSystem();
 	p_filesystem->Initialize(p_framework_config);
 
 	ktk_filesystem_path path_to_file;
 	p_filesystem->Make_Path(
-		path_to_file, kotek::core::eFolderIndex::kFolderIndex_DataUser);
+		path_to_file, KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 	path_to_file /= kZirconConfig_FileName;
 
 	if (p_filesystem->Is_Exists(path_to_file) == false)
@@ -598,8 +598,8 @@ TEST(Zircon_Core, LocalizationConfigGameLanguageRoundTrip)
 						"needs the real file to preserve";
 	}
 
-	kotek::array_t<unsigned char, 2048> backup{};
-	kotek::ktk::size_t backup_size = backup.size();
+	KUN_KOTEK array_t<unsigned char, 2048> backup{};
+	KUN_KOTEK KUN_KTK size_t backup_size = backup.size();
 	unsigned char* p_backup_data = backup.data();
 
 	bool status =

@@ -83,11 +83,13 @@ add_compile_definitions(
 	KOTEK_FILESYSTEM_TYPE_NATIVE
 )
 
-# the platform selector (kotek.core.os's "unknown platform" #error gate;
-# -> KOTEK_USE_PLATFORM_WINDOWS in the generated os header) — the tool is
-# Windows-first like the whole stack (the pack module itself calls
-# _fseeki64/_ftelli64)
-add_compile_definitions(KOTEK_PLATFORM_WINDOWS)
+# the platform selector (kotek.core.os's "unknown platform" #error gate).
+# Keep one source implementation; only its OS shims vary by platform.
+if (WIN32)
+	add_compile_definitions(KOTEK_PLATFORM_WINDOWS)
+elseif (UNIX)
+	add_compile_definitions(KOTEK_PLATFORM_LINUX)
+endif()
 
 # the log backend (KOTEK_MESSAGE_* resolves Get_LoggerMain() through it):
 # mirrors the engine tree's KOTEK_LOG_LIBRARY (empty = SPDLOG, kotek's

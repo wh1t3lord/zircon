@@ -55,26 +55,26 @@ namespace
 	// the injected debounce clock (a counter the tests advance)
 	struct zircon_test_csg_clock
 	{
-		kotek::uint32_t m_now;
+		KUN_KOTEK uint32_t m_now;
 	};
 
-	kotek::uint32_t zircon_test_csg_clock_now(void* p_owner) noexcept
+	KUN_KOTEK uint32_t zircon_test_csg_clock_now(void* p_owner) noexcept
 	{
 		return static_cast<zircon_test_csg_clock*>(p_owner)->m_now;
 	}
 
-	kotek::ktk::json::value zircon_test_csg_serialize_component_json(
+	KUN_KOTEK KUN_KTK KUN_JSON value zircon_test_csg_serialize_component_json(
 		zircon_component_interface* p_component)
 	{
-		kotek::array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
+		KUN_KOTEK array_t<char, zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON>
 			buffer{};
-		const kotek::size_t size = zircon_serialize_component_to_buffer(
+		const KUN_KOTEK size_t size = zircon_serialize_component_to_buffer(
 			p_component, buffer.data(), buffer.size());
 		KOTEK_ASSERT(size != 0, "component serialization failed");
 
-		kotek::ktk::json::error_code parse_error;
-		kotek::ktk::json::value result = kotek::ktk::json::parse(
-			kotek::cstring_view_t(buffer.data(), size), parse_error);
+		KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
+		KUN_KOTEK KUN_KTK KUN_JSON value result = KUN_KOTEK KUN_KTK KUN_JSON parse(
+			KUN_KOTEK cstring_view_t(buffer.data(), size), parse_error);
 		KOTEK_ASSERT(!parse_error, "component JSON roundtrip failed");
 		return result;
 	}
@@ -85,11 +85,11 @@ namespace
 	/// command history and its rebuild scheduler
 	struct zircon_test_csg_editor_env
 	{
-		kotek::core::ktkFrameworkConfig framework_config;
-		kotek::core::ktkFileSystem filesystem;
-		kotek::core::ktkMainManager main_manager;
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig framework_config;
+		KUN_KOTEK KUN_CORE ktkFileSystem filesystem;
+		KUN_KOTEK KUN_CORE ktkMainManager main_manager;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -117,7 +117,7 @@ namespace
 			this->session_manager.initialize(
 				&this->engine_config, &this->main_manager);
 
-			kotek::uint8_t session_id =
+			KUN_KOTEK uint8_t session_id =
 				this->session_manager.create_session();
 
 			this->session_manager.set_current_session_id(session_id);
@@ -163,32 +163,30 @@ namespace
 	};
 
 	void zircon_test_csg_remove_streaming_folder(
-		kotek::core::ktkIFileSystem* p_filesystem,
+		KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 		const char* p_folder_name)
 	{
 		ktk_filesystem_path path;
 
 		p_filesystem->Make_Path(
 			path,
-			kotek::core::eFolderIndex::
+			KUN_KOTEK KUN_CORE eFolderIndex::
 				kFolderIndex_DataUser_SDK_Scenes);
 
 		path /= p_folder_name;
 
 		if (p_filesystem->Is_Exists(path))
 		{
-			std::filesystem::remove_all(
-				std::filesystem::path(
-					reinterpret_cast<const char*>(
-						path.u8string().data())));
+			KUN_KOTEK KUN_KTK KUN_FILESYSTEM remove_all(
+				reinterpret_cast<const char*>(path.u8string().data()));
 		}
 	}
 
 	// a fresh journal per test (the history suite's discipline)
 	void zircon_test_csg_reset_journal(const char* p_folder_name)
 	{
-		auto* p_config = new kotek::core::ktkFrameworkConfig();
-		auto* p_filesystem = new kotek::core::ktkFileSystem();
+		auto* p_config = new KUN_KOTEK KUN_CORE ktkFrameworkConfig();
+		auto* p_filesystem = new KUN_KOTEK KUN_CORE ktkFileSystem();
 
 		p_filesystem->Initialize(p_config);
 
@@ -204,10 +202,10 @@ namespace
 	/// @brief \~english creates a bare compound entity (fixture
 	/// setup, NOT journaled — the tests journal only the primitive
 	/// commands)
-	kotek::entity_t zircon_test_csg_make_compound(
+	KUN_KOTEK entity_t zircon_test_csg_make_compound(
 		zircon_test_csg_editor_env& env)
 	{
-		kotek::entity_t compound =
+		KUN_KOTEK entity_t compound =
 			env.factory.create_entity(env.ecs_context());
 
 		EXPECT_TRUE(env.factory.create_component(env.ecs_context(),
@@ -217,7 +215,7 @@ namespace
 	}
 
 	zircon_component_csg* zircon_test_csg_compound(
-		zircon_test_csg_editor_env& env, kotek::entity_t compound)
+		zircon_test_csg_editor_env& env, KUN_KOTEK entity_t compound)
 	{
 		return static_cast<zircon_component_csg*>(
 			env.factory.get_component_by_enum(env.ecs_context(),
@@ -226,7 +224,7 @@ namespace
 	}
 
 	zircon_component_csg_primitive* zircon_test_csg_primitive(
-		zircon_test_csg_editor_env& env, kotek::entity_t primitive)
+		zircon_test_csg_editor_env& env, KUN_KOTEK entity_t primitive)
 	{
 		return static_cast<zircon_component_csg_primitive*>(
 			env.factory.get_component_by_enum(env.ecs_context(),
@@ -242,10 +240,10 @@ namespace
 	/// @brief \~english creates a bare primitive entity and
 	/// registers it in the compound (fixture setup, NOT journaled) —
 	/// a compound with members evaluates to a real mesh
-	kotek::entity_t zircon_test_csg_add_box_primitive(
-		zircon_test_csg_editor_env& env, kotek::entity_t compound)
+	KUN_KOTEK entity_t zircon_test_csg_add_box_primitive(
+		zircon_test_csg_editor_env& env, KUN_KOTEK entity_t compound)
 	{
-		kotek::entity_t primitive =
+		KUN_KOTEK entity_t primitive =
 			env.factory.create_entity(env.ecs_context());
 
 		EXPECT_TRUE(env.factory.create_component(env.ecs_context(),
@@ -287,8 +285,8 @@ namespace
 
 	/// @brief \~english places a create-primitive command into the
 	/// history pool and executes it (the gizmo commit's pattern)
-	kotek::entity_t zircon_test_csg_execute_create(
-		zircon_test_csg_editor_env& env, kotek::entity_t compound)
+	KUN_KOTEK entity_t zircon_test_csg_execute_create(
+		zircon_test_csg_editor_env& env, KUN_KOTEK entity_t compound)
 	{
 		zircon_editor_command_history* p_history = env.history();
 
@@ -318,25 +316,25 @@ namespace
 	// cover the maximum)
 	struct zircon_test_pool_mesh
 	{
-		static constexpr kotek::uint32_t kMaxTriangles = 4;
+		static constexpr KUN_KOTEK uint32_t kMaxTriangles = 4;
 
 		float m_positions[4 * 3];
 		float m_normals[kMaxTriangles * 3];
-		kotek::uint32_t m_indices[kMaxTriangles * 3];
-		kotek::uint32_t m_position_count = 4;
-		kotek::uint32_t m_triangle_count = 2;
+		KUN_KOTEK uint32_t m_indices[kMaxTriangles * 3];
+		KUN_KOTEK uint32_t m_position_count = 4;
+		KUN_KOTEK uint32_t m_triangle_count = 2;
 
 		void fill(float base)
 		{
 			for (int i = 0; i < 12; ++i)
 				this->m_positions[i] = base + 0.01f * i;
-			for (kotek::uint32_t i = 0;
+			for (KUN_KOTEK uint32_t i = 0;
 				 i < kMaxTriangles * 3; ++i)
 				this->m_normals[i] = base + 1.0f + 0.01f * i;
-			for (kotek::uint32_t i = 0;
+			for (KUN_KOTEK uint32_t i = 0;
 				 i < kMaxTriangles * 3; ++i)
 				this->m_indices[i] =
-					static_cast<kotek::uint32_t>(i % 4);
+					static_cast<KUN_KOTEK uint32_t>(i % 4);
 		}
 	};
 } // namespace
@@ -355,7 +353,7 @@ TEST(Zircon_Editor, CsgEditorCommandCreatePrimitiveUndoRedo)
 		*new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 
 	zircon_component_csg* p_compound =
@@ -367,7 +365,7 @@ TEST(Zircon_Editor, CsgEditorCommandCreatePrimitiveUndoRedo)
 
 	// execute: the entity exists, carries the primitive, is
 	// registered, the compound is dirty (the rebuild trigger)
-	const kotek::entity_t primitive =
+	const KUN_KOTEK entity_t primitive =
 		zircon_test_csg_execute_create(env, compound);
 
 	ASSERT_TRUE(env.factory.is_valid_entity(
@@ -389,7 +387,7 @@ TEST(Zircon_Editor, CsgEditorCommandCreatePrimitiveUndoRedo)
 	// redo
 	env.history()->Redo();
 
-	const kotek::entity_t reincarnated =
+	const KUN_KOTEK entity_t reincarnated =
 		p_compound->get_primitive_entities()[0];
 
 	EXPECT_TRUE(env.factory.is_valid_entity(
@@ -412,13 +410,13 @@ TEST(Zircon_Editor, CsgEditorCommandDeletePrimitiveUndoRedo)
 		*new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 
 	zircon_component_csg* p_compound =
 		zircon_test_csg_compound(env, compound);
 
-	const kotek::entity_t primitive =
+	const KUN_KOTEK entity_t primitive =
 		zircon_test_csg_execute_create(env, compound);
 
 	ASSERT_EQ(p_compound->get_primitive_count(), 1);
@@ -453,7 +451,7 @@ TEST(Zircon_Editor, CsgEditorCommandDeletePrimitiveUndoRedo)
 
 	EXPECT_EQ(p_compound->get_primitive_count(), 1);
 
-	const kotek::entity_t restored =
+	const KUN_KOTEK entity_t restored =
 		p_compound->get_primitive_entities()[0];
 
 	EXPECT_TRUE(env.factory.is_valid_entity(
@@ -482,13 +480,13 @@ TEST(Zircon_Editor, CsgEditorCommandEditPrimitiveUndoRedo)
 		*new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 
 	zircon_component_csg* p_compound =
 		zircon_test_csg_compound(env, compound);
 
-	const kotek::entity_t primitive =
+	const KUN_KOTEK entity_t primitive =
 		zircon_test_csg_execute_create(env, compound);
 
 	zircon_component_csg_primitive* p_primitive =
@@ -504,7 +502,7 @@ TEST(Zircon_Editor, CsgEditorCommandEditPrimitiveUndoRedo)
 	// the after-state: the same component with a stretched X
 	// (built through a temp component — the proven
 	// serialize/deserialize seam, no in-place json mutation)
-	kotek::ktk::json::value state_after =
+	KUN_KOTEK KUN_KTK KUN_JSON value state_after =
 		zircon_test_csg_serialize_component_json(p_primitive);
 
 	zircon_component_csg_primitive edited{};
@@ -559,8 +557,8 @@ TEST(Zircon_Editor, CsgEditorCustomBrushEditUndoRedo)
 	zircon_test_csg_editor_env& env = *new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound = zircon_test_csg_make_compound(env);
-	const kotek::entity_t primitive = zircon_test_csg_execute_create(env, compound);
+	const KUN_KOTEK entity_t compound = zircon_test_csg_make_compound(env);
+	const KUN_KOTEK entity_t primitive = zircon_test_csg_execute_create(env, compound);
 	zircon_component_csg_primitive* p_primitive =
 		zircon_test_csg_primitive(env, primitive);
 	ASSERT_NE(p_primitive, nullptr);
@@ -592,7 +590,7 @@ TEST(Zircon_Editor, CsgEditorCustomBrushEditUndoRedo)
 	ASSERT_TRUE(p_primitive->use_custom_brush());
 	EXPECT_EQ(p_primitive->get_custom_brush().m_planes.size(),
 		base.m_planes.size() + 1);
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(
 		p_primitive->get_custom_brush())), 0.5, 1e-3);
 
 	env.history()->Undo();
@@ -600,8 +598,8 @@ TEST(Zircon_Editor, CsgEditorCustomBrushEditUndoRedo)
 	env.history()->Redo();
 	ASSERT_TRUE(p_primitive->use_custom_brush());
 	const auto actual_after = zircon_test_csg_serialize_component_json(p_primitive);
-	EXPECT_STREQ(kotek::ktk::json::serialize(actual_after).c_str(),
-		kotek::ktk::json::serialize(expected_after).c_str());
+	EXPECT_STREQ(KUN_KOTEK KUN_KTK KUN_JSON serialize(actual_after).c_str(),
+		KUN_KOTEK KUN_KTK KUN_JSON serialize(expected_after).c_str());
 
 	env.shutdown();
 	delete &env;
@@ -620,9 +618,9 @@ TEST(Zircon_Editor, CsgEditorCreateSubtractiveInsetUndoRedoAndDelta)
 	zircon_test_csg_editor_env& env = *new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound = zircon_test_csg_make_compound(env);
+	const KUN_KOTEK entity_t compound = zircon_test_csg_make_compound(env);
 	zircon_test_csg_execute_create(env, compound);
-	const kotek::entity_t source_id =
+	const KUN_KOTEK entity_t source_id =
 		zircon_test_csg_compound(env, compound)->get_primitive_entities()[0];
 	zircon_component_csg_primitive* p_source =
 		zircon_test_csg_primitive(env, source_id);
@@ -647,17 +645,17 @@ TEST(Zircon_Editor, CsgEditorCreateSubtractiveInsetUndoRedoAndDelta)
 
 	zircon_component_csg* p_compound = zircon_test_csg_compound(env, compound);
 	ASSERT_EQ(p_compound->get_primitive_count(), 2u);
-	const kotek::entity_t inset_id = p_command->GetEntityID();
+	const KUN_KOTEK entity_t inset_id = p_command->GetEntityID();
 	zircon_component_csg_primitive* p_inset =
 		zircon_test_csg_primitive(env, inset_id);
 	ASSERT_NE(p_inset, nullptr);
 	EXPECT_TRUE(p_inset->is_subtractive());
 	ASSERT_TRUE(p_inset->use_custom_brush());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(
 		p_inset->get_custom_brush())), 0.125, 1e-3);
 
 	unsigned char delta_buffer[zircon_DEF_COMMAND_SDK_ENTITY_SIZE_JSON + 64]{};
-	kotek::size_t delta_size = 0;
+	KUN_KOTEK size_t delta_size = 0;
 	{
 		zircon_command_delta_writer writer(delta_buffer, sizeof(delta_buffer));
 		ASSERT_TRUE(p_command->Serialize_Delta(writer));
@@ -668,12 +666,12 @@ TEST(Zircon_Editor, CsgEditorCreateSubtractiveInsetUndoRedoAndDelta)
 	EXPECT_EQ(p_compound->get_primitive_count(), 1u);
 	env.history()->Redo();
 	ASSERT_EQ(p_compound->get_primitive_count(), 2u);
-	const kotek::entity_t redone_id = p_compound->get_primitive_entities()[1];
+	const KUN_KOTEK entity_t redone_id = p_compound->get_primitive_entities()[1];
 	p_inset = zircon_test_csg_primitive(env, redone_id);
 	ASSERT_NE(p_inset, nullptr);
 	EXPECT_TRUE(p_inset->is_subtractive());
 	ASSERT_TRUE(p_inset->use_custom_brush());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(
 		p_inset->get_custom_brush())), 0.125, 1e-3);
 
 	// The binary delta, not the live component pointer, carries every plane
@@ -687,12 +685,12 @@ TEST(Zircon_Editor, CsgEditorCreateSubtractiveInsetUndoRedoAndDelta)
 	}
 
 	ASSERT_EQ(p_compound->get_primitive_count(), 3u);
-	const kotek::entity_t reconstructed_id = p_compound->get_primitive_entities()[2];
+	const KUN_KOTEK entity_t reconstructed_id = p_compound->get_primitive_entities()[2];
 	p_inset = zircon_test_csg_primitive(env, reconstructed_id);
 	ASSERT_NE(p_inset, nullptr);
 	EXPECT_TRUE(p_inset->is_subtractive());
 	ASSERT_TRUE(p_inset->use_custom_brush());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(
 		p_inset->get_custom_brush())), 0.125, 1e-3);
 
 	env.shutdown();
@@ -718,7 +716,7 @@ TEST(Zircon_Editor, CsgEditorCommandJournalDeltaRoundTrips)
 		*new zircon_test_csg_editor_env();
 	env.initialize(_k_folder);
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 
 	zircon_component_csg* p_compound =
@@ -742,10 +740,10 @@ TEST(Zircon_Editor, CsgEditorCommandJournalDeltaRoundTrips)
 
 	p_history->ExecuteCommand(p_create_command);
 
-	const kotek::entity_t primitive = p_create_command->GetEntityID();
+	const KUN_KOTEK entity_t primitive = p_create_command->GetEntityID();
 
 	unsigned char delta_buffer[4096]{};
-	kotek::size_t delta_size = 0;
+	KUN_KOTEK size_t delta_size = 0;
 
 	{
 		zircon_command_delta_writer writer(
@@ -756,7 +754,7 @@ TEST(Zircon_Editor, CsgEditorCommandJournalDeltaRoundTrips)
 		delta_size = writer.get_offset();
 	}
 
-	const kotek::uint32_t member_count_before =
+	const KUN_KOTEK uint32_t member_count_before =
 		p_compound->get_primitive_count();
 
 	{
@@ -777,13 +775,13 @@ TEST(Zircon_Editor, CsgEditorCommandJournalDeltaRoundTrips)
 	}
 
 	// --- edit: the same roundtrip on the second primitive
-	const kotek::entity_t second =
+	const KUN_KOTEK entity_t second =
 		p_compound->get_primitive_entities()[1];
 
 	zircon_component_csg_primitive* p_second =
 		zircon_test_csg_primitive(env, second);
 
-	kotek::ktk::json::value edit_after =
+	KUN_KOTEK KUN_KTK KUN_JSON value edit_after =
 		zircon_test_csg_serialize_component_json(p_second);
 
 	{
@@ -928,8 +926,8 @@ namespace
 		}
 	};
 
-	constexpr kotek::uint64_t _k_epoch_a = 1000;
-	constexpr kotek::uint64_t _k_epoch_b = 2000;
+	constexpr KUN_KOTEK uint64_t _k_epoch_a = 1000;
+	constexpr KUN_KOTEK uint64_t _k_epoch_b = 2000;
 } // namespace
 
 TEST(Zircon_Editor, CsgEditorSchedulerDebouncesOnInputQuiet)
@@ -938,7 +936,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerDebouncesOnInputQuiet)
 		*new zircon_test_csg_editor_env();
 	env.initialize("z25_a2_sched_quiet");
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 	(void)zircon_test_csg_add_box_primitive(env, compound);
 
@@ -983,7 +981,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerDebouncesOnInputQuiet)
 	ASSERT_TRUE(fixture.scheduler.pop_completed(view));
 	EXPECT_EQ(view.m_compound_id, compound.id);
 	EXPECT_EQ(view.m_status,
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			eZirconCsgEvaluationStatus::kSuccess));
 	EXPECT_EQ(view.m_triangle_count, 12);
 
@@ -1008,7 +1006,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerReeditResetsTheTimer)
 		*new zircon_test_csg_editor_env();
 	env.initialize("z25_a2_sched_reedit");
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 	(void)zircon_test_csg_add_box_primitive(env, compound);
 
@@ -1060,7 +1058,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerCommandBoundaryFiresImmediately)
 		*new zircon_test_csg_editor_env();
 	env.initialize("z25_a2_sched_boundary");
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 	(void)zircon_test_csg_add_box_primitive(env, compound);
 
@@ -1097,7 +1095,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerRedirtyCoalescesOneTrailingRebuild)
 		*new zircon_test_csg_editor_env();
 	env.initialize("z25_a2_sched_redirty");
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 	(void)zircon_test_csg_add_box_primitive(env, compound);
 
@@ -1165,7 +1163,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerWorkerHandoff)
 		*new zircon_test_csg_editor_env();
 	env.initialize("z25_a2_sched_worker");
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 	(void)zircon_test_csg_add_box_primitive(env, compound);
 
@@ -1191,7 +1189,7 @@ TEST(Zircon_Editor, CsgEditorSchedulerWorkerHandoff)
 	ASSERT_TRUE(scheduler.wait_pop_completed(view, 5000));
 	EXPECT_EQ(view.m_compound_id, compound.id);
 	EXPECT_EQ(view.m_status,
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			eZirconCsgEvaluationStatus::kSuccess));
 
 	scheduler.return_completed(view.m_compound_id);
@@ -1225,7 +1223,7 @@ TEST(Zircon_Editor, CsgEditorSessionDrivesTheScheduler)
 	ASSERT_NE(p_session->get_csg_scheduler(), nullptr);
 	EXPECT_TRUE(p_session->get_csg_scheduler()->is_worker_running());
 
-	const kotek::entity_t compound =
+	const KUN_KOTEK entity_t compound =
 		zircon_test_csg_make_compound(env);
 
 	zircon_component_csg* p_compound =
@@ -1253,7 +1251,7 @@ TEST(Zircon_Editor, CsgEditorSessionDrivesTheScheduler)
 
 	EXPECT_EQ(view.m_compound_id, compound.id);
 	EXPECT_EQ(view.m_status,
-		static_cast<kotek::uint32_t>(
+		static_cast<KUN_KOTEK uint32_t>(
 			eZirconCsgEvaluationStatus::kSuccess));
 
 	// one additive unit box evaluates to exactly 12 triangles
@@ -1294,7 +1292,7 @@ TEST(Zircon_Editor, CsgEditorPoolRangesAndDirtySpans)
 	EXPECT_EQ(pool.get_vertex_high_water(), 6);
 	EXPECT_EQ(pool.get_index_high_water(), 6);
 
-	kotek::uint32_t v_offset, v_count, i_offset, i_count;
+	KUN_KOTEK uint32_t v_offset, v_count, i_offset, i_count;
 	pool.get_record_ranges(0, v_offset, v_count, i_offset, i_count);
 
 	EXPECT_EQ(v_offset, 0);
@@ -1333,33 +1331,33 @@ TEST(Zircon_Editor, CsgEditorPoolRangeUpdateBytePin)
 
 	// pin A's bytes (vertex + index spans)
 	zircon_model_static_vertex_t pinned_vertices[6]{};
-	kotek::uint32_t pinned_indices[6]{};
+	KUN_KOTEK uint32_t pinned_indices[6]{};
 
-	kotek::uint32_t v_offset, v_count, i_offset, i_count;
+	KUN_KOTEK uint32_t v_offset, v_count, i_offset, i_count;
 	pool.get_record_ranges(0, v_offset, v_count, i_offset, i_count);
 
-	std::memcpy(pinned_vertices,
+	KUN_KOTEK KUN_KTK memcpy(pinned_vertices,
 		pool.get_vertex_shadow() + v_offset,
 		v_count * sizeof(zircon_model_static_vertex_t));
-	std::memcpy(pinned_indices, pool.get_index_shadow() + i_offset,
-		i_count * sizeof(kotek::uint32_t));
+	KUN_KOTEK KUN_KTK memcpy(pinned_indices, pool.get_index_shadow() + i_offset,
+		i_count * sizeof(KUN_KOTEK uint32_t));
 
 	// B's rebuild leaves A's range bytes untouched
 	EXPECT_TRUE(pool.upsert_compound_mesh(2, mesh_b.m_positions,
 		mesh_b.m_position_count, mesh_b.m_normals, mesh_b.m_indices,
 		mesh_b.m_triangle_count));
 
-	EXPECT_EQ(std::memcmp(pinned_vertices,
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(pinned_vertices,
 				  pool.get_vertex_shadow() + v_offset,
 				  v_count * sizeof(zircon_model_static_vertex_t)),
 		0);
-	EXPECT_EQ(std::memcmp(pinned_indices,
+	EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(pinned_indices,
 				  pool.get_index_shadow() + i_offset,
-				  i_count * sizeof(kotek::uint32_t)),
+				  i_count * sizeof(KUN_KOTEK uint32_t)),
 		0);
 
 	// B's spans do not overlap A's
-	kotek::uint32_t b_v_offset, b_v_count, b_i_offset, b_i_count;
+	KUN_KOTEK uint32_t b_v_offset, b_v_count, b_i_offset, b_i_count;
 	pool.get_record_ranges(1, b_v_offset, b_v_count, b_i_offset,
 		b_i_count);
 
@@ -1388,7 +1386,7 @@ TEST(Zircon_Editor, CsgEditorPoolRemoveDegeneratesTheHole)
 		mesh_b.m_position_count, mesh_b.m_normals, mesh_b.m_indices,
 		mesh_b.m_triangle_count));
 
-	const kotek::uint32_t index_high_water =
+	const KUN_KOTEK uint32_t index_high_water =
 		pool.get_index_high_water();
 
 	EXPECT_TRUE(pool.remove_compound(1));
@@ -1397,13 +1395,13 @@ TEST(Zircon_Editor, CsgEditorPoolRemoveDegeneratesTheHole)
 
 	// A's freed index span now reads as degenerate zeros (the single
 	// draw skips nothing — the hole rasterizes nothing)
-	kotek::uint32_t b_v_offset, b_v_count, b_i_offset, b_i_count;
+	KUN_KOTEK uint32_t b_v_offset, b_v_count, b_i_offset, b_i_count;
 	pool.get_record_ranges(1, b_v_offset, b_v_count, b_i_offset,
 		b_i_count);
 
 	EXPECT_EQ(b_i_offset, 6);
 
-	for (kotek::uint32_t i = 0; i < 6; ++i)
+	for (KUN_KOTEK uint32_t i = 0; i < 6; ++i)
 		EXPECT_EQ(pool.get_index_shadow()[i], 0u);
 
 	// B's range is intact
@@ -1435,9 +1433,9 @@ TEST(Zircon_Editor, CsgEditorPoolDefragCompactsAndReuploads)
 	// 6144 holes separated by live data — a 9216-vertex request
 	// fits the TOTAL free (12288) but no single hole: the failed-fit
 	// trigger compacts once and the allocation retries
-	constexpr kotek::uint32_t kChunkTriangles = 2048;
-	constexpr kotek::uint32_t kChunkVertices = kChunkTriangles * 3;
-	constexpr kotek::uint32_t kFillCompounds =
+	constexpr KUN_KOTEK uint32_t kChunkTriangles = 2048;
+	constexpr KUN_KOTEK uint32_t kChunkVertices = kChunkTriangles * 3;
+	constexpr KUN_KOTEK uint32_t kFillCompounds =
 		zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_VERTICES / kChunkVertices;
 	static_assert(kFillCompounds * kChunkVertices ==
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_VERTICES,
@@ -1446,33 +1444,33 @@ TEST(Zircon_Editor, CsgEditorPoolDefragCompactsAndReuploads)
 	struct big_mesh_t
 	{
 		// sized for the largest fixture (the 9216-vertex E request)
-		enum : kotek::uint32_t
+		enum : KUN_KOTEK uint32_t
 		{
 			kMaxVertices = 9216
 		};
 
 		float m_positions[4 * 3];
 		float m_normals[kMaxVertices * 3];
-		kotek::uint32_t m_indices[kMaxVertices];
+		KUN_KOTEK uint32_t m_indices[kMaxVertices];
 
 		void fill(float base)
 		{
 			for (int i = 0; i < 12; ++i)
 				this->m_positions[i] = base + 0.01f * i;
-			for (kotek::uint32_t i = 0; i < kMaxVertices * 3;
+			for (KUN_KOTEK uint32_t i = 0; i < kMaxVertices * 3;
 				 ++i)
 				this->m_normals[i] = base + 1.0f + 0.01f * i;
-			for (kotek::uint32_t i = 0; i < kMaxVertices;
+			for (KUN_KOTEK uint32_t i = 0; i < kMaxVertices;
 				 ++i)
 				this->m_indices[i] =
-					static_cast<kotek::uint32_t>(i % 4);
+					static_cast<KUN_KOTEK uint32_t>(i % 4);
 		}
 	};
 
 	big_mesh_t& mesh = *new big_mesh_t();
 	mesh.fill(0.0f);
 
-	for (kotek::uint32_t id = 1; id <= kFillCompounds; ++id)
+	for (KUN_KOTEK uint32_t id = 1; id <= kFillCompounds; ++id)
 	{
 		EXPECT_TRUE(pool.upsert_compound_mesh(id, mesh.m_positions,
 			4, mesh.m_normals, mesh.m_indices, kChunkTriangles));
@@ -1492,8 +1490,8 @@ TEST(Zircon_Editor, CsgEditorPoolDefragCompactsAndReuploads)
 	big_mesh_t& mesh_e = *new big_mesh_t();
 	mesh_e.fill(5.0f);
 
-	constexpr kotek::uint32_t kETriangles = 3072;
-	constexpr kotek::uint32_t kEVertices = kETriangles * 3;
+	constexpr KUN_KOTEK uint32_t kETriangles = 3072;
+	constexpr KUN_KOTEK uint32_t kEVertices = kETriangles * 3;
 
 	EXPECT_TRUE(pool.upsert_compound_mesh(kFillCompounds + 1,
 		mesh_e.m_positions, 4, mesh_e.m_normals, mesh_e.m_indices,
@@ -1505,15 +1503,15 @@ TEST(Zircon_Editor, CsgEditorPoolDefragCompactsAndReuploads)
 	EXPECT_EQ(pool.get_vertex_allocator().get_free_range_count(), 1);
 	EXPECT_EQ(pool.get_index_allocator().get_free_range_count(), 1);
 
-	kotek::uint32_t coverage = 0;
+	KUN_KOTEK uint32_t coverage = 0;
 
-	for (kotek::uint32_t slot = 0; slot < pool.get_record_count();
+	for (KUN_KOTEK uint32_t slot = 0; slot < pool.get_record_count();
 		 ++slot)
 	{
 		if (pool.is_compound_live(slot) == false)
 			continue;
 
-		kotek::uint32_t v_offset, v_count, i_offset, i_count;
+		KUN_KOTEK uint32_t v_offset, v_count, i_offset, i_count;
 		pool.get_record_ranges(slot, v_offset, v_count, i_offset,
 			i_count);
 
@@ -1570,10 +1568,10 @@ namespace
 	{
 		zircon_csg_primitive_desc_t<zircon_csg_scalar_t> desc{};
 		using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			desc.m_dimensions[axis] = traits_t::from_int(2);
 		desc.m_rotation[3] = traits_t::one();
-		desc.m_type = static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kBox);
+		desc.m_type = static_cast<KUN_KOTEK uint8_t>(eZirconCsgPrimitiveType::kBox);
 
 		zircon_csg_brush_t<zircon_csg_scalar_t> brush;
 		EXPECT_TRUE(zircon_csg_build_brush(desc, brush));
@@ -1641,18 +1639,18 @@ TEST(Zircon_Editor, CsgBrushClipBuildsCapAndConservesBothSides)
 	EXPECT_EQ(negative.m_planes.size(), source.m_planes.size() + 1);
 	EXPECT_GE(positive.m_faces.size(), source.m_faces.size());
 	EXPECT_GE(negative.m_faces.size(), source.m_faces.size());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(positive)), 4.0, 1e-3);
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(negative)), 4.0, 1e-3);
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(positive)) +
-		std::fabs(zircon_csg_brush_signed_volume(negative)), 8.0, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(positive)), 4.0, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(negative)), 4.0, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(positive)) +
+		KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(negative)), 8.0, 1e-3);
 }
 
 TEST(Zircon_Editor, CsgBrushExtrudeAndBevelEditRealTopology)
 {
 	auto source = zircon_test_make_box_brush();
-	kotek::uint32_t positive_x_face = source.m_faces.size();
+	KUN_KOTEK uint32_t positive_x_face = source.m_faces.size();
 
-	for (kotek::uint32_t index = 0; index < source.m_faces.size(); ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < source.m_faces.size(); ++index)
 	{
 		const auto& normal = source.m_planes[
 			source.m_faces[index].m_plane_index].m_normal;
@@ -1668,12 +1666,12 @@ TEST(Zircon_Editor, CsgBrushExtrudeAndBevelEditRealTopology)
 	zircon_csg_brush_t<zircon_csg_scalar_t> extruded;
 	ASSERT_TRUE(zircon_csg_extrude_brush_face(
 		source, positive_x_face, 0.5, extruded));
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(extruded)), 10.0, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(extruded)), 10.0, 1e-3);
 
 	zircon_csg_brush_t<zircon_csg_scalar_t> beveled;
 	ASSERT_TRUE(zircon_csg_bevel_brush_edge(source, 0, 0.25, beveled));
 	EXPECT_EQ(beveled.m_planes.size(), source.m_planes.size() + 1);
-	const double bevel_volume = std::fabs(zircon_csg_brush_signed_volume(beveled));
+	const double bevel_volume = KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(beveled));
 	EXPECT_LT(bevel_volume, 8.0);
 	EXPECT_GT(bevel_volume, 0.0);
 }
@@ -1682,10 +1680,10 @@ TEST(Zircon_Editor, CsgBrushBridgeAndInsetBuildClosedVolumes)
 {
 	auto source = zircon_test_make_box_brush();
 	source.m_material_id = 7;
-	kotek::uint32_t positive_x_face = source.m_faces.size();
-	kotek::uint32_t negative_x_face = source.m_faces.size();
+	KUN_KOTEK uint32_t positive_x_face = source.m_faces.size();
+	KUN_KOTEK uint32_t negative_x_face = source.m_faces.size();
 
-	for (kotek::uint32_t index = 0; index < source.m_faces.size(); ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < source.m_faces.size(); ++index)
 	{
 		const auto& normal = source.m_planes[
 			source.m_faces[index].m_plane_index].m_normal;
@@ -1706,23 +1704,23 @@ TEST(Zircon_Editor, CsgBrushBridgeAndInsetBuildClosedVolumes)
 	EXPECT_EQ(bridged.m_material_id, 7);
 	EXPECT_EQ(bridged.m_planes.size(), source.m_planes.size());
 	EXPECT_EQ(bridged.m_faces.size(), source.m_faces.size());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(bridged)), 8.0, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(bridged)), 8.0, 1e-3);
 
 	zircon_csg_brush_t<zircon_csg_scalar_t> inset;
 	ASSERT_TRUE(zircon_csg_make_inset_brush(source, 0.25, inset));
 	EXPECT_EQ(inset.m_material_id, 7);
 	EXPECT_EQ(inset.m_planes.size(), source.m_planes.size());
 	EXPECT_EQ(inset.m_faces.size(), source.m_faces.size());
-	EXPECT_NEAR(std::fabs(zircon_csg_brush_signed_volume(inset)), 3.375, 1e-3);
+	EXPECT_NEAR(KUN_KOTEK KUN_KTK fabs(zircon_csg_brush_signed_volume(inset)), 3.375, 1e-3);
 
 	// The feature's actual promise is a cavity in the evaluated compound,
 	// not merely a correctly shaped subtractive component.
 	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> outer{};
 	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		outer.m_dimensions[axis] = traits_t::from_int(2);
 	outer.m_rotation[3] = traits_t::one();
-	outer.m_type = static_cast<kotek::uint8_t>(eZirconCsgPrimitiveType::kBox);
+	outer.m_type = static_cast<KUN_KOTEK uint8_t>(eZirconCsgPrimitiveType::kBox);
 	zircon_csg_primitive_desc_t<zircon_csg_scalar_t> subtractive = outer;
 	subtractive.m_operation = zircon_DEF_CSG_OPERATION_SUBTRACTIVE;
 	subtractive.m_use_custom_brush = true;
@@ -1735,7 +1733,7 @@ TEST(Zircon_Editor, CsgBrushBridgeAndInsetBuildClosedVolumes)
 		eZirconCsgEvaluationStatus::kSuccess);
 
 	double evaluated_volume = 0.0;
-	for (kotek::size_t index = 0; index < evaluation.m_mesh.m_indices.size();
+	for (KUN_KOTEK size_t index = 0; index < evaluation.m_mesh.m_indices.size();
 		 index += 3)
 	{
 		const auto& a = evaluation.m_mesh.m_positions[
@@ -1780,7 +1778,7 @@ TEST(Zircon_Core, EditorViewportLayoutSnappingAndClipPlaneContracts)
 {
 	zircon_editor_modelling_state_t state{};
 	EXPECT_EQ(zircon_editor_active_viewport_count(state), 1);
-	state.m_viewport_layout = static_cast<kotek::uint8_t>(
+	state.m_viewport_layout = static_cast<KUN_KOTEK uint8_t>(
 		eZirconEditorViewportLayout::kQuad);
 	EXPECT_EQ(zircon_editor_active_viewport_count(state), 4);
 	EXPECT_EQ(zircon_editor_viewport_kind(state, 1),
@@ -1790,7 +1788,7 @@ TEST(Zircon_Core, EditorViewportLayoutSnappingAndClipPlaneContracts)
 	EXPECT_EQ(zircon_editor_viewport_kind(state, 3),
 		eZirconEditorViewportKind::kRight);
 
-	kotek::uint16_t x = 0, y = 0, width = 0, height = 0;
+	KUN_KOTEK uint16_t x = 0, y = 0, width = 0, height = 0;
 	ASSERT_TRUE(zircon_editor_viewport_rect(
 		state, 3, 801, 601, x, y, width, height));
 	EXPECT_EQ(x, 400);
@@ -1826,9 +1824,9 @@ TEST(Zircon_Core, EditorOrthographicBasisMatchesEveryView)
 	const float expected_forward[6][3] = {{0.0f, -1.0f, 0.0f},
 		{0.0f, 1.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f, -1.0f},
 		{1.0f, 0.0f, 0.0f}, {-1.0f, 0.0f, 0.0f}};
-	const kotek::uint8_t plane_axes[] = {1, 1, 2, 2, 0, 0};
+	const KUN_KOTEK uint8_t plane_axes[] = {1, 1, 2, 2, 0, 0};
 
-	for (kotek::uint8_t view_index = 0; view_index < 6; ++view_index)
+	for (KUN_KOTEK uint8_t view_index = 0; view_index < 6; ++view_index)
 	{
 		float view[16];
 		float projection[16];
@@ -1844,13 +1842,13 @@ TEST(Zircon_Core, EditorOrthographicBasisMatchesEveryView)
 		no_streaming::zircon_render_graph_pass_editor_grid_bgfx::
 			compute_camera_position(view, camera);
 
-		const kotek::uint8_t plane_axis = plane_axes[view_index];
-		ASSERT_LT(std::fabs(forward[plane_axis]), 1.01f);
-		ASSERT_GT(std::fabs(forward[plane_axis]), 0.99f);
+		const KUN_KOTEK uint8_t plane_axis = plane_axes[view_index];
+		ASSERT_LT(KUN_KOTEK KUN_KTK fabs(forward[plane_axis]), 1.01f);
+		ASSERT_GT(KUN_KOTEK KUN_KTK fabs(forward[plane_axis]), 0.99f);
 		const float ray_length = -camera[plane_axis] / forward[plane_axis];
 		ASSERT_GT(ray_length, 0.0f);
 
-		for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+		for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 		{
 			EXPECT_NEAR(forward[axis], expected_forward[view_index][axis], 1e-5f);
 			const float hit = camera[axis] + forward[axis] * ray_length;
@@ -1882,7 +1880,7 @@ TEST(Zircon_Game, CsgEditorPassRegisteredInTheFactory)
 	for (unsigned i = 0;
 		 i < zircon_render_editor_passes_registry_count; ++i)
 	{
-		if (std::strcmp(zircon_render_editor_passes_registry[i],
+		if (KUN_KOTEK KUN_KTK strcmp(zircon_render_editor_passes_registry[i],
 				kExpectedName) == 0)
 		{
 			is_found = true;
@@ -1893,7 +1891,7 @@ TEST(Zircon_Game, CsgEditorPassRegisteredInTheFactory)
 	EXPECT_TRUE(is_found);
 
 	// the factory creates the pass by name (the executor's path)
-	kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
+	KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
 		zircon_render_pass_factory::create(kExpectedName);
 
 	EXPECT_NE(p_pass, nullptr);

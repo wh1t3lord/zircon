@@ -2,7 +2,7 @@
 
 #include <kotek.core.defines_dependent.message/include/kotek_core_defines_dependent_message.h>
 
-// std::memcpy in the pure-POD codec kernels (the chunk-pool / CSG-bake
+// KUN_KOTEK KUN_KTK memcpy in the pure-POD codec kernels (the chunk-pool / CSG-bake
 // precedent: plain C math inside the pure-POD kernels); new[]/delete[]
 // for the bounded downsample scratch (the house heap idiom for MB-scale
 // scratch — the CSG bake's context/arena precedent)
@@ -23,19 +23,19 @@
 
 namespace
 {
-	constexpr char k_log_prefix[] = "[texture_bcn]";
+	const char k_log_prefix[] = "[texture_bcn]";
 
 	// the file-name rule shared by the entry-name segments (the locale
 	// language-tag / CSG-bake discipline): 1..max_length of
 	// [a-zA-Z0-9_-] — anything else (incl. every separator) is a path
 	// walk / invalid content
 	bool texture_bcn_is_name_segment_valid(
-		const char* p_name, kotek::uint32_t max_length) noexcept
+		const char* p_name, KUN_KOTEK uint32_t max_length) noexcept
 	{
 		if (p_name == nullptr)
 			return false;
 
-		kotek::uint32_t length = 0;
+		KUN_KOTEK uint32_t length = 0;
 
 		for (const char* p = p_name; *p != '\0'; ++p)
 		{
@@ -69,8 +69,8 @@ namespace
 } // namespace
 
 eZirconTextureBcnStatus zircon_texture_bcn_validate_source(
-	kotek::uint32_t width, kotek::uint32_t height,
-	eZirconTextureBcnFormat format, kotek::uint32_t mip_count) noexcept
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	eZirconTextureBcnFormat format, KUN_KOTEK uint32_t mip_count) noexcept
 {
 	if (format >= eZirconTextureBcnFormat::kEndOfEnum)
 	{
@@ -95,10 +95,10 @@ eZirconTextureBcnStatus zircon_texture_bcn_validate_source(
 			"a dimension is not a multiple of 4 (the v1 dimension rule)");
 	}
 
-	const kotek::uint32_t full_count =
+	const KUN_KOTEK uint32_t full_count =
 		zircon_texture_bcn_full_mip_count(width, height);
 
-	const kotek::uint32_t resolved_mip_count =
+	const KUN_KOTEK uint32_t resolved_mip_count =
 		mip_count == 0 ? full_count : mip_count;
 
 	if (resolved_mip_count < 1 || resolved_mip_count > full_count ||
@@ -120,66 +120,66 @@ eZirconTextureBcnStatus zircon_texture_bcn_validate_source(
 	return eZirconTextureBcnStatus::kSuccess;
 }
 
-void zircon_texture_bcn_downsample_box(const kotek::uint8_t* p_src,
-	kotek::uint32_t width, kotek::uint32_t height,
-	kotek::uint8_t* p_dst) noexcept
+void zircon_texture_bcn_downsample_box(const KUN_KOTEK uint8_t* p_src,
+	KUN_KOTEK uint32_t width, KUN_KOTEK uint32_t height,
+	KUN_KOTEK uint8_t* p_dst) noexcept
 {
-	const kotek::uint32_t dst_width =
+	const KUN_KOTEK uint32_t dst_width =
 		zircon_texture_bcn_mip_dimension(width, 1);
-	const kotek::uint32_t dst_height =
+	const KUN_KOTEK uint32_t dst_height =
 		zircon_texture_bcn_mip_dimension(height, 1);
 
-	for (kotek::uint32_t y = 0; y < dst_height; ++y)
+	for (KUN_KOTEK uint32_t y = 0; y < dst_height; ++y)
 	{
 		// the 2x2 taps, edge-clamped (the clamp only engages on
 		// non-bake-legal odd sources — bake-legal multiples of 4 stay
 		// even down to 2x2)
-		const kotek::uint32_t src_y0 = 2 * y;
-		const kotek::uint32_t src_y1 =
+		const KUN_KOTEK uint32_t src_y0 = 2 * y;
+		const KUN_KOTEK uint32_t src_y1 =
 			(src_y0 + 1) < height ? (src_y0 + 1) : (height - 1);
 
-		for (kotek::uint32_t x = 0; x < dst_width; ++x)
+		for (KUN_KOTEK uint32_t x = 0; x < dst_width; ++x)
 		{
-			const kotek::uint32_t src_x0 = 2 * x;
-			const kotek::uint32_t src_x1 =
+			const KUN_KOTEK uint32_t src_x0 = 2 * x;
+			const KUN_KOTEK uint32_t src_x1 =
 				(src_x0 + 1) < width ? (src_x0 + 1) : (width - 1);
 
-			const kotek::uint8_t* p_tap00 =
+			const KUN_KOTEK uint8_t* p_tap00 =
 				p_src + (src_y0 * width + src_x0) * 4;
-			const kotek::uint8_t* p_tap01 =
+			const KUN_KOTEK uint8_t* p_tap01 =
 				p_src + (src_y0 * width + src_x1) * 4;
-			const kotek::uint8_t* p_tap10 =
+			const KUN_KOTEK uint8_t* p_tap10 =
 				p_src + (src_y1 * width + src_x0) * 4;
-			const kotek::uint8_t* p_tap11 =
+			const KUN_KOTEK uint8_t* p_tap11 =
 				p_src + (src_y1 * width + src_x1) * 4;
 
-			kotek::uint8_t* p_out = p_dst + (y * dst_width + x) * 4;
+			KUN_KOTEK uint8_t* p_out = p_dst + (y * dst_width + x) * 4;
 
-			for (kotek::uint32_t channel = 0; channel < 4; ++channel)
+			for (KUN_KOTEK uint32_t channel = 0; channel < 4; ++channel)
 			{
 				// integer round-nearest: (a + b + c + d + 2) >> 2 —
 				// deterministic on every platform (no FPU steps)
-				const kotek::uint32_t sum =
-					static_cast<kotek::uint32_t>(p_tap00[channel]) +
-					static_cast<kotek::uint32_t>(p_tap01[channel]) +
-					static_cast<kotek::uint32_t>(p_tap10[channel]) +
-					static_cast<kotek::uint32_t>(p_tap11[channel]);
+				const KUN_KOTEK uint32_t sum =
+					static_cast<KUN_KOTEK uint32_t>(p_tap00[channel]) +
+					static_cast<KUN_KOTEK uint32_t>(p_tap01[channel]) +
+					static_cast<KUN_KOTEK uint32_t>(p_tap10[channel]) +
+					static_cast<KUN_KOTEK uint32_t>(p_tap11[channel]);
 
 				p_out[channel] =
-					static_cast<kotek::uint8_t>((sum + 2u) >> 2);
+					static_cast<KUN_KOTEK uint8_t>((sum + 2u) >> 2);
 			}
 		}
 	}
 }
 
 eZirconTextureBcnStatus zircon_texture_bcn_build(
-	const kotek::uint8_t* p_rgba_pixels, kotek::uint32_t width,
-	kotek::uint32_t height, eZirconTextureBcnFormat format,
-	eZirconTextureBcnClass content_class, kotek::uint32_t mip_count,
-	kotek::uint8_t encoder_quality_tier,
+	const KUN_KOTEK uint8_t* p_rgba_pixels, KUN_KOTEK uint32_t width,
+	KUN_KOTEK uint32_t height, eZirconTextureBcnFormat format,
+	eZirconTextureBcnClass content_class, KUN_KOTEK uint32_t mip_count,
+	KUN_KOTEK uint8_t encoder_quality_tier,
 	zircon_texture_bcn_encode_level_fn p_encode, void* p_encode_user,
-	kotek::uint8_t* p_out_file_bytes, kotek::size_t out_capacity,
-	kotek::size_t& out_file_size) noexcept
+	KUN_KOTEK uint8_t* p_out_file_bytes, KUN_KOTEK size_t out_capacity,
+	KUN_KOTEK size_t& out_file_size) noexcept
 {
 	out_file_size = 0;
 
@@ -196,14 +196,14 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 	if (validation != eZirconTextureBcnStatus::kSuccess)
 		return validation;
 
-	const kotek::uint32_t resolved_mip_count =
+	const KUN_KOTEK uint32_t resolved_mip_count =
 		mip_count == 0 ? zircon_texture_bcn_full_mip_count(width, height)
 					   : mip_count;
 
-	const kotek::uint32_t payload_size = zircon_texture_bcn_total_payload_bytes(
+	const KUN_KOTEK uint32_t payload_size = zircon_texture_bcn_total_payload_bytes(
 		width, height, format, resolved_mip_count);
 
-	const kotek::uint32_t required_size = zircon_texture_bcn_header_size +
+	const KUN_KOTEK uint32_t required_size = zircon_texture_bcn_header_size +
 		resolved_mip_count * zircon_texture_bcn_mip_record_size +
 		payload_size;
 
@@ -220,85 +220,79 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 	}
 
 	// ---- the header
-	kotek::uint8_t* p_header = p_out_file_bytes;
+	KUN_KOTEK uint8_t* p_header = p_out_file_bytes;
 
-	std::memcpy(p_header, zircon_texture_bcn_magic, 8);
+	KUN_KOTEK KUN_KTK memcpy(p_header, zircon_texture_bcn_magic, 8);
 	zircon_csg_bake_store_u32(p_header + 8, width);
 	zircon_csg_bake_store_u32(p_header + 12, height);
-	p_header[16] = static_cast<kotek::uint8_t>(format);
-	p_header[17] = static_cast<kotek::uint8_t>(resolved_mip_count);
+	p_header[16] = static_cast<KUN_KOTEK uint8_t>(format);
+	p_header[17] = static_cast<KUN_KOTEK uint8_t>(resolved_mip_count);
 	zircon_csg_bake_store_u16(p_header + 18, 0);
 	zircon_csg_bake_store_u32(p_header + 20, payload_size);
-	p_header[24] = static_cast<kotek::uint8_t>(content_class);
+	p_header[24] = static_cast<KUN_KOTEK uint8_t>(content_class);
 	p_header[25] = encoder_quality_tier;
-	std::memset(p_header + 26, 0, 6);
+	KUN_KOTEK KUN_KTK memset(p_header + 26, 0, 6);
 
-	kotek::uint8_t* p_mip_table =
+	KUN_KOTEK uint8_t* p_mip_table =
 		p_out_file_bytes + zircon_texture_bcn_header_size;
-	kotek::uint8_t* p_payload = p_mip_table +
+	KUN_KOTEK uint8_t* p_payload = p_mip_table +
 		resolved_mip_count * zircon_texture_bcn_mip_record_size;
 
 	// the downsample ping-pong scratch (levels 1+ only — level 0 encodes
 	// the source directly). Both buffers take the LEVEL-1 size: every
 	// deeper level is smaller, so the pair never grows
-	const kotek::uint32_t level1_width =
+	const KUN_KOTEK uint32_t level1_width =
 		zircon_texture_bcn_mip_dimension(width, 1);
-	const kotek::uint32_t level1_height =
+	const KUN_KOTEK uint32_t level1_height =
 		zircon_texture_bcn_mip_dimension(height, 1);
-	const kotek::size_t scratch_bytes =
-		static_cast<kotek::size_t>(level1_width) * level1_height * 4u;
+	const KUN_KOTEK size_t scratch_bytes =
+		static_cast<KUN_KOTEK size_t>(level1_width) * level1_height * 4u;
 
-	kotek::uint8_t* p_level_a = nullptr;
-	kotek::uint8_t* p_level_b = nullptr;
+	using downsample_scratch_t = KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t,
+		ZIRCON_DEF_TEXTURE_BCN_MAX_DOWNSAMPLE_BYTES>;
+	downsample_scratch_t* p_level_a = nullptr;
+	downsample_scratch_t* p_level_b = nullptr;
 
 	if (resolved_mip_count > 1)
 	{
-		p_level_a = new (std::nothrow) kotek::uint8_t[scratch_bytes];
-		p_level_b = new (std::nothrow) kotek::uint8_t[scratch_bytes];
-
-		if (p_level_a == nullptr || p_level_b == nullptr)
-		{
-			delete[] p_level_a;
-			delete[] p_level_b;
-
-			return texture_bcn_reject(
-				eZirconTextureBcnStatus::kInvalidArgument,
-				"the downsample scratch allocation failed");
-		}
+		p_level_a = new downsample_scratch_t();
+		p_level_b = new downsample_scratch_t();
+		p_level_a->resize(scratch_bytes);
+		p_level_b->resize(scratch_bytes);
 	}
 
-	kotek::uint32_t payload_offset = 0;
+	KUN_KOTEK uint32_t payload_offset = 0;
 	eZirconTextureBcnStatus status = eZirconTextureBcnStatus::kSuccess;
 
-	for (kotek::uint32_t level = 0; level < resolved_mip_count; ++level)
+	for (KUN_KOTEK uint32_t level = 0; level < resolved_mip_count; ++level)
 	{
-		const kotek::uint32_t level_width =
+		const KUN_KOTEK uint32_t level_width =
 			zircon_texture_bcn_mip_dimension(width, level);
-		const kotek::uint32_t level_height =
+		const KUN_KOTEK uint32_t level_height =
 			zircon_texture_bcn_mip_dimension(height, level);
 
 		// the level's source pixels
-		const kotek::uint8_t* p_level_pixels = p_rgba_pixels;
+		const KUN_KOTEK uint8_t* p_level_pixels = p_rgba_pixels;
 
 		if (level == 1)
 		{
 			zircon_texture_bcn_downsample_box(
-				p_rgba_pixels, width, height, p_level_a);
-			p_level_pixels = p_level_a;
+				p_rgba_pixels, width, height, p_level_a->data());
+			p_level_pixels = p_level_a->data();
 		}
 		else if (level > 1)
 		{
 			// ping-pong: the previous level sits in one buffer, the
 			// next is written into the other (level 2 reads A writes B,
 			// level 3 reads B writes A, ...)
-			kotek::uint8_t* p_prev =
-				(level % 2 == 0) ? p_level_a : p_level_b;
-			kotek::uint8_t* p_next =
-				(level % 2 == 0) ? p_level_b : p_level_a;
+			KUN_KOTEK uint8_t* p_prev =
+				(level % 2 == 0) ? p_level_a->data() : p_level_b->data();
+			KUN_KOTEK uint8_t* p_next =
+				(level % 2 == 0) ? p_level_b->data() : p_level_a->data();
 
-			const kotek::uint32_t prev_width =
+			const KUN_KOTEK uint32_t prev_width =
 				zircon_texture_bcn_mip_dimension(width, level - 1);
-			const kotek::uint32_t prev_height =
+			const KUN_KOTEK uint32_t prev_height =
 				zircon_texture_bcn_mip_dimension(height, level - 1);
 
 			zircon_texture_bcn_downsample_box(
@@ -306,13 +300,13 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 			p_level_pixels = p_next;
 		}
 
-		const kotek::uint32_t level_bytes =
+		const KUN_KOTEK uint32_t level_bytes =
 			zircon_texture_bcn_level_block_bytes(
 				level_width, level_height, format);
 
 		// the mip record (payload-relative — the table is file-position
 		// independent)
-		kotek::uint8_t* p_record =
+		KUN_KOTEK uint8_t* p_record =
 			p_mip_table + level * zircon_texture_bcn_mip_record_size;
 		zircon_csg_bake_store_u32(p_record, payload_offset);
 		zircon_csg_bake_store_u32(p_record + 4, level_bytes);
@@ -327,7 +321,7 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 				"{} bake: the injected encoder failed on mip level {} "
 				"({}x{}, format {})",
 				k_log_prefix, level, level_width, level_height,
-				static_cast<kotek::uint32_t>(format));
+				static_cast<KUN_KOTEK uint32_t>(format));
 
 			status = eZirconTextureBcnStatus::kEncodeFailed;
 			break;
@@ -336,8 +330,8 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 		payload_offset += level_bytes;
 	}
 
-	delete[] p_level_a;
-	delete[] p_level_b;
+	delete p_level_a;
+	delete p_level_b;
 
 	if (status != eZirconTextureBcnStatus::kSuccess)
 		return status;
@@ -348,15 +342,15 @@ eZirconTextureBcnStatus zircon_texture_bcn_build(
 		"{} baked: {}x{} format {} class {} mips {} -> {} block bytes "
 		"({} file bytes)",
 		k_log_prefix, width, height,
-		static_cast<kotek::uint32_t>(format),
-		static_cast<kotek::uint32_t>(content_class), resolved_mip_count,
+		static_cast<KUN_KOTEK uint32_t>(format),
+		static_cast<KUN_KOTEK uint32_t>(content_class), resolved_mip_count,
 		payload_size, required_size);
 
 	return eZirconTextureBcnStatus::kSuccess;
 }
 
 eZirconTextureBcnStatus zircon_texture_bcn_parse(
-	const kotek::uint8_t* p_file_bytes, kotek::size_t file_size,
+	const KUN_KOTEK uint8_t* p_file_bytes, KUN_KOTEK size_t file_size,
 	zircon_texture_bcn_desc_t& out_desc) noexcept
 {
 	if (p_file_bytes == nullptr)
@@ -371,24 +365,24 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 			"parse: the file is shorter than the 32-byte header");
 	}
 
-	if (std::memcmp(p_file_bytes, zircon_texture_bcn_magic, 8) != 0)
+	if (KUN_KOTEK KUN_KTK memcmp(p_file_bytes, zircon_texture_bcn_magic, 8) != 0)
 	{
 		return texture_bcn_reject(eZirconTextureBcnStatus::kCorruptData,
 			"parse: the magic is not ZBCN01 (a wrong-version or foreign "
 			"file)");
 	}
 
-	const kotek::uint32_t width =
+	const KUN_KOTEK uint32_t width =
 		zircon_csg_bake_load_u32(p_file_bytes + 8);
-	const kotek::uint32_t height =
+	const KUN_KOTEK uint32_t height =
 		zircon_csg_bake_load_u32(p_file_bytes + 12);
-	const kotek::uint8_t format_value = p_file_bytes[16];
-	const kotek::uint8_t mip_count = p_file_bytes[17];
-	const kotek::uint32_t payload_size =
+	const KUN_KOTEK uint8_t format_value = p_file_bytes[16];
+	const KUN_KOTEK uint8_t mip_count = p_file_bytes[17];
+	const KUN_KOTEK uint32_t payload_size =
 		zircon_csg_bake_load_u32(p_file_bytes + 20);
 
 	if (format_value >=
-		static_cast<kotek::uint8_t>(eZirconTextureBcnFormat::kEndOfEnum))
+		static_cast<KUN_KOTEK uint8_t>(eZirconTextureBcnFormat::kEndOfEnum))
 	{
 		return texture_bcn_reject(eZirconTextureBcnStatus::kCorruptData,
 			"parse: the format field is out of range");
@@ -409,7 +403,7 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 			"parse: the dimensions break the bake's dimension rule");
 	}
 
-	const kotek::uint32_t full_count =
+	const KUN_KOTEK uint32_t full_count =
 		zircon_texture_bcn_full_mip_count(width, height);
 
 	if (mip_count < 1 || mip_count > full_count ||
@@ -419,7 +413,7 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 			"parse: the mip count is past the full chain");
 	}
 
-	const kotek::uint32_t expected_payload =
+	const KUN_KOTEK uint32_t expected_payload =
 		zircon_texture_bcn_total_payload_bytes(
 			width, height, format, mip_count);
 
@@ -431,11 +425,11 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 			"format/mip count");
 	}
 
-	const kotek::uint32_t table_bytes =
+	const KUN_KOTEK uint32_t table_bytes =
 		mip_count * zircon_texture_bcn_mip_record_size;
 
-	const kotek::uint64_t expected_file_size =
-		static_cast<kotek::uint64_t>(zircon_texture_bcn_header_size) +
+	const KUN_KOTEK uint64_t expected_file_size =
+		static_cast<KUN_KOTEK uint64_t>(zircon_texture_bcn_header_size) +
 		table_bytes + payload_size;
 
 	if (file_size != expected_file_size)
@@ -447,19 +441,19 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 
 	// the table must tile the payload exactly: sequential offsets, in
 	// bounds, summing to payload_size
-	const kotek::uint8_t* p_table =
+	const KUN_KOTEK uint8_t* p_table =
 		p_file_bytes + zircon_texture_bcn_header_size;
 
-	kotek::uint32_t expected_offset = 0;
+	KUN_KOTEK uint32_t expected_offset = 0;
 
-	for (kotek::uint32_t level = 0; level < mip_count; ++level)
+	for (KUN_KOTEK uint32_t level = 0; level < mip_count; ++level)
 	{
-		const kotek::uint32_t offset =
+		const KUN_KOTEK uint32_t offset =
 			zircon_csg_bake_load_u32(p_table + level * 8);
-		const kotek::uint32_t size =
+		const KUN_KOTEK uint32_t size =
 			zircon_csg_bake_load_u32(p_table + level * 8 + 4);
 
-		const kotek::uint32_t expected_level_size =
+		const KUN_KOTEK uint32_t expected_level_size =
 			zircon_texture_bcn_level_block_bytes(
 				zircon_texture_bcn_mip_dimension(width, level),
 				zircon_texture_bcn_mip_dimension(height, level), format);
@@ -489,9 +483,9 @@ eZirconTextureBcnStatus zircon_texture_bcn_parse(
 	return eZirconTextureBcnStatus::kSuccess;
 }
 
-bool zircon_texture_bcn_read_mip_record(const kotek::uint8_t* p_file_bytes,
-	const zircon_texture_bcn_desc_t& desc, kotek::uint32_t mip_index,
-	kotek::uint32_t& out_payload_offset, kotek::uint32_t& out_size) noexcept
+bool zircon_texture_bcn_read_mip_record(const KUN_KOTEK uint8_t* p_file_bytes,
+	const zircon_texture_bcn_desc_t& desc, KUN_KOTEK uint32_t mip_index,
+	KUN_KOTEK uint32_t& out_payload_offset, KUN_KOTEK uint32_t& out_size) noexcept
 {
 	if (p_file_bytes == nullptr || mip_index >= desc.m_mip_count)
 	{
@@ -499,11 +493,11 @@ bool zircon_texture_bcn_read_mip_record(const kotek::uint8_t* p_file_bytes,
 			"{} read_mip_record: null bytes or an index past the chain "
 			"({} vs {})",
 			k_log_prefix, mip_index,
-			static_cast<kotek::uint32_t>(desc.m_mip_count));
+			static_cast<KUN_KOTEK uint32_t>(desc.m_mip_count));
 		return false;
 	}
 
-	const kotek::uint8_t* p_record =
+	const KUN_KOTEK uint8_t* p_record =
 		p_file_bytes + desc.m_mip_table_file_offset +
 		mip_index * zircon_texture_bcn_mip_record_size;
 
@@ -515,7 +509,7 @@ bool zircon_texture_bcn_read_mip_record(const kotek::uint8_t* p_file_bytes,
 
 eZirconTextureBcnStatus zircon_texture_bcn_make_entry_name(
 	const char* p_scene_name, const char* p_texture_name,
-	kotek::static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>&
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_TEXTURE_BCN_ENTRY_NAME_MAX_LENGTH>&
 		out_entry_name) noexcept
 {
 	if (texture_bcn_is_name_segment_valid(p_scene_name,
@@ -543,9 +537,9 @@ eZirconTextureBcnStatus zircon_texture_bcn_make_entry_name(
 }
 
 eZirconTextureBcnStatus zircon_texture_bcn_zraw_parse(
-	const kotek::uint8_t* p_zraw_bytes, kotek::size_t zraw_size,
-	kotek::uint32_t& out_width, kotek::uint32_t& out_height,
-	kotek::uint32_t& out_pixel_offset) noexcept
+	const KUN_KOTEK uint8_t* p_zraw_bytes, KUN_KOTEK size_t zraw_size,
+	KUN_KOTEK uint32_t& out_width, KUN_KOTEK uint32_t& out_height,
+	KUN_KOTEK uint32_t& out_pixel_offset) noexcept
 {
 	if (p_zraw_bytes == nullptr)
 	{
@@ -560,15 +554,15 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_parse(
 			"zraw parse: the size is outside the format's bounds");
 	}
 
-	if (std::memcmp(p_zraw_bytes, zircon_texture_bcn_zraw_magic, 8) != 0)
+	if (KUN_KOTEK KUN_KTK memcmp(p_zraw_bytes, zircon_texture_bcn_zraw_magic, 8) != 0)
 	{
 		return texture_bcn_reject(eZirconTextureBcnStatus::kCorruptData,
 			"zraw parse: the magic is not ZRAW01");
 	}
 
-	const kotek::uint32_t width =
+	const KUN_KOTEK uint32_t width =
 		zircon_csg_bake_load_u32(p_zraw_bytes + 8);
-	const kotek::uint32_t height =
+	const KUN_KOTEK uint32_t height =
 		zircon_csg_bake_load_u32(p_zraw_bytes + 12);
 
 	if (width < 1 || height < 1 ||
@@ -579,8 +573,8 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_parse(
 			"zraw parse: a dimension is outside [1, 4096]");
 	}
 
-	const kotek::uint64_t expected_size =
-		static_cast<kotek::uint64_t>(zircon_texture_bcn_zraw_file_bytes(
+	const KUN_KOTEK uint64_t expected_size =
+		static_cast<KUN_KOTEK uint64_t>(zircon_texture_bcn_zraw_file_bytes(
 			width, height));
 
 	if (zraw_size != expected_size)
@@ -597,9 +591,9 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_parse(
 }
 
 eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
-	const kotek::uint8_t* p_rgba_pixels, kotek::uint32_t width,
-	kotek::uint32_t height, kotek::uint8_t* p_out_bytes,
-	kotek::size_t out_capacity, kotek::size_t& out_size) noexcept
+	const KUN_KOTEK uint8_t* p_rgba_pixels, KUN_KOTEK uint32_t width,
+	KUN_KOTEK uint32_t height, KUN_KOTEK uint8_t* p_out_bytes,
+	KUN_KOTEK size_t out_capacity, KUN_KOTEK size_t& out_size) noexcept
 {
 	out_size = 0;
 
@@ -611,7 +605,7 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
 			"zraw write: null args or a dimension outside [1, 4096]");
 	}
 
-	const kotek::uint32_t required =
+	const KUN_KOTEK uint32_t required =
 		zircon_texture_bcn_zraw_file_bytes(width, height);
 
 	if (out_capacity < required)
@@ -620,12 +614,12 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
 		return eZirconTextureBcnStatus::kBufferTooSmall;
 	}
 
-	std::memcpy(p_out_bytes, zircon_texture_bcn_zraw_magic, 8);
+	KUN_KOTEK KUN_KTK memcpy(p_out_bytes, zircon_texture_bcn_zraw_magic, 8);
 	zircon_csg_bake_store_u32(p_out_bytes + 8, width);
 	zircon_csg_bake_store_u32(p_out_bytes + 12, height);
-	std::memcpy(p_out_bytes + zircon_texture_bcn_zraw_header_size,
+	KUN_KOTEK KUN_KTK memcpy(p_out_bytes + zircon_texture_bcn_zraw_header_size,
 		p_rgba_pixels,
-		static_cast<kotek::size_t>(width) * height * 4u);
+		static_cast<KUN_KOTEK size_t>(width) * height * 4u);
 
 	out_size = required;
 
@@ -633,29 +627,29 @@ eZirconTextureBcnStatus zircon_texture_bcn_zraw_write(
 }
 
 void zircon_texture_bcn_make_boot_checker_rgba(
-	kotek::uint8_t* p_out_rgba_pixels) noexcept
+	KUN_KOTEK uint8_t* p_out_rgba_pixels) noexcept
 {
 	// the embedded-default theme (zircon_embedded_defaults.h): magenta
 	// vs near-black in 8-texel cells — a missing/placeholder texture is
 	// meant to be VISIBLE
-	constexpr kotek::uint8_t k_magenta[4] = {255, 0, 255, 255};
-	constexpr kotek::uint8_t k_black[4] = {16, 16, 16, 255};
+	const KUN_KOTEK uint8_t k_magenta[4] = {255, 0, 255, 255};
+	const KUN_KOTEK uint8_t k_black[4] = {16, 16, 16, 255};
 
-	for (kotek::uint32_t y = 0; y < ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_SIZE;
+	for (KUN_KOTEK uint32_t y = 0; y < ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_SIZE;
 		++y)
 	{
-		for (kotek::uint32_t x = 0;
+		for (KUN_KOTEK uint32_t x = 0;
 			x < ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_SIZE; ++x)
 		{
-			const kotek::uint32_t cell_x =
+			const KUN_KOTEK uint32_t cell_x =
 				x / ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_CELL;
-			const kotek::uint32_t cell_y =
+			const KUN_KOTEK uint32_t cell_y =
 				y / ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_CELL;
 
-			const kotek::uint8_t* p_color =
+			const KUN_KOTEK uint8_t* p_color =
 				((cell_x + cell_y) & 1u) ? k_magenta : k_black;
 
-			kotek::uint8_t* p_out = p_out_rgba_pixels +
+			KUN_KOTEK uint8_t* p_out = p_out_rgba_pixels +
 				(y * ZIRCON_DEF_TEXTURE_BCN_BOOT_CHECKER_SIZE + x) * 4;
 
 			p_out[0] = p_color[0];

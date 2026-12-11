@@ -92,7 +92,7 @@ TEST(Zircon_Game, PassLibCreateDestroyRoundtrip)
 
 		ASSERT_NE(p_name, nullptr);
 
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass =
 			zircon_passlib_create(p_name);
 
 		ASSERT_NE(p_pass, nullptr);

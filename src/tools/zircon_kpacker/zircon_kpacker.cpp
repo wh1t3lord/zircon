@@ -66,7 +66,15 @@
 #include <zstd.h>
 #include <zlib.h>
 
-#include <windows.h>
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+	#include <windows.h>
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	#include <cerrno>
+	#include <fcntl.h>
+	#include <sys/mman.h>
+	#include <sys/stat.h>
+	#include <unistd.h>
+#endif
 
 // ---------------------------------------------------------------------------
 // the logger shim: the tool IS the log module for the kotek objects it
@@ -84,7 +92,7 @@ namespace
 #ifdef KOTEK_USE_LOG_LIBRARY_SPDLOG
 	spdlog::logger* g_p_kpacker_logger = nullptr;
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
-	Core::ktkCustomLogger* g_p_kpacker_logger = nullptr;
+	KUN_CORE ktkCustomLogger* g_p_kpacker_logger = nullptr;
 #endif
 }
 
@@ -111,19 +119,19 @@ void Set_LoggerMsvcOutput(void*)
 
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
 
-Core::ktkCustomLogger* Get_LoggerMain()
+KUN_CORE ktkCustomLogger* Get_LoggerMain()
 {
 	return g_p_kpacker_logger;
 }
 
-Core::ktkCustomLogger* Get_LoggerMsvcOutput()
+KUN_CORE ktkCustomLogger* Get_LoggerMsvcOutput()
 {
 	return nullptr;
 }
 
 void Set_LoggerMain(void* p_logger)
 {
-	g_p_kpacker_logger = static_cast<Core::ktkCustomLogger*>(p_logger);
+	g_p_kpacker_logger = static_cast<KUN_CORE ktkCustomLogger*>(p_logger);
 }
 
 void Set_LoggerMsvcOutput(void*)
@@ -375,8 +383,8 @@ namespace
 
 				if (entry.block_count > 0)
 				{
-					if (_fseeki64(p_file,
-						    static_cast<__int64>(
+					if (kun_kotek kun_core kpack_seek_file(p_file,
+						    static_cast<int64_t>(
 								entry.block_table_offset),
 						    SEEK_SET) != 0)
 					{
@@ -453,8 +461,8 @@ namespace
 
 				// position the stream at the next entry record (the
 				// block-table detour moved it)
-				if (_fseeki64(p_file,
-					    static_cast<__int64>(
+				if (kun_kotek kun_core kpack_seek_file(p_file,
+					    static_cast<int64_t>(
 							k_header_size +
 							(static_cast<uint64_t>(i) + 1) *
 								k_entry_record_size),
@@ -520,8 +528,8 @@ namespace
 				raw_left < k_block_size ? raw_left : k_block_size);
 			const uint32_t packed_size = entry.block_sizes[b];
 
-			if (_fseeki64(
-				    p_file, static_cast<__int64>(block_offset), SEEK_SET
+			if (kun_kotek kun_core kpack_seek_file(
+				    p_file, static_cast<int64_t>(block_offset), SEEK_SET
 			    ) != 0)
 			{
 				out_error = "cannot seek to a block";
@@ -839,8 +847,12 @@ namespace
 	// ---------------------------------------------------------------------
 	struct tool_mapped_file_t
 	{
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 		HANDLE h_file = nullptr;
 		HANDLE h_mapping = nullptr;
+#else
+		int fd = -1;
+#endif
 		const uint8_t* p_view = nullptr;
 		uint64_t size = 0;
 
@@ -852,6 +864,7 @@ namespace
 
 		bool open(const std::filesystem::path& path, std::string& out_error)
 		{
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 			this->h_file = CreateFileA(
 				path.string().c_str(), GENERIC_READ, FILE_SHARE_READ,
 				nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -866,25 +879,41 @@ namespace
 			}
 
 			LARGE_INTEGER file_size{};
-
 			if (GetFileSizeEx(this->h_file, &file_size) == FALSE)
 			{
-				out_error =
-					"cannot size '" + path.string() + "'";
+				out_error = "cannot size '" + path.string() + "'";
 				this->close();
 				return false;
 			}
-
 			this->size = static_cast<uint64_t>(file_size.QuadPart);
+#else
+			this->fd = ::open(path.string().c_str(), O_RDONLY);
+			if (this->fd < 0)
+			{
+				out_error = "cannot open '" + path.string() +
+					"' (" + std::strerror(errno) + ")";
+				this->fd = -1;
+				return false;
+			}
+
+			struct stat info;
+			if (::fstat(this->fd, &info) != 0)
+			{
+				out_error = "cannot size '" + path.string() + "'";
+				this->close();
+				return false;
+			}
+			this->size = static_cast<uint64_t>(info.st_size);
+#endif
 
 			// a 0-byte file maps to a null view with size 0 — legal (the
 			// writer emits a 0-block entry)
 			if (this->size == 0)
 				return true;
 
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 			this->h_mapping = CreateFileMappingA(
 				this->h_file, nullptr, PAGE_READONLY, 0, 0, nullptr);
-
 			if (this->h_mapping == nullptr)
 			{
 				out_error = "cannot map '" + path.string() +
@@ -896,12 +925,22 @@ namespace
 
 			this->p_view = static_cast<const uint8_t*>(MapViewOfFile(
 				this->h_mapping, FILE_MAP_READ, 0, 0, 0));
+#else
+			void* p_mapping = ::mmap(
+				nullptr, this->size, PROT_READ, MAP_PRIVATE, this->fd, 0);
+			if (p_mapping == MAP_FAILED)
+			{
+				out_error = "cannot map '" + path.string() +
+					"' (" + std::strerror(errno) + ")";
+				this->close();
+				return false;
+			}
+			this->p_view = static_cast<const uint8_t*>(p_mapping);
+#endif
 
 			if (this->p_view == nullptr)
 			{
-				out_error = "cannot view '" + path.string() +
-					"' (GetLastError " +
-					std::to_string(GetLastError()) + ")";
+				out_error = "cannot view '" + path.string() + "'";
 				this->close();
 				return false;
 			}
@@ -913,22 +952,32 @@ namespace
 		{
 			if (this->p_view)
 			{
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 				UnmapViewOfFile(this->p_view);
+#else
+				::munmap(const_cast<uint8_t*>(this->p_view), this->size);
+#endif
 				this->p_view = nullptr;
 			}
 
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 			if (this->h_mapping)
 			{
 				CloseHandle(this->h_mapping);
 				this->h_mapping = nullptr;
 			}
-
 			if (this->h_file)
 			{
 				CloseHandle(this->h_file);
 				this->h_file = nullptr;
 			}
-
+#else
+			if (this->fd >= 0)
+			{
+				::close(this->fd);
+				this->fd = -1;
+			}
+#endif
 			this->size = 0;
 		}
 	};
@@ -1001,16 +1050,22 @@ namespace
 			return false;
 		}
 
-		if (MoveFileExA(temp_path.string().c_str(),
-			    pack_path.string().c_str(),
-			    MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) ==
-		    FALSE)
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+		const bool replaced = MoveFileExA(temp_path.string().c_str(),
+			pack_path.string().c_str(),
+			MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+		const std::string replace_error = std::to_string(GetLastError());
+#else
+		const bool replaced = std::rename(
+			temp_path.string().c_str(), pack_path.string().c_str()) == 0;
+		const std::string replace_error = std::strerror(errno);
+#endif
+		if (!replaced)
 		{
 			out_error = "the rewritten pack is at '" +
 				temp_path.string() +
-				"' — swapping it over the original failed "
-				"(GetLastError " +
-				std::to_string(GetLastError()) + ")";
+				"' — swapping it over the original failed (OS error " +
+				replace_error + ")";
 			return false;
 		}
 
@@ -1469,9 +1524,9 @@ namespace
 				return 1;
 			}
 
-			_fseeki64(p_order, 0, SEEK_END);
-			const __int64 order_size = _ftelli64(p_order);
-			_fseeki64(p_order, 0, SEEK_SET);
+			kun_kotek kun_core kpack_seek_file(p_order, 0, SEEK_END);
+			const int64_t order_size = kun_kotek kun_core kpack_tell_file(p_order);
+			kun_kotek kun_core kpack_seek_file(p_order, 0, SEEK_SET);
 
 			std::string order_json;
 

@@ -35,17 +35,23 @@ namespace
 
 zircon_editor_ui_window_csg::zircon_editor_ui_window_csg(
 	zircon_session_editor_manager_interface* p_manager_session_editor,
-	kotek::core::ktkConsole* p_console, zircon_factory* p_factory,
+	KUN_KOTEK KUN_CORE ktkConsole* p_console, zircon_factory* p_factory,
 	zircon_ui_test_widget_registry* p_widget_registry) :
 	m_is_show_window{true},
-	m_selected_primitive_id{kotek::ktk::kInvalidECSEntity},
+	m_selected_primitive_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_console{p_console}, m_p_factory{p_factory}, m_p_imgui_wrapper{},
-	m_p_widget_registry{p_widget_registry},
-	m_dimensions{2.0f, 2.0f, 2.0f}, m_position{0.0f, 0.0f, 0.0f},
-	m_rotation{0.0f, 0.0f, 0.0f, 1.0f}, m_material_id{},
+	m_p_widget_registry{p_widget_registry}, m_material_id{},
 	m_is_subtractive{}
 {
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
+	{
+		this->m_dimensions[axis] = 2.0f;
+		this->m_position[axis] = 0.0f;
+		this->m_rotation[axis] = 0.0f;
+	}
+	this->m_rotation[3] = 1.0f;
+
 	KOTEK_ASSERT(p_manager_session_editor,
 		"a valid editor session manager is required");
 	KOTEK_ASSERT(p_console, "a valid console is required");
@@ -83,7 +89,7 @@ zircon_component_csg* zircon_editor_ui_window_csg::get_selected_compound(
 	if (!p_session || !p_world || !p_session->get_ui_state())
 		return nullptr;
 
-	const kotek::entity_t id = p_session->get_ui_state()->get_selected_entity();
+	const KUN_KOTEK entity_t id = p_session->get_ui_state()->get_selected_entity();
 
 	if (!this->m_p_factory->is_valid_entity(
 			p_world->get_ecs_context(), id))
@@ -123,15 +129,15 @@ void zircon_editor_ui_window_csg::create_compound(void) noexcept
 		return;
 
 	this->m_p_console->Execute_Command(
-		static_cast<kotek::ktk::enum_base_t>(
-			kotek::core::eConsoleCommandIndex::kConsoleCommand_SDK_CreateEntity));
+		static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+			KUN_KOTEK KUN_CORE eConsoleCommandIndex::kConsoleCommand_SDK_CreateEntity));
 
-	kotek::entity_t newest{kotek::ktk::kInvalidECSEntity};
+	KUN_KOTEK entity_t newest = KUN_KOTEK KUN_KTK kInvalidECSEntity;
 
-	for (kotek::uint32_t raw_id = 0;
+	for (KUN_KOTEK uint32_t raw_id = 0;
 		 raw_id < p_world->get_entity_count_max_limit(); ++raw_id)
 	{
-		const kotek::entity_t id{raw_id};
+		const KUN_KOTEK entity_t id{raw_id};
 
 		if (this->m_p_factory->is_valid_entity(p_world->get_ecs_context(), id))
 			newest = id;
@@ -141,14 +147,15 @@ void zircon_editor_ui_window_csg::create_compound(void) noexcept
 		return;
 
 	this->m_p_console->Execute_Command(
-		static_cast<kotek::ktk::enum_base_t>(
-			kotek::core::eConsoleCommandIndex::
+		static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+			KUN_KOTEK KUN_CORE eConsoleCommandIndex::
 				kConsoleCommand_SDK_CreateComponentForEntityByName),
-		{{"zircon_component_csg"},
-			{static_cast<kotek::uint32_t>(newest.id)}});
+		KUN_KOTEK KUN_KTK make_console_command_args(
+			"zircon_component_csg",
+			static_cast<KUN_KOTEK uint32_t>(newest.id)));
 
 	p_session->get_ui_state()->set_selected_entity(newest);
-	this->m_selected_primitive_id = kotek::entity_t{kotek::ktk::kInvalidECSEntity};
+	this->m_selected_primitive_id = KUN_KOTEK KUN_KTK kInvalidECSEntity;
 }
 
 void zircon_editor_ui_window_csg::create_primitive(
@@ -161,7 +168,7 @@ void zircon_editor_ui_window_csg::create_primitive(
 		return;
 
 	zircon_editor_command_history_interface* p_history = p_session->get_command_history();
-	const kotek::entity_t compound_id =
+	const KUN_KOTEK entity_t compound_id =
 		p_session->get_ui_state()->get_selected_entity();
 
 	if (!p_history)
@@ -178,7 +185,7 @@ void zircon_editor_ui_window_csg::create_primitive(
 	auto* p_command = new (p_memory) zircon_command_csg_create_primitive(
 		this->m_p_manager_session_editor, this->m_p_factory, compound_id, type,
 		dimensions, position, rotation, 0,
-		static_cast<kotek::uint16_t>(this->m_material_id));
+		static_cast<KUN_KOTEK uint16_t>(this->m_material_id));
 
 	p_history->ExecuteCommand(p_command);
 	this->m_selected_primitive_id = p_command->GetEntityID();
@@ -208,7 +215,7 @@ void zircon_editor_ui_window_csg::delete_selected_primitive(void) noexcept
 		this->m_selected_primitive_id);
 
 	p_history->ExecuteCommand(p_command);
-	this->m_selected_primitive_id = kotek::entity_t{kotek::ktk::kInvalidECSEntity};
+	this->m_selected_primitive_id = KUN_KOTEK KUN_KTK kInvalidECSEntity;
 }
 
 void zircon_editor_ui_window_csg::commit_subtractive(
@@ -234,7 +241,7 @@ void zircon_editor_ui_window_csg::commit_edit(void) noexcept
 	using traits_t = zircon_csg_scalar_traits<zircon_csg_scalar_t>;
 	zircon_component_csg_primitive edited = *p_primitive;
 
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 	{
 		edited.set_dimension(axis, traits_t::from_double(this->m_dimensions[axis]));
 		edited.set_position_axis(axis,
@@ -248,9 +255,9 @@ void zircon_editor_ui_window_csg::commit_edit(void) noexcept
 
 	if (rotation_length_squared > 1e-8f)
 	{
-		const float inverse_length = 1.0f / std::sqrt(rotation_length_squared);
+		const float inverse_length = 1.0f / KUN_KOTEK KUN_KTK sqrt(rotation_length_squared);
 
-		for (kotek::uint8_t component = 0; component < 4; ++component)
+		for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 		{
 			edited.set_rotation_component(component,
 				traits_t::from_double(this->m_rotation[component] * inverse_length));
@@ -262,7 +269,7 @@ void zircon_editor_ui_window_csg::commit_edit(void) noexcept
 			traits_t::from_double(0.0), traits_t::from_double(1.0));
 	}
 
-	edited.set_material_id(static_cast<kotek::uint16_t>(this->m_material_id));
+	edited.set_material_id(static_cast<KUN_KOTEK uint16_t>(this->m_material_id));
 	edited.set_subtractive(this->m_is_subtractive);
 
 	this->commit_component(edited);
@@ -319,12 +326,12 @@ void zircon_editor_ui_window_csg::create_subtractive_primitive(
 	double dimensions[3];
 	double position[3];
 	double rotation[4];
-	for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 	{
 		dimensions[axis] = traits_t::to_double(p_source->get_dimension(axis));
 		position[axis] = traits_t::to_double(p_source->get_position_axis(axis));
 	}
-	for (kotek::uint8_t component = 0; component < 4; ++component)
+	for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 	{
 		rotation[component] =
 			traits_t::to_double(p_source->get_rotation_component(component));
@@ -339,7 +346,7 @@ void zircon_editor_ui_window_csg::create_subtractive_primitive(
 		this->m_p_manager_session_editor, this->m_p_factory,
 		p_session->get_ui_state()->get_selected_entity(),
 		p_source->get_primitive_type(), dimensions, position, rotation,
-		static_cast<kotek::uint8_t>(p_source->get_operation_flags() |
+		static_cast<KUN_KOTEK uint8_t>(p_source->get_operation_flags() |
 			zircon_DEF_CSG_OPERATION_SUBTRACTIVE),
 		p_source->get_material_id(), &brush);
 
@@ -395,7 +402,7 @@ void zircon_editor_ui_window_csg::apply_mesh_operation(void) noexcept
 
 		if (p_state->m_is_snap_enabled)
 		{
-			for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+			for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 			{
 				point[axis] = zircon_editor_snap_value(
 					point[axis], p_state->m_grid_spacing);
@@ -459,12 +466,12 @@ void zircon_editor_ui_window_csg::track(const char* p_label) noexcept
 }
 
 void zircon_editor_ui_window_csg::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (!this->m_is_show_window || !p_main_manager)
 		return;
 
-	kotek::core::ktkIImguiWrapper* p_wrapper = p_main_manager->Get_ImguiWrapper();
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper = p_main_manager->Get_ImguiWrapper();
 
 	if (!p_wrapper)
 		return;
@@ -506,14 +513,14 @@ void zircon_editor_ui_window_csg::Draw(
 	if (is_workspace_tab && p_state)
 	{
 		p_wrapper->SeparatorText("workspace");
-		constexpr const char* projection_names[] = {
+		const char* const projection_names[] = {
 			"Perspective", "Top", "Bottom", "Front", "Back", "Left", "Right"};
 		int projection = static_cast<int>(p_state->m_active_viewport);
 
 		if (p_wrapper->Combo("Projection", &projection, projection_names, 7))
 		{
-			p_state->m_active_viewport = static_cast<kotek::uint8_t>(projection);
-			p_state->m_viewport_layout = static_cast<kotek::uint8_t>(
+			p_state->m_active_viewport = static_cast<KUN_KOTEK uint8_t>(projection);
+			p_state->m_viewport_layout = static_cast<KUN_KOTEK uint8_t>(
 				eZirconEditorViewportLayout::kSingle);
 		}
 		this->track("combo:Projection");
@@ -554,9 +561,9 @@ void zircon_editor_ui_window_csg::Draw(
 						&sub_object, 1.0f, 0, 65535))
 				{
 					if (operation == eZirconEditorMeshOperation::kExtrude)
-						p_state->m_selected_face = static_cast<kotek::uint32_t>(sub_object);
+						p_state->m_selected_face = static_cast<KUN_KOTEK uint32_t>(sub_object);
 					else
-						p_state->m_selected_edge = static_cast<kotek::uint32_t>(sub_object);
+						p_state->m_selected_edge = static_cast<KUN_KOTEK uint32_t>(sub_object);
 				}
 				this->track("drag:SubObject");
 			}
@@ -582,10 +589,10 @@ void zircon_editor_ui_window_csg::Draw(
 				int face_a = static_cast<int>(p_state->m_selected_face);
 				int face_b = static_cast<int>(p_state->m_selected_face_b);
 				if (p_wrapper->DragInt("Face A", &face_a, 1.0f, 0, 65535))
-					p_state->m_selected_face = static_cast<kotek::uint32_t>(face_a);
+					p_state->m_selected_face = static_cast<KUN_KOTEK uint32_t>(face_a);
 				this->track("drag:BridgeFaceA");
 				if (p_wrapper->DragInt("Face B", &face_b, 1.0f, 0, 65535))
-					p_state->m_selected_face_b = static_cast<kotek::uint32_t>(face_b);
+					p_state->m_selected_face_b = static_cast<KUN_KOTEK uint32_t>(face_b);
 				this->track("drag:BridgeFaceB");
 			}
 			else if (operation == eZirconEditorMeshOperation::kHollow)
@@ -613,7 +620,7 @@ void zircon_editor_ui_window_csg::Draw(
 
 			if (p_wrapper->Button("Cancel operation"))
 			{
-				p_state->m_active_operation = static_cast<kotek::uint8_t>(
+				p_state->m_active_operation = static_cast<KUN_KOTEK uint8_t>(
 					eZirconEditorMeshOperation::kNone);
 				p_state->m_is_clip_active = false;
 			}
@@ -654,7 +661,7 @@ void zircon_editor_ui_window_csg::Draw(
 	p_wrapper->SeparatorText("brushes");
 
 	{
-		for (const kotek::entity_t id : p_compound->get_primitive_entities())
+		for (const KUN_KOTEK entity_t id : p_compound->get_primitive_entities())
 		{
 			auto* p_primitive = static_cast<zircon_component_csg_primitive*>(
 				this->m_p_factory->get_component_by_enum(
@@ -664,10 +671,10 @@ void zircon_editor_ui_window_csg::Draw(
 			if (!p_primitive)
 				continue;
 
-			kotek::array_t<char, 96> label{};
-			kotek::ktk::sprintf(label.data(), label.size(), "%s [%u]",
+			KUN_KOTEK array_t<char, 96> label{};
+			KUN_KOTEK KUN_KTK sprintf(label.data(), label.size(), "%s [%u]",
 				zircon_csg_type_name(p_primitive->get_primitive_type()),
-				static_cast<kotek::uint32_t>(id.id));
+				static_cast<KUN_KOTEK uint32_t>(id.id));
 
 			if (p_wrapper->Selectable(
 					label.data(), id.id == this->m_selected_primitive_id.id))
@@ -684,7 +691,7 @@ void zircon_editor_ui_window_csg::Draw(
 					p_state->m_selected_face_b = 1;
 				}
 
-				for (kotek::uint8_t axis = 0; axis < 3; ++axis)
+				for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
 				{
 					this->m_dimensions[axis] = static_cast<float>(
 						traits_t::to_double(p_primitive->get_dimension(axis)));
@@ -692,7 +699,7 @@ void zircon_editor_ui_window_csg::Draw(
 						traits_t::to_double(p_primitive->get_position_axis(axis)));
 				}
 
-				for (kotek::uint8_t component = 0; component < 4; ++component)
+				for (KUN_KOTEK uint8_t component = 0; component < 4; ++component)
 				{
 					this->m_rotation[component] = static_cast<float>(
 						traits_t::to_double(
@@ -703,9 +710,9 @@ void zircon_editor_ui_window_csg::Draw(
 				this->m_is_subtractive = p_primitive->is_subtractive();
 			}
 
-			kotek::array_t<char, 32> row_label{};
-			kotek::ktk::sprintf(row_label.data(), row_label.size(), "row:%u",
-				static_cast<kotek::uint32_t>(id.id));
+			KUN_KOTEK array_t<char, 32> row_label{};
+			KUN_KOTEK KUN_KTK sprintf(row_label.data(), row_label.size(), "row:%u",
+				static_cast<KUN_KOTEK uint32_t>(id.id));
 			this->track(row_label.data());
 		}
 

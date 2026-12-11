@@ -12,18 +12,18 @@ struct zircon_ecs_context_t;
 class zircon_world
 {
 public:
-	zircon_world(kotek::uint8_t id);
+	zircon_world(KUN_KOTEK uint8_t id);
 	zircon_world(void);
 	~zircon_world(void);
 
 	void initialize(
-		const kotek::static_cstring_t<
+		const KUN_KOTEK static_cstring_t<
 			ZIRCON_DEF_WORLD_NAME_MAX_STRING_LENGTH>& name,
 		zircon_config* p_config,
-		kotek::core::ktkConsole* p_console,
-		kotek::core::ktkIInput* p_input,
+		KUN_KOTEK KUN_CORE ktkConsole* p_console,
+		KUN_KOTEK KUN_CORE ktkIInput* p_input,
 		zircon_factory* p_factory,
-		kotek::uint32_t max_limit_entity_count =
+		KUN_KOTEK uint32_t max_limit_entity_count =
 			ZIRCON_DEF_WORLD_DEFAULT_ENTITY_COUNT
 	) noexcept;
 
@@ -39,24 +39,24 @@ public:
 	zircon_factory* get_factory(void) noexcept;
 	const zircon_factory* get_factory(void) const noexcept;
 
-	kotek::uint8_t get_id(void) const noexcept;
+	KUN_KOTEK uint8_t get_id(void) const noexcept;
 
-	kotek::uint32_t get_entity_count_max_limit(void
+	KUN_KOTEK uint32_t get_entity_count_max_limit(void
 	) const noexcept;
 
 	bool is_initialized(void) const noexcept;
 
 private:
 	bool m_is_initialized;
-	kotek::uint8_t m_id;
-	kotek::uint32_t m_entity_count_max_limit;
+	KUN_KOTEK uint8_t m_id;
+	KUN_KOTEK uint32_t m_entity_count_max_limit;
 	/// @brief for pico is ecs_new instance and for entt it is
 	/// entt::registry
 	zircon_ecs_context_t* m_p_ecs_factory;
 	/// @brief non-owning pointer, the factory is owned by
 	/// zircon_game_manager
 	zircon_factory* m_p_factory;
-	kotek::static_cstring_t<
+	KUN_KOTEK static_cstring_t<
 		ZIRCON_DEF_WORLD_NAME_MAX_STRING_LENGTH>
 		m_name;
 };

@@ -92,9 +92,9 @@ struct zircon_light_stream_record_t
 // them; the pass's A/B readback compares)
 struct zircon_light_bin_stats_t
 {
-	kotek::uint32_t m_assignment_count; // tile-light pairs written
-	kotek::uint32_t m_dropped_count;    // per-tile cap overflows
-	kotek::uint32_t m_culled_count;     // lights outside the frustum
+	KUN_KOTEK uint32_t m_assignment_count; // tile-light pairs written
+	KUN_KOTEK uint32_t m_dropped_count;    // per-tile cap overflows
+	KUN_KOTEK uint32_t m_culled_count;     // lights outside the frustum
 };
 
 class zircon_render_light_buffer
@@ -102,10 +102,16 @@ class zircon_render_light_buffer
 public:
 	// the no-caster sentinel of find_shadow_caster (a table index is
 	// always < ZIRCON_DEF_LIGHT_MAX_COUNT)
-	static constexpr kotek::uint32_t kNoShadowCaster = 0xffffffffu;
+	enum : KUN_KOTEK uint32_t
+	{
+		kNoShadowCaster = 0xffffffffu
+	};
 	// flags bit 0: the light casts shadows (task Z24 B5c — consumed for
 	// kDirectional only this phase; the spot/point atlases are deferred)
-	static constexpr kotek::uint8_t kLightFlagCastsShadow = 1 << 0;
+	enum : KUN_KOTEK uint8_t
+	{
+		kLightFlagCastsShadow = 1 << 0
+	};
 
 	zircon_render_light_buffer(void);
 	~zircon_render_light_buffer(void) = default;
@@ -116,9 +122,9 @@ public:
 	// identity). Returns the collected count (<= ZIRCON_DEF_LIGHT_MAX_COUNT;
 	// the overflow is one warning per over-cap call — a member flag, never
 	// log spam). 0 = the fallback-directional frame
-	kotek::uint32_t collect_from_world(zircon_factory* p_factory,
+	KUN_KOTEK uint32_t collect_from_world(zircon_factory* p_factory,
 		zircon_ecs_context_t* p_context,
-		kotek::uint32_t entity_count_max_limit) noexcept;
+		KUN_KOTEK uint32_t entity_count_max_limit) noexcept;
 
 	// appends one light to the table with typed values (the collection's
 	// per-component packing, shared so the pass's boot fixture and the
@@ -133,7 +139,7 @@ public:
 	bool append_light(eZirconLightType type, const float* p_position_xyz,
 		const float* p_dir_from_xyz, const float* p_color_rgb,
 		float intensity, float range, float spot_inner_degrees,
-		float spot_outer_degrees, kotek::uint8_t flags = 0) noexcept;
+		float spot_outer_degrees, KUN_KOTEK uint8_t flags = 0) noexcept;
 
 	// the B5c caster resolution: the index (into the table's streams) of
 	// the FIRST directional light with kLightFlagCastsShadow — the sun's
@@ -141,24 +147,24 @@ public:
 	// frame). More than one qualifying directional: the first wins and the
 	// rest are ignored with ONE warning (a member latch — the collection
 	// runs per frame, never log spam)
-	kotek::uint32_t find_shadow_caster(void) noexcept;
+	KUN_KOTEK uint32_t find_shadow_caster(void) noexcept;
 
 	void clear(void) noexcept;
 
 	// ---- read-only views of the table (the rig uploads them byte-exact)
-	kotek::uint32_t get_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_count(void) const noexcept;
 	const zircon_light_stream_record_t* get_positions(void) const noexcept;
 	const zircon_light_stream_record_t* get_directions(void) const noexcept;
 	const zircon_light_stream_record_t* get_colors(void) const noexcept;
 	const zircon_light_stream_record_t* get_params(void) const noexcept;
-	const kotek::uint8_t* get_types(void) const noexcept;
-	const kotek::uint8_t* get_flags(void) const noexcept;
+	const KUN_KOTEK uint8_t* get_types(void) const noexcept;
+	const KUN_KOTEK uint8_t* get_flags(void) const noexcept;
 
 	// ---- the tile grid (the runtime derivation; false = over the tile
 	// cap, the caller disables the clustered path for the frame)
-	static bool derive_tile_grid(kotek::uint32_t screen_width,
-		kotek::uint32_t screen_height, kotek::uint32_t tile_pixels,
-		kotek::uint32_t& out_tiles_x, kotek::uint32_t& out_tiles_y) noexcept;
+	static bool derive_tile_grid(KUN_KOTEK uint32_t screen_width,
+		KUN_KOTEK uint32_t screen_height, KUN_KOTEK uint32_t tile_pixels,
+		KUN_KOTEK uint32_t& out_tiles_x, KUN_KOTEK uint32_t& out_tiles_y) noexcept;
 
 	// ---- the classification statics, mirrored one-to-one by
 	// ---- light_cluster_bin.cs.slang (the unit tests pin them — keep the
@@ -193,11 +199,11 @@ public:
 	// the FULL grid — conservative, never a miss. Returns false only on a
 	// caller error (null args, zero tiles/screen)
 	static bool project_sphere_to_tile_range(const float* p_view_projection,
-		const float* p_center_xyz, float radius, kotek::uint32_t screen_width,
-		kotek::uint32_t screen_height, kotek::uint32_t tile_pixels,
-		kotek::uint32_t tiles_x, kotek::uint32_t tiles_y,
-		kotek::uint32_t& out_tile_min_x, kotek::uint32_t& out_tile_min_y,
-		kotek::uint32_t& out_tile_max_x, kotek::uint32_t& out_tile_max_y) noexcept;
+		const float* p_center_xyz, float radius, KUN_KOTEK uint32_t screen_width,
+		KUN_KOTEK uint32_t screen_height, KUN_KOTEK uint32_t tile_pixels,
+		KUN_KOTEK uint32_t tiles_x, KUN_KOTEK uint32_t tiles_y,
+		KUN_KOTEK uint32_t& out_tile_min_x, KUN_KOTEK uint32_t& out_tile_min_y,
+		KUN_KOTEK uint32_t& out_tile_max_x, KUN_KOTEK uint32_t& out_tile_max_y) noexcept;
 
 	// the serial mirror of the binning compute (the tests drive it, the
 	// pass's CPU-side A/B stats come from it): per light — the frustum
@@ -215,12 +221,12 @@ public:
 	static void bin_lights(const zircon_light_stream_record_t* p_positions,
 		const zircon_light_stream_record_t* p_directions,
 		const zircon_light_stream_record_t* p_params,
-		kotek::uint32_t light_count, const float* p_planes_6x4,
-		const float* p_view_projection, kotek::uint32_t screen_width,
-		kotek::uint32_t screen_height, kotek::uint32_t tile_pixels,
-		kotek::uint32_t tiles_x, kotek::uint32_t tiles_y,
-		kotek::uint32_t max_lights_per_tile, kotek::uint32_t* p_out_tile_counts,
-		kotek::uint32_t* p_out_tile_indices,
+		KUN_KOTEK uint32_t light_count, const float* p_planes_6x4,
+		const float* p_view_projection, KUN_KOTEK uint32_t screen_width,
+		KUN_KOTEK uint32_t screen_height, KUN_KOTEK uint32_t tile_pixels,
+		KUN_KOTEK uint32_t tiles_x, KUN_KOTEK uint32_t tiles_y,
+		KUN_KOTEK uint32_t max_lights_per_tile, KUN_KOTEK uint32_t* p_out_tile_counts,
+		KUN_KOTEK uint32_t* p_out_tile_indices,
 		zircon_light_bin_stats_t& out_stats) noexcept;
 
 	// ---- the fragment evaluation mirrors, one-to-one with
@@ -251,26 +257,26 @@ public:
 		float* p_out_rgb) noexcept;
 
 private:
-	kotek::static_vector_t<zircon_light_stream_record_t,
+	KUN_KOTEK static_vector_t<zircon_light_stream_record_t,
 		ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_positions;
-	kotek::static_vector_t<zircon_light_stream_record_t,
+	KUN_KOTEK static_vector_t<zircon_light_stream_record_t,
 		ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_directions;
-	kotek::static_vector_t<zircon_light_stream_record_t,
+	KUN_KOTEK static_vector_t<zircon_light_stream_record_t,
 		ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_colors;
-	kotek::static_vector_t<zircon_light_stream_record_t,
+	KUN_KOTEK static_vector_t<zircon_light_stream_record_t,
 		ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_params;
-	kotek::static_vector_t<kotek::uint8_t, ZIRCON_DEF_LIGHT_MAX_COUNT>
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t, ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_types;
-	kotek::static_vector_t<kotek::uint8_t, ZIRCON_DEF_LIGHT_MAX_COUNT>
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint8_t, ZIRCON_DEF_LIGHT_MAX_COUNT>
 		m_flags;
 
 	// the collection's entity scan scratch (a member per the no-statics
 	// rule; 8 KB at the shipped define)
-	kotek::entity_t m_entity_scan[ZIRCON_DEF_LIGHT_MAX_ENTITY_SCAN];
+	KUN_KOTEK entity_t m_entity_scan[ZIRCON_DEF_LIGHT_MAX_ENTITY_SCAN];
 
 	// the overflow warning's one-shot latch (the collect runs per frame —
 	// the warning fires once until a frame fits again)

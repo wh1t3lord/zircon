@@ -17,7 +17,7 @@ public:
 	zircon_component_terrain_gcm();
 	~zircon_component_terrain_gcm();
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
@@ -27,10 +27,10 @@ private:
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to, const zircon_component_terrain_gcm& data)
+inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to, const zircon_component_terrain_gcm& data)
 {
-	kotek::ktk::json::object info;
+	KUN_KOTEK KUN_KTK KUN_JSON object info;
 
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_GCM_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
@@ -39,8 +39,8 @@ inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
 }
 
 inline zircon_component_terrain_gcm tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_terrain_gcm>&,
-	const kotek::ktk::json::value& read_from)
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_terrain_gcm>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from)
 {
 	auto data = read_from.as_object();
 

@@ -70,7 +70,7 @@
 /// shader kind and mixes level/material/gui kinds that have no embedded
 /// default; this set is exactly the critical few the engine can always
 /// answer for
-enum class eZirconEmbeddedDefaultType : kotek::uint8_t
+enum class eZirconEmbeddedDefaultType : KUN_KOTEK uint8_t
 {
 	/// 2x2 magenta/black checker, uncompressed RGBA8 (Source-style)
 	kTexture_Checker_Magenta = 0,
@@ -86,7 +86,7 @@ enum class eZirconEmbeddedDefaultType : kotek::uint8_t
 };
 
 /// pixel format of an embedded texture blob (kNone for non-textures)
-enum class eZirconEmbeddedTextureFormat : kotek::uint8_t
+enum class eZirconEmbeddedTextureFormat : KUN_KOTEK uint8_t
 {
 	kNone = 0,
 	/// 4 bytes per pixel, R-G-B-A order, 8 bits each, opaque alpha
@@ -100,10 +100,10 @@ enum class eZirconEmbeddedTextureFormat : kotek::uint8_t
 struct zircon_embedded_default_t
 {
 	eZirconEmbeddedDefaultType m_type;
-	const kotek::uint8_t* m_p_bytes;
-	kotek::uint32_t m_size;
-	kotek::uint16_t m_texture_width;
-	kotek::uint16_t m_texture_height;
+	const KUN_KOTEK uint8_t* m_p_bytes;
+	KUN_KOTEK uint32_t m_size;
+	KUN_KOTEK uint16_t m_texture_width;
+	KUN_KOTEK uint16_t m_texture_height;
 	eZirconEmbeddedTextureFormat m_texture_format;
 };
 
@@ -113,8 +113,8 @@ struct zircon_embedded_default_t
 /// m_p_bytes is never null when the call returned true
 struct zircon_resolved_or_default_t
 {
-	const kotek::uint8_t* m_p_bytes;
-	kotek::size_t m_size;
+	const KUN_KOTEK uint8_t* m_p_bytes;
+	KUN_KOTEK size_t m_size;
 	bool m_is_default;
 };
 
@@ -139,15 +139,15 @@ public:
 	/// pair per instance (see the header's dedupe semantics). Cheap on
 	/// the repeat path (a 16-entry scan), allocation-free always
 	void log_default_used_once(eZirconEmbeddedDefaultType type,
-		const kotek::static_path_t& path) noexcept;
+		const KUN_KOTEK static_path_t& path) noexcept;
 
 	/// diagnostics (the tests pin the loud-once contract through these;
 	/// a future editor statistics view reads the same numbers)
-	kotek::uint32_t get_warned_count(void) const noexcept;
+	KUN_KOTEK uint32_t get_warned_count(void) const noexcept;
 	bool get_warned_overflow_announced(void) const noexcept;
 
 private:
-	kotek::static_vector_t<kotek::uint64_t,
+	KUN_KOTEK static_vector_t<KUN_KOTEK uint64_t,
 		ZIRCON_DEF_EMBEDDED_DEFAULTS_MAX_WARNED>
 		m_warned_pairs;
 	bool m_warned_overflow_announced = false;
@@ -172,22 +172,22 @@ private:
 /// belongs to the consumer — the resource manager's text branch applies
 /// its own).
 bool zircon_resolve_or_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_embedded_defaults& defaults,
-	const kotek::static_path_t& path,
+	const KUN_KOTEK static_path_t& path,
 	eZirconEmbeddedDefaultType type,
-	kotek::uint8_t* p_buffer,
-	kotek::size_t& in_out_buffer_size,
+	KUN_KOTEK uint8_t* p_buffer,
+	KUN_KOTEK size_t& in_out_buffer_size,
 	zircon_resolved_or_default_t& out_result) noexcept;
 
 /// the per-type entry points (thin named forwards over
 /// zircon_resolve_or_default so call sites read by resource kind)
 inline bool zircon_resolve_texture_or_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_embedded_defaults& defaults,
-	const kotek::static_path_t& path,
-	kotek::uint8_t* p_buffer,
-	kotek::size_t& in_out_buffer_size,
+	const KUN_KOTEK static_path_t& path,
+	KUN_KOTEK uint8_t* p_buffer,
+	KUN_KOTEK size_t& in_out_buffer_size,
 	zircon_resolved_or_default_t& out_result) noexcept
 {
 	return zircon_resolve_or_default(p_filesystem, defaults, path,
@@ -196,11 +196,11 @@ inline bool zircon_resolve_texture_or_default(
 }
 
 inline bool zircon_resolve_shader_or_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_embedded_defaults& defaults,
-	const kotek::static_path_t& path,
-	kotek::uint8_t* p_buffer,
-	kotek::size_t& in_out_buffer_size,
+	const KUN_KOTEK static_path_t& path,
+	KUN_KOTEK uint8_t* p_buffer,
+	KUN_KOTEK size_t& in_out_buffer_size,
 	zircon_resolved_or_default_t& out_result) noexcept
 {
 	return zircon_resolve_or_default(p_filesystem, defaults, path,
@@ -209,11 +209,11 @@ inline bool zircon_resolve_shader_or_default(
 }
 
 inline bool zircon_resolve_audio_or_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_embedded_defaults& defaults,
-	const kotek::static_path_t& path,
-	kotek::uint8_t* p_buffer,
-	kotek::size_t& in_out_buffer_size,
+	const KUN_KOTEK static_path_t& path,
+	KUN_KOTEK uint8_t* p_buffer,
+	KUN_KOTEK size_t& in_out_buffer_size,
 	zircon_resolved_or_default_t& out_result) noexcept
 {
 	return zircon_resolve_or_default(p_filesystem, defaults, path,
@@ -222,11 +222,11 @@ inline bool zircon_resolve_audio_or_default(
 }
 
 inline bool zircon_resolve_json_or_default(
-	kotek::core::ktkIFileSystem* p_filesystem,
+	KUN_KOTEK KUN_CORE ktkIFileSystem* p_filesystem,
 	zircon_embedded_defaults& defaults,
-	const kotek::static_path_t& path,
-	kotek::uint8_t* p_buffer,
-	kotek::size_t& in_out_buffer_size,
+	const KUN_KOTEK static_path_t& path,
+	KUN_KOTEK uint8_t* p_buffer,
+	KUN_KOTEK size_t& in_out_buffer_size,
 	zircon_resolved_or_default_t& out_result) noexcept
 {
 	return zircon_resolve_or_default(p_filesystem, defaults, path,

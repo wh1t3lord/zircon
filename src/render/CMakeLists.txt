@@ -21,6 +21,8 @@ set(to_include_bgfx_implementation_files
 	"bgfx/zircon_renderer.cpp"
 	"bgfx/zircon_render_pass_library_manager.h"
 	"bgfx/zircon_render_pass_library_manager.cpp"
+	"bgfx/zircon_renderer_legacy.h"
+	"bgfx/zircon_renderer_legacy.cpp"
 )
 
 set(to_include_bgfx_editor_pass_interface
@@ -58,11 +60,12 @@ set(to_include_shared_lighting_files
 )
 ###
 
-### NRI (task K11/Z5 phase 1: minimal renderer over the kotek.render.nri
-### backend; the passes split is the deferred Z5 work)
+### NRI renderer and its static/shared pass-library owner (Z5)
 set(to_include_nri
 	"nri/zircon_renderer_nri.h"
 	"nri/zircon_renderer_nri.cpp"
+	"nri/zircon_nri_pass_library_manager.h"
+	"nri/zircon_nri_pass_library_manager.cpp"
 )
 ###
 
@@ -248,7 +251,7 @@ function(zircon_add_passes_codegen target_name)
 		COMMAND ${CMAKE_COMMAND}
 			--build ${CMAKE_BINARY_DIR}/zircon_tools
 			--config $<CONFIG>
-		COMMAND "${CMAKE_BINARY_DIR}/zircon_tools/$<CONFIG>/zircon_generator" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
+		COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
 	    COMMENT "generating render = no_streaming"
 	)
 endfunction()
@@ -412,48 +415,71 @@ source_group("BGFX/Passes/Editor/No Streaming" FILES ${to_include_bgfx_editor_pa
 source_group("BGFX/Passes/Embedded" FILES ${to_include_bgfx_passes_embedded_files})
 source_group("BGFX/Passes/Library" FILES ${to_include_bgfx_passes_library_files})
 
-### NRI passes (task Z5 phase 2 / P4): the concrete NRI frame passes      ###
-### (present/clear + the meshlet cluster draw of task Z24 B3b) + the       ###
-### hand-written registry (zircon_nri_passlib). STATIC only — the          ###
-### hot-swappable DLL duality of the bgfx passes arrives with the NRI      ###
-### graphics-development split (deferred); the C-ABI-shaped seam already   ###
-### matches it so the split adds only the export macro. No NRI types       ###
-### inside (the module-boundary rule): passes talk only to the narrow      ###
-### ktkIRenderFramePassContext + ktkIRenderGeometryManager surfaces.       ###
+### NRI passes: the same static/shared duality as bgfx. Passes use only
+### kotek's opaque frame/geometry interfaces, never NRI backend types.
 set(to_include_nri_passes_no_streaming_files
 	"nri/passes/no_streaming/zircon_render_graph_pass_present_nri.h"
 	"nri/passes/no_streaming/zircon_render_graph_pass_present_nri.cpp"
 	"nri/passes/no_streaming/zircon_render_graph_pass_meshlet_cluster_nri.h"
 	"nri/passes/no_streaming/zircon_render_graph_pass_meshlet_cluster_nri.cpp"
+	"nri/passes/no_streaming/zircon_render_graph_pass_editor_present_nri.h"
+	"nri/passes/no_streaming/zircon_render_graph_pass_editor_model_static_nri.h"
 )
-
 set(to_include_nri_passes_library_files
 	"nri/passes/zircon_render_graph_pass_nri.h"
 	"nri/passes/zircon_nri_passlib.h"
 	"nri/passes/zircon_nri_passlib.cpp"
 )
-
-kotek_add_library(zircon.render.passes.nri
+set(to_include_nri_passes_all_files
 	${to_include_nri_passes_no_streaming_files}
 	${to_include_nri_passes_library_files}
 )
 
-set_target_properties(zircon.render.passes.nri PROPERTIES FOLDER "engine/render/passes")
+function(zircon_configure_nri_passes_target target_name)
+	kotek_target_precompile_headers(${target_name} PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<kotek.pch/pch.h>>")
+	set_target_properties(${target_name} PROPERTIES FOLDER "engine/render/passes")
+	if (UNIX)
+		set_property(TARGET ${target_name} PROPERTY POSITION_INDEPENDENT_CODE ON)
+	endif()
+endfunction()
 
-if (UNIX)
-    set_property(TARGET zircon.render.passes.nri PROPERTY POSITION_INDEPENDENT_CODE ON)
+function(zircon_link_nri_passes_dependencies target_name)
+	kotek_target_link_libraries(${target_name} PUBLIC zircon.render)
+	kotek_target_link_libraries(${target_name} PUBLIC zircon.core)
+	kotek_target_link_libraries(${target_name} PUBLIC zircon.ecs)
+	kotek_target_link_libraries(${target_name} PUBLIC zircon.world)
+	kotek_target_link_libraries(${target_name} PUBLIC zircon.game)
+endfunction()
+
+if (ZIRCON_GRAPHICS_DEVELOPMENT)
+	add_library(zircon.render.passes.nri.static STATIC ${to_include_nri_passes_all_files})
+	zircon_configure_nri_passes_target(zircon.render.passes.nri.static)
+	zircon_link_nri_passes_dependencies(zircon.render.passes.nri.static)
+
+	add_library(zircon.render.passes.nri SHARED ${to_include_nri_passes_all_files})
+	zircon_configure_nri_passes_target(zircon.render.passes.nri)
+	set_target_properties(zircon.render.passes.nri PROPERTIES OUTPUT_NAME "zircon.render.passes.nri")
+	foreach (zircon_gfxdev_config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+		set_target_properties(zircon.render.passes.nri PROPERTIES
+			RUNTIME_OUTPUT_DIRECTORY_${zircon_gfxdev_config} "${CMAKE_SOURCE_DIR}/passes"
+			PDB_OUTPUT_DIRECTORY_${zircon_gfxdev_config} "${CMAKE_SOURCE_DIR}/passes")
+	endforeach()
+	target_compile_definitions(zircon.render.passes.nri PRIVATE ZIRCON_NRI_PASSLIB_SHARED)
+	target_link_libraries(zircon.render.passes.nri PRIVATE
+		"${CMAKE_BINARY_DIR}/lib/$<CONFIG>/game.lib"
+		zircon.render.passes.nri.static)
+	add_custom_command(TARGET zircon.render.passes.nri PRE_LINK
+		COMMAND ${CMAKE_COMMAND}
+			"-DZIRCON_WAIT_FILE=${CMAKE_BINARY_DIR}/lib/$<CONFIG>/game.lib"
+			"-DZIRCON_WAIT_DESCRIPTION=game.ktk's import library (produced by target 'zircon')"
+			-P "${CMAKE_SOURCE_DIR}/cmake/zircon_wait_for_file.cmake"
+		VERBATIM)
+	target_link_options(zircon.render.passes.nri PRIVATE /IGNORE:4197)
+else()
+	kotek_add_library(zircon.render.passes.nri ${to_include_nri_passes_all_files})
+	zircon_configure_nri_passes_target(zircon.render.passes.nri)
+	zircon_link_nri_passes_dependencies(zircon.render.passes.nri)
 endif()
-
-kotek_target_precompile_headers(zircon.render.passes.nri PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<kotek.pch/pch.h>>")
-
-# GPU objects cross only kotek.core.api; the backend-free light table lives
-# in zircon.render, and the session/world collection uses the same modules as
-# the bgfx pass library
-kotek_target_link_libraries(zircon.render.passes.nri PUBLIC zircon.render)
-kotek_target_link_libraries(zircon.render.passes.nri PUBLIC zircon.core)
-kotek_target_link_libraries(zircon.render.passes.nri PUBLIC zircon.ecs)
-kotek_target_link_libraries(zircon.render.passes.nri PUBLIC zircon.world)
-kotek_target_link_libraries(zircon.render.passes.nri PUBLIC zircon.game)
 
 source_group("NRI/Passes/No Streaming" FILES ${to_include_nri_passes_no_streaming_files})
 source_group("NRI/Passes/Library" FILES ${to_include_nri_passes_library_files})

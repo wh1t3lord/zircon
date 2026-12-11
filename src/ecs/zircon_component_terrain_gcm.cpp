@@ -9,7 +9,7 @@ zircon_component_terrain_gcm::~zircon_component_terrain_gcm() {}
 
 /*
 void zircon_component_terrain_gcm::draw_imgui(
-    kotek::Core::ktkMainManager* p_main_manager
+    KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager
 ) noexcept
 {
     if (p_main_manager)
@@ -26,11 +26,11 @@ void zircon_component_terrain_gcm::draw_imgui(
     }
 }*/
 
-kotek::uint8_t
+KUN_KOTEK uint8_t
 zircon_component_terrain_gcm::get_component_type(void
 ) const noexcept
 {
-	return static_cast<kotek::uint8_t>(
+	return static_cast<KUN_KOTEK uint8_t>(
 		eZirconComponentType::kzircon_component_terrain_gcm
 	);
 }

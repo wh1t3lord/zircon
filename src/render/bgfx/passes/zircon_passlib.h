@@ -40,12 +40,12 @@ extern "C"
 	/// creates a pass by its registered class name (any name from the
 	/// unified enumeration, either session); nullptr when the name is
 	/// not registered
-	ZIRCON_PASSLIB_EXPORT kotek::render::bgfx::
+	ZIRCON_PASSLIB_EXPORT KUN_KOTEK KUN_RENDER bgfx::
 		ktkRenderGraphSimplifiedRenderPass*
 		zircon_passlib_create(const char* p_pass_name);
 
 	/// destroys a pass created by zircon_passlib_create: runs
 	/// OnDestroyResources and frees the object INSIDE the library
 	ZIRCON_PASSLIB_EXPORT void zircon_passlib_destroy(
-		kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
+		KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass* p_pass);
 }

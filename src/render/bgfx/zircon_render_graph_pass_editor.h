@@ -6,7 +6,7 @@ class zircon_session_editor_manager;
 struct zircon_editor_modelling_state_t;
 
 class zircon_render_graph_pass_editor_bgfx
-	: public kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass
+	: public KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass
 {
 public:
 	zircon_render_graph_pass_editor_bgfx();

@@ -16,26 +16,26 @@ public:
 	zircon_component_sdk_scene_name();
 	~zircon_component_sdk_scene_name();
 
-	kotek::uint8_t get_component_type(void) const noexcept override;
+	KUN_KOTEK uint8_t get_component_type(void) const noexcept override;
 
 	bool is_enabled(void) const noexcept;
 	void set_enabled(bool status) noexcept;
 
 	const char* get_name(void) const noexcept;
-	void set_name(const kotek::static_cstring_view_t& name) noexcept;
+	void set_name(const KUN_KOTEK static_cstring_view_t& name) noexcept;
 
 private:
 	bool m_is_enabled;
-	kotek::static_cstring_t<ZIRCON_DEF_COMPONENT_SDK_SCENE_NAME_MAX_LENGTH>
+	KUN_KOTEK static_cstring_t<ZIRCON_DEF_COMPONENT_SDK_SCENE_NAME_MAX_LENGTH>
 		m_name;
 };
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
-inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
-	kotek::ktk::json::value& write_to,
+inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+	KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 	const zircon_component_sdk_scene_name& data)
 {
-	kotek::ktk::json::object info;
+	KUN_KOTEK KUN_KTK KUN_JSON object info;
 
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_SCENE_NAME_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
@@ -46,8 +46,8 @@ inline void tag_invoke(const kotek::ktk::json::value_from_tag&,
 }
 
 inline zircon_component_sdk_scene_name tag_invoke(
-	const kotek::ktk::json::value_to_tag<zircon_component_sdk_scene_name>&,
-	const kotek::ktk::json::value& read_from)
+	const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<zircon_component_sdk_scene_name>&,
+	const KUN_KOTEK KUN_KTK KUN_JSON value& read_from)
 {
 	auto data = read_from.as_object();
 

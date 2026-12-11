@@ -15,22 +15,22 @@ class zircon_factory;
 /// being reproducible by journal replay (redo/restore_node) —
 /// see task Z6
 class zircon_command_edit_component_state
-	: public kotek::core::ktkISDKRedoUndo,
+	: public KUN_KOTEK KUN_CORE ktkISDKRedoUndo,
 	  public zircon_interface_command_delta
 {
 public:
 	zircon_command_edit_component_state(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t id,
+		KUN_KOTEK entity_t id,
 		const char* p_component_name,
-		const kotek::ktk::json::value& state_after
+		const KUN_KOTEK KUN_KTK KUN_JSON value& state_after
 	);
 
 	zircon_command_edit_component_state(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t id,
+		KUN_KOTEK entity_t id,
 		const char* p_component_name,
 		const zircon_command_text_state& state_after
 	);
@@ -47,14 +47,14 @@ public:
 	void Undo(void) override;
 	const char* GetName() override;
 
-	kotek::entity_t GetEntityID(void) const noexcept override;
-	void SetEntityID(kotek::entity_t id) noexcept override;
+	KUN_KOTEK entity_t GetEntityID(void) const noexcept override;
+	void SetEntityID(KUN_KOTEK entity_t id) noexcept override;
 
-	kotek::enum_base_t GetCommandType() noexcept override;
+	KUN_KOTEK enum_base_t GetCommandType() noexcept override;
 
 	/// @brief \~english deprecated file serialization from the old
 	/// streaming design, the journal uses Serialize_Delta instead
-	kotek::size_t Serialize(kotek::core::ktkFileHandleType file
+	KUN_KOTEK size_t Serialize(KUN_KOTEK KUN_CORE ktkFileHandleType file
 	) noexcept override;
 
 	/// @brief \~english delta = entity id + component name +
@@ -68,10 +68,10 @@ public:
 	) noexcept override;
 
 private:
-	kotek::entity_t m_id;
+	KUN_KOTEK entity_t m_id;
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;
 	zircon_factory* m_p_factory;
-	kotek::static_cstring_t<zircon_DEF_MAX_COMPONENT_NAME_SIZE>
+	KUN_KOTEK static_cstring_t<zircon_DEF_MAX_COMPONENT_NAME_SIZE>
 		m_component_name;
 	zircon_command_text_state m_state_before;
 	zircon_command_text_state m_state_after;

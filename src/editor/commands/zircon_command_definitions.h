@@ -43,10 +43,18 @@
 // applied commands measured as depth of a node in the history tree
 #define zircon_DEF_COMMAND_HISTORY_SNAPSHOT_INTERVAL 256
 
-// inline capacities for hybrid containers of the history manager
-#define zircon_DEF_COMMAND_HISTORY_NODES_INLINE_COUNT 1024
-#define zircon_DEF_COMMAND_HISTORY_ID_MAP_INLINE_COUNT 4096
+// Fixed capacities for the full-retention history. Overflow is rejected
+// loudly; no history is truncated and no container reallocates.
+#define zircon_DEF_COMMAND_HISTORY_MAX_NODE_COUNT 1000000
+#define zircon_DEF_COMMAND_HISTORY_MAX_ENTITY_ID_COUNT 1048576
 #define zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_INLINE_SIZE 32768
+#define zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_CAPACITY \
+	(zircon_DEF_MAXIMUM_COMMAND_SIZE + \
+		zircon_DEF_COMMAND_HISTORY_JOURNAL_BLOCK_INLINE_SIZE)
+#define zircon_DEF_COMMAND_HISTORY_MAX_BLOCK_COUNT 65536
+#define zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE (16u * 1024u * 1024u)
+#define zircon_DEF_COMMAND_HISTORY_COMPRESSION_SCRATCH_CAPACITY \
+	(zircon_DEF_COMMAND_HISTORY_SNAPSHOT_MAX_RAW_SIZE + 65536u)
 #define zircon_DEF_COMMAND_HISTORY_PATH_INLINE_COUNT 128
 
 // journal and snapshot binary file identification (little endian)

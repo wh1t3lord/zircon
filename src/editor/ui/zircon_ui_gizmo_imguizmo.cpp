@@ -31,9 +31,6 @@ zircon_editor_ui_window_gizmo_imguizmo::
 	m_mode{eMode::kTranslate},
 	m_is_snap_enabled{false},
 	m_drag{},
-	m_frame_start_position{0.0f, 0.0f, 0.0f},
-	m_frame_start_scale{1.0f, 1.0f, 1.0f},
-	m_frame_start_rotation{0.0f, 0.0f, 0.0f, 1.0f},
 	m_was_key_w_down{false},
 	m_was_key_e_down{false},
 	m_was_key_r_down{false},
@@ -41,6 +38,14 @@ zircon_editor_ui_window_gizmo_imguizmo::
 	m_is_announced{false},
 	m_is_overlay_published{false}
 {
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
+	{
+		this->m_frame_start_position[axis] = 0.0f;
+		this->m_frame_start_scale[axis] = 1.0f;
+		this->m_frame_start_rotation[axis] = 0.0f;
+	}
+	this->m_frame_start_rotation[3] = 1.0f;
+
 	KOTEK_ASSERT(
 		p_manager_session_editor, "valid pointer is expected");
 }
@@ -55,7 +60,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::Initialize(void) {}
 void zircon_editor_ui_window_gizmo_imguizmo::Shutdown(void) {}
 
 void zircon_editor_ui_window_gizmo_imguizmo::Draw(
-	kotek::core::ktkMainManager* p_main_manager)
+	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
 	KOTEK_ASSERT(this->m_p_manager_session_editor,
 		"you have to pass a valid session editor manager pointer!");
@@ -76,18 +81,18 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 
 	if (this->m_p_renderer_bgfx)
 	{
-		const kotek::uint8_t render_graph_id =
+		const KUN_KOTEK uint8_t render_graph_id =
 			this->m_p_renderer_bgfx->get_render_graph_id_for_session_kind(
 				false);
 
 		if (render_graph_id <
 			this->m_p_renderer_bgfx->get_render_graph_count())
 		{
-			const kotek::uint8_t pass_count =
+			const KUN_KOTEK uint8_t pass_count =
 				this->m_p_renderer_bgfx->get_render_graph_pass_count(
 					render_graph_id);
 
-			for (kotek::uint8_t i = 0; i < pass_count; ++i)
+			for (KUN_KOTEK uint8_t i = 0; i < pass_count; ++i)
 			{
 				const char* p_pass_name =
 					this->m_p_renderer_bgfx->get_render_graph_pass_name(
@@ -96,7 +101,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 				if (p_pass_name &&
 					this->m_p_renderer_bgfx->is_render_graph_pass_enabled(
 						render_graph_id, i) &&
-					std::strcmp(p_pass_name,
+					KUN_KOTEK KUN_KTK strcmp(p_pass_name,
 						kZirconConfig_RenderPassEditorGizmoImguizmoName) == 0)
 				{
 					is_variant_active = true;
@@ -164,7 +169,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 		this->m_is_announced = true;
 	}
 
-	kotek::core::ktkIImguiWrapper* p_wrapper_imgui =
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* p_wrapper_imgui =
 		p_main_manager->Get_ImguiWrapper();
 
 	if (p_wrapper_imgui == nullptr)
@@ -182,7 +187,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 	zircon_editor_ui_state_interface* p_ui_state = p_session->get_ui_state();
 
 	zircon_component_transform* p_transform = nullptr;
-	kotek::entity_t selected_entity{kotek::ktk::kInvalidECSEntity};
+	KUN_KOTEK entity_t selected_entity = KUN_KOTEK KUN_KTK kInvalidECSEntity;
 
 	if (p_factory && p_ecs_context && p_ui_state)
 	{
@@ -259,9 +264,9 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 	// the drag-start capture source: the component's TRS BEFORE this
 	// frame's Manipulate mutates it
 	{
-		const kotek::math::vec3f_t& position = p_transform->get_position();
-		const kotek::math::vec3f_t& scale = p_transform->get_scale();
-		const kotek::math::quatf_t& rotation = p_transform->get_rotation();
+		const KUN_KOTEK KUN_MATH vec3f_t& position = p_transform->get_position();
+		const KUN_KOTEK KUN_MATH vec3f_t& scale = p_transform->get_scale();
+		const KUN_KOTEK KUN_MATH quatf_t& rotation = p_transform->get_rotation();
 
 		this->m_frame_start_position[0] = position.x();
 		this->m_frame_start_position[1] = position.y();
@@ -284,7 +289,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 	p_wrapper_imgui->SetNextWindowSize(io.DisplaySize, ImGuiCond_Always);
 	p_wrapper_imgui->SetNextWindowBgAlpha(0.0f);
 
-	constexpr ImGuiWindowFlags _kHostFlags = ImGuiWindowFlags_NoTitleBar |
+	const ImGuiWindowFlags _kHostFlags = ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
 		ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav |
@@ -383,11 +388,11 @@ void zircon_editor_ui_window_gizmo_imguizmo::Draw(
 		if (decompose_trs_matrix(matrix, new_position, new_scale,
 				new_rotation))
 		{
-			p_transform->set_position(kotek::math::vec3f_t(new_position[0],
+			p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(new_position[0],
 				new_position[1], new_position[2]));
-			p_transform->set_scale(kotek::math::vec3f_t(new_scale[0],
+			p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(new_scale[0],
 				new_scale[1], new_scale[2]));
-			p_transform->set_rotation(kotek::math::quatf_t(new_rotation[0],
+			p_transform->set_rotation(KUN_KOTEK KUN_MATH quatf_t(new_rotation[0],
 				new_rotation[1], new_rotation[2], new_rotation[3]));
 		}
 	}
@@ -507,7 +512,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 
 	for (int column = 0; column < 3; ++column)
 	{
-		const float length = std::sqrt(
+		const float length = KUN_KOTEK KUN_KTK sqrt(
 			p_matrix[column * 4 + 0] * p_matrix[column * 4 + 0] +
 			p_matrix[column * 4 + 1] * p_matrix[column * 4 + 1] +
 			p_matrix[column * 4 + 2] * p_matrix[column * 4 + 2]);
@@ -532,7 +537,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 
 	if (trace > 0.0f)
 	{
-		const float s = std::sqrt(trace + 1.0f) * 2.0f;
+		const float s = KUN_KOTEK KUN_KTK sqrt(trace + 1.0f) * 2.0f;
 
 		quat[3] = 0.25f * s;
 		quat[0] = (basis[5] - basis[7]) / s;
@@ -542,7 +547,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 	else if (basis[0] > basis[4] && basis[0] > basis[8])
 	{
 		const float s =
-			std::sqrt(1.0f + basis[0] - basis[4] - basis[8]) * 2.0f;
+			KUN_KOTEK KUN_KTK sqrt(1.0f + basis[0] - basis[4] - basis[8]) * 2.0f;
 
 		quat[3] = (basis[5] - basis[7]) / s;
 		quat[0] = 0.25f * s;
@@ -552,7 +557,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 	else if (basis[4] > basis[8])
 	{
 		const float s =
-			std::sqrt(1.0f + basis[4] - basis[0] - basis[8]) * 2.0f;
+			KUN_KOTEK KUN_KTK sqrt(1.0f + basis[4] - basis[0] - basis[8]) * 2.0f;
 
 		quat[3] = (basis[6] - basis[2]) / s;
 		quat[0] = (basis[3] + basis[1]) / s;
@@ -562,7 +567,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 	else
 	{
 		const float s =
-			std::sqrt(1.0f + basis[8] - basis[0] - basis[4]) * 2.0f;
+			KUN_KOTEK KUN_KTK sqrt(1.0f + basis[8] - basis[0] - basis[4]) * 2.0f;
 
 		quat[3] = (basis[1] - basis[3]) / s;
 		quat[0] = (basis[6] + basis[2]) / s;
@@ -570,7 +575,7 @@ bool zircon_editor_ui_window_gizmo_imguizmo::decompose_trs_matrix(
 		quat[2] = 0.25f * s;
 	}
 
-	const float quat_length = std::sqrt(quat[0] * quat[0] +
+	const float quat_length = KUN_KOTEK KUN_KTK sqrt(quat[0] * quat[0] +
 		quat[1] * quat[1] + quat[2] * quat[2] + quat[3] * quat[3]);
 
 	if (quat_length < 1e-8f)
@@ -612,14 +617,14 @@ bool zircon_editor_ui_window_gizmo_imguizmo::resolve_editor_camera(
 	if (p_factory == nullptr || p_context == nullptr)
 		return false;
 
-	kotek::entity_t entity_ids
+	KUN_KOTEK entity_t entity_ids
 		[zircon_DEF_EDITOR_UI_GIZMO_IMGUIZMO_MAX_ENTITY_SCAN_COUNT];
 
-	kotek::uint32_t entity_count = p_factory->get_all_entities(p_context,
+	KUN_KOTEK uint32_t entity_count = p_factory->get_all_entities(p_context,
 		p_world->get_entity_count_max_limit(), entity_ids,
 		zircon_DEF_EDITOR_UI_GIZMO_IMGUIZMO_MAX_ENTITY_SCAN_COUNT);
 
-	for (kotek::uint32_t entity_index = 0; entity_index < entity_count;
+	for (KUN_KOTEK uint32_t entity_index = 0; entity_index < entity_count;
 		 ++entity_index)
 	{
 		if (p_factory->has_component(p_context, entity_ids[entity_index],
@@ -640,9 +645,9 @@ bool zircon_editor_ui_window_gizmo_imguizmo::resolve_editor_camera(
 		const zircon_component_camera& camera = p_sdk_camera->get_camera();
 
 		const float* p_camera_view =
-			kotek::math::value_ptr(camera.get_view());
+			KUN_KOTEK KUN_MATH value_ptr(camera.get_view());
 		const float* p_camera_projection =
-			kotek::math::value_ptr(camera.get_projection());
+			KUN_KOTEK KUN_MATH value_ptr(camera.get_projection());
 
 		for (int element_index = 0; element_index < 16; ++element_index)
 		{
@@ -662,14 +667,14 @@ void zircon_editor_ui_window_gizmo_imguizmo::cancel_drag(
 {
 	if (p_transform)
 	{
-		p_transform->set_position(kotek::math::vec3f_t(
+		p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(
 			this->m_drag.m_start_position[0],
 			this->m_drag.m_start_position[1],
 			this->m_drag.m_start_position[2]));
-		p_transform->set_scale(kotek::math::vec3f_t(
+		p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(
 			this->m_drag.m_start_scale[0], this->m_drag.m_start_scale[1],
 			this->m_drag.m_start_scale[2]));
-		p_transform->set_rotation(kotek::math::quatf_t(
+		p_transform->set_rotation(KUN_KOTEK KUN_MATH quatf_t(
 			this->m_drag.m_start_rotation[0],
 			this->m_drag.m_start_rotation[1],
 			this->m_drag.m_start_rotation[2],
@@ -691,7 +696,7 @@ void zircon_editor_ui_window_gizmo_imguizmo::publish_overlay_state(
 	zircon_gizmo_overlay_state_t& state =
 		p_ui_state->get_gizmo_overlay_state();
 
-	state.m_mode = static_cast<kotek::uint8_t>(this->m_mode);
+	state.m_mode = static_cast<KUN_KOTEK uint8_t>(this->m_mode);
 	state.m_is_snap_enabled = this->m_is_snap_enabled;
 	state.m_is_gizmo_active = is_gizmo_active;
 	state.m_is_dragging = this->m_drag.m_is_active;
@@ -728,9 +733,9 @@ void zircon_editor_ui_window_gizmo_imguizmo::publish_overlay_state(
 	if (p_transform == nullptr)
 		return;
 
-	const kotek::math::vec3f_t& position = p_transform->get_position();
-	const kotek::math::vec3f_t& scale = p_transform->get_scale();
-	const kotek::math::quatf_t& rotation = p_transform->get_rotation();
+	const KUN_KOTEK KUN_MATH vec3f_t& position = p_transform->get_position();
+	const KUN_KOTEK KUN_MATH vec3f_t& scale = p_transform->get_scale();
+	const KUN_KOTEK KUN_MATH quatf_t& rotation = p_transform->get_rotation();
 
 	switch (this->m_mode)
 	{

@@ -9,8 +9,8 @@ zircon_command_csg_delete_primitive::
 	zircon_command_csg_delete_primitive(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory,
-		kotek::entity_t compound_id,
-		kotek::entity_t primitive_id
+		KUN_KOTEK entity_t compound_id,
+		KUN_KOTEK entity_t primitive_id
 	) :
 	m_compound_id{compound_id},
 	m_primitive_id{primitive_id},
@@ -29,8 +29,8 @@ zircon_command_csg_delete_primitive::
 		zircon_session_editor_manager_interface* p_manager_session_editor,
 		zircon_factory* p_factory
 	) :
-	m_compound_id{kotek::ktk::kInvalidECSEntity},
-	m_primitive_id{kotek::ktk::kInvalidECSEntity},
+	m_compound_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
+	m_primitive_id{KUN_KOTEK KUN_KTK kInvalidECSEntity},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_factory{p_factory},
 	m_state_buffer{}
@@ -74,7 +74,7 @@ void zircon_command_csg_delete_primitive::Execute(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg] delete primitive: entity {} is not live, "
 			"nothing to delete",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -97,14 +97,14 @@ void zircon_command_csg_delete_primitive::Execute(void)
 		p_ui_state->get_selected_entity().id ==
 			this->m_primitive_id.id)
 	{
-		p_ui_state->set_selected_entity(kotek::ktk::kInvalidECSEntity);
+		p_ui_state->set_selected_entity(KUN_KOTEK KUN_KTK kInvalidECSEntity);
 	}
 
 	p_factory->destroy_entity(p_context, this->m_primitive_id);
 
 	KOTEK_MESSAGE(
 		"[csg] deleted primitive entity {}",
-		static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 }
 
 void zircon_command_csg_delete_primitive::Undo(void)
@@ -134,11 +134,11 @@ void zircon_command_csg_delete_primitive::Undo(void)
 	// observation), then the captured state is reinstalled
 	this->m_primitive_id = p_factory->create_entity(p_context);
 
-	kotek::ktk::json::error_code parse_error;
+	KUN_KOTEK KUN_KTK KUN_JSON error_code parse_error;
 
-	kotek::ktk::json::value primitive_state =
-		kotek::ktk::json::parse(
-			kotek::cstring_view_t(this->m_state_buffer.c_str(),
+	KUN_KOTEK KUN_KTK KUN_JSON value primitive_state =
+		KUN_KOTEK KUN_KTK KUN_JSON parse(
+			KUN_KOTEK cstring_view_t(this->m_state_buffer.c_str(),
 				this->m_state_buffer.size()),
 			parse_error);
 
@@ -158,7 +158,7 @@ void zircon_command_csg_delete_primitive::Undo(void)
 		KOTEK_MESSAGE_WARNING(
 			"[csg][undo] failed to reinstall the primitive on "
 			"entity {}",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 
@@ -174,7 +174,7 @@ void zircon_command_csg_delete_primitive::Undo(void)
 
 	KOTEK_MESSAGE(
 		"[csg][undo] restored primitive entity {}",
-		static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 }
 
 const char* zircon_command_csg_delete_primitive::GetName(void)
@@ -182,28 +182,28 @@ const char* zircon_command_csg_delete_primitive::GetName(void)
 	return "csg delete primitive";
 }
 
-kotek::entity_t
+KUN_KOTEK entity_t
 zircon_command_csg_delete_primitive::GetEntityID(void) const noexcept
 {
 	return this->m_primitive_id;
 }
 
 void zircon_command_csg_delete_primitive::SetEntityID(
-	kotek::entity_t id
+	KUN_KOTEK entity_t id
 ) noexcept
 {
 	this->m_primitive_id = id;
 }
 
-kotek::enum_base_t
+KUN_KOTEK enum_base_t
 zircon_command_csg_delete_primitive::GetCommandType(void) noexcept
 {
-	return static_cast<kotek::enum_base_t>(
+	return static_cast<KUN_KOTEK enum_base_t>(
 		zircon_DEF_COMMAND_TYPE_CSG_DELETE_PRIMITIVE);
 }
 
-kotek::size_t zircon_command_csg_delete_primitive::Serialize(
-	kotek::core::ktkFileHandleType file
+KUN_KOTEK size_t zircon_command_csg_delete_primitive::Serialize(
+	KUN_KOTEK KUN_CORE ktkFileHandleType file
 ) noexcept
 {
 	KOTEK_MESSAGE_WARNING(
@@ -221,11 +221,11 @@ bool zircon_command_csg_delete_primitive::Serialize_Delta(
 ) noexcept
 {
 	bool status = writer.write_u32(
-		static_cast<kotek::uint32_t>(this->m_compound_id.id));
+		static_cast<KUN_KOTEK uint32_t>(this->m_compound_id.id));
 
 	status = status &&
 		writer.write_u32(
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 
 	status = status &&
 		writer.write_string(
@@ -241,14 +241,14 @@ bool zircon_command_csg_delete_primitive::Deserialize_Delta(
 {
 	bool status{};
 
-	const kotek::uint32_t compound_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t compound_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
 
 	this->m_compound_id.id = compound_id;
 
-	const kotek::uint32_t primitive_id = reader.read_u32(&status);
+	const KUN_KOTEK uint32_t primitive_id = reader.read_u32(&status);
 
 	if (status == false)
 		return false;
@@ -288,7 +288,7 @@ void zircon_command_csg_delete_primitive::capture_primitive_state(
 		KOTEK_MESSAGE_WARNING(
 			"[csg] entity {} has no csg primitive component, "
 			"the undo will have nothing to restore",
-			static_cast<kotek::uint32_t>(this->m_primitive_id.id));
+			static_cast<KUN_KOTEK uint32_t>(this->m_primitive_id.id));
 		return;
 	}
 

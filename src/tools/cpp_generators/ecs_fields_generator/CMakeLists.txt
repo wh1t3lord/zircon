@@ -16,7 +16,12 @@ message(STATUS "KOTEK_NUGET_ARCH_BIT_NUMBER = ${KOTEK_NUGET_ARCH_BIT_NUMBER}")
 message(STATUS "CMAKE_BINARY_DIR = ${CMAKE_BINARY_DIR}/$<CONFIG>")
 if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
     if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg" AND NOT WIN32)
-        find_package(Clang REQUIRED CONFIG)
+        # The generator uses only the libclang C API. Avoid ClangConfig.cmake:
+        # minimal WSL images ship it without the static C++ component archives.
+        find_path(CLANG_INCLUDE_DIR NAMES clang-c/Index.h
+            PATH_SUFFIXES lib/llvm-20/include REQUIRED)
+        find_library(CLANG_LIBRARY NAMES clang clang-20 libclang
+            PATH_SUFFIXES lib/llvm-20/lib REQUIRED)
         find_package(OpenSSL REQUIRED)
     elseif ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget" OR (WIN32 AND "${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg"))
         message(STATUS "${PROJECT_SOURCE_DIR}")
@@ -69,7 +74,7 @@ endif()
 if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
     set(LLVM_DEFINITIONS_LIST -D_CRT_SECURE_NO_DEPRECATE;-D_CRT_SECURE_NO_WARNINGS;-D_CRT_NONSTDC_NO_DEPRECATE;-D_CRT_NONSTDC_NO_WARNINGS;-D_SCL_SECURE_NO_DEPRECATE;-D_SCL_SECURE_NO_WARNINGS;-DUNICODE;-D_UNICODE;-D__STDC_CONSTANT_MACROS;-D__STDC_FORMAT_MACROS;-D__STDC_LIMIT_MACROS)
 else()
-    include_directories(${LLVM_INCLUDE_DIRS})
+    include_directories(${LLVM_INCLUDE_DIRS} ${CLANG_INCLUDE_DIR})
     separate_arguments(LLVM_DEFINITIONS_LIST NATIVE_COMMAND ${LLVM_DEFINITIONS})
 
     message(STATUS "LLVM libraries: ${LLVM_AVAILABLE_LIBS}")
@@ -83,6 +88,11 @@ add_definitions(${LLVM_DEFINITIONS_LIST})
 
 # Build generator executable
 add_executable(${PROJECT_NAME} generate_zircon.cpp)
+target_include_directories(${PROJECT_NAME} PRIVATE ${OPENSSL_INCLUDE_DIR})
+if (EXISTS "${OPENSSL_INCLUDE_DIR}/x86_64-linux-gnu")
+    target_include_directories(${PROJECT_NAME} PRIVATE
+        "${OPENSSL_INCLUDE_DIR}/x86_64-linux-gnu")
+endif()
 
 if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget" OR (WIN32 AND "${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg"))
         if (EXISTS "${PROJECT_SOURCE_DIR}/../../../../${KOTEK_ENGINE_ROOT_FOLDER_NAME}/nuget/packages/${nuget_zstd_folder}/runtimes/${KOTEK_NUGET_PLATFORM_NAME}/${KOTEK_NUGET_COMPILER_NAME}/${KOTEK_NUGET_ARCH_BIT_NUMBER}/include")
@@ -208,8 +218,8 @@ if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget" OR (WIN32 AND "${KOTEK_DEPS_FOLDER}"
 		)
 else()
 
-target_link_libraries(generate_zircon PRIVATE
-    libclang
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${CLANG_LIBRARY}
     OpenSSL::SSL
     OpenSSL::Crypto
 )

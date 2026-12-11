@@ -29,15 +29,15 @@ namespace no_streaming
 		zircon_render_graph_pass_editor_gizmo_imguizmo_bgfx(void);
 		~zircon_render_graph_pass_editor_gizmo_imguizmo_bgfx(void);
 
-		void OnCreateResources(kotek::core::ktkMainManager* p_manager_main,
-			kotek::core::ktkIRenderResourceManager* p_manager_resource)
+		void OnCreateResources(KUN_KOTEK KUN_CORE ktkMainManager* p_manager_main,
+			KUN_KOTEK KUN_CORE ktkIRenderResourceManager* p_manager_resource)
 			override;
 		void OnDestroyResources() override;
 		void OnUpdate(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 		void OnRender(
-			const kotek::render::bgfx::ktkRenderGraphSimplifiedRenderPass*
-				p_previous_pass, kotek::ktk::uint32_t my_id_in_queue) override;
+			const KUN_KOTEK KUN_RENDER bgfx::ktkRenderGraphSimplifiedRenderPass*
+				p_previous_pass, KUN_KOTEK KUN_KTK uint32_t my_id_in_queue) override;
 	};
 } // namespace no_streaming

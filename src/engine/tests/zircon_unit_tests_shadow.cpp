@@ -42,8 +42,8 @@ namespace
 	// rule (the console alone is ~1 MB of stack)
 	struct zircon_shadow_ecs_env
 	{
-		kotek::core::ktkConsole console;
-		kotek::core::ktkInput input;
+		KUN_KOTEK KUN_CORE ktkConsole console;
+		KUN_KOTEK KUN_CORE ktkInput input;
 		zircon_config engine_config;
 		zircon_factory factory;
 		zircon_world world;
@@ -73,7 +73,7 @@ namespace
 	void shadow_test_perspective(float near_z, float far_z,
 		float* p_out_projection_16)
 	{
-		std::memset(p_out_projection_16, 0, 16 * sizeof(float));
+		KUN_KOTEK KUN_KTK memset(p_out_projection_16, 0, 16 * sizeof(float));
 
 		p_out_projection_16[0] = 1.0f;
 		p_out_projection_16[5] = 1.0f;
@@ -84,7 +84,7 @@ namespace
 
 	void shadow_test_identity_matrix(float* p_out_16)
 	{
-		std::memset(p_out_16, 0, 16 * sizeof(float));
+		KUN_KOTEK KUN_KTK memset(p_out_16, 0, 16 * sizeof(float));
 		p_out_16[0] = 1.0f;
 		p_out_16[5] = 1.0f;
 		p_out_16[10] = 1.0f;
@@ -96,7 +96,7 @@ namespace
 	void shadow_test_add_light(zircon_shadow_ecs_env& env,
 		eZirconLightType type, bool casts_shadow)
 	{
-		kotek::entity_t entity =
+		KUN_KOTEK entity_t entity =
 			env.factory.create_entity(env.world.get_ecs_context());
 
 		ASSERT_TRUE(env.factory.create_component(
@@ -135,11 +135,11 @@ TEST(Zircon_Game, ShadowComponentCasterFlagJson)
 		configured.set_light_type(eZirconLightType::kDirectional);
 		configured.set_shadow_caster(false);
 
-		kotek::ktk::json::value serialized =
-			kotek::ktk::json::value_from(configured);
+		KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+			KUN_KOTEK KUN_KTK KUN_JSON value_from(configured);
 
 		zircon_component_light restored =
-			kotek::ktk::json::value_to<zircon_component_light>(serialized);
+			KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_light>(serialized);
 
 		EXPECT_FALSE(restored.is_shadow_caster());
 		EXPECT_TRUE(restored.get_light_type() ==
@@ -151,14 +151,14 @@ TEST(Zircon_Game, ShadowComponentCasterFlagJson)
 		zircon_component_light configured;
 		configured.set_shadow_caster(false);
 
-		kotek::ktk::json::value serialized =
-			kotek::ktk::json::value_from(configured);
+		KUN_KOTEK KUN_KTK KUN_JSON value serialized =
+			KUN_KOTEK KUN_KTK KUN_JSON value_from(configured);
 
 		serialized.as_object().erase(
 			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_LIGHT_FIELD_M_FLAGS);
 
 		zircon_component_light restored =
-			kotek::ktk::json::value_to<zircon_component_light>(serialized);
+			KUN_KOTEK KUN_KTK KUN_JSON value_to<zircon_component_light>(serialized);
 
 		EXPECT_TRUE(restored.is_shadow_caster());
 	}
@@ -240,7 +240,7 @@ TEST(Zircon_Game, ShadowCollectionMapsCasterFlag)
 				  env.world.get_entity_count_max_limit()),
 		3u);
 
-	const kotek::uint8_t* p_flags = lights.get_flags();
+	const KUN_KOTEK uint8_t* p_flags = lights.get_flags();
 
 	EXPECT_TRUE(
 		(p_flags[0] & zircon_render_light_buffer::kLightFlagCastsShadow) !=
@@ -277,11 +277,11 @@ TEST(Zircon_Game, ShadowSplitDistances)
 	EXPECT_FLOAT_EQ(splits[0], 0.5f);
 	EXPECT_FLOAT_EQ(splits[4], 100.0f);
 
-	const float expected_log_1 = 0.5f * std::pow(200.0f, 0.25f);
+	const float expected_log_1 = 0.5f * KUN_KOTEK KUN_KTK pow(200.0f, 0.25f);
 	const float expected_uniform_1 = 0.5f + 99.5f * 0.25f;
-	const float expected_log_2 = 0.5f * std::pow(200.0f, 0.5f);
+	const float expected_log_2 = 0.5f * KUN_KOTEK KUN_KTK pow(200.0f, 0.5f);
 	const float expected_uniform_2 = 0.5f + 99.5f * 0.5f;
-	const float expected_log_3 = 0.5f * std::pow(200.0f, 0.75f);
+	const float expected_log_3 = 0.5f * KUN_KOTEK KUN_KTK pow(200.0f, 0.75f);
 	const float expected_uniform_3 = 0.5f + 99.5f * 0.75f;
 
 	EXPECT_NEAR(splits[1],
@@ -843,7 +843,7 @@ TEST(Zircon_Game, ShadowNoCasterFallbackContract)
 	{
 		const float shadowed = sample * 1.0f;
 
-		EXPECT_TRUE(std::memcmp(&shadowed, &sample, sizeof(float)) == 0);
+		EXPECT_TRUE(KUN_KOTEK KUN_KTK memcmp(&shadowed, &sample, sizeof(float)) == 0);
 	}
 
 	env.shutdown();

@@ -16,19 +16,19 @@ struct zircon_csg_brush_t;
 /// Source/Quake-style brush editor: compound/member list, all current
 /// primitive types, subtractive/additive operation, dimensions, transform,
 /// material and delete. Every world mutation goes through the Z6 journal.
-class zircon_editor_ui_window_csg : public kotek::core::ktkISDKUIElement
+class zircon_editor_ui_window_csg : public KUN_KOTEK KUN_CORE ktkISDKUIElement
 {
 public:
 	zircon_editor_ui_window_csg(
 		zircon_session_editor_manager_interface* p_manager_session_editor,
-		kotek::core::ktkConsole* p_console,
+		KUN_KOTEK KUN_CORE ktkConsole* p_console,
 		zircon_factory* p_factory,
 		zircon_ui_test_widget_registry* p_widget_registry = nullptr);
 	~zircon_editor_ui_window_csg(void);
 
 	void Initialize(void) override;
 	void Shutdown(void) override;
-	void Draw(kotek::core::ktkMainManager* p_main_manager) override;
+	void Draw(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager) override;
 
 	int Get_ID(void) const override;
 	void Show(void) override;
@@ -57,11 +57,11 @@ private:
 
 private:
 	bool m_is_show_window;
-	kotek::entity_t m_selected_primitive_id;
+	KUN_KOTEK entity_t m_selected_primitive_id;
 	zircon_session_editor_manager_interface* m_p_manager_session_editor;
-	kotek::core::ktkConsole* m_p_console;
+	KUN_KOTEK KUN_CORE ktkConsole* m_p_console;
 	zircon_factory* m_p_factory;
-	kotek::core::ktkIImguiWrapper* m_p_imgui_wrapper;
+	KUN_KOTEK KUN_CORE ktkIImguiWrapper* m_p_imgui_wrapper;
 	zircon_ui_test_widget_registry* m_p_widget_registry;
 
 	float m_dimensions[3];

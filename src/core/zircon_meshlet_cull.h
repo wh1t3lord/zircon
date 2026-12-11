@@ -82,7 +82,7 @@
 
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
-// std::sqrt in the pure-POD kernels (the chunk-pool / clusterizer
+// KUN_KOTEK KUN_KTK sqrt in the pure-POD kernels (the chunk-pool / clusterizer
 // precedent: plain C math inside the pure-POD kernels)
 #include <cmath>
 #include <cstring>
@@ -114,10 +114,10 @@ namespace zircon_meshlet_cull_layout
 		float m_aabb_min[4];  // w = cone_cutoff
 		float m_aabb_max[4];  // w = error_metric
 		float m_cone_axis[4]; // w = parent_error_metric
-		kotek::uint32_t m_index_count;
-		kotek::uint32_t m_base_vertex;
-		kotek::uint32_t m_start_index;
-		kotek::uint32_t m_reserved;
+		KUN_KOTEK uint32_t m_index_count;
+		KUN_KOTEK uint32_t m_base_vertex;
+		KUN_KOTEK uint32_t m_start_index;
+		KUN_KOTEK uint32_t m_reserved;
 	};
 
 	/// the compacted indirect draw command, 20 bytes (the banner's
@@ -125,11 +125,11 @@ namespace zircon_meshlet_cull_layout
 	/// field order)
 	struct indirect_command_t
 	{
-		kotek::uint32_t m_index_count;
-		kotek::uint32_t m_instance_count;
-		kotek::uint32_t m_start_index;
-		kotek::int32_t m_base_vertex;
-		kotek::uint32_t m_start_instance;
+		KUN_KOTEK uint32_t m_index_count;
+		KUN_KOTEK uint32_t m_instance_count;
+		KUN_KOTEK uint32_t m_start_index;
+		KUN_KOTEK int32_t m_base_vertex;
+		KUN_KOTEK uint32_t m_start_instance;
 	};
 } // namespace zircon_meshlet_cull_layout
 
@@ -195,7 +195,7 @@ inline void zircon_meshlet_cull_extract_frustum_planes(
 		if (length_squared <= 0.0f)
 			continue;
 
-		const float length = std::sqrt(length_squared);
+		const float length = KUN_KOTEK KUN_KTK sqrt(length_squared);
 
 		p_plane[0] /= length;
 		p_plane[1] /= length;
@@ -303,7 +303,7 @@ inline bool zircon_meshlet_cull_classify_cluster(
 	const float to_center_y = center_y - view.m_camera_position[1];
 	const float to_center_z = center_z - view.m_camera_position[2];
 
-	out_distance = std::sqrt(to_center_x * to_center_x +
+	out_distance = KUN_KOTEK KUN_KTK sqrt(to_center_x * to_center_x +
 		to_center_y * to_center_y + to_center_z * to_center_z);
 
 	// 1. the LOD cut (the w lanes carry cone_cutoff / error /
@@ -347,18 +347,18 @@ inline bool zircon_meshlet_cull_classify_cluster(
 /// compacts one indirect command per visible cluster. The caller sizes
 /// the command buffer to the record count (capacity >= count — the pass
 /// contract), so a capacity guard is a programmer error, not truncation
-inline kotek::uint32_t zircon_meshlet_cull_compact(
+inline KUN_KOTEK uint32_t zircon_meshlet_cull_compact(
 	const zircon_meshlet_cull_layout::gpu_record_t* p_records,
-	kotek::uint32_t record_count, const zircon_meshlet_cull_view_t& view,
+	KUN_KOTEK uint32_t record_count, const zircon_meshlet_cull_view_t& view,
 	zircon_meshlet_cull_layout::indirect_command_t* p_out_commands,
-	kotek::uint32_t command_capacity) noexcept
+	KUN_KOTEK uint32_t command_capacity) noexcept
 {
 	if (p_records == nullptr)
 		return 0;
 
-	kotek::uint32_t visible_count = 0;
+	KUN_KOTEK uint32_t visible_count = 0;
 
-	for (kotek::uint32_t index = 0; index < record_count; ++index)
+	for (KUN_KOTEK uint32_t index = 0; index < record_count; ++index)
 	{
 		float distance = 0.0f;
 
@@ -384,7 +384,7 @@ inline kotek::uint32_t zircon_meshlet_cull_compact(
 		p_out_commands[visible_count].m_start_index =
 			p_records[index].m_start_index;
 		p_out_commands[visible_count].m_base_vertex = static_cast<
-			kotek::int32_t>(p_records[index].m_base_vertex);
+			KUN_KOTEK int32_t>(p_records[index].m_base_vertex);
 		p_out_commands[visible_count].m_start_instance = index;
 
 		++visible_count;

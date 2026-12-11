@@ -14,9 +14,10 @@ kotek's options — see
 
 | Option | Default | Meaning |
 |---|---|---|
-| `ZIRCON_GRAPHICS_DEVELOPMENT` | `OFF` | graphics-development mode (task Z3 P3a): the bgfx render passes build as the hot-swappable `passes/zircon.render.passes.bgfx.dll` (next to `data_game`/`data_user`) with a static fallback twin linked into `game.ktk`; `game.ktk` re-exports its whole static closure (`/WHOLEARCHIVE` + a PRE_LINK-generated `.def`) so the DLL resolves every engine/bgfx/imgui symbol from the single loaded copy. `OFF` keeps the passes statically linked — zero behavior change. Whether passes actually come from the DLL at runtime is the `graphics_development` config key / `--graphics_development` CLI override (default ON in these builds) |
+| `ZIRCON_GRAPHICS_DEVELOPMENT` | `OFF` | builds both backend pass libraries as hot-swappable DLLs under `passes/` (`zircon.render.passes.bgfx.dll` and `zircon.render.passes.nri.dll`) with static fallback twins linked into `game.ktk`; `game.ktk` re-exports its static closure so each DLL resolves engine symbols from the single loaded copy. `OFF` keeps passes statically linked. Runtime loading is selected per active backend by the `graphics_development` config key / `--graphics_development` override (default ON in these builds) |
 | `ZIRCON_TESTS_HEAVY` | `OFF` | the heavy stress test tiers (rule §2.8a): heavy suites run only with `-DZIRCON_TESTS_HEAVY=ON`; the default lightweight tier of the same proofs is what boots and CI run |
 | `ZIRCON_CSG_PRECISION` | `F32` | the CSG scalar precision (task Z25) — one scalar drives both the component storage and the evaluation integration: `F32` (the editor/PC path, float with the documented epsilon policy), `U32F` (16.16 fixed-point in a u32 lane — the deterministic bake path: identical input produces byte-identical output on every IEEE-754 platform), `F64` (robustness-debug; validates that the f32/u32f paths do not diverge). The evaluation core stays templated on the scalar and the unit proofs instantiate all three modes in every build |
+| `ZIRCON_BGFX_D3D11_SHADERS` | `ON` on Windows, `OFF` elsewhere | builds the bgfx d3d11 shader route through Slang HLSL and the Windows SDK `fxc.exe`. Disable it on non-Windows hosts; Vulkan SPIR-V and NRI DXIL shader generation remain enabled |
 
 Native debugging is the default and needs no extra flag:
 
@@ -32,9 +33,13 @@ cmake -S . -B build_cli -DKOTEK_ASSERT_STDERR_ROUTING=ON
 ```
 
 CLI mode routes CRT assertions/errors to stderr and fails fast without a modal
-dialog or debugger-triggered break; ordinary console logging stays enabled.
-`validate_all_configs.bat` compiles the native tree but boots only explicitly
-CLI-routed trees.
+dialog or debugger-triggered break; ordinary console logging stays enabled. It
+also disables per-module CRT debug-heap allocation/leak tracking, whose block
+lists are unsound for static-CRT cross-module frees. Native debugging retains
+the normal allocation tracker and leak diagnostics.
+`validate_all_configs.bat` configures missing trees, builds the native, static,
+dynamic, mixed, plugin, math and `v141_xp` legs, and boots every CLI-routed leg.
+A configure/build failure or missing binary fails the gate; skips are not green.
 
 To build every zircon module as an implicit DLL while keeping kotek static
 (the editor modules included, task Z9):
@@ -68,6 +73,8 @@ exist at all, additionally pass
 
 When `KOTEK_DEVELOPMENT_TYPE=STATIC`, the layer root provides the three
 `KOTEK_GAME_MODULE_*` / `KOTEK_USER_GAME_*` variables (see kotek's table).
+The deployed game module is named exactly `game.ktk` on every platform, without
+a Unix `lib` prefix, so the runtime loader uses the same name on Windows and Linux.
 
 ## Runtime arguments
 
@@ -79,7 +86,7 @@ applies. The arguments zircon itself consumes:
 |---|---|
 | `--editor_imgui` | run the ImGui editor session (editor + game render graphs, tool windows, command history) |
 | `--editor` | run the wxWidgets SDK path (only in `KOTEK_USE_SDK` builds) |
-| `--graphics_development` | force the `graphics_development` feature on for this run (session-scoped): render passes are created through `passes/zircon.render.passes.bgfx.dll` instead of the statically-linked passlib — only in `ZIRCON_GRAPHICS_DEVELOPMENT=ON` builds; other builds warn and keep the static passes |
+| `--graphics_development` | force the feature on for this run: the active backend creates passes through its DLL under `passes/` instead of its statically linked passlib — only in `ZIRCON_GRAPHICS_DEVELOPMENT=ON` builds; other builds warn and keep static passes |
 | `--ui_test=<name\|all>` | run the UI-press test harness (task Z17) in the frame loop of an `--editor_imgui` boot, after the regular gtest suites: the named UI test or the whole catalog, one step per frame, input injected through the imgui wrapper's backend-callback seam (no OS event synthesis), assertions on engine contracts. The harness stops the application when the run finishes (per-test `[       OK ] Zircon_UI.<name>` / `[  FAILED ]` lines in the boot log); pair with `--kotek_frames=N` as a safety cap (a cut-short run fails loudly at module shutdown). bgfx-renderer editor boots only |
 
 Useful combinations:
@@ -108,7 +115,7 @@ kotek.exe --no_splash --editor_imgui --ui_test=all --kotek_frames=2000  # the UI
 | `render_passes_game` | string (comma list) | `present,model_static` | the game session's render pass set, in execution order. The GPU-driven A/B (task Z24 B1): swap `model_static` for `model_static_gpu_driven` (the chunked GPU-driven baseline — compute frustum cull + one indirect draw) by editing this key, by a scene's `scene.json` `render_passes`, or live at the console with `render_passes_game_toggle_ab()` |
 | `add_required_components_automatically` | bool | `true` | entity creation auto-attaches the required components |
 | `sphere_bounding_box_quality` | int | `8` | tessellation quality of generated bounding spheres |
-| `graphics_development` | bool | `true` in `ZIRCON_GRAPHICS_DEVELOPMENT=ON` builds, `false` otherwise | render passes come from the hot-swappable `passes/zircon.render.passes.bgfx.dll` instead of the statically-linked passlib (task Z3 P3a); inert in builds without the option (a warning and the static passes) |
+| `graphics_development` | bool | `true` in `ZIRCON_GRAPHICS_DEVELOPMENT=ON` builds, `false` otherwise | the active backend loads its hot-swappable pass DLL from `passes/` instead of using its static passlib; inert in builds without the option (warning and static fallback) |
 | `sdk_camera_rotation_quaternion` | bool | `false` | editor camera rotation representation (task Z20): `true` accumulates mouse deltas into the camera component's quaternion (yaw about world Y, pitch about the local right axis, same ±89° window), `false` keeps the euler yaw/pitch driver; toggleable live in the Settings window |
 | `sdk_camera_input_bootstrap` | bool | `true` | editor camera bootstrap entity (task Z20, opt-out per owner): when an editor session's world starts without a scene load, the engine auto-creates the one sdk_camera+sdk_input+transform entity the camera driver needs; `false` leaves the world untouched (for scenes that always bring their own camera); toggleable in the Settings window, applies to the next session start |
 | `localization_editor_language` | string (language tag) | `en` | active language of the EDITOR localization instance (task Z22): names the `data_game/configs/locale/editor/<tag>.json` table; SINGLE-LANGUAGE residency (one table per instance — a missing key echoes the key itself with one deduped warning); runtime-switchable through `zircon_localization_manager::set_language` (persisted at the next save; a rejected switch keeps the previous working table and tag); tags are 1–16 chars of `[a-zA-Z0-9_-]` (the tag becomes a file name) |
@@ -230,3 +237,31 @@ zircon_bcn_bake --synthesize_boot_checker [--root data_game] [--quality q]
 The consumer-side guide to the whole filesystem (helpers, streaming, the
 override chain, embedded defaults) is
 [filesystem.md](filesystem.md).
+
+
+## Offline Visual Studio solutions
+
+Use `generate_vs2013.bat`, `generate_vs2017.bat`, or `generate_vs2019.bat` in
+`kotek/src/kotek.tools.solution_generator`. They produce the static default in
+`ide/vs/vs13`, `ide/vs/vs17`, and `ide/vs/vs19`, plus a second solution in the
+corresponding `vsXX-shared` directory. The shared variant keeps kotek's modules
+static, links zircon and its static closure into `game.ktk`, and loads those four
+public entry points explicitly; its build output is isolated in
+`build-vsXX-shared`. The generator's direct equivalent is `--shared-game`.
+These are currently the only offline linkage variants: full-DLL and arbitrary
+per-module mixed solutions are not generated yet and remain blocked by the
+dependency-cycle work in kotek K18. CMake accepts Visual Studio 2022+ generators;
+older Visual Studio generators are rejected and directed to these offline
+solutions. The `v141_xp` toolset under a modern generator is a separate Windows
+XP configuration that requires the toolset to be installed; it is not currently
+validated on the main development machine.
+
+Every offline solution puts `kotek` first as the default startup project,
+separates kotek/zircon solution filters, and uses a repository-root-relative
+debugger working directory. Solutions and projects are committed;
+configuration-specific `generated/` headers are ignored. The standalone kotek
+repository has the same layout under `kotek/ide/vs` and produces `kotek.sln`.
+
+See [kotek's configuration reference](../../../kotek/doc/git/en/configuration.md#offline-visual-studio-solution-generator)
+for generator arguments, dependencies, supported CMake parsing, and validation
+status.
