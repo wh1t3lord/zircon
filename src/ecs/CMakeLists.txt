@@ -421,21 +421,33 @@ else()
     message(STATUS "Build configuration: ${current_config}")
 endif()
 
+# execute_process runs during configure, where generator expressions are not
+# evaluated. Keep the multi-config path explicit here; custom commands below
+# still use ZIRCON_GENERATOR_EXECUTABLE with $<CONFIG> at build time.
+if (CMAKE_CONFIGURATION_TYPES)
+	set(zircon_generator_configure_executable "${CMAKE_BINARY_DIR}/zircon_tools/${current_config}/zircon_generator")
+else()
+	set(zircon_generator_configure_executable "${ZIRCON_GENERATOR_EXECUTABLE}")
+endif()
+
 message(STATUS "building zircon_tools for current configuration: ${current_config}")
 
 
 execute_process(
 	COMMAND ${CMAKE_COMMAND}
 		--build ${CMAKE_BINARY_DIR}/zircon_tools
-		--config ${current_config}		
+		--config ${current_config}
+	COMMAND_ERROR_IS_FATAL ANY
 )
 
 execute_process(
-	COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
+	COMMAND "${zircon_generator_configure_executable}" --type 0 --src ${CMAKE_CURRENT_SOURCE_DIR} --kotek_src ${CMAKE_CURRENT_SOURCE_DIR}/../../kotek/src/kotek.core.defines_dependent.ecs/include/ --output ${CMAKE_CURRENT_SOURCE_DIR}/${zircon_generate_header_component_fields}
+	COMMAND_ERROR_IS_FATAL ANY
 )
 
 execute_process(
-	COMMAND "${ZIRCON_GENERATOR_EXECUTABLE}" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
+	COMMAND "${zircon_generator_configure_executable}" --type 2 ${CMAKE_SOURCE_DIR}/src/render/bgfx/passes/no_streaming
+	COMMAND_ERROR_IS_FATAL ANY
 )
 
 file(LOCK "${CMAKE_SOURCE_DIR}/data_user/zircon_ecs_codegen.lock" RELEASE)

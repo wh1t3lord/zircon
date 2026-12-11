@@ -90,6 +90,24 @@ keeps unused Sokol/NRI library symbols out of the game module.
 - The focused glTF external-buffer test and 21-case POSIX path/stem/iterator
   parity probe passed under both compilers.
 
+### CI configure regression and follow-up (2026-12-11)
+
+The initial zircon push failed every configure leg because a `$<CONFIG>` generator
+expression was used in `execute_process` at configure time. Clean checkouts had no
+ignored `zircon_component_fields.h`, and the unchecked codegen command left the
+library source missing. Public CI logs:
+[build run 48734827259](https://github.com/wh1t3lord/zircon/actions/runs/48734827259)
+and [tests run 48734827221](https://github.com/wh1t3lord/zircon/actions/runs/48734827221).
+
+The fix uses an explicit `${current_config}` path only for multi-config
+configure-time execution, preserves `$<CONFIG>` for build-time custom commands,
+and makes nested build/codegen failures fatal. With the generated header removed,
+a fresh configure regenerated it byte-identically and completed successfully
+(`build_cli/ci-clean-configure.log`). Post-fix MSVC, GCC and Clang builds exited
+0; their bounded boots passed 218 + 270 (MSVC) or 218 + 268 (WSL) tests and 30
+frames with no failure/assert markers (`build_cli/ci-fix-{modern,gcc,clang}-{build,game}.log`).
+Kotek commit `803f8d5b` passed its build, tests and module-matrix workflows.
+
 ### Remaining limitations at this checkpoint
 
 - Full-DLL and arbitrary mixed linkage are unsupported because of real CMake
@@ -101,4 +119,3 @@ keeps unused Sokol/NRI library symbols out of the game module.
   81,587 functions + 30,311 data exports (111,898 total), above the documented
   65,535 export-limit warning. The export surface requires deliberate curation
   under zircon Z37 / kotek K25, not warning suppression.
-- No CI result exists for this checkpoint until it is committed and pushed.
