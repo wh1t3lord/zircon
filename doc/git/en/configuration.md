@@ -33,10 +33,11 @@ cmake -S . -B build_cli -DKOTEK_ASSERT_STDERR_ROUTING=ON
 ```
 
 CLI mode routes CRT assertions/errors to stderr and fails fast without a modal
-dialog or debugger-triggered break; ordinary console logging stays enabled. It
-also disables per-module CRT debug-heap allocation/leak tracking, whose block
-lists are unsound for static-CRT cross-module frees. Native debugging retains
-the normal allocation tracker and leak diagnostics.
+dialog or debugger-triggered break; ordinary console logging stays enabled.
+Both modes share one ordinary CRT process-heap policy with per-module
+allocation/leak block lists disabled, preventing cross-module frees from
+poisoning independent static-CRT lists. Assertion dialogs and debugger breaks
+remain controlled only by `KOTEK_ASSERT_STDERR_ROUTING`.
 `validate_all_configs.bat` configures missing trees, builds the native, static,
 dynamic, mixed, plugin, math and `v141_xp` legs, and boots every CLI-routed leg.
 A configure/build failure or missing binary fails the gate; skips are not green.
@@ -87,7 +88,14 @@ applies. The arguments zircon itself consumes:
 | `--editor_imgui` | run the ImGui editor session (editor + game render graphs, tool windows, command history) |
 | `--editor` | run the wxWidgets SDK path (only in `KOTEK_USE_SDK` builds) |
 | `--graphics_development` | force the feature on for this run: the active backend creates passes through its DLL under `passes/` instead of its statically linked passlib — only in `ZIRCON_GRAPHICS_DEVELOPMENT=ON` builds; other builds warn and keep static passes |
-| `--ui_test=<name\|all>` | run the UI-press test harness (task Z17) in the frame loop of an `--editor_imgui` boot, after the regular gtest suites: the named UI test or the whole catalog, one step per frame, input injected through the imgui wrapper's backend-callback seam (no OS event synthesis), assertions on engine contracts. The harness stops the application when the run finishes (per-test `[       OK ] Zircon_UI.<name>` / `[  FAILED ]` lines in the boot log); pair with `--kotek_frames=N` as a safety cap (a cut-short run fails loudly at module shutdown). bgfx-renderer editor boots only |
+| `--ui_test=<name\|all>` | run the UI-press test harness (task Z17) in the frame loop of an `--editor_imgui` boot, after the regular ktk_test suites: the named UI test or the whole catalog, one step per frame, input injected through the imgui wrapper's backend-callback seam (no OS event synthesis), assertions on engine contracts. The harness stops the application when the run finishes (per-test `[       OK ] Zircon_UI.<name>` / `[  FAILED ]` lines in the boot log); pair with `--kotek_frames=N` as a safety cap (a cut-short run fails loudly at module shutdown). bgfx-renderer editor boots only |
+
+Zircon consumes the shared K23 flags through `ktkIFrameworkConfig`, without a
+second argument parser. Ordered `--exec` commands run after built-in console
+registration. `--fixed_step` drives the game manager's frame delta and elapsed
+time; `--seed` initializes its owner-scoped xorshift32 generator. Pressing Play
+resets both elapsed time and the seeded sequence, so pre-Play editor time cannot
+perturb the simulation.
 
 Useful combinations:
 
@@ -95,7 +103,7 @@ Useful combinations:
 kotek.exe --no_splash --kotek_frames=30    # boot, run 30 frames, exit — the smoke test
 kotek.exe --editor_imgui                    # the editor
 kotek.exe --render_nri_dx12                 # boot on the NRI (DirectX 12) renderer
-kotek.exe --no_splash --editor_imgui --ui_test=all --kotek_frames=2000  # the UI-press suites
+kotek.exe --no_splash --editor_imgui --ui_test=all --kotek_frames=50000  # all UI workflows
 ```
 
 ## Configuration files (all under `data_user/` — never the repo root)
@@ -239,22 +247,68 @@ override chain, embedded defaults) is
 [filesystem.md](filesystem.md).
 
 
+## CMake Visual Studio output presets
+
+A normal `cmake ..` keeps its existing static-framework plus `game.ktk` default.
+CMake-generated Visual Studio 2022+ solutions additionally expose Debug and
+Release forms of `FullStatic`, `GameKtk`, and `KotekStatic-ZirconDLL`.
+`FullDLL` and `KotekDLL-ZirconStatic` are also emitted for K18 experiments, but
+are not supported configurations yet.
+
+CMake fixes each target's linkage at configure time, so these are not cosmetic
+solution-configuration relabels. The `zircon_output_preset` driver configures
+and builds exactly the selected layout in an isolated `p/<id>` subdirectory.
+IDs are `fs`, `gk`, `kszd`, `fd`, and `kdzs`, followed by `d` or `r`, plus `x`
+for XP; for example, Debug GameKtk XP uses `p/gkdx/bin/Debug`. Set
+`ZIRCON_OUTPUT_PRESETS_ENABLE=OFF` to omit these configurations and
+`ZIRCON_PRESET_PARALLEL=N` to bound each isolated build. The `kotek` debugger
+command follows the selected isolated binary and keeps a repository-relative
+working directory.
+
+VS2022 also emits `(v141_xp)` forms when its outer configure is not already an
+XP configure. They use `-T v141_xp`, C++17, static containers, Sokol and the OWN
+backends. A direct `-T v141_xp -DKOTEK_WINDOWS_XP=ON` configure does not add a
+redundant suffix. VS2026 currently emits no XP variants. PE 5.02 metadata and a
+modern-host boot do not prove execution on Windows XP; the D3D11-only renderer
+and actual-OS validation remain K19.
+
 ## Offline Visual Studio solutions
 
+Every Windows `cmake ..` configure builds the host generator inside the active
+build tree and refreshes all three solutions, creating `ide/vs/vs13`,
+`ide/vs/vs17`, and `ide/vs/vs19` when they are absent. Generation failures fail
+the configure instead of silently leaving stale projects. Set
+`-DKOTEK_OFFLINE_SOLUTIONS_AUTO=OFF` to opt out; configure/build/generation logs
+stay under `<build>/offline_solution_generator/logs`.
+
 Use `generate_vs2013.bat`, `generate_vs2017.bat`, or `generate_vs2019.bat` in
-`kotek/src/kotek.tools.solution_generator`. They produce the static default in
-`ide/vs/vs13`, `ide/vs/vs17`, and `ide/vs/vs19`, plus a second solution in the
-corresponding `vsXX-shared` directory. The shared variant keeps kotek's modules
-static, links zircon and its static closure into `game.ktk`, and loads those four
-public entry points explicitly; its build output is isolated in
-`build-vsXX-shared`. The generator's direct equivalent is `--shared-game`.
-These are currently the only offline linkage variants: full-DLL and arbitrary
-per-module mixed solutions are not generated yet and remain blocked by the
-dependency-cycle work in kotek K18. CMake accepts Visual Studio 2022+ generators;
-older Visual Studio generators are rejected and directed to these offline
-solutions. The `v141_xp` toolset under a modern generator is a separate Windows
-XP configuration that requires the toolset to be installed; it is not currently
-validated on the main development machine.
+`kotek/src/kotek.tools.solution_generator`. Each script produces ONE solution in
+`ide/vs/vs13`, `ide/vs/vs17`, or `ide/vs/vs19` with these solution configurations
+in Debug and Release forms: `FullStatic`, `GameKtk`, `FullDLL`,
+`KotekStatic-ZirconDLL`, `KotekDLL-ZirconStatic`, and `Custom`. `FullStatic` is
+the default; `GameKtk` keeps framework and zircon implementation modules static,
+links zircon's static closure into `game.ktk`, and loads its four public entries
+explicitly. `--shared-game` remains only as a deprecated CLI alias.
+
+VS2017/2019 additionally provide `(v141_xp)` variants of every listed
+Debug/Release preset; VS2013 does not. These variants use C++17/static
+containers, `_WIN32_WINNT=0x0501`, coherent SDK 8.1 headers with SDK 7.1A OS
+import libraries, and explicit 5.02 executable subsystems. The Debug
+FullStatic/GameKtk variants for both toolsets compiled, booted and passed their
+runtime tests on the modern Windows host. This is not proof of execution on an
+actual Windows XP system: the Sokol renderer remains D3D11-only, so real XP OS
+validation and a replacement graphics path remain K19. These offline runners do
+not enable `KOTEK_USE_MEMORY_TRACKER`; their logs are not native `live=0` proof.
+
+`FullDLL` and the two mixed presets are emitted and isolated for K18 validation,
+but are not yet supported output configurations: dependency cycles and the
+required export/invocation work remain open. `Custom` defaults to full static;
+arbitrary per-project changes are the user's responsibility and are not CI-tested.
+Build output is isolated in `build-vsXX/<solution-configuration>`. CMake accepts
+Visual Studio 2022+ generators; older Visual Studio generators are rejected and
+directed to these offline solutions. The `v141_xp` toolset under a modern
+generator requires an installed toolset. VS2022 modern-CMake XP presets are
+validated on the modern Windows host; actual Windows XP execution remains K19.
 
 Every offline solution puts `kotek` first as the default startup project,
 separates kotek/zircon solution filters, and uses a repository-root-relative

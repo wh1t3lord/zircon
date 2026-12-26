@@ -3,7 +3,7 @@
 #include "../../zircon_render_graph_pass_editor.h"
 #include "../../../../ecs/zircon_csg_evaluate.h"
 
-#include "zircon_render_csg_editor_pool.h"
+#include "zircon_render_csg_editor_sync.h"
 #include "zircon_render_csg_editor_overlay.h"
 
 // editor pass "editor_csg" (task Z25 A2) capacities — named per the
@@ -109,17 +109,8 @@ namespace no_streaming
 		bgfx::UniformHandle m_uniform_light_color;
 		bgfx::UniformHandle m_uniform_ambient;
 		bgfx::UniformHandle m_uniform_camera_pos;
-		// the scalar -> float conversion scratch of a merge (the
-		// scheduler's view aliases ITS storage — the converted copy
-		// must not)
-		KUN_KOTEK static_vector_t<
-			float,
-			ZIRCON_DEF_CSG_MAX_VERTICES_PER_EVALUATION * 3>
-			m_position_scratch;
-		KUN_KOTEK static_vector_t<
-			float,
-			ZIRCON_DEF_CSG_MAX_TRIANGLES_PER_EVALUATION * 3>
-			m_normal_scratch;
+		// shared scheduler->pool synchronization scratch (also used by Sokol)
+		zircon_csg_editor_sync_scratch_t m_sync_scratch;
 		KUN_KOTEK static_vector_t<KUN_KOTEK uint32_t,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_LINE_INDICES>
 			m_line_indices;

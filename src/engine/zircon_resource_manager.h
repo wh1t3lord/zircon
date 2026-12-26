@@ -494,10 +494,10 @@ private:
 	void worker_thread();
 
 private:
-	char m_was_shutdown_called;
+	KUN_KOTEK mt::atomic_t<char> m_was_shutdown_called;
 
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
-	char m_signaled_worker_thread;
+	KUN_KOTEK mt::atomic_t<char> m_signaled_worker_thread;
 #endif
 
 	zircon_resource_id_t m_current_desc_index;

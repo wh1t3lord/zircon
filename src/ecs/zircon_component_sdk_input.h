@@ -30,6 +30,8 @@ inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
 
 	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_INPUT_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
+	info[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_INPUT_FIELD_M_INPUT] =
+		KUN_KOTEK KUN_JSON value_from(data.get_input());
 
 	write_to = info;
 }
@@ -45,6 +47,12 @@ inline zircon_component_sdk_input tag_invoke(
 	result.set_enabled(
 		data.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_INPUT_FIELD_M_IS_ENABLED)
 			.as_bool());
+	if (const auto* p_input = data.if_contains(
+			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_SDK_INPUT_FIELD_M_INPUT))
+	{
+		result.get_input() = KUN_KOTEK KUN_JSON value_to<zircon_component_input>(
+			*p_input);
+	}
 
 	return result;
 }

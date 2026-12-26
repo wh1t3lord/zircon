@@ -49,7 +49,8 @@
 // chunk pool's (slots + 1) bound, which amply covers this pool's
 // smaller compound table (documented, never forked).
 
-#include "zircon_render_chunk_pool.h"
+#include "zircon_render_model_vertex.h"
+#include "zircon_render_pool_range_allocator.h"
 
 // the evaluation caps the pool capacities are derived from
 #include "../../../../ecs/zircon_csg_defs.h"

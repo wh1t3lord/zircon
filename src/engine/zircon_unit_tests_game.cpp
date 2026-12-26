@@ -1,15 +1,19 @@
 #include "zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include "zircon_resource_manager.h"
+			#include "../core/zircon_console.h"
+			#if defined(KOTEK_USE_MEMORY_TRACKER)
+				#include <kotek.core.memory.cpu/include/kotek_memory_tracker.h>
+			#endif
 
 		#if ZIRCON_DEF_UNIT_TEST_RESOURCE_MANAGER == 1
 
-// note: gtest defines for each thread/task own stack size so it
+// note: ktk_test defines for each thread/task own stack size so it
 // is hard to use full stack and if you have a really low RAM it
 // is better to disable/enable tests related to resource
 // manager, by default it is unreal to test resource manager
@@ -19,6 +23,34 @@ TEST(Zircon_Game, ResourceManagerCtorDtor)
 	zircon_resource_manager* p_resource_manager =
 		new zircon_resource_manager();
 	delete p_resource_manager;
+}
+
+TEST(Zircon_Game, FrameworkConfigRenderNameRoundTrip)
+{
+	#if defined(KOTEK_USE_MEMORY_TRACKER)
+	KUN_KOTEK KUN_KTK memory::ktkMemoryTrackerSnapshot initial = {};
+	ASSERT_TRUE(KUN_KOTEK KUN_KTK memory::get_tracker_snapshot(&initial));
+		#if defined(zircon_game_EXPORTS)
+	EXPECT_GE(initial.attached_modules, 1u);
+		#endif
+	#endif
+
+	{
+		KUN_KOTEK KUN_CORE ktkFrameworkConfig cfg;
+		auto name = cfg.GetRenderName();
+		EXPECT_FALSE(name.empty());
+		KUN_KOTEK static_cstring_t<64> buffer;
+		KUN_KOTEK KUN_CORE helper::Translate_EngineSupportedRenderer(
+			cfg.GetRendererVersionEnum(), buffer.data(), buffer.capacity());
+		EXPECT_STREQ(buffer.c_str(), name.c_str());
+	}
+
+	#if defined(KOTEK_USE_MEMORY_TRACKER)
+	KUN_KOTEK KUN_KTK memory::ktkMemoryTrackerSnapshot final = {};
+	ASSERT_TRUE(KUN_KOTEK KUN_KTK memory::get_tracker_snapshot(&final));
+	EXPECT_EQ(final.live_count, initial.live_count);
+	EXPECT_EQ(final.live_bytes, initial.live_bytes);
+	#endif
 }
 
 TEST(Zircon_Game, ResourceManagerInitShutdown)
@@ -182,7 +214,10 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 
 	// the ASYNC path: the worker thread performs the real streamed IO
 	KUN_KOTEK shared_ptr_t<zircon_resource_t> result =
-		p_rm->load(test_path, eZirconResourceLoadingFlags::kAsync);
+		p_rm->load(test_path,
+			eZirconResourceLoadingFlags::kAsync |
+				eZirconResourceLoadingFlags::
+					kInvalidateCacheWhenResourceWasDestroyed);
 
 	ASSERT_TRUE(result.get() != nullptr);
 	ASSERT_TRUE(result->desc_id != _kZirconInvalidResourceID);
@@ -269,6 +304,26 @@ TEST(Zircon_Game, ResourceManagerLoadTextResourceThroughWorkerStream)
 
 	EXPECT_TRUE(oneshot_matches);
 
+	// The worker's no-cache unload deletes the same typed text resource that
+	// the load allocated, clears its owner slot and publishes the unloaded
+	// state. shutdown must then tolerate the cleared slot without a double free.
+	p_rm->unload(result.get());
+	bool is_unloaded = false;
+
+	for (KUN_KOTEK uint32_t spin = 0; spin < 100000000; ++spin)
+	{
+		const zircon_resource_desc_t* p_desc =
+			p_rm->get_desc(result->desc_id);
+
+		if (p_desc && p_desc->is_loaded == false)
+		{
+			is_unloaded = true;
+			break;
+		}
+	}
+
+	ASSERT_TRUE(is_unloaded);
+
 	// the handle's control block lives in the manager's own pmr arena —
 	// drop it BEFORE the manager dies
 	result.reset();
@@ -308,6 +363,16 @@ TEST(Zircon_Game, ResourceManagerLoad3DModelAnimation) {}
 TEST(Zircon_Game, ResourceManagerLoadUI) {}
 
 		#endif
+
+TEST(Zircon_Game, ConsoleCustomTranslationExactNames)
+{
+	EXPECT_EQ(zircon_user_console_translation_callback("app_close"),
+		static_cast<int>(eZirconConsoleCommands::app_close));
+	EXPECT_EQ(zircon_user_console_translation_callback("sdk_redo"),
+		static_cast<int>(eZirconConsoleCommands::sdk_redo));
+	EXPECT_EQ(zircon_user_console_translation_callback("render_geometry_path"),
+		static_cast<int>(eZirconConsoleCommands::render_geometry_path));
+}
 
 void zircon_register_unit_tests_game() {}
 	#endif

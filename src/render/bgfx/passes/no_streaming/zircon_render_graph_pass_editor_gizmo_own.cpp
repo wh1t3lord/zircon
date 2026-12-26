@@ -94,399 +94,45 @@ namespace
 		*p_out_ray = (e - b * d) / denominator;
 	}
 
-	// position-only vertex of the static handle meshes
-	struct zircon_gizmo_vertex_t
-	{
-		float m_position[3];
-	};
-
-	// section vertex/index counts (see build_handle_meshes)
-	constexpr KUN_KOTEK uint32_t _kCircleSegments =
-		zircon_DEF_RENDER_PASS_GIZMO_CIRCLE_SEGMENTS;
-	constexpr KUN_KOTEK uint32_t _kCylinderVertexCount = 2 * _kCircleSegments + 1;
-	constexpr KUN_KOTEK uint32_t _kCylinderIndexCount = 9 * _kCircleSegments;
-	constexpr KUN_KOTEK uint32_t _kConeVertexCount = _kCircleSegments + 2;
-	constexpr KUN_KOTEK uint32_t _kConeIndexCount = 6 * _kCircleSegments;
-	constexpr KUN_KOTEK uint32_t _kCubeVertexCount = 8;
-	constexpr KUN_KOTEK uint32_t _kCubeIndexCount = 36;
-	constexpr KUN_KOTEK uint32_t _kRingVertexCount =
-		zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS *
-		zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS;
-	constexpr KUN_KOTEK uint32_t _kRingIndexCount =
-		zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS *
-		zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS * 6;
-	constexpr KUN_KOTEK uint32_t _kQuadVertexCount = 4;
-	constexpr KUN_KOTEK uint32_t _kQuadIndexCount = 6;
-
-	// section order = eZirconRenderPassGizmoMeshSection
-	constexpr KUN_KOTEK uint32_t _kTotalVertexCount =
-		(_kCylinderVertexCount + _kConeVertexCount) // arrow
-		+ (_kCylinderVertexCount + _kCubeVertexCount) // scale axis
-		+ _kRingVertexCount + _kCubeVertexCount + _kQuadVertexCount;
-	constexpr KUN_KOTEK uint32_t _kTotalIndexCount =
-		(_kCylinderIndexCount + _kConeIndexCount) +
-		(_kCylinderIndexCount + _kCubeIndexCount) + _kRingIndexCount +
-		_kCubeIndexCount + _kQuadIndexCount;
-
-	static_assert(_kTotalVertexCount <= 65536,
-		"16-bit indices can't address more vertices");
-
-	// cylinder along +X from x=0 to x=length with a bottom cap
-	void zircon_gizmo_build_cylinder(zircon_gizmo_vertex_t* p_out_vertices,
-		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
-		float length, float radius) noexcept
-	{
-		for (KUN_KOTEK uint32_t segment = 0; segment < _kCircleSegments;
-			 ++segment)
-		{
-			const float angle =
-				2.0f * _kPi * static_cast<float>(segment) /
-				static_cast<float>(_kCircleSegments);
-			const float y = KUN_KOTEK KUN_KTK cos(angle) * radius;
-			const float z = KUN_KOTEK KUN_KTK sin(angle) * radius;
-
-			p_out_vertices[segment].m_position[0] = 0.0f;
-			p_out_vertices[segment].m_position[1] = y;
-			p_out_vertices[segment].m_position[2] = z;
-
-			p_out_vertices[_kCircleSegments + segment].m_position[0] =
-				length;
-			p_out_vertices[_kCircleSegments + segment].m_position[1] = y;
-			p_out_vertices[_kCircleSegments + segment].m_position[2] = z;
-		}
-
-		p_out_vertices[2 * _kCircleSegments].m_position[0] = 0.0f;
-		p_out_vertices[2 * _kCircleSegments].m_position[1] = 0.0f;
-		p_out_vertices[2 * _kCircleSegments].m_position[2] = 0.0f;
-
-		KUN_KOTEK uint32_t index_cursor = 0;
-
-		for (KUN_KOTEK uint16_t segment = 0; segment < _kCircleSegments;
-			 ++segment)
-		{
-			const KUN_KOTEK uint16_t next = static_cast<KUN_KOTEK uint16_t>(
-				(segment + 1) % _kCircleSegments);
-
-			// side quad
-			p_out_indices[index_cursor++] = base_vertex + segment;
-			p_out_indices[index_cursor++] =
-				base_vertex + _kCircleSegments + segment;
-			p_out_indices[index_cursor++] =
-				base_vertex + _kCircleSegments + next;
-
-			p_out_indices[index_cursor++] = base_vertex + segment;
-			p_out_indices[index_cursor++] =
-				base_vertex + _kCircleSegments + next;
-			p_out_indices[index_cursor++] = base_vertex + next;
-
-			// bottom cap (faces -X)
-			p_out_indices[index_cursor++] =
-				base_vertex + 2 * _kCircleSegments;
-			p_out_indices[index_cursor++] = base_vertex + next;
-			p_out_indices[index_cursor++] = base_vertex + segment;
-		}
-	}
-
-	// cone along +X: base ring at x=base_x radius radius, apex at
-	// x=apex_x, with a base cap
-	void zircon_gizmo_build_cone(zircon_gizmo_vertex_t* p_out_vertices,
-		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
-		float base_x, float apex_x, float radius) noexcept
-	{
-		for (KUN_KOTEK uint32_t segment = 0; segment < _kCircleSegments;
-			 ++segment)
-		{
-			const float angle =
-				2.0f * _kPi * static_cast<float>(segment) /
-				static_cast<float>(_kCircleSegments);
-
-			p_out_vertices[segment].m_position[0] = base_x;
-			p_out_vertices[segment].m_position[1] =
-				KUN_KOTEK KUN_KTK cos(angle) * radius;
-			p_out_vertices[segment].m_position[2] =
-				KUN_KOTEK KUN_KTK sin(angle) * radius;
-		}
-
-		p_out_vertices[_kCircleSegments].m_position[0] = apex_x;
-		p_out_vertices[_kCircleSegments].m_position[1] = 0.0f;
-		p_out_vertices[_kCircleSegments].m_position[2] = 0.0f;
-
-		p_out_vertices[_kCircleSegments + 1].m_position[0] = base_x;
-		p_out_vertices[_kCircleSegments + 1].m_position[1] = 0.0f;
-		p_out_vertices[_kCircleSegments + 1].m_position[2] = 0.0f;
-
-		KUN_KOTEK uint32_t index_cursor = 0;
-
-		for (KUN_KOTEK uint16_t segment = 0; segment < _kCircleSegments;
-			 ++segment)
-		{
-			const KUN_KOTEK uint16_t next = static_cast<KUN_KOTEK uint16_t>(
-				(segment + 1) % _kCircleSegments);
-
-			// side
-			p_out_indices[index_cursor++] = base_vertex + segment;
-			p_out_indices[index_cursor++] =
-				base_vertex + _kCircleSegments;
-			p_out_indices[index_cursor++] = base_vertex + next;
-
-			// base cap (faces -X)
-			p_out_indices[index_cursor++] =
-				base_vertex + _kCircleSegments + 1;
-			p_out_indices[index_cursor++] = base_vertex + next;
-			p_out_indices[index_cursor++] = base_vertex + segment;
-		}
-	}
-
-	// axis-aligned cube, half extent half_size, centered at (center_x,0,0)
-	void zircon_gizmo_build_cube(zircon_gizmo_vertex_t* p_out_vertices,
-		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
-		float center_x, float half_size) noexcept
-	{
-		for (KUN_KOTEK uint8_t corner = 0; corner < 8; ++corner)
-		{
-			p_out_vertices[corner].m_position[0] =
-				center_x + ((corner & 1) ? half_size : -half_size);
-			p_out_vertices[corner].m_position[1] =
-				(corner & 2) ? half_size : -half_size;
-			p_out_vertices[corner].m_position[2] =
-				(corner & 4) ? half_size : -half_size;
-		}
-
-		// 12 triangles over the 8 corners (x-lexicographic corner order)
-		const KUN_KOTEK uint16_t _kCubeIndices[_kCubeIndexCount] = {
-			// -X / +X faces
-			0, 2, 3, 0, 3, 1, 4, 5, 7, 4, 7, 6,
-			// -Y / +Y faces
-			0, 1, 5, 0, 5, 4, 2, 6, 7, 2, 7, 3,
-			// -Z / +Z faces
-			0, 4, 6, 0, 6, 2, 1, 3, 7, 1, 7, 5};
-
-		for (KUN_KOTEK uint32_t index = 0; index < _kCubeIndexCount; ++index)
-		{
-			p_out_indices[index] = base_vertex + _kCubeIndices[index];
-		}
-	}
-
-	// torus in the XY plane (normal +Z), centerline radius 1
-	void zircon_gizmo_build_ring(zircon_gizmo_vertex_t* p_out_vertices,
-		KUN_KOTEK uint16_t* p_out_indices, KUN_KOTEK uint16_t base_vertex,
-		float tube_radius) noexcept
-	{
-		constexpr KUN_KOTEK uint32_t _kRadial =
-			zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS;
-		constexpr KUN_KOTEK uint32_t _kTube =
-			zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS;
-
-		for (KUN_KOTEK uint32_t radial = 0; radial < _kRadial; ++radial)
-		{
-			const float angle_radial =
-				2.0f * _kPi * static_cast<float>(radial) /
-				static_cast<float>(_kRadial);
-			const float cos_radial = KUN_KOTEK KUN_KTK cos(angle_radial);
-			const float sin_radial = KUN_KOTEK KUN_KTK sin(angle_radial);
-
-			for (KUN_KOTEK uint32_t tube = 0; tube < _kTube; ++tube)
-			{
-				const float angle_tube = 2.0f * _kPi *
-					static_cast<float>(tube) / static_cast<float>(_kTube);
-				const float radius = 1.0f + tube_radius *
-					KUN_KOTEK KUN_KTK cos(angle_tube);
-
-				zircon_gizmo_vertex_t& vertex =
-					p_out_vertices[radial * _kTube + tube];
-
-				vertex.m_position[0] = radius * cos_radial;
-				vertex.m_position[1] = radius * sin_radial;
-				vertex.m_position[2] = tube_radius * KUN_KOTEK KUN_KTK sin(angle_tube);
-			}
-		}
-
-		KUN_KOTEK uint32_t index_cursor = 0;
-
-		for (KUN_KOTEK uint16_t radial = 0; radial < _kRadial; ++radial)
-		{
-			const KUN_KOTEK uint16_t radial_next =
-				static_cast<KUN_KOTEK uint16_t>((radial + 1) % _kRadial);
-
-			for (KUN_KOTEK uint16_t tube = 0; tube < _kTube; ++tube)
-			{
-				const KUN_KOTEK uint16_t tube_next =
-					static_cast<KUN_KOTEK uint16_t>((tube + 1) % _kTube);
-
-				const KUN_KOTEK uint16_t v00 =
-					base_vertex + radial * _kTube + tube;
-				const KUN_KOTEK uint16_t v01 =
-					base_vertex + radial * _kTube + tube_next;
-				const KUN_KOTEK uint16_t v10 =
-					base_vertex + radial_next * _kTube + tube;
-				const KUN_KOTEK uint16_t v11 =
-					base_vertex + radial_next * _kTube + tube_next;
-
-				p_out_indices[index_cursor++] = v00;
-				p_out_indices[index_cursor++] = v10;
-				p_out_indices[index_cursor++] = v11;
-
-				p_out_indices[index_cursor++] = v00;
-				p_out_indices[index_cursor++] = v11;
-				p_out_indices[index_cursor++] = v01;
-			}
-		}
-	}
 } // namespace
 
 namespace no_streaming
 {
-	// the registered handle set — the pass shell only iterates this
-	// table; a new 3D-output handle = a new entry (+ a new mesh section
-	// and/or function triple when no existing one fits), zero edits in
-	// OnUpdate/OnRender
+	constexpr zircon_gizmo_intersect_fn zircon_gizmo_select_intersect(
+		eZirconRenderPassGizmoMode mode,
+		eZirconRenderPassGizmoHandleClass handle_class) noexcept
+	{
+		return mode == eZirconRenderPassGizmoMode::kRotate
+			? &zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_ring
+			: handle_class == eZirconRenderPassGizmoHandleClass::kPlane
+				? &zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_quad
+				: handle_class == eZirconRenderPassGizmoHandleClass::kCenter
+					? &zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_center
+					: &zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_axis;
+	}
+	constexpr zircon_gizmo_apply_fn zircon_gizmo_select_apply(
+		eZirconRenderPassGizmoMode mode,
+		eZirconRenderPassGizmoHandleClass handle_class) noexcept
+	{
+		if (mode == eZirconRenderPassGizmoMode::kRotate)
+			return &zircon_render_graph_pass_editor_gizmo_own_bgfx::apply_rotate_ring;
+		if (mode == eZirconRenderPassGizmoMode::kScale)
+			return handle_class == eZirconRenderPassGizmoHandleClass::kCenter
+				? &zircon_render_graph_pass_editor_gizmo_own_bgfx::apply_scale_center
+				: &zircon_render_graph_pass_editor_gizmo_own_bgfx::apply_scale_axis;
+		return handle_class == eZirconRenderPassGizmoHandleClass::kAxis
+			? &zircon_render_graph_pass_editor_gizmo_own_bgfx::apply_translate_axis
+			: &zircon_render_graph_pass_editor_gizmo_own_bgfx::apply_translate_plane;
+	}
+
 	const zircon_render_pass_gizmo_handle_t
-		_kGizmoHandles
-			[zircon_render_graph_pass_editor_gizmo_own_bgfx::kHandleCount] =
-		{
-			// translate: 3 axis arrows
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kArrow, 0,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_axis},
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kArrow, 1,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_axis},
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kArrow, 2,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_axis},
-			// translate: 3 plane quads (XY, YZ, XZ)
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kPlane,
-				eZirconRenderPassGizmoMeshSection::kQuad, 0, 1,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_plane},
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kPlane,
-				eZirconRenderPassGizmoMeshSection::kQuad, 1, 2,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_plane},
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kPlane,
-				eZirconRenderPassGizmoMeshSection::kQuad, 0, 2,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_quad,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_plane},
-			// translate: center cube (camera-plane translation)
-			{eZirconRenderPassGizmoMode::kTranslate,
-				eZirconRenderPassGizmoHandleClass::kCenter,
-				eZirconRenderPassGizmoMeshSection::kCube,
-				zircon_kGizmoAxisNone, zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_center,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_center,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_translate_plane},
-			// rotate: 3 rings (the ring normal IS the rotation axis)
-			{eZirconRenderPassGizmoMode::kRotate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kRing, 0,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_rotate_ring},
-			{eZirconRenderPassGizmoMode::kRotate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kRing, 1,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_rotate_ring},
-			{eZirconRenderPassGizmoMode::kRotate,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kRing, 2,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_ring,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_rotate_ring},
-			// scale: 3 axis shaft+cubes
-			{eZirconRenderPassGizmoMode::kScale,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kScaleAxis, 0,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_scale_axis},
-			{eZirconRenderPassGizmoMode::kScale,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kScaleAxis, 1,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_scale_axis},
-			{eZirconRenderPassGizmoMode::kScale,
-				eZirconRenderPassGizmoHandleClass::kAxis,
-				eZirconRenderPassGizmoMeshSection::kScaleAxis, 2,
-				zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_along_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_axis,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_scale_axis},
-			// scale: center cube (uniform)
-			{eZirconRenderPassGizmoMode::kScale,
-				eZirconRenderPassGizmoHandleClass::kCenter,
-				eZirconRenderPassGizmoMeshSection::kCube,
-				zircon_kGizmoAxisNone, zircon_kGizmoAxisNone,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					build_model_center,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					intersect_center,
-				&zircon_render_graph_pass_editor_gizmo_own_bgfx::
-					apply_scale_center},
+		_kGizmoHandles[zircon_render_graph_pass_editor_gizmo_own_bgfx::kHandleCount] = {
+#define ZIRCON_GIZMO_FULL_HANDLE(mode, klass, section, axis_a, axis_b, builder) \
+	{mode, klass, section, axis_a, axis_b, &builder, \
+		zircon_gizmo_select_intersect(mode, klass), \
+		zircon_gizmo_select_apply(mode, klass)},
+		ZIRCON_GIZMO_DRAW_HANDLE_LIST(ZIRCON_GIZMO_FULL_HANDLE)
+#undef ZIRCON_GIZMO_FULL_HANDLE
 	};
 } // namespace no_streaming
 
@@ -1149,34 +795,8 @@ namespace no_streaming
 			float projection_one_over_tan_fovy,
 			float viewport_height_pixels) noexcept
 	{
-		KOTEK_ASSERT(p_camera_position, "must be valid");
-		KOTEK_ASSERT(p_gizmo_origin, "must be valid");
-
-		if (p_camera_position == nullptr || p_gizmo_origin == nullptr)
-			return 1.0f;
-
-		// 1/tan(30 degrees) — the fallback 60-degree fov
-		if (projection_one_over_tan_fovy <= 1e-6f)
-			projection_one_over_tan_fovy = 1.7320508f;
-
-		if (viewport_height_pixels < 1.0f)
-			viewport_height_pixels = 1.0f;
-
-		const float delta[3] = {p_gizmo_origin[0] - p_camera_position[0],
-			p_gizmo_origin[1] - p_camera_position[1],
-			p_gizmo_origin[2] - p_camera_position[2]};
-
-		const float distance = zircon_gizmo_length(delta);
-
-		// world height of the viewport at the gizmo's distance is
-		// 2*distance*tan(fov/2); one gizmo unit maps to
-		// zircon_DEF_RENDER_PASS_GIZMO_SCREEN_EXTENT_PIXELS of it
-		const float world_height =
-			2.0f * distance / projection_one_over_tan_fovy;
-
-		return world_height *
-			(zircon_DEF_RENDER_PASS_GIZMO_SCREEN_EXTENT_PIXELS /
-				viewport_height_pixels);
+		return zircon_gizmo_compute_screen_scale(p_camera_position,
+			p_gizmo_origin, projection_one_over_tan_fovy, viewport_height_pixels);
 	}
 
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::
@@ -1594,38 +1214,8 @@ namespace no_streaming
 			KUN_KOTEK uint8_t axis_b, const float* p_gizmo_origin,
 			float gizmo_scale, float* p_out_model) noexcept
 	{
-		KOTEK_ASSERT(axis_a < 3, "the along-axis builders need an axis");
-		KOTEK_ASSERT(p_gizmo_origin, "must be valid");
-		KOTEK_ASSERT(p_out_model, "must be valid storage");
-
-		// the base meshes extend along +X (arrow, scale shaft+cube):
-		// column 0 of the model is the handle axis, columns 1/2 any
-		// orthonormal complement (the shapes are radially symmetric)
-		float axis[3];
-		zircon_gizmo_axis_vector(axis_a, axis);
-
-		const float reference[3] = {axis_a == 1 ? 1.0f : 0.0f,
-			axis_a == 1 ? 0.0f : 1.0f, 0.0f};
-
-		float second[3];
-		zircon_gizmo_cross(axis, reference, second);
-		zircon_gizmo_normalize(second);
-
-		float third[3];
-		zircon_gizmo_cross(axis, second, third);
-
-		for (int component = 0; component < 3; ++component)
-		{
-			p_out_model[component] = axis[component] * gizmo_scale;
-			p_out_model[4 + component] = second[component] * gizmo_scale;
-			p_out_model[8 + component] = third[component] * gizmo_scale;
-			p_out_model[12 + component] = p_gizmo_origin[component];
-		}
-
-		p_out_model[3] = 0.0f;
-		p_out_model[7] = 0.0f;
-		p_out_model[11] = 0.0f;
-		p_out_model[15] = 1.0f;
+		zircon_gizmo_build_model_along_axis(
+			axis_a, axis_b, p_gizmo_origin, gizmo_scale, p_out_model);
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::build_model_ring(
@@ -1633,38 +1223,8 @@ namespace no_streaming
 		const float* p_gizmo_origin, float gizmo_scale,
 		float* p_out_model) noexcept
 	{
-		KOTEK_ASSERT(axis_a < 3, "the ring builder needs an axis");
-		KOTEK_ASSERT(p_gizmo_origin, "must be valid");
-		KOTEK_ASSERT(p_out_model, "must be valid storage");
-
-		// the base torus lies in the XY plane (normal +Z): column 2 is
-		// the ring axis, columns 0/1 any orthonormal complement (the
-		// torus is radially symmetric)
-		float axis[3];
-		zircon_gizmo_axis_vector(axis_a, axis);
-
-		const float reference[3] = {axis_a == 1 ? 1.0f : 0.0f,
-			axis_a == 1 ? 0.0f : 1.0f, 0.0f};
-
-		float second[3];
-		zircon_gizmo_cross(axis, reference, second);
-		zircon_gizmo_normalize(second);
-
-		float first[3];
-		zircon_gizmo_cross(second, axis, first);
-
-		for (int component = 0; component < 3; ++component)
-		{
-			p_out_model[component] = first[component] * gizmo_scale;
-			p_out_model[4 + component] = second[component] * gizmo_scale;
-			p_out_model[8 + component] = axis[component] * gizmo_scale;
-			p_out_model[12 + component] = p_gizmo_origin[component];
-		}
-
-		p_out_model[3] = 0.0f;
-		p_out_model[7] = 0.0f;
-		p_out_model[11] = 0.0f;
-		p_out_model[15] = 1.0f;
+		zircon_gizmo_build_model_ring(
+			axis_a, axis_b, p_gizmo_origin, gizmo_scale, p_out_model);
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::
@@ -1672,19 +1232,8 @@ namespace no_streaming
 			const float* p_gizmo_origin, float gizmo_scale,
 			float* p_out_model) noexcept
 	{
-		KOTEK_ASSERT(p_gizmo_origin, "must be valid");
-		KOTEK_ASSERT(p_out_model, "must be valid storage");
-
-		for (int element = 0; element < 16; ++element)
-			p_out_model[element] = 0.0f;
-
-		p_out_model[0] = gizmo_scale;
-		p_out_model[5] = gizmo_scale;
-		p_out_model[10] = gizmo_scale;
-		p_out_model[12] = p_gizmo_origin[0];
-		p_out_model[13] = p_gizmo_origin[1];
-		p_out_model[14] = p_gizmo_origin[2];
-		p_out_model[15] = 1.0f;
+		zircon_gizmo_build_model_center(
+			axis_a, axis_b, p_gizmo_origin, gizmo_scale, p_out_model);
 	}
 
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::build_model_quad(
@@ -1692,35 +1241,8 @@ namespace no_streaming
 		const float* p_gizmo_origin, float gizmo_scale,
 		float* p_out_model) noexcept
 	{
-		KOTEK_ASSERT(axis_a < 3 && axis_b < 3,
-			"the quad builder needs two axes");
-		KOTEK_ASSERT(p_gizmo_origin, "must be valid");
-		KOTEK_ASSERT(p_out_model, "must be valid storage");
-
-		// the base quad lies in the XY plane: column 0/1 are the spanned
-		// axes, column 2 their normal
-		float axis_a_vector[3];
-		float axis_b_vector[3];
-
-		zircon_gizmo_axis_vector(axis_a, axis_a_vector);
-		zircon_gizmo_axis_vector(axis_b, axis_b_vector);
-
-		float normal[3];
-		zircon_gizmo_cross(axis_a_vector, axis_b_vector, normal);
-
-		for (int component = 0; component < 3; ++component)
-		{
-			p_out_model[component] = axis_a_vector[component] * gizmo_scale;
-			p_out_model[4 + component] =
-				axis_b_vector[component] * gizmo_scale;
-			p_out_model[8 + component] = normal[component] * gizmo_scale;
-			p_out_model[12 + component] = p_gizmo_origin[component];
-		}
-
-		p_out_model[3] = 0.0f;
-		p_out_model[7] = 0.0f;
-		p_out_model[11] = 0.0f;
-		p_out_model[15] = 1.0f;
+		zircon_gizmo_build_model_quad(
+			axis_a, axis_b, p_gizmo_origin, gizmo_scale, p_out_model);
 	}
 
 	bool zircon_render_graph_pass_editor_gizmo_own_bgfx::intersect_axis(
@@ -2313,40 +1835,8 @@ namespace no_streaming
 		const float* p_start_scale,
 		const float* p_start_rotation_quat) noexcept
 	{
-		KOTEK_ASSERT(p_factory, "must be valid");
-		KOTEK_ASSERT(p_context, "must be valid");
-		KOTEK_ASSERT(p_start_position, "must be valid");
-		KOTEK_ASSERT(p_start_scale, "must be valid");
-		KOTEK_ASSERT(p_start_rotation_quat, "must be valid");
-
-		if (p_factory == nullptr || p_context == nullptr ||
-			p_start_position == nullptr || p_start_scale == nullptr ||
-			p_start_rotation_quat == nullptr)
-		{
-			return false;
-		}
-
-		zircon_component_transform* p_transform =
-			static_cast<zircon_component_transform*>(
-				p_factory->get_component_by_enum(p_context, entity,
-					eZirconComponentType::kzircon_component_transform));
-
-		if (p_transform == nullptr)
-			return false;
-
-		// the whole cancel: put the drag-START capture back — unlike
-		// commit_drag_edit nothing is serialized and no command is
-		// placement-new'd, so the journal never sees the aborted drag
-		p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(p_start_position[0],
-			p_start_position[1], p_start_position[2]));
-		p_transform->set_scale(KUN_KOTEK KUN_MATH vec3f_t(p_start_scale[0],
-			p_start_scale[1], p_start_scale[2]));
-		p_transform->set_rotation(
-			KUN_KOTEK KUN_MATH quatf_t(p_start_rotation_quat[0],
-				p_start_rotation_quat[1], p_start_rotation_quat[2],
-				p_start_rotation_quat[3]));
-
-		return true;
+		return zircon_gizmo_cancel_transform_drag_edit(p_factory, p_context,
+			entity, p_start_position, p_start_scale, p_start_rotation_quat);
 	}
 } // namespace no_streaming
 
@@ -2602,155 +2092,22 @@ namespace no_streaming
 	void zircon_render_graph_pass_editor_gizmo_own_bgfx::
 		build_handle_meshes(void) noexcept
 	{
-		zircon_gizmo_vertex_t vertices[_kTotalVertexCount];
-		KUN_KOTEK uint16_t indices[_kTotalIndexCount];
-
-		KUN_KOTEK uint32_t vertex_cursor = 0;
-		KUN_KOTEK uint32_t index_cursor = 0;
-
-		constexpr KUN_KOTEK uint8_t _kSectionCount =
-			static_cast<KUN_KOTEK uint8_t>(
-				eZirconRenderPassGizmoMeshSection::kCount);
-
-		for (KUN_KOTEK uint8_t section_index = 0;
-			 section_index < _kSectionCount; ++section_index)
+		zircon_gizmo_mesh_data_t mesh;
+		zircon_gizmo_build_draw_mesh(mesh);
+		for (KUN_KOTEK uint8_t section = 0;
+			 section < static_cast<KUN_KOTEK uint8_t>(
+				eZirconRenderPassGizmoMeshSection::kCount); ++section)
 		{
-			const eZirconRenderPassGizmoMeshSection section =
-				static_cast<eZirconRenderPassGizmoMeshSection>(
-					section_index);
-
-			const KUN_KOTEK uint32_t section_index_offset = index_cursor;
-
-			switch (section)
-			{
-			case eZirconRenderPassGizmoMeshSection::kArrow:
-			{
-				zircon_gizmo_build_cylinder(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
-					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_LENGTH,
-					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_RADIUS);
-
-				vertex_cursor += _kCylinderVertexCount;
-				index_cursor += _kCylinderIndexCount;
-
-				zircon_gizmo_build_cone(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
-					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_LENGTH, 1.0f,
-					zircon_DEF_RENDER_PASS_GIZMO_ARROW_TIP_RADIUS);
-
-				vertex_cursor += _kConeVertexCount;
-				index_cursor += _kConeIndexCount;
-				break;
-			}
-			case eZirconRenderPassGizmoMeshSection::kScaleAxis:
-			{
-				zircon_gizmo_build_cylinder(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 1.0f,
-					zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_RADIUS);
-
-				vertex_cursor += _kCylinderVertexCount;
-				index_cursor += _kCylinderIndexCount;
-
-				zircon_gizmo_build_cube(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 1.0f,
-					zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE);
-
-				vertex_cursor += _kCubeVertexCount;
-				index_cursor += _kCubeIndexCount;
-				break;
-			}
-			case eZirconRenderPassGizmoMeshSection::kRing:
-			{
-				zircon_gizmo_build_ring(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor),
-					zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_RADIUS);
-
-				vertex_cursor += _kRingVertexCount;
-				index_cursor += _kRingIndexCount;
-				break;
-			}
-			case eZirconRenderPassGizmoMeshSection::kCube:
-			{
-				zircon_gizmo_build_cube(vertices + vertex_cursor,
-					indices + index_cursor,
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor), 0.0f,
-					zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE);
-
-				vertex_cursor += _kCubeVertexCount;
-				index_cursor += _kCubeIndexCount;
-				break;
-			}
-			case eZirconRenderPassGizmoMeshSection::kQuad:
-			{
-				zircon_gizmo_vertex_t* p_quad_vertices =
-					vertices + vertex_cursor;
-
-				p_quad_vertices[0].m_position[0] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MIN;
-				p_quad_vertices[0].m_position[1] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MIN;
-				p_quad_vertices[0].m_position[2] = 0.0f;
-
-				p_quad_vertices[1].m_position[0] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX;
-				p_quad_vertices[1].m_position[1] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MIN;
-				p_quad_vertices[1].m_position[2] = 0.0f;
-
-				p_quad_vertices[2].m_position[0] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX;
-				p_quad_vertices[2].m_position[1] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX;
-				p_quad_vertices[2].m_position[2] = 0.0f;
-
-				p_quad_vertices[3].m_position[0] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MIN;
-				p_quad_vertices[3].m_position[1] =
-					zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX;
-				p_quad_vertices[3].m_position[2] = 0.0f;
-
-				KUN_KOTEK uint16_t* p_quad_indices = indices + index_cursor;
-				const KUN_KOTEK uint16_t base =
-					static_cast<KUN_KOTEK uint16_t>(vertex_cursor);
-
-				p_quad_indices[0] = base + 0;
-				p_quad_indices[1] = base + 1;
-				p_quad_indices[2] = base + 2;
-				p_quad_indices[3] = base + 0;
-				p_quad_indices[4] = base + 2;
-				p_quad_indices[5] = base + 3;
-
-				vertex_cursor += _kQuadVertexCount;
-				index_cursor += _kQuadIndexCount;
-				break;
-			}
-			default:
-			{
-				KOTEK_ASSERT(false, "unhandled gizmo mesh section!");
-				break;
-			}
-			}
-
-			this->m_mesh_sections[section_index].m_index_offset =
-				section_index_offset;
-			this->m_mesh_sections[section_index].m_index_count =
-				index_cursor - section_index_offset;
+			this->m_mesh_sections[section].m_index_offset =
+				mesh.m_sections[section].m_index_offset;
+			this->m_mesh_sections[section].m_index_count =
+				mesh.m_sections[section].m_index_count;
 		}
 
-		KOTEK_ASSERT(vertex_cursor == _kTotalVertexCount,
-			"the mesh builder under/over-filled the vertex scratch!");
-		KOTEK_ASSERT(index_cursor == _kTotalIndexCount,
-			"the mesh builder under/over-filled the index scratch!");
-
 		this->m_vertex_buffer = bgfx::createVertexBuffer(
-			bgfx::copy(vertices, sizeof(vertices)), this->m_layout);
+			bgfx::copy(mesh.m_vertices.data(), sizeof(mesh.m_vertices)), this->m_layout);
 		this->m_index_buffer = bgfx::createIndexBuffer(
-			bgfx::copy(indices, sizeof(indices)));
+			bgfx::copy(mesh.m_indices.data(), sizeof(mesh.m_indices)));
 
 		KOTEK_ASSERT(bgfx::isValid(this->m_vertex_buffer),
 			"failed to create the gizmo handle vertex buffer!");

@@ -16,7 +16,18 @@ project(zircon_bcn_bake LANGUAGES CXX)
 # single-file BCn encoders (byte-pristine — see README.md). No kotek
 # link edges: the bake driver is pure content (no filesystem, no
 # kpack); packing the output is zircon_kpacker's job.
-set(CMAKE_CXX_STANDARD 20)
+if (KOTEK_WINDOWS_XP)
+	set(CMAKE_CXX_STANDARD 17)
+	# Match the validated offline v141 surface: bounded aliases and no
+	# C++20-only std::format/std::u8string or unsupported ETL ranges guides.
+	add_compile_definitions(
+		KOTEK_USE_CPP_STANDARD=17 KOTEK_USE_WINDOWS_XP=1
+		KOTEK_HIDE_CPP_DISABLE_ALL_WARNINGS_PREPROCESSOR
+		_WIN32_WINNT=0x0501 WINVER=0x0501 ETL_RANGES_INCLUDED
+		ETL_CPP17_SUPPORTED=0 ETL_CPP20_SUPPORTED=0 ETL_CPP23_SUPPORTED=0)
+else()
+	set(CMAKE_CXX_STANDARD 20)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # static CRT: the vcpkg deps are the x64-windows-static triplet and the

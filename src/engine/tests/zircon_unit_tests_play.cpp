@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include "../../core/zircon_config.h"
 		#include "../../ecs/zircon_factory.h"
@@ -184,6 +184,51 @@ TEST(Zircon_Editor, PlayWorldBakeReplacesGameWorldAndRebindsComponents)
 
 	env.shutdown();
 	delete &env;
+}
+
+TEST(Zircon_Game, DeterministicFrameClockAndSeed)
+{
+	zircon_game_manager unseeded;
+	EXPECT_NE(unseeded.next_random_u32(), 0u);
+
+	zircon_game_manager manager;
+	manager.Update(0.016f);
+	manager.Update(0.016f);
+
+	const double expected_elapsed = static_cast<double>(0.016f) * 2.0;
+	EXPECT_FLOAT_EQ(manager.get_frame_delta_time(), 0.016f);
+	EXPECT_DOUBLE_EQ(manager.get_elapsed_time(), expected_elapsed);
+
+	manager.Update(-1.0f);
+	EXPECT_FLOAT_EQ(manager.get_frame_delta_time(), 0.0f);
+	EXPECT_DOUBLE_EQ(manager.get_elapsed_time(), expected_elapsed);
+	manager.Update();
+	EXPECT_DOUBLE_EQ(manager.get_elapsed_time(), expected_elapsed);
+
+	zircon_game_manager first;
+	zircon_game_manager second;
+	zircon_game_manager different;
+	first.set_random_seed(42);
+	second.set_random_seed(42);
+	different.set_random_seed(43);
+
+	bool sequences_differ = false;
+	for (int i = 0; i < 32; ++i)
+	{
+		const KUN_KOTEK uint32_t a = first.next_random_u32();
+		const KUN_KOTEK uint32_t b = second.next_random_u32();
+		const KUN_KOTEK uint32_t c = different.next_random_u32();
+		EXPECT_EQ(a, b);
+		sequences_differ = sequences_differ || a != c;
+	}
+	EXPECT_TRUE(sequences_differ);
+	EXPECT_EQ(first.get_random_seed(), 42u);
+
+	first.set_random_seed(0);
+	second.set_random_seed(0);
+	EXPECT_EQ(first.next_random_u32(), second.next_random_u32());
+	EXPECT_NE(first.next_random_u32(), 0u);
+	EXPECT_EQ(first.get_random_seed(), 0u);
 }
 
 		#endif

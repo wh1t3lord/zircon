@@ -7,6 +7,15 @@ project(zircon)
 include("kotek/cmake/windows/compiler_globals.cmake")
 
 set(KOTEK_ENGINE_ROOT_FOLDER_NAME "kotek")
+option(ZIRCON_OUTPUT_PRESETS_ENABLE "expose isolated output-layout presets in Visual Studio solutions" ON)
+set(ZIRCON_PRESET_PARALLEL "4" CACHE STRING "parallel build jobs inside each isolated Visual Studio output preset")
+
+# Configure-time host tools build from src/ecs before the final preset writer.
+# A direct XP configure must therefore have its SDK paths available up front.
+include("cmake/zircon_windows_xp_targets.cmake")
+if (KOTEK_WINDOWS_XP)
+	zircon_apply_windows_xp_build_targets()
+endif()
 
 # TODO: when CMake will fix that we can restore but for now we can't use this due to breaking USE_FOLDERS feature...
 # TODO2: Rename cmake default filter folder CMakePredefinedTargets as just plain 'targets' word
@@ -102,6 +111,11 @@ if ("${KOTEK_HELP}" STREQUAL "ON")
 	return()
 endif()
 
+# Backend-free pool implementations are called directly by the statically
+# linked game and pass libraries in PLUGIN mode; there is no runtime service
+# boundary to load explicitly. Keep the leaf in their single owning binary.
+list(APPEND KOTEK_PLUGIN_STATIC_MODULES "zircon.render.geometry")
+
 # the linkage-scenario define (KOTEK_USE_LINKAGE_STATIC/SHARED/PLUGIN) is
 # applied by kotek/cmake/library.cmake in kotek's own directory scope only;
 # zircon targets need it too (they use the KOTEK_INVOKE_MODULE_* macros and
@@ -122,6 +136,16 @@ endif()
 # asserts to stderr too when automation runs without modal dialogs
 if ("${KOTEK_ASSERT_STDERR_ROUTING}" STREQUAL "ON")
 	add_compile_definitions(KOTEK_USE_ASSERT_STDERR_ROUTING)
+endif()
+
+# Mirror the native tracker switch into zircon targets. game.ktk registers its
+# module runtime in main_game_dll.cpp; without this define its allocations and
+# snapshot checks were silently excluded from the process-wide proof.
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND WIN32)
+	add_compile_definitions(KOTEK_USE_MEMORY_TRACKER)
+	# Match kotek's diagnostic symbols: optimized leak reports need PDB data.
+	add_compile_options(/Zi)
+	add_link_options(/DEBUG)
 endif()
 
 # graphics-development mode (task Z3 P3a): the bgfx render passes build as a
@@ -181,3 +205,16 @@ endif()
 add_dependencies(${KOTEK_ENGINE_ROOT_FOLDER_NAME} zircon)
 
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT ${KOTEK_PROJECT_NAME_OVERRIDE_KOTEK})
+
+# Z38: CMake-generated VS solutions expose isolated output-layout presets.
+# Keep the PE subsystem consistent with the offline v141_xp projects too.
+if (KOTEK_WINDOWS_XP AND MSVC)
+	target_link_options(${KOTEK_PROJECT_NAME_OVERRIDE_KOTEK} PRIVATE
+		/SUBSYSTEM:CONSOLE,5.02)
+endif()
+include("cmake/zircon_output_presets.cmake")
+# The preset writer replaces Directory.Build.targets; restore the XP groups
+# afterwards. Direct XP builds without presets already wrote them up front.
+if (ZIRCON_OUTPUT_PRESETS_ENABLE)
+	zircon_apply_windows_xp_build_targets()
+endif()

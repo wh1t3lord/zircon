@@ -1,7 +1,8 @@
 #pragma once
 
+// Compatibility forwarding only; the Sokol implementation lives in sokol/.
 #if defined(KOTEK_USE_RENDER_SOKOL)
-	#include "zircon_renderer_legacy.h"
+	#include "../sokol/zircon_renderer_sokol.h"
 #else
 #include <kotek.render.shared.bgfx/include/kotek_render_graph_simplified.h>
 #include "../../core/zircon_editor_renderer_interface.h"
@@ -267,4 +268,4 @@ private:
 		ZIRCON_DEF_RENDERER_BGFX_MAX_RENDER_GRAPH_COUNT>
 		m_render_graphs;
 };
-#endif // !KOTEK_USE_RENDER_SOKOL
+#endif // KOTEK_USE_RENDER_SOKOL

@@ -78,6 +78,12 @@ inline void tag_invoke(const KUN_KOTEK KUN_JSON value_from_tag&,
 
 	input[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_ENABLED] =
 		data.is_enabled();
+	input[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_INVERT_MOUSE_AXIS_X] =
+		data.is_invert_mouse_axis_x();
+	input[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_INVERT_MOUSE_AXIS_Y] =
+		data.is_invert_mouse_axis_y();
+	input[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_SENSETIVITY] =
+		data.get_sensetivity();
 
 	write_to = input;
 }
@@ -93,6 +99,18 @@ inline zircon_component_input tag_invoke(
 	result.set_enabled(
 		input.at(ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_ENABLED)
 			.as_bool());
+
+	// Older scenes contain only c0q; absent input preferences retain the
+	// constructor defaults instead of making legacy content unreadable.
+	if (const auto* p_value = input.if_contains(
+			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_INVERT_MOUSE_AXIS_X))
+		result.set_invert_mouse_axis_x(p_value->as_bool());
+	if (const auto* p_value = input.if_contains(
+			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_IS_INVERT_MOUSE_AXIS_Y))
+		result.set_invert_mouse_axis_y(p_value->as_bool());
+	if (const auto* p_value = input.if_contains(
+			ZIRCON_DEF_GAME_ZIRCON_COMPONENT_INPUT_FIELD_M_SENSETIVITY))
+		result.set_sensetivity(p_value->to_number<float>());
 
 	return result;
 }

@@ -5,10 +5,9 @@ project(zircon.render VERSION 1 LANGUAGES CXX)
 
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 
-# render backends: bgfx (raster) is the only built-in one; NRI (dx12/vk +
-# ray tracing) is planned and gets its own folder with the same two-project
-# split (passes + executor). gles3/vk were removed (2026-07-22, owner
-# decision).
+# Each backend owns a same-named directory: bgfx/, nri/ and sokol/.
+# Executor/pass/shader implementation for one backend must never live in
+# another backend's directory; only explicitly backend-free contracts are shared.
 
 ### BGFX
 
@@ -21,8 +20,30 @@ set(to_include_bgfx_implementation_files
 	"bgfx/zircon_renderer.cpp"
 	"bgfx/zircon_render_pass_library_manager.h"
 	"bgfx/zircon_render_pass_library_manager.cpp"
-	"bgfx/zircon_renderer_legacy.h"
-	"bgfx/zircon_renderer_legacy.cpp"
+	"bgfx/passes/no_streaming/zircon_render_gizmo_draw.h"
+	"bgfx/passes/no_streaming/zircon_render_gizmo_draw.cpp"
+	"bgfx/passes/no_streaming/zircon_render_csg_editor_sync.h"
+	"bgfx/passes/no_streaming/zircon_render_csg_editor_sync.cpp"
+)
+
+# Sokol owns its renderer, shader wrappers/blobs and pass registry here.
+# Never put backend-named implementation files into another backend's folder.
+set(to_include_sokol_implementation_files
+	"sokol/zircon_renderer_sokol.h"
+	"sokol/zircon_renderer_sokol.cpp"
+	"sokol/zircon_render_sokol_grid_shader.h"
+	"sokol/zircon_render_sokol_model_shader.h"
+	"sokol/zircon_render_sokol_gizmo_shader.h"
+	"sokol/zircon_render_sokol_csg_shader.h"
+	"sokol/zircon_render_sokol_phong_fragment.h"
+	"sokol/zircon_render_sokol_grid_vs_blob.inc"
+	"sokol/zircon_render_sokol_grid_fs_blob.inc"
+	"sokol/zircon_render_sokol_model_vs_blob.inc"
+	"sokol/zircon_render_sokol_model_fs_blob.inc"
+	"sokol/zircon_render_sokol_gizmo_vs_blob.inc"
+	"sokol/zircon_render_sokol_gizmo_fs_blob.inc"
+	"sokol/zircon_render_sokol_csg_vs_blob.inc"
+	"sokol/passes/no_streaming/zircon_render_pass_factory_sokol.h"
 )
 
 set(to_include_bgfx_editor_pass_interface
@@ -81,8 +102,32 @@ set(to_include_bgfx
 	${to_include_shaders_bgfx}
 )
 
+# Backend-free geometry shared by the executor and every pass-library
+# variant. One binary owns the range allocator and both pool implementations;
+# no bgfx/Sokol/NRI type crosses this boundary.
+set(to_include_shared_geometry_files
+	"bgfx/passes/no_streaming/zircon_render_model_vertex.h"
+	"bgfx/passes/no_streaming/zircon_render_pool_range_allocator.h"
+	"bgfx/passes/no_streaming/zircon_render_chunk_pool.h"
+	"bgfx/passes/no_streaming/zircon_render_chunk_pool.cpp"
+	"bgfx/passes/no_streaming/zircon_render_csg_editor_pool.h"
+	"bgfx/passes/no_streaming/zircon_render_csg_editor_pool.cpp"
+	"main_render_geometry_dll.cpp"
+)
+kotek_add_library(zircon.render.geometry ${to_include_shared_geometry_files})
+kotek_target_precompile_headers(zircon.render.geometry PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<kotek.pch/pch.h>>")
+kotek_target_link_libraries(zircon.render.geometry PUBLIC zircon.core)
+kotek_target_link_libraries(zircon.render.geometry PUBLIC zircon.ecs)
+kotek_target_link_libraries(zircon.render.geometry PUBLIC kotek.core.filesystem.pack)
+set_target_properties(zircon.render.geometry PROPERTIES FOLDER "engine/render")
+if (UNIX)
+	set_property(TARGET zircon.render.geometry PROPERTY POSITION_INDEPENDENT_CODE ON)
+endif()
+source_group("Shared/Geometry" FILES ${to_include_shared_geometry_files})
+
 kotek_add_library(${PROJECT_NAME}
 	${to_include_bgfx}
+	${to_include_sokol_implementation_files}
 	${to_include_module_files}
 	${to_include_shared_os}
 	${to_include_shared_lighting_files}
@@ -103,6 +148,7 @@ source_group("BGFX/Passes/Game/Interfaces" FILES ${to_include_bgfx_game_pass_int
 source_group("BGFX/Passes/Editor/Interfaces" FILES ${to_include_bgfx_editor_pass_interface})
 source_group("BGFX/Shaders" FILES ${to_include_shaders_bgfx})
 source_group("BGFX/Passes/OS" FILES ${to_include_shared_os})
+source_group("Sokol" FILES ${to_include_sokol_implementation_files})
 source_group("NRI" FILES ${to_include_nri})
 
 source_group("Module" FILES ${to_include_module_files})
@@ -115,7 +161,8 @@ kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.world)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.editor)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.game)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render)
-# render glue shared with the bgfx backend (pass bases, simplified graph) —
+kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.geometry)
+# render glue shared by all raster backends (pass bases, simplified graph) —
 # static leaf, linked directly even in PLUGIN mode
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.shared.bgfx)
 
@@ -144,8 +191,6 @@ set(to_include_bgfx_game_passes_no_streaming_files
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_model_static.h"
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_model_static_gpu_driven.h"
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_model_static_gpu_driven.cpp"
-	"bgfx/passes/no_streaming/zircon_render_chunk_pool.h"
-	"bgfx/passes/no_streaming/zircon_render_chunk_pool.cpp"
 	# task Z24 B4: the BCn texture upload path (the no-decode contract —
 	# prepare reads + validates through the dispatcher, create uploads
 	# the blocks AS-IS); bgfx-free parse reused from zircon.core
@@ -178,9 +223,8 @@ set(to_include_bgfx_editor_passes_no_streaming_files
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_editor_grid.cpp"
 	# task Z25 A2: the editor CSG compound draw (the one-draw-call
 	# dynamic pool + the pass) — the factory codegen picks the pass
-	# class up from this directory
-	"bgfx/passes/no_streaming/zircon_render_csg_editor_pool.h"
-	"bgfx/passes/no_streaming/zircon_render_csg_editor_pool.cpp"
+	# class up from this directory; its backend-free pool lives in
+	# zircon.render.geometry
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_editor_csg.h"
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_editor_csg.cpp"
 	"bgfx/passes/no_streaming/zircon_render_graph_pass_editor_gizmo_own.h"
@@ -222,6 +266,7 @@ set(to_include_bgfx_passes_all_files
 	${to_include_bgfx_passes_library_files}
 )
 
+if (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
 set(ZIRCON_RENDER_PASSES_BGFX_TARGET_NAME zircon.render.passes.bgfx)
 
 # the setup every passes variant shares (the graphics-development
@@ -408,6 +453,7 @@ else()
 	kotek_target_link_libraries(${ZIRCON_RENDER_PASSES_BGFX_TARGET_NAME} PUBLIC zircon.game)
 	kotek_target_link_libraries(${ZIRCON_RENDER_PASSES_BGFX_TARGET_NAME} PUBLIC kotek.render)
 	kotek_target_link_libraries(${ZIRCON_RENDER_PASSES_BGFX_TARGET_NAME} PUBLIC kotek.render.shared.bgfx)
+endif()
 endif()
 
 source_group("BGFX/Passes/Game/No Streaming" FILES ${to_include_bgfx_game_passes_no_streaming_files})

@@ -53,6 +53,9 @@ enum class eZirconTerrainHeightmapFormat : KUN_KOTEK uint8_t
 	kGray16LE = 1
 };
 
+// Bounded serialization/parse arena shared by all JSON backends.
+#define ZIRCON_DEF_COMPONENT_TERRAIN_STATIC_JSON_STORAGE_SIZE 8192
+
 class zircon_component_terrain_static : public zircon_component_interface
 {
 public:
@@ -107,9 +110,11 @@ inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
 	KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 	const zircon_component_terrain_static& data)
 {
-	unsigned char p_storage_memory[2048];
+	KUN_KOTEK array_t<unsigned char,
+		ZIRCON_DEF_COMPONENT_TERRAIN_STATIC_JSON_STORAGE_SIZE> p_storage_memory{};
 
-	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(
+		p_storage_memory.data(), p_storage_memory.size());
 	KUN_KOTEK KUN_KTK KUN_JSON object terrain(&storage);
 
 	terrain[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_TERRAIN_STATIC_FIELD_M_IS_ENABLED] =

@@ -4,8 +4,12 @@ project(zircon_generator)
 # Set C++ standard. NOTE: this project is also configured STANDALONE (nested
 # cmake at build time, see zircon.core's pre-build step), so it must set its own
 # standard — it does not inherit the engine root's compiler globals. It is a
-# host tool, so it always uses C++20 regardless of KOTEK_CPP_STANDARD/XP rules.
-set(CMAKE_CXX_STANDARD 20)
+# host tool: modern compilers use C++20; the v141_xp legacy toolchain uses C++17.
+if (KOTEK_WINDOWS_XP)
+	set(CMAKE_CXX_STANDARD 17)
+else()
+	set(CMAKE_CXX_STANDARD 20)
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Find dependencies

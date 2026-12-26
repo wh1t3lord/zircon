@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../ecs/zircon_component_interface.h"
+#include "zircon_component_field_editor.h"
 
 class zircon_factory;
 class zircon_editor_ui_state_interface;
@@ -49,4 +50,11 @@ private:
 	/// task Z17: the UI harness's widget rect sink (nullptr / inactive =
 	/// the tracking calls are no-op branches)
 	zircon_ui_test_widget_registry* m_p_widget_registry;
+	zircon_component_field_editor m_field_editor;
+	float m_layout_backup_x;
+	float m_layout_backup_y;
+	float m_layout_backup_width;
+	float m_layout_backup_height;
+	bool m_has_layout_backup;
+	bool m_was_field_test_layout;
 };

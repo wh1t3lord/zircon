@@ -77,14 +77,32 @@ else()
 		"tests/zircon_unit_tests_play.cpp"
 	)
 
+	if ("${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+		# These suites drive the concrete bgfx pass library/backend, which is
+		# intentionally absent from a Sokol build. Keep the backend-neutral
+		# CSG, filesystem, command-history, light and meshlet tests active.
+		list(REMOVE_ITEM to_include_unit_tests
+			"tests/zircon_unit_tests_render_passes.cpp"
+			"tests/zircon_unit_tests_gltf_loader.cpp"
+			"tests/zircon_unit_tests_passlib.cpp"
+			"tests/zircon_unit_tests_chunk_pool.cpp"
+			"tests/zircon_unit_tests_csg_editor.cpp"
+			"tests/zircon_unit_tests_csg_bake.cpp"
+			"tests/zircon_unit_tests_terrain.cpp"
+			"tests/zircon_unit_tests_shadow.cpp"
+			"tests/zircon_unit_tests_texture_bcn.cpp")
+	endif()
+	if (NOT KOTEK_NRI)
+		list(REMOVE_ITEM to_include_unit_tests "tests/zircon_unit_tests_meshlet_nri.cpp")
+	endif()
+
 	# task Z24 B4: the vendored single-file BCn encoder/decoder — the
 	# texture tests' TOOL-side seam (the owner's rule: never engine/
-	# runtime code). Compiled as SEPARATE Debug-only TUs (the genex keeps
-	# them out of Release game.ktk): bc7enc.h has NO include guard
-	# upstream, so the byte-pristine files cannot share one TU with
-	# their own headers — one TU per vendored source is what leaves them
-	# unmodified. /W0: upstream's warning surface stays upstream's (the
-	# byte-pristine policy)
+	# runtime code). Compiled as SEPARATE TUs in every test-enabled
+	# configuration: bc7enc.h has NO include guard upstream, so the
+	# byte-pristine files cannot share one TU with their own headers —
+	# one TU per vendored source is what leaves them unmodified. /W0:
+	# upstream's warning surface stays upstream's (the byte-pristine policy)
 	set(to_include_unit_tests_vendored_bcn
 		"${CMAKE_SOURCE_DIR}/src/tools/zircon_bcn_encoder/rgbcx.cpp"
 		"${CMAKE_SOURCE_DIR}/src/tools/zircon_bcn_encoder/bc7enc.cpp"
@@ -98,8 +116,7 @@ else()
 			PROPERTIES COMPILE_OPTIONS "-w")
 	endif()
 	foreach(vendored_bcn_source ${to_include_unit_tests_vendored_bcn})
-		list(APPEND to_include_unit_tests
-			"$<$<CONFIG:Debug>:${vendored_bcn_source}>")
+		list(APPEND to_include_unit_tests ${vendored_bcn_source})
 	endforeach()
 endif()
 
@@ -129,10 +146,12 @@ kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render)
 # library; graphics-development configuration (task Z3 P3a): the static
 # twin (the hot-swappable DLL itself is LoadLibrary'd at runtime and is
 # NEVER linked — an implicit link would pin it and defeat the swap)
-if (ZIRCON_GRAPHICS_DEVELOPMENT)
-	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.bgfx.static)
-else()
-	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.bgfx)
+if (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	if (ZIRCON_GRAPHICS_DEVELOPMENT)
+		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.bgfx.static)
+	else()
+		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC zircon.render.passes.bgfx)
+	endif()
 endif()
 # NRI mirrors bgfx: the graphics-development build links the static
 # fallback twin and loads the shared pass library explicitly at runtime.

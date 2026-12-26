@@ -18,7 +18,10 @@ zircon_editor_ui_window_component_inspector::
 	m_p_manager_sdk_ui{p_sdk_ui}, m_p_factory{p_factory},
 	m_p_manager_session_editor{p_manager_session_editor},
 	m_p_list_selected_item_allocator{},
-	m_p_widget_registry{p_widget_registry}
+	m_p_widget_registry{p_widget_registry},
+	m_field_editor{p_manager_session_editor, p_factory, p_widget_registry},
+	m_layout_backup_x{}, m_layout_backup_y{}, m_layout_backup_width{},
+	m_layout_backup_height{}, m_has_layout_backup{}, m_was_field_test_layout{}
 {
 	KOTEK_ASSERT(
 		p_factory, "you can't pass an invalid pointer to zircon_GameFactory");
@@ -88,8 +91,37 @@ void zircon_editor_ui_window_component_inspector::Draw(
 
 	if (p_wrapper_imgui)
 	{
-		if (p_wrapper_imgui->Begin("Component Inspector"))
+		const bool is_field_layout = this->m_p_widget_registry &&
+			this->m_p_widget_registry->is_component_field_layout_enabled();
+		if (is_field_layout)
 		{
+			// Deep property lists must be clickable in every persisted user
+			// layout; only the automated run forces this deterministic rectangle.
+			p_wrapper_imgui->SetNextWindowPos(ImVec2(640.0f, 32.0f), ImGuiCond_Always);
+			p_wrapper_imgui->SetNextWindowSize(ImVec2(1000.0f, 1120.0f), ImGuiCond_Always);
+		}
+		else if (this->m_was_field_test_layout && this->m_has_layout_backup)
+		{
+			p_wrapper_imgui->SetNextWindowPos(
+				ImVec2(this->m_layout_backup_x, this->m_layout_backup_y), ImGuiCond_Always);
+			p_wrapper_imgui->SetNextWindowSize(
+				ImVec2(this->m_layout_backup_width, this->m_layout_backup_height),
+				ImGuiCond_Always);
+		}
+		this->m_was_field_test_layout = is_field_layout;
+		if (p_wrapper_imgui->Begin("Component Inspector", nullptr,
+				is_field_layout ? ImGuiWindowFlags_NoSavedSettings : 0))
+		{
+			if (!is_field_layout)
+			{
+				const ImVec2 position = p_wrapper_imgui->GetWindowPos();
+				const ImVec2 size = p_wrapper_imgui->GetWindowSize();
+				this->m_layout_backup_x = position.x;
+				this->m_layout_backup_y = position.y;
+				this->m_layout_backup_width = size.x;
+				this->m_layout_backup_height = size.y;
+				this->m_has_layout_backup = true;
+			}
 			bool is_add_combo_open = p_wrapper_imgui->BeginCombo(
 				"Add Component", this->m_p_list_selected_item_allocator);
 
@@ -325,7 +357,10 @@ void zircon_editor_ui_window_component_inspector::Draw(
 					static_cast<KUN_KOTEK uint32_t>(selected_entity.id))
 						.c_str());
 
-				if (p_wrapper_imgui->BeginListBox("list"))
+				const bool is_field_test_layout = this->m_p_widget_registry &&
+					this->m_p_widget_registry->is_component_field_layout_enabled();
+				if (p_wrapper_imgui->BeginListBox("list",
+						is_field_test_layout ? ImVec2(0.0f, 480.0f) : ImVec2(0.0f, 0.0f)))
 				{
 					bool is_presented{};
 					for (int component_index = 0;
@@ -354,6 +389,20 @@ void zircon_editor_ui_window_component_inspector::Draw(
 								this->m_p_list_selected_item_allocator =
 									component_name;
 							}
+
+							if (is_presented && this->m_p_widget_registry &&
+								this->m_p_widget_registry->is_active())
+							{
+								KUN_KOTEK array_t<char,
+									ZIRCON_DEF_UI_TEST_WIDGET_LABEL_MAX_LENGTH>
+									component_label{};
+								KUN_KOTEK KUN_KTK sprintf(component_label.data(),
+									component_label.size(), "component:%s", component_name);
+								zircon_ui_test_track_widget(p_wrapper_imgui,
+									this->m_p_widget_registry,
+									zircon_ui_test_window_names::kComponentInspector,
+									component_label.data());
+							}
 						}
 
 						if (is_selected)
@@ -374,9 +423,12 @@ void zircon_editor_ui_window_component_inspector::Draw(
 
 					if (p_interface)
 					{
-						// TODO(zircon): components lost draw_imgui in the
-						// ecs refactor; per-component imgui drawing needs
-						// owner decision
+						this->m_field_editor.draw(
+							p_wrapper_imgui, selected_entity, p_interface);
+					}
+					else
+					{
+						this->m_field_editor.reset();
 					}
 				}
 			}

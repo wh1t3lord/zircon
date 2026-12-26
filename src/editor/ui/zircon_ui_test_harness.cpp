@@ -52,8 +52,9 @@ namespace
 } // namespace
 
 zircon_ui_test_widget_registry::zircon_ui_test_widget_registry(void) :
-	m_is_active{}, m_is_unbounded_row_tracking_enabled{},
-	m_was_overflow_warned{}, m_frame_counter{}
+	m_is_active{}, m_is_component_field_layout_enabled{},
+	m_is_unbounded_row_tracking_enabled{}, m_was_overflow_warned{},
+	m_frame_counter{}
 {
 }
 
@@ -67,6 +68,18 @@ void zircon_ui_test_widget_registry::set_active(bool is_active) noexcept
 bool zircon_ui_test_widget_registry::is_active(void) const noexcept
 {
 	return this->m_is_active;
+}
+
+void zircon_ui_test_widget_registry::set_component_field_layout_enabled(
+	bool is_enabled) noexcept
+{
+	this->m_is_component_field_layout_enabled = is_enabled;
+}
+
+bool zircon_ui_test_widget_registry::is_component_field_layout_enabled(
+	void) const noexcept
+{
+	return this->m_is_component_field_layout_enabled;
 }
 
 void zircon_ui_test_widget_registry::set_unbounded_row_tracking_enabled(
@@ -536,6 +549,8 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 		this->m_run_list[this->m_current_test_index];
 	this->m_widget_registry.set_unbounded_row_tracking_enabled(
 		zircon_ui_test_strings_equal(p_test->p_name, "history_window_rows"));
+	this->m_widget_registry.set_component_field_layout_enabled(
+		KUN_KOTEK KUN_KTK strncmp(p_test->p_name, "component_", 10) == 0);
 
 	++this->m_test_frame_counter;
 
@@ -616,6 +631,14 @@ void zircon_ui_test_harness::on_frame_pre_draw(
 			// the probe's effect window hasn't elapsed yet (the last
 			// action was pushed late by a wait) — hold the table here;
 			// the probe is retried next frame
+			if ((this->m_test_frame_counter % 300) == 0)
+			{
+				KOTEK_MESSAGE_WARNING(
+					"[ui-test]: probe stall diagnostics: test frame {}, last action {}, "
+					"step {}, current test {}",
+					this->m_test_frame_counter, this->m_last_action_frame,
+					this->m_current_step_index, this->m_current_test_index);
+			}
 			break;
 		}
 
@@ -795,6 +818,24 @@ void zircon_ui_test_harness::execute_step(
 			context, step.m_params[0], _kGlfwActionPress);
 
 		this->schedule_release(1, step.m_params[0]);
+		break;
+	}
+	case eZirconUiTestStepAction::kMouseMoveBy:
+	{
+		float center_x{};
+		float center_y{};
+		if (this->resolve_widget_center(step, center_x, center_y))
+		{
+			p_wrapper->ImGui_CursorPosCallback(this->m_p_native_window_handle,
+				static_cast<double>(center_x + step.m_params[0]),
+				static_cast<double>(center_y + step.m_params[1]));
+		}
+		break;
+	}
+	case eZirconUiTestStepAction::kCharInput:
+	{
+		p_wrapper->ImGui_CharCallback(this->m_p_native_window_handle,
+			static_cast<unsigned int>(step.m_params[0]));
 		break;
 	}
 	case eZirconUiTestStepAction::kFocusWindow:

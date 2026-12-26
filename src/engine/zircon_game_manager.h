@@ -53,7 +53,7 @@ class zircon_session_editor_manager;
 class zircon_renderer_bgfx;
 class zircon_renderer_nri;
 
-#ifdef KOTEK_DEBUG
+#ifdef KOTEK_USE_TESTS_RUNTIME
 	#ifdef KOTEK_USE_TESTS_RUNTIME
 void zircon_register_unit_tests_game();
 void zircon_register_unit_tests_camera_sdk();
@@ -117,7 +117,16 @@ public:
 		const void* p_callbacks
 	) override;
 
+	/// K23: the frame loop supplies either measured real time or --fixed_step.
+	/// Elapsed time and the xorshift32 state belong to this manager, never to a
+	/// global, so separate game/editor simulations remain independent.
+	void Update(float delta_seconds) noexcept;
 	void Update(void) noexcept;
+	float get_frame_delta_time(void) const noexcept;
+	double get_elapsed_time(void) const noexcept;
+	void set_random_seed(KUN_KOTEK uint32_t seed) noexcept;
+	KUN_KOTEK uint32_t get_random_seed(void) const noexcept;
+	KUN_KOTEK uint32_t next_random_u32(void) noexcept;
 
 	/// Play-in-editor bake: a shared editor/game world is a zero-copy
 	/// success; a distinct destination is cleared and streamed entity by
@@ -250,7 +259,7 @@ private:
 	void write_active_game_render_pass_set_to_scene(void) noexcept;
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 	void run_unit_tests();
 	#endif
 #endif
@@ -263,6 +272,10 @@ private:
 	/// shutdown asserts if a requested run never finished)
 	bool m_is_ui_test_requested;
 	bool m_is_simulation_in_editor_active;
+	float m_frame_delta_time;
+	double m_elapsed_time;
+	KUN_KOTEK uint32_t m_random_seed;
+	KUN_KOTEK uint32_t m_random_state;
 	KUN_KOTEK uint8_t m_world_id;
 	KUN_KOTEK KUN_CORE ktkProfiler* m_p_profiler;
 	KUN_KOTEK KUN_CORE ktkConsole* m_p_console;

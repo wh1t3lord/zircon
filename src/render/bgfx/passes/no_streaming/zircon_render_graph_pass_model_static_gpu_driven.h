@@ -53,6 +53,7 @@
 //     boot's active backend); on vulkan it inherits bgfx's behavior.
 
 #include "../../zircon_render_graph_pass.h"
+#include "zircon_render_graph_pass_model_static.h"
 
 #include "../../../../core/zircon_gltf_loader.h"
 #include "zircon_render_chunk_pool.h"

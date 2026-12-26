@@ -4,6 +4,8 @@
 #include <cstring>
 
 #include "../../core/zircon_config.h"
+#include "../../editor/session/zircon_session_editor.h"
+#include "../../editor/session/zircon_session_editor_manager.h"
 
 // pass bases (complete types for the dynamic_casts in
 // initialize_render_graph); concrete passes live in the
@@ -95,6 +97,24 @@ void zircon_renderer_bgfx::draw()
 	}
 
 	this->Begin();
+
+#ifdef KOTEK_USE_SDK_IMGUI
+	// The UI-test timeline continues through probe-only Play frames on every
+	// backend, just as it does through the editor's normal ImGui frames.
+	if (this->m_previous_render_graph_id !=
+			ZIRCON_DEF_RENDERER_BGFX_INVALID_RENDER_GRAPH_ID &&
+		this->m_render_graphs[this->m_previous_render_graph_id].is_game_session &&
+		this->m_p_session_editor_manager)
+	{
+		zircon_session_editor* p_session = this->m_p_session_editor_manager->get_session(
+			this->m_p_session_editor_manager->get_current_session_id());
+		zircon_ui_test_harness* p_harness = p_session ? p_session->get_ui_test_harness()
+			: nullptr;
+		if (p_harness && p_harness->is_active())
+			p_harness->on_frame_pre_draw(this->m_p_main_manager->Get_ImguiWrapper(),
+				p_session, this->m_p_main_manager);
+	}
+#endif
 
 #ifdef ZIRCON_USE_GRAPHICS_DEVELOPMENT
 	// the pass-library hot-reload (task Z3 P3b) runs at the very top of

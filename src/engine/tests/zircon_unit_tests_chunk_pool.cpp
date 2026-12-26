@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include <cmath>
 		#include <cstring>
@@ -131,7 +131,7 @@ TEST(Zircon_Game, ChunkPoolAllocatorOps)
 	EXPECT_EQ(allocator.get_free_total(), 0u);
 
 	// (a range escaping the pool is a programmer error guarded by
-	// KOTEK_ASSERT in free()/allocate() — not a runtime path a gtest can
+	// KOTEK_ASSERT in free()/allocate() — not a runtime path a ktk_test can
 	// exercise)
 }
 

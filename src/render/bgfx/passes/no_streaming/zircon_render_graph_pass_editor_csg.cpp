@@ -9,6 +9,7 @@
 #include "../../../../editor/session/zircon_session_editor.h"
 #include "../../../../editor/session/zircon_session_editor_manager.h"
 #include "zircon_render_graph_pass_editor_grid.h"
+#include "zircon_render_graph_pass_model_static.h"
 #include "zircon_render_editor_viewport.h"
 
 #include <cmath>
@@ -683,142 +684,23 @@ namespace no_streaming
 	void zircon_render_graph_pass_editor_csg_bgfx::
 		merge_completed_rebuilds(void) noexcept
 	{
-		zircon_session_editor* p_session = nullptr;
-
-		if (this->m_p_manager_session_editor)
-		{
-			p_session = this->m_p_manager_session_editor->get_session(
-				this->m_p_manager_session_editor
-					->get_current_session_id());
-		}
-
-		if (p_session == nullptr)
-			return;
-
-		zircon_csg_editor_rebuild_scheduler* p_scheduler =
-			p_session->get_csg_scheduler();
-
-		if (p_scheduler == nullptr)
-			return;
-
-		zircon_csg_rebuild_result_view_t view{};
-
-		while (p_scheduler->pop_completed(view))
-		{
-			using traits_t =
-				zircon_csg_scalar_traits<zircon_csg_scalar_t>;
-
-			if (view.m_status ==
-					static_cast<KUN_KOTEK uint32_t>(
-						eZirconCsgEvaluationStatus::kSuccess) ||
-				view.m_triangle_count)
-			{
-				// the scalar -> float conversion into the scratch
-				// (the view aliases the scheduler's slot — the pool
-				// upsert must see a stable copy)
-				this->m_position_scratch.resize(
-					view.m_position_count * 3);
-				this->m_normal_scratch.resize(
-					view.m_triangle_count * 3);
-
-				for (KUN_KOTEK uint32_t position_index = 0;
-					 position_index < view.m_position_count;
-					 ++position_index)
-				{
-					for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
-					{
-						this->m_position_scratch
-							[position_index * 3 + axis] =
-							static_cast<float>(
-								traits_t::to_double(
-									view.m_p_positions
-										[position_index]
-										.m[axis]));
-					}
-				}
-
-				for (KUN_KOTEK uint32_t triangle_index = 0;
-					 triangle_index < view.m_triangle_count;
-					 ++triangle_index)
-				{
-					for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
-					{
-						this->m_normal_scratch
-							[triangle_index * 3 + axis] =
-							static_cast<float>(
-								traits_t::to_double(
-									view.m_p_normals
-										[triangle_index]
-										.m[axis]));
-					}
-				}
-
-				this->m_pool.upsert_compound_mesh(view.m_compound_id,
-					this->m_position_scratch.data(),
-					view.m_position_count,
-					this->m_normal_scratch.data(),
-					view.m_p_indices,
-					view.m_triangle_count);
-			}
-			else
-			{
-				// a failed evaluation draws nothing (the empty-mesh
-				// upsert removes the compound)
-				this->m_pool.upsert_compound_mesh(view.m_compound_id,
-					nullptr, 0, nullptr, nullptr, 0);
-			}
-
-			if (view.m_sliver_drop_count || view.m_capacity_drop_count)
-			{
-				KOTEK_MESSAGE_WARNING(
-					"[editor_csg] compound {} rebuilt with "
-					"degradations: {} slivers, {} capacity drops",
-					static_cast<KUN_KOTEK uint32_t>(view.m_compound_id),
-					view.m_sliver_drop_count,
-					view.m_capacity_drop_count);
-			}
-
-			p_scheduler->return_completed(view.m_compound_id);
-		}
+		zircon_session_editor* p_session = this->m_p_manager_session_editor
+			? this->m_p_manager_session_editor->get_session(
+				this->m_p_manager_session_editor->get_current_session_id())
+			: nullptr;
+		zircon_csg_editor_merge_completed_rebuilds(
+			p_session, this->m_pool, this->m_sync_scratch);
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::
 		reconcile_pool_with_world(void) noexcept
 	{
-		zircon_session_editor* p_session = nullptr;
-
-		if (this->m_p_manager_session_editor)
-		{
-			p_session = this->m_p_manager_session_editor->get_session(
-				this->m_p_manager_session_editor
-					->get_current_session_id());
-		}
-
-		zircon_world* p_world = p_session ? p_session->get_world() : nullptr;
-
-		if (p_world == nullptr || p_world->get_factory() == nullptr ||
-			p_world->get_ecs_context() == nullptr)
-			return;
-
-		zircon_factory* p_factory = p_world->get_factory();
-		zircon_ecs_context_t* p_context = p_world->get_ecs_context();
-
-		for (KUN_KOTEK uint32_t slot = 0;
-			 slot < this->m_pool.get_record_count(); ++slot)
-		{
-			if (this->m_pool.is_compound_live(slot) == false)
-				continue;
-
-			const KUN_KOTEK entity_t compound_id{
-				this->m_pool.get_compound_id(slot)};
-
-			if (p_factory->is_valid_entity(p_context, compound_id) &&
-				p_factory->has_component(p_context, compound_id,
-					eZirconComponentType::kzircon_component_csg))
-				continue;
-
-			this->m_pool.remove_compound(compound_id.id);
-		}
+		zircon_session_editor* p_session = this->m_p_manager_session_editor
+			? this->m_p_manager_session_editor->get_session(
+				this->m_p_manager_session_editor->get_current_session_id())
+			: nullptr;
+		zircon_csg_editor_reconcile_pool_with_world(
+			p_session ? p_session->get_world() : nullptr, this->m_pool);
 	}
 
 	void zircon_render_graph_pass_editor_csg_bgfx::upload_dirty_spans(

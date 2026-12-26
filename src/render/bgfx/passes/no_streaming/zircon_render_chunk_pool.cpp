@@ -1269,9 +1269,7 @@ bool zircon_render_chunk_pool::load_chunks_from_pack(
 			{
 				zircon_csg_bake_position_quant_t quantized{};
 
-				if constexpr (sizeof(
-								  zircon_csg_bake_position_quant_t) ==
-					2)
+				if (sizeof(zircon_csg_bake_position_quant_t) == 2)
 				{
 					quantized = static_cast<
 						zircon_csg_bake_position_quant_t>(

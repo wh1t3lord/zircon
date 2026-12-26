@@ -392,8 +392,21 @@ set(zircon_serialize_deserialize_component "zircon_serialize_deserialize_compone
 #    ERROR_VARIABLE error_output
 #)
 
+set(zircon_generator_toolchain_args -G "${CMAKE_GENERATOR}")
+if (CMAKE_GENERATOR_PLATFORM)
+    list(APPEND zircon_generator_toolchain_args -A "${CMAKE_GENERATOR_PLATFORM}")
+endif()
+if (CMAKE_GENERATOR_TOOLSET)
+    list(APPEND zircon_generator_toolchain_args -T "${CMAKE_GENERATOR_TOOLSET}")
+endif()
+if (KOTEK_WINDOWS_XP)
+    list(APPEND zircon_generator_toolchain_args
+        "-DKOTEK_USE_CPP_STANDARD=17" "-DKOTEK_WINDOWS_XP=ON")
+endif()
+
 execute_process(
-    COMMAND ${CMAKE_COMMAND} 
+    COMMAND ${CMAKE_COMMAND}
+        ${zircon_generator_toolchain_args}
         -S ${CMAKE_SOURCE_DIR}/src/tools/cpp_generators/ecs_fields_generator
         -B ${CMAKE_BINARY_DIR}/zircon_tools
         -DKOTEK_DEPS_FOLDER=${KOTEK_DEPS_FOLDER}

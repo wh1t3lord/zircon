@@ -25,3 +25,10 @@ bool zircon_gizmo_commit_transform_drag_edit(
 	zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
 	const float* p_start_position, const float* p_start_scale,
 	const float* p_start_rotation_quat) noexcept;
+
+/// Restores the captured drag-start transform without journaling a command.
+/// Shared by backend pass implementations and headless editor tests.
+bool zircon_gizmo_cancel_transform_drag_edit(zircon_factory* p_factory,
+	zircon_ecs_context_t* p_context, KUN_KOTEK entity_t entity,
+	const float* p_start_position, const float* p_start_scale,
+	const float* p_start_rotation_quat) noexcept;

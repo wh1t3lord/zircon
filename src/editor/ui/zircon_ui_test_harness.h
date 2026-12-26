@@ -79,8 +79,9 @@ KOTEK_END_NAMESPACE_KOTEK
 
 /// test names + the --ui_test=<name> value
 #define ZIRCON_DEF_UI_TEST_NAME_MAX_LENGTH 64
-/// the run list (the catalog holds ~15 tests; 32 is 2x)
-#define ZIRCON_DEF_UI_TEST_MAX_RUN_TESTS 32
+/// 31 general workflows + 20 component-field workflows + SDK delete/restore
+/// coverage; 64 leaves headroom without a dynamic container
+#define ZIRCON_DEF_UI_TEST_MAX_RUN_TESTS 64
 /// scheduled auto-release events (click mouse-ups, key-ups); a test
 /// never has more than 2 in flight, 8 is generous
 #define ZIRCON_DEF_UI_TEST_PENDING_EVENTS_MAX 8
@@ -156,6 +157,8 @@ public:
 
 	void set_active(bool is_active) noexcept;
 	bool is_active(void) const noexcept;
+	void set_component_field_layout_enabled(bool is_enabled) noexcept;
+	bool is_component_field_layout_enabled(void) const noexcept;
 	/// unbounded history rows are tracked only by the test that verifies
 	/// them; ordinary workflows must not starve their bounded control set
 	void set_unbounded_row_tracking_enabled(bool is_enabled) noexcept;
@@ -194,6 +197,7 @@ public:
 
 private:
 	bool m_is_active;
+	bool m_is_component_field_layout_enabled;
 	bool m_is_unbounded_row_tracking_enabled;
 	/// the loud-drop dedupe (one warning per run, not per frame)
 	bool m_was_overflow_warned;
@@ -232,6 +236,11 @@ enum class eZirconUiTestStepAction : KUN_KOTEK uint8_t
 	/// speaks the platform backend's codes — GLFW_KEY_* on the default
 	/// window library); the release auto-schedules like kClickWidget's
 	kKeyPress,
+	/// params[0]/params[1] = pixel delta from the widget center; used while
+	/// a mouse button is held to exercise real ImGui drag widgets
+	kMouseMoveBy,
+	/// params[0] = a Unicode codepoint, delivered through ImGui_CharCallback
+	kCharInput,
 	/// hold the table here until the target widget has a fresh rect
 	/// (params[0] = timeout frames, 0 = the default); a timeout is a
 	/// FAILED step

@@ -70,30 +70,13 @@ enum class eZirconConsoleCommands : KUN_KOTEK enum_base_t
 // no-raw-std rule
 inline int zircon_user_console_translation_callback(std::string_view str)
 {
-#if defined(KOTEK_USE_LEGACY_COMPILER)
-	// v120 has no constexpr hash evaluation for case labels. Command parsing
-	// is cold, so retain the same exact-name contract with a linear lookup.
+	// Command translation is cold: one exact-name lookup is sufficient on
+	// every compiler and needs no second constexpr-hash implementation.
 	#define GENERATE_CASE(ENUM)                                        \
 		if (str == #ENUM)                                              \
 			return static_cast<int>(eZirconConsoleCommands::ENUM);
 	ZIRCON_DEF_CONSOLE_CUSTOM_COMMANDS_ENUM(GENERATE_CASE)
 	#undef GENERATE_CASE
-#else
-	const KUN_KOTEK uint32_t hash =
-		static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK fnv1a_32(str));
-	switch (hash)
-	{
-	#define GENERATE_CASE(ENUM)                                        \
-		case static_cast<KUN_KOTEK uint32_t>(KUN_KOTEK KUN_KTK fnv1a_32(#ENUM)): \
-			if (str == #ENUM)                                          \
-				return static_cast<int>(eZirconConsoleCommands::ENUM); \
-			break;
-		ZIRCON_DEF_CONSOLE_CUSTOM_COMMANDS_ENUM(GENERATE_CASE)
-	#undef GENERATE_CASE
-	default:
-		break;
-	}
-#endif
 
 	KOTEK_ASSERT(false,
 		"failed to match the inpput string with enum, did you break something "

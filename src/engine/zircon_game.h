@@ -30,12 +30,8 @@ KOTEK_END_NAMESPACE_KOTEK
 	#error engine supports only STATIC or SHARED. See what you passed to your CMake generation
 #endif
 
-// suppose you write your game part in C language
-#ifdef __cplusplus
-	#define MODULE_EXTERN_C extern "C"
-#else
-	#define MODULE_EXTERN_C extern "C"
-#endif
+// C linkage for the public game-module entry points.
+#define MODULE_EXTERN_C extern "C"
 
 MODULE_EXTERN_C bool MODULE_EXPORT InitializeModule_Game(
 	KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager);

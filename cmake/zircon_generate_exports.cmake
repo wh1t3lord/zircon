@@ -89,7 +89,7 @@ foreach (_entry IN LISTS _testlib_objdirs)
 		get_filename_component(_object_name "${_object}" NAME)
 		if ("${_object_name}" MATCHES "_test_" OR
 			"${_object_name}" MATCHES "^main_.*_dll\\.obj$")
-			# test objects (gtest self-registration must not leak into
+			# test objects (ktk_test self-registration must not leak into
 			# game.ktk) and module entry objects (the passes DLL never
 			# imports InitializeModule_*/ShutdownModule_*; their
 			# registrar references would drag the test objects in)

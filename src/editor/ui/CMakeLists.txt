@@ -28,6 +28,8 @@ set(to_include_windows_files
 	"zircon_ui_window_prefab_browser.cpp"
 	"zircon_ui_component_inspector.h"
 	"zircon_ui_component_inspector.cpp"
+	"zircon_component_field_editor.h"
+	"zircon_component_field_editor.cpp"
 	"zircon_ui_csg.h"
 	"zircon_ui_csg.cpp"
 	"zircon_ui_window_history_command_log.h"
@@ -61,6 +63,7 @@ set(to_include_manager_files
 	"zircon_ui_test_harness.cpp"
 	"zircon_ui_test_catalog.h"
 	"zircon_ui_test_catalog.cpp"
+	"zircon_ui_component_field_tests.inc"
 )
 
 kotek_add_library(${PROJECT_NAME}
@@ -97,6 +100,9 @@ get_target_property(_zircon_editor_ui_target_type ${PROJECT_NAME} TYPE)
 if ("${_zircon_editor_ui_target_type}" STREQUAL "SHARED_LIBRARY")
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.ui.imgui)
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.shared)
+	if ("${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.sokol)
+	endif()
 endif()
 
 # the ImGuizmo gizmo host window (Z3 P2f) includes the vendored

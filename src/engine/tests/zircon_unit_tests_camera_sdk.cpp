@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include "../../core/zircon_config.h"
 		#include "../../ecs/zircon_factory.h"
@@ -13,7 +13,11 @@
 		#include "../../editor/session/zircon_editor_sdk_camera.h"
 		#include "../../world/zircon_world.h"
 
-		#include <kotek.core.console/include/kotek_console.h>
+		#if defined(KOTEK_USE_RENDER_SOKOL)
+				#include "../../render/sokol/zircon_renderer_sokol.h"
+			#endif
+
+			#include <kotek.core.console/include/kotek_console.h>
 
 		#ifndef ZIRCON_DEF_UNIT_TEST_CAMERA_SDK
 			#define ZIRCON_DEF_UNIT_TEST_CAMERA_SDK 1
@@ -509,7 +513,7 @@ TEST(Zircon_Game, ConfigSdkCameraRotationQuaternionRoundTrip)
 		p_filesystem->Shutdown();
 		delete p_filesystem;
 		delete p_framework_config;
-		GTEST_SKIP() << "game_config.json is absent — the roundtrip "
+		KTK_TEST_SKIP() << "game_config.json is absent — the roundtrip "
 						"needs the real file to preserve";
 	}
 
@@ -601,7 +605,7 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 		p_filesystem->Shutdown();
 		delete p_filesystem;
 		delete p_framework_config;
-		GTEST_SKIP() << "game_config.json is absent — the roundtrip "
+		KTK_TEST_SKIP() << "game_config.json is absent — the roundtrip "
 						"needs the real file to preserve";
 	}
 
@@ -669,6 +673,47 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 	delete p_filesystem;
 	delete p_framework_config;
 }
+
+		#if defined(KOTEK_USE_RENDER_SOKOL)
+TEST(Zircon_Editor, RenderSokolGridRayMath)
+{
+	float view[16];
+	float projection[16];
+	zircon_build_default_orbit_view_projection(view, projection, 4.0f / 3.0f,
+		false);
+
+	float camera_position[3];
+	zircon_legacy_compute_camera_position(view, camera_position);
+	EXPECT_NEAR(camera_position[0], 4.0f, 0.0001f);
+	EXPECT_NEAR(camera_position[1], 3.0f, 0.0001f);
+	EXPECT_NEAR(camera_position[2], 4.0f, 0.0001f);
+
+	float inverse_view_projection[16];
+	zircon_legacy_compose_inverse_view_projection(
+		view, projection, inverse_view_projection);
+	float point_near[3];
+	float point_far[3];
+	ASSERT_TRUE(zircon_legacy_compute_world_ray(
+		inverse_view_projection, 0.0f, 0.0f, point_near, point_far));
+
+	float direction[3] = {point_far[0] - point_near[0],
+		point_far[1] - point_near[1], point_far[2] - point_near[2]};
+	const float length = KUN_KOTEK KUN_KTK sqrt(direction[0] * direction[0] +
+		direction[1] * direction[1] + direction[2] * direction[2]);
+	ASSERT_GT(length, 0.0f);
+	for (KUN_KOTEK uint8_t axis = 0; axis < 3; ++axis)
+		direction[axis] /= length;
+	const float _kSqrt41 = 6.40312423743284869f;
+	EXPECT_NEAR(direction[0], -4.0f / _kSqrt41, 0.0001f);
+	EXPECT_NEAR(direction[1], -3.0f / _kSqrt41, 0.0001f);
+	EXPECT_NEAR(direction[2], -4.0f / _kSqrt41, 0.0001f);
+
+	const float ray_length = -camera_position[1] / direction[1];
+	ASSERT_GT(ray_length, 0.0f);
+	EXPECT_NEAR(camera_position[0] + direction[0] * ray_length, 0.0f, 0.001f);
+	EXPECT_NEAR(camera_position[2] + direction[2] * ray_length, 0.0f, 0.001f);
+}
+		#endif
 
 		#endif
 

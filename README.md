@@ -2,6 +2,8 @@
 
 [![build](https://github.com/wh1t3lord/zircon/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/zircon/actions/workflows/build.yml)
 [![tests](https://github.com/wh1t3lord/zircon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/zircon/actions/workflows/tests.yml)
+[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-166k-blue)](https://github.com/wh1t3lord/zircon)
+[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-209k-blue)](https://github.com/wh1t3lord/kotek)
 
 zircon is a game engine built on the [kotek](https://github.com/wh1t3lord/kotek)
 framework — and its practical proof. It is the second layer of the stack
@@ -13,6 +15,31 @@ For non-specialists: if kotek is the groundwork, zircon is the building that
 proves the groundwork holds. Everything the framework promises — modularity,
 replaceability, discipline — this engine consumes, stresses, and demonstrates
 in practice.
+
+## The stack at a glance
+
+| Layer | Responsibility | What consumers can replace |
+|---|---|---|
+| **kotek** | Interfaces, containers, memory, OS/filesystem, module dispatch, render/UI backends | Individual implementations, backends, and complete modules |
+| **zircon** | ECS, editor/game sessions, resources, rendering, editor tooling | The whole engine as `game.ktk`, or its modules and passes |
+| **Game content** | Game-specific systems, scenes, assets, and business logic | A new layer without modifying kotek or zircon |
+| **Plugins** | `plugins/<module>.dll` or `plugins/plugins.json` overrides | Built-in module entries in every supported linkage mode |
+
+## Current engine systems
+
+| Area | Implemented and tested behavior |
+|---|---|
+| Editor | Component inspection/editing, CSG modelling, grid/projections, gizmo, Play/ESC, 51 automated UI workflows |
+| Undo/redo | Full-retention journaled history, snapshots, component/CSG edits, exact undo/redo |
+| Rendering | Executor/pass split, hot-swappable bgfx passes, NRI D3D12 path, Sokol legacy path |
+| Resources | Packed and unpacked lookup, zlib archives, streaming VFM, embedded defaults |
+| Localization | One active locale in memory, streaming language switches for editor/game |
+| Output layouts | Static, `game.ktk`, and zircon-DLL presets; experimental full-DLL/mixed layouts |
+| Legacy | Generated VS2013/2017/2019 solutions and C++17/static-only `v141_xp` presets on VS2022 |
+
+See [HISTORY.md](HISTORY.md) for verified changes and [TASKS.md](TASKS.md) for
+remaining work. A compatibility matrix run on a modern Windows host is not a
+claim that the D3D11 renderer runs on Windows XP.
 
 ## What zircon demonstrates
 
@@ -159,42 +186,76 @@ means restarting. Full reference:
 
 ## Building
 
-Requirements: a C++20 compiler and CMake 3.19.3+. kotek is a git submodule.
+Modern builds require a C++20 compiler and CMake 3.21+. kotek is a git
+submodule. CMake generates Visual Studio 2022+ solutions; older Visual Studio
+versions use the offline solutions generated automatically during a Windows
+configure.
 
-```
+```bash
 git clone --recursive https://github.com/wh1t3lord/zircon.git
 cd zircon
-mkdir build && cd build
-cmake ..
-cmake --build .
+cmake -S . -B build
+cmake --build build --config Debug --parallel 4
 ```
 
-Run from the repository root (data folders are resolved relative to it):
+The default layout is unchanged: the framework and zircon modules are static,
+and zircon links into `game.ktk`. Visual Studio also provides isolated
+`FullStatic`, `GameKtk`, and `KotekStatic-ZirconDLL` configurations, plus
+experimental full-DLL/mixed layouts. On VS2022 each supported layout also has a
+`(v141_xp)` variant; outputs are isolated under `build/p/<id>`.
 
-```
-build/bin/Debug/kotek.exe --no_splash --kotek_frames=30     # boot, 30 frames, exit
-build/bin/Debug/kotek.exe --editor_imgui                     # editor with ImGui UI
-build/bin/Debug/kotek.exe --render_nri_dx12                  # NRI (DirectX 12) renderer
+```bash
+cmake --build build --config "Debug-FullStatic" --parallel 4
+cmake --build build --config "Debug-GameKtk (v141_xp)" --parallel 4
 ```
 
-The full configuration reference — CMake options, runtime arguments, and the
-`game_config.json` keys — lives in
-[doc/git/en/configuration.md](doc/git/en/configuration.md). The filesystem
-usage guide — helpers, streaming, .kpack packing, embedded defaults — lives in
-[doc/git/en/filesystem.md](doc/git/en/filesystem.md). The architecture
-references for the two flagship features — the render-pass executor/library
-split with hot-reload, and the plugin override system — live in
-[doc/git/en/render_passes.md](doc/git/en/render_passes.md) and
-[doc/git/en/plugins.md](doc/git/en/plugins.md).
+Run from the repository root so data folders resolve correctly:
+
+```bash
+build/bin/Debug/kotek.exe --no_splash --kotek_frames=30
+build/bin/Debug/kotek.exe --editor_imgui
+build/bin/Debug/kotek.exe --render_nri_dx12
+```
+
+## Documentation map
+
+| Document | Contents |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Current engineering rules and task registry |
+| [TASKS.md](TASKS.md) | Remaining work and implementation plans |
+| [HISTORY.md](HISTORY.md) | Dated verified changes |
+| [configuration.md](doc/git/en/configuration.md) | CMake options, runtime flags, output presets, config keys |
+| [validation.md](doc/git/en/validation.md) | Exact test matrices and log paths |
+| [render_passes.md](doc/git/en/render_passes.md) | Executor/pass split and hot-reload protocol |
+| [plugins.md](doc/git/en/plugins.md) | Override registration and ABI rules |
+| [filesystem.md](doc/git/en/filesystem.md) | VFM, packed data, streaming, embedded defaults |
 
 ## Status and verification
 
-CI builds the engine on every push in the default and full-static
-configurations, and nightly across the full matrix (Debug/Release ×
-default/static/dynamic — dynamic is a documented, intentionally tolerated
-limitation of the current module graph). The test workflow boots the real
-engine on the runner: 227 framework tests and 14 engine functional tests,
-including the 100,000-command history stress suite.
+CI builds the default and full-static configurations on every push and the
+full matrix nightly. Local verification on **2026-12-26**:
+
+| Configuration | Result |
+|---|---|
+| VS2022 default Debug | 221 zircon + 305 framework tests, 30 frames, `live=0`, `errors=0` |
+| VS2026 default Debug | Previous gate: 220 + 304; the K28 rerun awaits completion of the pending IDE update/reboot |
+| WSL GCC / Clang | 221 + 303 tests on each, one expected NRI skip, 30 frames |
+| Editor UI | 51/51 workflows, including component fields, CSG, undo/redo, Play/ESC |
+| VS2022 XP presets | All six Debug/Release supported layouts: 115 + 80 tests, PE 5.02 |
+| Offline VS2017/2019 FullStatic XP | 263 tests in both runners and 51/51 UI workflows |
+
+Full-DLL and arbitrary mixed layouts remain experimental. The XP matrix ran on
+a modern Windows host; actual Windows XP execution and an XP-capable renderer
+remain open. The 100,000-command randomized history stress test also passes.
+
+## LOC metric
+
+The badges show rounded tracked C/C++ LOC, measured on **2026-12-26**:
+**165,989** lines for zircon and **208,944** for kotek. Counts include C, C++
+and inline sources in each repository, excluding `external/`, `vcpkg/`,
+`nuget/`, `ide/`, and ignored build trees. kotek is counted once in its own
+repository, not again as zircon's submodule. Recount before publishing so the
+badges stay current.
 
 ## About the author
 

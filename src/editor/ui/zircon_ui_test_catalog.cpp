@@ -1,10 +1,12 @@
 #include "zircon_ui_test_catalog.h"
 
 #include "../../core/zircon_config.h"
+#include "../../core/zircon_console.h"
 #include "../../core/zircon_editor_enums.h"
 #include "../../ecs/zircon_factory.h"
 #include "../../ecs/zircon_component_csg.h"
 #include "../../ecs/zircon_component_csg_primitive.h"
+#include "../../ecs/zircon_component_geometry.h"
 #include "../../ecs/zircon_csg_brush_edit.h"
 #include "../../core/zircon_editor_renderer_interface.h"
 #include "../../world/zircon_world.h"
@@ -13,6 +15,9 @@
 #include "../../core/zircon_editor_ui_state_interface.h"
 
 #include <kotek.core.filesystem/include/kotek_filesystem_helpers.h>
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	#include <kotek.render.sokol/include/kotek_render_device.h>
+#endif
 
 #include <cstring>
 
@@ -53,6 +58,14 @@ namespace
 		"no_streaming::zircon_render_graph_pass_editor_gizmo_own_bgfx";
 	const char* const _kPassEditorGizmoImguizmo =
 		"no_streaming::zircon_render_graph_pass_editor_gizmo_imguizmo_bgfx";
+	const char* const _kPassEditorModelStatic =
+		"no_streaming::zircon_render_graph_pass_editor_model_static_bgfx";
+	const char* const _kLabelAddEditorModelStatic =
+		"add:editor:no_streaming::zircon_render_graph_pass_editor_model_static_"
+		"bgfx";
+	const char* const _kLabelRemoveEditorModelStatic =
+		"remove:editor:no_streaming::zircon_render_graph_pass_editor_model_static_"
+		"bgfx";
 
 	// the tracked widget labels the render-passes window reports (the
 	// window sprintfs "<verb>:<session>:<full pass name>")
@@ -841,6 +854,160 @@ namespace
 		return false;
 	}
 
+	bool probe_configure_sokol_box(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+		(void)step;
+		if (!ctx.p_factory || !ctx.p_world || !ctx.p_ui_state)
+			return false;
+		const KUN_KOTEK entity_t entity = ctx.p_ui_state->get_selected_entity();
+		auto* p_geometry = static_cast<zircon_component_geometry*>(
+			ctx.p_factory->get_component_by_enum(ctx.p_world->get_ecs_context(),
+				entity, eZirconComponentType::kzircon_component_geometry));
+		const bool has_transform = ctx.p_factory->has_component(
+			ctx.p_world->get_ecs_context(), entity,
+			eZirconComponentType::kzircon_component_transform);
+		if (!p_geometry || !has_transform)
+		{
+			KOTEK_MESSAGE("[ui-test]:     box fixture lacks geometry ({}) or transform ({})",
+				p_geometry != nullptr, has_transform);
+			return false;
+		}
+		// Component-field editing is Z34; until that UI is restored, set the
+		// procedural shape explicitly after exercising the component-add flow.
+		p_geometry->set_geometry_type(KUN_KOTEK KUN_CORE eStaticGeometryType::kBox);
+		return p_geometry->get_geometry_type() ==
+			KUN_KOTEK KUN_CORE eStaticGeometryType::kBox;
+	}
+
+	bool probe_set_window_collapsed(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+		if (!ctx.p_imgui_wrapper || !step.p_target_label)
+			return false;
+		ctx.p_imgui_wrapper->SetWindowCollapsed(
+			step.p_target_label, step.m_params[1] != 0);
+		return true;
+	}
+
+	KUN_KOTEK uint32_t probe_sokol_model_draw_count(
+		const zircon_ui_test_context_t& ctx, bool this_frame)
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL)
+		auto* p_device = static_cast<KUN_KOTEK KUN_RENDER sokol::ktkRenderDevice*>(
+			ctx.p_main_manager ? ctx.p_main_manager->getRenderDevice() : nullptr);
+		if (!p_device)
+			return 0;
+		return this_frame ? p_device->Get_Model_DrawCountThisFrame()
+			: p_device->Get_Model_DrawCount();
+#else
+		(void)ctx;
+		(void)this_frame;
+		return 0;
+#endif
+	}
+
+	bool probe_capture_sokol_model_draw_count(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+		ctx.scratch[step.m_params[0]] =
+			probe_sokol_model_draw_count(ctx, step.m_params[1] != 0);
+		return true;
+	}
+
+	bool probe_assert_sokol_model_drawn(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL)
+		const bool this_frame = step.m_params[0] != 0;
+		const KUN_KOTEK uint32_t draw_count =
+			probe_sokol_model_draw_count(ctx, this_frame);
+		const bool matches = this_frame
+			? draw_count == static_cast<KUN_KOTEK uint32_t>(step.m_params[1])
+			: (draw_count > 0) == (step.m_params[1] != 0);
+		if (!matches)
+		{
+			KOTEK_MESSAGE("[ui-test]:     Sokol model draw count {}{}, expected {}",
+				draw_count, this_frame ? " this frame" : " total", step.m_params[1]);
+			return false;
+		}
+		return true;
+#else
+		(void)ctx;
+		(void)step;
+		return true;
+#endif
+	}
+
+	bool probe_assert_sokol_aux_drawn(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL)
+		auto* p_device = static_cast<KUN_KOTEK KUN_RENDER sokol::ktkRenderDevice*>(
+			ctx.p_main_manager ? ctx.p_main_manager->getRenderDevice() : nullptr);
+		if (!p_device)
+			return false;
+		const bool is_csg = step.m_params[0] == 1;
+		const bool is_gizmo = step.m_params[0] == 2;
+		if (!is_csg && !is_gizmo)
+			return false;
+		const KUN_KOTEK uint32_t actual = is_csg
+			? p_device->Get_Csg_DrawCountThisFrame()
+			: p_device->Get_Gizmo_DrawCountThisFrame();
+		if (actual != static_cast<KUN_KOTEK uint32_t>(step.m_params[1]))
+		{
+			KOTEK_MESSAGE("[ui-test]:     Sokol {} draw count {}, expected {}",
+				is_csg ? "CSG" : "gizmo", actual, step.m_params[1]);
+			return false;
+		}
+		if (is_gizmo && step.m_params[1] == 7)
+			KOTEK_MESSAGE("[ui-test]: Sokol editor box and gizmo verified");
+		if (is_csg)
+			KOTEK_MESSAGE("[ui-test]: Sokol CSG pool verified");
+		return true;
+#else
+		(void)ctx;
+		(void)step;
+		return true;
+#endif
+	}
+
+	bool probe_assert_sokol_model_draw_increased(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL)
+		const KUN_KOTEK uint32_t current = probe_sokol_model_draw_count(ctx, false);
+		const KUN_KOTEK uint32_t captured =
+			static_cast<KUN_KOTEK uint32_t>(ctx.scratch[step.m_params[0]]);
+		if (current <= captured)
+		{
+			KOTEK_MESSAGE("[ui-test]:     game model draws did not increase ({} -> {})",
+				captured, current);
+			return false;
+		}
+		return true;
+#else
+		(void)ctx;
+		(void)step;
+		return true;
+#endif
+	}
+
+	bool probe_stop_game_simulation(zircon_ui_test_context_t& ctx,
+		const zircon_ui_test_step_t& step)
+	{
+		(void)step;
+		auto* p_game_manager =
+			ctx.p_main_manager ? ctx.p_main_manager->GetGameManager() : nullptr;
+		auto* p_console = p_game_manager ? p_game_manager->GetConsole() : nullptr;
+		if (!p_console || !ctx.p_ui_state)
+			return false;
+
+		p_console->Execute_Command(static_cast<KUN_KOTEK KUN_KTK enum_base_t>(
+			eZirconConsoleCommands::sdk_stopsimulate));
+		return !ctx.p_ui_state->is_simulation_active();
+	}
+
 	bool probe_assert_pass_in_set(zircon_ui_test_context_t& ctx,
 		const zircon_ui_test_step_t& step)
 	{
@@ -1381,6 +1548,76 @@ namespace
 			0),
 	};
 
+	const zircon_ui_test_step_t _kSteps_model_static_box_render[] = {
+		st_focus(0, kEntityList, "create a box entity"),
+		st_click(2, kEntityList, "Add", "create the box entity"),
+		st_probe(8, &probe_capture_max_entity_id,
+			"capture the new box entity id", 2),
+		st_wait_fmt(10, kEntityList, "row:%u", 0, 2,
+			"the box entity is listed"),
+		st_click_fmt(11, kEntityList, "row:%u", 2,
+			"select the box entity"),
+		st_focus(18, kComponentInspector, "add geometry"),
+		st_click(20, kComponentInspector, "Add Component",
+			"open the component combo for geometry"),
+		st_wait(24, kComponentInspector,
+			"comboitem:zircon_component_geometry", 120,
+			"the geometry item is visible"),
+		st_click(25, kComponentInspector,
+			"comboitem:zircon_component_geometry", "pick geometry"),
+		st_click(30, kComponentInspector, "Add component",
+			"commit geometry"),
+		st_click(32, kComponentInspector, "Add Component",
+			"open the component combo for transform"),
+		st_wait(36, kComponentInspector,
+			"comboitem:zircon_component_transform", 120,
+			"the transform item is visible"),
+		st_click(37, kComponentInspector,
+			"comboitem:zircon_component_transform", "pick transform"),
+		st_click(42, kComponentInspector, "Add component",
+			"commit transform"),
+		// The release is injected at 44 and fires at 45. Focusing another
+		// window at 44 cancels that release, silently dropping the add.
+		st_focus(48, kRenderPasses, "enable the editor model pass"),
+		st_wait(49, kRenderPasses, _kLabelAddEditorModelStatic, 0,
+			"the model pass is available"),
+		st_click(50, kRenderPasses, _kLabelAddEditorModelStatic,
+			"add the model pass"),
+		st_wait(56, kRenderPasses, _kLabelRemoveEditorModelStatic, 180,
+			"the model pass is live"),
+		st_probe(60, &probe_configure_sokol_box,
+			"select the procedural box geometry fixture", 0, 0),
+		st_probe_l(62, &probe_set_window_collapsed, kEntityList,
+			"expose the rendered box without changing the scene", 0, 1),
+		st_probe(66, &probe_assert_sokol_model_drawn,
+			"one perspective viewport submits one box draw", 1, 1),
+		st_probe(66, &probe_assert_sokol_aux_drawn,
+			"the selected entity draws seven translate handles", 2, 7),
+		st_click(70, kTopBar, "view:Quad", "split the rendered box into four views"),
+		st_probe(76, &probe_assert_sokol_model_drawn,
+			"each quad viewport submits its own box draw", 1, 4),
+		st_probe(76, &probe_assert_sokol_aux_drawn,
+			"all four viewports draw their gizmo handles", 2, 28),
+		st_click(80, kTopBar, "view:Single", "restore one viewport"),
+		st_probe(86, &probe_assert_sokol_model_drawn,
+			"single-view rendering resumes with one box draw", 1, 1),
+		st_probe(86, &probe_assert_sokol_aux_drawn,
+			"single-view gizmo rendering resumes with seven handles", 2, 7),
+		st_probe_l(90, &probe_set_window_collapsed, kEntityList,
+			"restore the Entity List layout", 0, 0),
+		st_click(96, kRenderPasses, _kLabelRemoveEditorModelStatic,
+			"remove the model pass (restore the default set)"),
+		st_wait(102, kRenderPasses, _kLabelAddEditorModelStatic, 180,
+			"the model pass is available again"),
+		st_probe(108, &probe_capture_sokol_model_draw_count,
+			"capture draws before entering the game session", 4, 0),
+		st_click(110, kTopBar, "Play", "compile and play the box scene"),
+		st_probe(116, &probe_stop_game_simulation,
+			"return to the editor after real game frames", 0, 0),
+		st_probe(122, &probe_assert_sokol_model_draw_increased,
+			"the compiled game scene submitted real box draws", 4, 0),
+	};
+
 	const zircon_ui_test_step_t _kSteps_render_passes_toggle_grid[] = {
 		st_focus(0, kRenderPasses, "raise the Render Passes window"),
 		st_probe_l(1, &probe_assert_pass_enabled, _kPassEditorGrid,
@@ -1617,6 +1854,8 @@ namespace
 		st_probe(44, &probe_assert_csg_primitive_type,
 			"member 0 is a box", 0,
 			static_cast<KUN_KOTEK int32_t>(eZirconCsgPrimitiveType::kBox)),
+		st_probe(44, &probe_assert_sokol_aux_drawn,
+			"the evaluated CSG box submits one pooled draw", 1, 1),
 		st_click(45, zircon_ui_test_window_names::kCsg, "button:Add wedge",
 			"add a wedge brush"),
 		st_probe(65, &probe_capture_csg_primitive_id,
@@ -1860,6 +2099,8 @@ namespace
 		st_probe(9, &probe_assert_popup_open, "the File menu is closed", 0),
 	};
 
+	#include "zircon_ui_component_field_tests.inc"
+
 	const zircon_ui_test_case_t _kCatalog[] = {
 		{"menu_view_opens_esc_closes", _kSteps_menu_view,
 			static_cast<KUN_KOTEK uint16_t>(
@@ -1931,6 +2172,11 @@ namespace
 			static_cast<KUN_KOTEK uint16_t>(sizeof(_kSteps_edit_undo_redo) /
 				sizeof(zircon_ui_test_step_t)),
 			32},
+		ZIRCON_Z34_TEST_CASES,
+		{"model_static_box_render", _kSteps_model_static_box_render,
+			static_cast<KUN_KOTEK uint16_t>(sizeof(_kSteps_model_static_box_render) /
+				sizeof(zircon_ui_test_step_t)),
+			160},
 		{"render_passes_toggle_grid", _kSteps_render_passes_toggle_grid,
 			static_cast<KUN_KOTEK uint16_t>(
 				sizeof(_kSteps_render_passes_toggle_grid) /

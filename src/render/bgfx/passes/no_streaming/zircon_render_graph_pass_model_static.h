@@ -2,6 +2,7 @@
 
 #include "../../zircon_render_graph_pass.h"
 
+#include "zircon_render_model_vertex.h"
 #include "../../../../core/zircon_gltf_loader.h"
 #include "../../../../ecs/zircon_component_geometry.h"
 // task Z24 B5b: the clustered forward+ lighting — the per-frame light
@@ -53,17 +54,6 @@ struct zircon_ecs_context_t;
 #define zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_R 0.15f
 #define zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_G 0.15f
 #define zircon_DEF_RENDER_PASS_MODEL_STATIC_AMBIENT_B 0.15f
-
-// interleaved vertex of the pass's meshes (position + normal + packed
-// ABGR color, matches the vertex layout created in OnCreateResources and
-// the attribute list of the cooked shaders); the normal feeds the
-// forward-Phong shading (P2g), the color modulates the lit result
-struct zircon_model_static_vertex_t
-{
-	float m_position[3];
-	float m_normal[3];
-	KUN_KOTEK uint32_t m_color_abgr;
-};
 
 // one static-model submission: the entity's model matrix plus the mesh
 // source — an empty mesh name is the pass's fallback cube, a set name

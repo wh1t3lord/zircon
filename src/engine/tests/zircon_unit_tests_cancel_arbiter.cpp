@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include "../../core/zircon_cancel_arbiter.h"
 		#include "../../core/zircon_config.h"
@@ -12,7 +12,7 @@
 		#include "../../editor/ui/zircon_editor_ui_state.h"
 		#include "../../ecs/zircon_factory.h"
 		#include "../../ecs/zircon_component_transform.h"
-		#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_editor_gizmo_own.h"
+		#include "../../editor/commands/zircon_gizmo_edit_commit.h"
 		#include "../../world/zircon_world.h"
 
 		#ifndef ZIRCON_DEF_UNIT_TEST_CANCEL_ARBITER
@@ -30,9 +30,6 @@
 // drag beating selection by priority), and the gizmo pass's
 // cancel_drag_edit is pinned as the drag-cancel half of the Z6 drag
 // fixtures (state restored, the journal untouched)
-
-using zircon_pass_editor_gizmo_own =
-	no_streaming::zircon_render_graph_pass_editor_gizmo_own_bgfx;
 
 namespace
 {
@@ -502,10 +499,9 @@ TEST(Zircon_Editor, CancelArbiter_GizmoDragCancelRestoresWithoutJournal)
 	p_transform->set_rotation(
 		KUN_KOTEK KUN_MATH quatf_t(0.0f, half_sqrt2, 0.0f, half_sqrt2));
 
-	// ...and the ESC arbitration fires the pass's cancel path — the
-	// exact static the pass calls from OnUpdate when
-	// m_cancel_drag_requested is set
-	ASSERT_TRUE(zircon_pass_editor_gizmo_own::cancel_drag_edit(
+	// ...and the ESC arbitration fires the same backend-neutral cancel helper
+	// the pass calls from OnUpdate when m_cancel_drag_requested is set
+	ASSERT_TRUE(zircon_gizmo_cancel_transform_drag_edit(
 		&env.factory, env.ecs_context(), entity, start_position,
 		start_scale, start_rotation));
 

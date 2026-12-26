@@ -34,4 +34,7 @@
 	// This macro intentionally appears AFTER the shared PCH, so bx/bgfx
 	// headers are never pulled into native v120 translation units.
 	#define KOTEK_USE_BGFX
+	#ifndef KOTEK_DEF_RENDER_BGFX_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT
+		#define KOTEK_DEF_RENDER_BGFX_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT 32
+	#endif
 #endif

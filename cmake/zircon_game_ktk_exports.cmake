@@ -135,7 +135,7 @@ function(zircon_setup_game_ktk_exports game_target)
 
 	# test-bearing libraries, dumped per-OBJECT with the test objects
 	# skipped. A /DEF export entry acts like /INCLUDE: it pulls the
-	# archive member into game.ktk — and a pulled gtest object
+	# archive member into game.ktk — and a pulled ktk_test object
 	# self-registers, so the kotek suite would run inside game.ktk's
 	# registry too and then again in kotek.exe's; the plugin-override
 	# test's never-unloaded double dll then fails its own second run

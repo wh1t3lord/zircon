@@ -27,7 +27,10 @@
 // exact. A runtime transform edit requires re-registration (remove +
 // register) — the per-frame dynamic path is the B2 concern.
 
-#include "zircon_render_graph_pass_model_static.h"
+#include "zircon_render_model_vertex.h"
+#include "zircon_render_pool_range_allocator.h"
+#include "../../../../core/zircon_gltf_loader.h"
+#include "../../../../core/zircon_csg_bake.h"
 
 #include <kotek.core.containers.filesystem.path/include/kotek_core_containers_filesystem_path.h>
 
@@ -70,7 +73,10 @@ KOTEK_END_NAMESPACE_KOTEK
 #define ZIRCON_DEF_RENDER_CHUNK_POOL_MAX_SOUP_INDEX_COUNT \
 	(ZIRCON_DEF_CSG_BAKE_MAX_TRIANGLES_PER_CHUNK * 3)
 #define zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES \
-	(zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS + 1)
+	zircon_DEF_RENDER_POOL_RANGE_ALLOCATOR_MAX_FREE_RANGES
+static_assert(zircon_DEF_RENDER_CHUNK_POOL_MAX_CHUNKS <=
+	zircon_DEF_RENDER_POOL_RANGE_ALLOCATOR_MAX_ALLOCATIONS,
+	"the shared allocator must cover every chunk allocation");
 
 // the AoSoA cull bundle — 2 float4 per chunk, 32 bytes, byte-exact with
 // the GPU bounds array (the compute shader reads the same layout; the
@@ -99,83 +105,6 @@ struct zircon_chunk_ranges_t
 	KUN_KOTEK uint16_t m_spare;
 };
 
-// a bounded free-list range allocator over one pool's [0, capacity)
-// element space (member of the pool, no statics — one per vertex/index
-// pool). First-fit allocation with splitting; free re-inserts sorted and
-// coalesces both neighbours. Defragmentation is explicit and amortized:
-// compute_defrag_relocations hands the owner the old->new range moves
-// (the owner memmoves the shadow + rewrites chunk ranges), then
-// apply_defrag_layout collapses the free list to the single tail range.
-// The free list can never exceed live-allocations + 1 entries (every
-// free range is born from one split or one free), so the static
-// capacity is exact, never a guess
-class zircon_pool_range_allocator
-{
-public:
-	struct range_t
-	{
-		KUN_KOTEK uint32_t m_offset;
-		KUN_KOTEK uint32_t m_count;
-	};
-
-	// one live segment's move under defragmentation: the elements
-	// [m_old_offset, m_old_offset + m_count) must be relocated to
-	// m_new_offset (always m_new_offset < m_old_offset — defrag compacts
-	// towards zero)
-	struct relocation_t
-	{
-		KUN_KOTEK uint32_t m_old_offset;
-		KUN_KOTEK uint32_t m_new_offset;
-		KUN_KOTEK uint32_t m_count;
-	};
-
-	zircon_pool_range_allocator(void) = default;
-
-	// (re)arms the allocator: one free range spanning the whole capacity
-	void initialize(KUN_KOTEK uint32_t capacity) noexcept;
-
-	// first-fit: the first free range large enough donates the range from
-	// its front (splits when larger). false = no single free range fits
-	// (the owner decides: defrag+retry when get_free_total() suffices, or
-	// loud overflow). count == 0 is a caller error
-	bool allocate(KUN_KOTEK uint32_t count,
-		KUN_KOTEK uint32_t& out_offset) noexcept;
-
-	// returns a range to the free list (sorted insert + coalescing). The
-	// owner guarantees the range is currently allocated (the allocator
-	// cannot detect double-frees — documented contract); offset + count
-	// past the capacity is a caller error
-	bool free(KUN_KOTEK uint32_t offset, KUN_KOTEK uint32_t count) noexcept;
-
-	// the defragmentation plan: walks the sorted free list and emits one
-	// relocation per LIVE segment (the complement of the free list),
-	// shifting each down by the free space before it. Returns the
-	// relocation count (0 = already compact); out_new_used_end receives
-	// the post-defrag live end (capacity - free_total)
-	KUN_KOTEK uint32_t compute_defrag_relocations(relocation_t* p_out_relocations,
-		KUN_KOTEK uint32_t out_relocations_capacity,
-		KUN_KOTEK uint32_t& out_new_used_end) const noexcept;
-
-	// commits the post-defrag layout after the owner moved the data: the
-	// free list collapses to the single tail range [new_used_end,
-	// capacity)
-	void apply_defrag_layout(KUN_KOTEK uint32_t new_used_end) noexcept;
-
-	void clear(void) noexcept;
-
-	KUN_KOTEK uint32_t get_capacity(void) const noexcept;
-	// the live-element sum (capacity - free_total) and the fragmentation
-	// metric (free range count) for tests/diagnostics
-	KUN_KOTEK uint32_t get_free_total(void) const noexcept;
-	KUN_KOTEK uint32_t get_free_range_count(void) const noexcept;
-
-private:
-	KUN_KOTEK uint32_t m_capacity{0};
-	KUN_KOTEK static_vector_t<range_t,
-		zircon_DEF_RENDER_CHUNK_POOL_MAX_FREE_RANGES>
-		m_free_ranges; // sorted by m_offset at all times
-};
-
 // the chunk pool itself: CPU shadows + allocators + the AoSoA chunk
 // tables + the cull mirror. register_chunk bakes the (optional) model
 // matrix into the pool copy and computes the world AABB from the baked
@@ -189,10 +118,11 @@ class zircon_render_chunk_pool
 public:
 	// the invalid chunk id (register_chunk's failure value; tests compare
 	// against it)
-	static constexpr KUN_KOTEK uint32_t kInvalidChunkId = 0xffffffffu;
+	static KOTEK_CPP_KEYWORD_CONSTEXPR KUN_KOTEK uint32_t
+		kInvalidChunkId = 0xffffffffu;
 	// the live flag's bit pattern in the bounds' spare lane (the shader
 	// tests asuint(bounds_min.w) != 0)
-	static constexpr KUN_KOTEK uint8_t kFlagLive = 1 << 0;
+	static KOTEK_CPP_KEYWORD_CONSTEXPR KUN_KOTEK uint8_t kFlagLive = 1 << 0;
 
 	zircon_render_chunk_pool(void);
 	~zircon_render_chunk_pool(void) = default;

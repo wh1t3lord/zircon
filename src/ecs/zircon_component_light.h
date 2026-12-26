@@ -55,6 +55,10 @@ enum class eZirconLightType : KUN_KOTEK uint8_t
 	kSpot = 2
 };
 
+// OWN JSON keeps the object, color array and parse scratch in one bounded
+// arena; 2 KiB was insufficient (measured VS2013 exhaustion at 1.9 KiB).
+#define ZIRCON_DEF_COMPONENT_LIGHT_JSON_STORAGE_SIZE 8192
+
 class zircon_component_light : public zircon_component_interface
 {
 public:
@@ -117,9 +121,11 @@ private:
 inline void tag_invoke(const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
 	KUN_KOTEK KUN_KTK KUN_JSON value& write_to, const zircon_component_light& data)
 {
-	unsigned char p_storage_memory[2048];
+	KUN_KOTEK array_t<unsigned char, ZIRCON_DEF_COMPONENT_LIGHT_JSON_STORAGE_SIZE>
+		p_storage_memory{};
 
-	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(p_storage_memory);
+	KUN_KOTEK KUN_KTK KUN_JSON static_resource storage(
+		p_storage_memory.data(), p_storage_memory.size());
 	KUN_KOTEK KUN_KTK KUN_JSON object light(&storage);
 
 	light[ZIRCON_DEF_GAME_ZIRCON_COMPONENT_LIGHT_FIELD_M_IS_ENABLED] =

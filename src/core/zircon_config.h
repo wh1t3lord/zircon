@@ -107,7 +107,7 @@ const char* const kZirconConfig_ConsoleArg_GraphicsDevelopment =
 
 // the UI-press test harness (task Z17): "--ui_test=<name|all>" — runs the
 // named UI test (or the whole catalog) in the frame loop of an
-// --editor_imgui boot, after the regular gtest suites; pair with
+// --editor_imgui boot, after the regular ktk_test suites; pair with
 // --kotek_frames=N as the safety cap (the harness stops the application
 // itself when the run finishes)
 const char kZirconConfig_ConsoleArg_UiTest[] = "--ui_test=";

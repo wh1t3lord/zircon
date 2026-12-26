@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include <cmath>
 	#include <cstring>
@@ -16,7 +16,11 @@
 		#include "../../core/zircon_config.h"
 		#include "../../editor/ui/zircon_ui_render_passes.h"
 		#include "../../editor/ui/zircon_ui_gizmo_imguizmo.h"
-		#include "../../render/bgfx/zircon_renderer.h"
+		#if defined(KOTEK_USE_RENDER_SOKOL)
+			#include "../../render/sokol/zircon_renderer_sokol.h"
+		#else
+			#include "../../render/bgfx/zircon_renderer.h"
+		#endif
 		#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_model_static.h"
 		#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_editor_grid.h"
 		#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_editor_gizmo_own.h"

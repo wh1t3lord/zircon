@@ -24,18 +24,7 @@ zircon_resource_manager::~zircon_resource_manager(void)
 #endif
 
 	if (m_was_shutdown_called != 1)
-	{
-		m_was_shutdown_called = 1;
-	}
-
-#if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
-	if (this->m_signaled_worker_thread != char(-1))
-	{
-		while (this->m_signaled_worker_thread == 0)
-		{
-		}
-	}
-#endif
+		this->shutdown();
 }
 
 void zircon_resource_manager::initialize(
@@ -87,6 +76,15 @@ void zircon_resource_manager::shutdown(void)
 		this->m_worker_thread.join();
 	}
 #endif
+
+	// Non-cache text resources are owned by this manager, not by the returned
+	// handle. The worker must be stopped before deleting their views/data.
+	for (void* p_resource : this->m_dynamic_resources)
+	{
+		delete static_cast<KUN_KOTEK KUN_CORE ktkResourceText<4096, 4096, true>*>(
+			p_resource);
+	}
+	this->m_dynamic_resources.clear();
 }
 
 KUN_KOTEK shared_ptr_t<zircon_resource_t>
@@ -572,10 +570,17 @@ void zircon_resource_manager::worker_thread()
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
 	while (this->m_was_shutdown_called != char(1))
 	{
-		while (this->m_wt_queue_unload.empty() == false)
+		for (;;)
 		{
-			const zircon_async_unload_request_t& req =
-				this->m_wt_queue_unload.back();
+			zircon_async_unload_request_t req;
+			{
+				KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
+					this->m_wt_queue_mutex_unload);
+				if (this->m_wt_queue_unload.empty())
+					break;
+				req = this->m_wt_queue_unload.back();
+				this->m_wt_queue_unload.pop();
+			}
 
 			const zircon_resource_desc_t* p_desc =
 				this->get_desc(req.desc_id);
@@ -586,8 +591,6 @@ void zircon_resource_manager::worker_thread()
 			{
 				KOTEK_MESSAGE_ERROR("invalid desc was obtained!"
 				);
-
-				this->m_wt_queue_unload.pop();
 				continue;
 			}
 
@@ -645,37 +648,44 @@ void zircon_resource_manager::worker_thread()
 
 				KOTEK_ASSERT(
 					p_desc->cache_id <
-						this->m_dynamic_cache.size(),
+						this->m_dynamic_resources.size(),
 					"can't be!"
 				);
 
 				if (p_desc->cache_id <
-				        this->m_dynamic_cache.size() &&
+				        this->m_dynamic_resources.size() &&
 				    KOTEK_CHECK_FLAG(
 						p_desc->flags,
 						eZirconResourceLoadingFlags::
 							kInvalidateCacheWhenResourceWasDestroyed
 					))
 				{
-					zircon_dynamic_cache_desc_t& desc_cache =
-						this->m_dynamic_cache[p_desc->cache_id];
-
-					delete desc_cache.p_data;
-					desc_cache.p_data = nullptr;
+					// No-cache text loads store their owning ktkResourceText in
+					// m_dynamic_resources. m_dynamic_cache belongs to the separate,
+					// currently unimplemented kUseDynamicCache path.
+					void*& p_resource =
+						this->m_dynamic_resources[p_desc->cache_id];
+					delete static_cast<KUN_KOTEK KUN_CORE
+						ktkResourceText<4096, 4096, true>*>(p_resource);
+					p_resource = nullptr;
+					this->m_resources_desc[req.desc_id].is_loaded = false;
 				}
 			}
-
-			this->m_wt_queue_unload.pop();
 		}
 
-		while (this->m_wt_queue.empty() == false)
+		for (;;)
 		{
-			const zircon_async_load_request_t& req =
-				this->m_wt_queue.back();
+			zircon_async_load_request_t req;
+			{
+				KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
+					this->m_wt_queue_mutex);
+				if (this->m_wt_queue.empty())
+					break;
+				req = this->m_wt_queue.back();
+				this->m_wt_queue.pop();
+			}
 
 			this->load(req.path, req.flags, req.p_resource);
-
-			this->m_wt_queue.pop();
 		}
 	}
 
@@ -694,19 +704,23 @@ void zircon_resource_manager::unload(
 #if ZIRCON_DEF_RESOURCE_MANAGER_ENABLE_WORKER_THREAD == 1
 		if (true)
 		{
+			KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
+				this->m_wt_queue_mutex_unload);
+
 			KOTEK_ASSERT(
-				this->m_wt_queue_unload.size() ==
+				this->m_wt_queue_unload.size() <
 					ZIRCON_DEF_RESOURCE_MANAGER_MAX_QUEUE_LOADING_REQUESTS,
 				"overflow we can't handle a such amount of "
 				"requests!"
 			);
 
-			if (this->m_wt_queue_unload.size() ==
+			if (this->m_wt_queue_unload.size() >=
 			    ZIRCON_DEF_RESOURCE_MANAGER_MAX_QUEUE_LOADING_REQUESTS)
 			{
 				KOTEK_ASSERT(
 					false, "todo: put immediate unload here"
 				);
+				return;
 			}
 
 	#ifdef KOTEK_DEBUG
@@ -718,10 +732,6 @@ void zircon_resource_manager::unload(
 
 			zircon_async_unload_request_t req;
 			req.desc_id = p_resource->desc_id;
-
-			KUN_KOTEK mt::lock_guard_t<KUN_KOTEK mt::mutex_t> lock(
-				this->m_wt_queue_mutex_unload);
-
 			this->m_wt_queue_unload.push(KUN_KOTEK KUN_KTK move(req));
 		}
 		else

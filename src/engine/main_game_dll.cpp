@@ -1,7 +1,15 @@
+// This target is shared outside kotek_add_library, so opt into the same
+// process-wide tracker lifetime that module_runtime.cpp provides for kotek
+// DLLs. Static game builds must not register a second module runtime.
+#if defined(KOTEK_USE_MEMORY_TRACKER) && defined(zircon_game_EXPORTS)
+	#define KOTEK_MEMORY_TRACKER_MODULE_RUNTIME
+#endif
+
 #include "zircon_game.h"
 #include "zircon_game_manager.h"
 #include <kotek.render/include/kotek_render.h>
 #include <kotek.core.main_manager/include/kotek_plugin_invoke.h>
+#include <kotek.core.memory.cpu/include/kotek_memory_crt.h>
 #include "../editor/ui/zircon_editor_ui_state.h"
 #include "../editor/session/zircon_session_editor.h"
 #include "../editor/session/zircon_session_editor_manager.h"
@@ -76,6 +84,11 @@ bool DeserializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 
 bool InitializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
+#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
+	// The early module hook and this initialization share one allocation policy
+	// in native and CLI builds; assertion routing stays independently configured.
+	ktkMemoryDisablePerModuleDebugHeap();
+#endif
 #ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
 	setvbuf(stderr, nullptr, _IONBF, 0);
 	#ifdef KOTEK_PLATFORM_WINDOWS
@@ -83,10 +96,6 @@ bool InitializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 	// CRT asserts to stderr instead of the modal dialog as early as
 	// possible (the game library is the first user code that runs after
 	// the engine core). Default configuration keeps the modal dialog.
-	// Match kotek.exe's CLI-only debug-heap policy before any game/UI
-	// allocation: later cross-module frees must not walk separate CRT lists.
-	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-		~_CRTDBG_ALLOC_MEM_DF & ~_CRTDBG_LEAK_CHECK_DF);
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
@@ -104,11 +113,8 @@ bool InitializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 		p_main_manager->Get_Splash()->Set_Progress();
 	}
 
-#ifdef KOTEK_USE_CPU_PROFILER
-	KOTEK_ASSERT(false,
-		"TODO: implement calling from "
-		"p_main_manager->GetProfiler()->Initialize()");
-	tracy::StartupProfiler();
+#ifdef KOTEK_CPU_PROFILER
+	p_main_manager->GetProfiler()->Initialize();
 #endif
 
 	p_main_manager->SetGameManager(&g_main_manager);
@@ -157,24 +163,10 @@ bool InitializeModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 
 bool ShutdownModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 {
-#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
-#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
-	// Only CLI runs suppress the unsound multi-CRT exit leak dump;
-	// native debugging keeps the CRT leak-reporting configuration intact.
-	_CrtSetDbgFlag(
-		_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-		~_CRTDBG_LEAK_CHECK_DF
-	);
-#endif
-#endif
-
 	SerializeModule_Game(p_main_manager);
 
-#ifdef KOTEK_USE_CPU_PROFILER
-	KOTEK_ASSERT(false,
-		"TODO: implement calling from "
-		"p_main_manager->GetProfiler()->Shutdown()");
-	tracy::ShutdownProfiler();
+#ifdef KOTEK_CPU_PROFILER
+	p_main_manager->GetProfiler()->Shutdown();
 #endif
 
 	if (p_main_manager->Get_EngineConfig()
@@ -234,12 +226,32 @@ void UpdateModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 		KUN_KOTEK uint32_t frames_executed{};
 		const KUN_KOTEK uint32_t frames_limit =
 			p_main_manager->Get_EngineConfig()->Get_FramesLimit();
+		const float fixed_time_step =
+			p_main_manager->Get_EngineConfig()->Get_FixedTimeStep();
+		auto previous_frame_time = KUN_KOTEK KUN_KTK chrono::steady_clock::now();
+
+		if (fixed_time_step > 0.0f ||
+			p_main_manager->Get_EngineConfig()->Is_SeedSpecified())
+		{
+			KOTEK_MESSAGE("[determinism]: seed={} fixed_step_us={}",
+				p_main_manager->Get_EngineConfig()->Get_Seed(),
+				static_cast<KUN_KOTEK uint32_t>(fixed_time_step * 1000000.0f));
+		}
 
 		KOTEK_MESSAGE("[zircon]: entering frame loop (frames_limit=%u)",
 			frames_limit);
 
 		while (p_main_manager->Get_EngineConfig()->IsApplicationWorking())
 		{
+			float frame_delta = fixed_time_step;
+			if (fixed_time_step <= 0.0f)
+			{
+				const auto now = KUN_KOTEK KUN_KTK chrono::steady_clock::now();
+				frame_delta = KUN_KOTEK KUN_KTK chrono::duration<float>(
+					now - previous_frame_time).count();
+				previous_frame_time = now;
+			}
+
 			bool is_should_close =
 				p_window_manager->ActiveWindow_ShouldToClose();
 			if (is_should_close)
@@ -285,7 +297,7 @@ void UpdateModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 
 			if (!is_should_close)
 			{
-				p_game_manager->Update();
+				p_game_manager->Update(frame_delta);
 				p_renderer->draw();
 
 				p_window_manager->ActiveWindow_PollEvents();
@@ -301,6 +313,14 @@ void UpdateModule_Game(KUN_KOTEK KUN_CORE ktkMainManager* p_main_manager)
 					frames_executed);
 				break;
 			}
+		}
+
+		if (fixed_time_step > 0.0f)
+		{
+			KOTEK_MESSAGE("[determinism]: frames={} elapsed_ms={}",
+				frames_executed,
+				static_cast<KUN_KOTEK uint32_t>(
+					p_game_manager->get_elapsed_time() * 1000.0));
 		}
 	}
 }

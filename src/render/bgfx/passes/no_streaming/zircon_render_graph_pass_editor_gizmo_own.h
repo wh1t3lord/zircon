@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../zircon_render_graph_pass_editor.h"
+#include "zircon_render_gizmo_draw.h"
 
 class zircon_factory;
 class zircon_session_editor;
@@ -19,22 +20,6 @@ struct zircon_ecs_context_t;
 // sphere pick (same bound the grid pass uses)
 #define zircon_DEF_RENDER_PASS_EDITOR_GIZMO_OWN_MAX_ENTITY_SCAN_COUNT 256
 
-// constant screen size: the gizmo's unit length (arrow length, ring
-// radius) always maps to this many screen pixels, whatever the camera
-// distance (scale = distance * world-per-pixel * this)
-#define zircon_DEF_RENDER_PASS_GIZMO_SCREEN_EXTENT_PIXELS 110.0f
-
-// handle dimensions in unit gizmo space (the whole gizmo is scaled by the
-// screen-size factor at draw/pick time)
-#define zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_LENGTH 0.75f
-#define zircon_DEF_RENDER_PASS_GIZMO_ARROW_SHAFT_RADIUS 0.035f
-#define zircon_DEF_RENDER_PASS_GIZMO_ARROW_TIP_RADIUS 0.09f
-#define zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE 0.07f
-#define zircon_DEF_RENDER_PASS_GIZMO_QUAD_MIN 0.35f
-#define zircon_DEF_RENDER_PASS_GIZMO_QUAD_MAX 0.65f
-#define zircon_DEF_RENDER_PASS_GIZMO_QUAD_ALPHA 0.35f
-	#define zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_RADIUS 0.025f
-
 // pick tolerances in unit gizmo space (deliberately generous over the
 // visual dimensions — a gizmo handle must be easy to catch)
 #define zircon_DEF_RENDER_PASS_GIZMO_PICK_AXIS_RADIUS 0.07f
@@ -51,80 +36,15 @@ struct zircon_ecs_context_t;
 // position
 #define zircon_DEF_RENDER_PASS_GIZMO_SELECT_SPHERE_RADIUS 0.5f
 
-// highlight multipliers over the per-axis base colors
-#define zircon_DEF_RENDER_PASS_GIZMO_COLOR_HOVER_BOOST 1.35f
-#define zircon_DEF_RENDER_PASS_GIZMO_COLOR_ACTIVE_BOOST 1.70f
-
 // snap steps (toggled with the snap key — T — see the pass comment)
 #define zircon_DEF_RENDER_PASS_GIZMO_SNAP_TRANSLATE_STEP 0.25f
 #define zircon_DEF_RENDER_PASS_GIZMO_SNAP_ROTATE_STEP_DEGREES 15.0f
 #define zircon_DEF_RENDER_PASS_GIZMO_SNAP_SCALE_STEP 0.1f
-// lower clamp for any scale component during a scale drag
 #define zircon_DEF_RENDER_PASS_GIZMO_SCALE_MIN 0.01f
-
-// mesh tessellation of the static handle geometry
-#define zircon_DEF_RENDER_PASS_GIZMO_CIRCLE_SEGMENTS 24
-#define zircon_DEF_RENDER_PASS_GIZMO_RING_RADIAL_SEGMENTS 32
-#define zircon_DEF_RENDER_PASS_GIZMO_RING_TUBE_SEGMENTS 4
 
 namespace no_streaming
 {
-	// gizmo modes, shared with the ui_state overlay struct (the overlay
-	// window maps them to labels); kept as a plain uint8_t-compatible
-	// enum so the POD state in zircon_editor_ui_state stays free of
-	// render headers
-	enum class eZirconRenderPassGizmoMode : KUN_KOTEK uint8_t
-	{
-		kTranslate = 0,
-		kRotate,
-		kScale
-	};
-
-	// handle priority classes (picking: a center hit beats a plane hit
-	// beats an axis hit regardless of ray length; the nearest ray length
-	// wins WITHIN a class)
-	enum class eZirconRenderPassGizmoHandleClass : KUN_KOTEK uint8_t
-	{
-		kCenter = 0,
-		kPlane,
-		kAxis
-	};
-
-	// the static mesh sections of the shared handle vertex/index buffer
-	enum class eZirconRenderPassGizmoMeshSection : KUN_KOTEK uint8_t
-	{
-		// cylinder + cone along +X, total length 1
-		kArrow = 0,
-		// cylinder + tip cube along +X (the scale axis handle)
-		kScaleAxis,
-		// torus in the XY plane (normal +Z), radius 1
-		kRing,
-		// axis-aligned cube, half extent
-		// zircon_DEF_RENDER_PASS_GIZMO_CENTER_HALF_SIZE
-		kCube,
-		// quad in the XY plane spanning [QUAD_MIN..QUAD_MAX]^2
-		kQuad,
-		kCount
-	};
-
-	// axis slots inside a handle descriptor; kAxisNone marks "no axis"
-	// (the center handles)
-	constexpr KUN_KOTEK uint8_t zircon_kGizmoAxisNone = 3;
-
 	struct zircon_render_pass_gizmo_drag_context_t;
-
-	// the handle table's function surface (task Z3 P2e "customizable"):
-	// a new 3D-output handle registers a table entry with these three
-	// functions (+ mesh section + axis data) and never touches the pass
-	// shell. All functions are pure float-array math — the unit tests
-	// drive them directly, no bgfx needed.
-
-	// draw: composes the handle's model matrix from the gizmo origin and
-	// the constant-screen-size scale (column-major, bx layout)
-	using zircon_gizmo_build_model_fn = void (*)(
-		KUN_KOTEK uint8_t axis_a, KUN_KOTEK uint8_t axis_b,
-		const float* p_gizmo_origin, float gizmo_scale,
-		float* p_out_model) noexcept;
 
 	// intersect: analytic ray-vs-handle in world space; the ray direction
 	// is normalized; on a hit writes the ray length of the nearest

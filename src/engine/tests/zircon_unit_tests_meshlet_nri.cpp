@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include <cmath>
 		#include <cstring>
@@ -915,7 +915,7 @@ namespace
 		{
 			p_env->shutdown();
 			delete p_env;
-			GTEST_SKIP() << "game_config.json is absent — the roundtrip "
+			KTK_TEST_SKIP() << "game_config.json is absent — the roundtrip "
 							"needs the real file to preserve";
 		}
 

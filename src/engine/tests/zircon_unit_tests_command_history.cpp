@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		#include <algorithm>
 		#include <random>
@@ -23,7 +23,7 @@
 			#include "../../ecs/zircon_component_sdk_input.h"
 			#include "../../ecs/zircon_component_sdk_camera.h"
 			#include "../../editor/session/zircon_editor_sdk_camera.h"
-		#include "../../render/bgfx/passes/no_streaming/zircon_render_graph_pass_editor_gizmo_own.h"
+		#include "../../editor/commands/zircon_gizmo_edit_commit.h"
 		#include "../../world/zircon_world.h"
 		#include "../../core/zircon_config.h"
 
@@ -1179,7 +1179,7 @@ TEST(Zircon_Editor, CommandHistory_Stress_100k_Commands)
 
 	// divergence diagnostics: dump both canonical world states so
 	// the differing component json can be inspected offline (must
-	// run BEFORE the EXPECTs: run_unit_tests sets gtest
+	// run BEFORE the EXPECTs: run_unit_tests sets ktk_test
 	// break_on_failure, the first failed EXPECT aborts the
 	// process)
 	const bool is_redone_equal = zircon_test_byte_vectors_equal(
@@ -1676,9 +1676,6 @@ TEST(Zircon_Editor, CommandHistory_Restore_Node_From_Snapshots)
 	delete &env;
 }
 
-using zircon_pass_editor_gizmo_own =
-	no_streaming::zircon_render_graph_pass_editor_gizmo_own_bgfx;
-
 // functional proof for task Z3 P2e's drag-END contract: the gizmo's
 // per-frame live preview mutates the transform component directly, and
 // the mouse-release commit issues exactly ONE
@@ -1746,9 +1743,9 @@ TEST(Zircon_Editor, CommandHistory_GizmoDragEndEditCommand)
 	// component (an X-axis drag of +3)...
 	p_transform->set_position(KUN_KOTEK KUN_MATH vec3f_t(4.0f, 2.0f, 3.0f));
 
-	// ...and mouse release commits through the pass's static — the
-	// exact call the pass makes from OnUpdate
-	ASSERT_TRUE(zircon_pass_editor_gizmo_own::commit_drag_edit(
+	// ...and mouse release commits through the same backend-neutral helper
+	// the pass calls from OnUpdate
+	ASSERT_TRUE(zircon_gizmo_commit_transform_drag_edit(
 		&env.session_manager, &env.factory, p_history,
 		env.ecs_context(), entity, start_position, start_scale,
 		start_rotation));
@@ -2447,7 +2444,9 @@ namespace
 			zircon_test_serialize_component_json(p_component));
 		const auto expected_text = KUN_KOTEK KUN_KTK KUN_JSON serialize(expected);
 		EXPECT_STREQ(actual_text.c_str(), expected_text.c_str())
-			<< p_component_name << ": " << p_stage;
+			<< p_component_name << ": " << p_stage
+			<< "\nactual: " << actual_text.c_str()
+			<< "\nexpected: " << expected_text.c_str();
 	}
 }
 

@@ -1,9 +1,9 @@
 #include "../zircon_game_manager.h"
 
 #ifdef KOTEK_USE_TESTS_RUNTIME
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS_RUNTIME
 
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 
 		// task Z3 P5: the passes library's C ABI under test + the
 		// generated registry tables it unifies (PRE_BUILD codegen over
@@ -97,10 +97,10 @@ TEST(Zircon_Game, PassLibCreateDestroyRoundtrip)
 
 		ASSERT_NE(p_pass, nullptr);
 
-		// the created object IS a live
-		// ktkRenderGraphSimplifiedRenderPass: the base-class virtual
-		// dispatches into the (never-Set_Name) debug name storage,
-		// which is never nullptr in KOTEK_DEBUG
+		// the created object IS a live ktkRenderGraphSimplifiedRenderPass:
+		// its bounded name storage stays valid even when never Set_Name —
+		// empty in that case, but never a null pointer that logging could
+		// dereference in Release
 		EXPECT_NE(p_pass->Get_Name(), nullptr);
 
 		zircon_passlib_destroy(p_pass);
