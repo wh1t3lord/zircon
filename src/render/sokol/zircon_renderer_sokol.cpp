@@ -47,6 +47,15 @@ namespace
 			p_destination[element] = p_source[element];
 	}
 
+	bool sokol_homogeneous_depth(void) noexcept
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		return true;
+#else
+		return false;
+#endif
+	}
+
 	void build_orbit_matrices(float* p_out_view, float* p_out_projection,
 		float aspect_ratio, bool homogeneous_depth)
 	{
@@ -172,8 +181,8 @@ namespace
 		else
 		{
 			build_orthographic_matrices(kind, state.m_orthographic_extent,
-				static_cast<float>(width) / static_cast<float>(height), false,
-				p_out_view, p_out_projection);
+				static_cast<float>(width) / static_cast<float>(height),
+				sokol_homogeneous_depth(), p_out_view, p_out_projection);
 		}
 		return true;
 	}
@@ -390,9 +399,23 @@ void zircon_renderer_bgfx::draw()
 
 void zircon_renderer_bgfx::Resize() {}
 
+const char* zircon_sokol_get_backend_name(void) noexcept
+{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+	return "SOKOL_GLCORE33";
+#else
+	return "SOKOL_D3D11";
+#endif
+}
+
+bool zircon_sokol_uses_homogeneous_depth(void) noexcept
+{
+	return sokol_homogeneous_depth();
+}
+
 const char* zircon_renderer_bgfx::Get_Name(void) const noexcept
 {
-	return "SOKOL_D3D11";
+	return zircon_sokol_get_backend_name();
 }
 
 zircon_render_graph_simplified_bgfx_info_t* zircon_renderer_bgfx::find_graph(
@@ -671,7 +694,7 @@ void zircon_renderer_bgfx::build_default_orbit_view_projection(
 	float* p_out_view, float* p_out_projection, float aspect_ratio) const noexcept
 {
 	zircon_build_default_orbit_view_projection(
-		p_out_view, p_out_projection, aspect_ratio, false);
+		p_out_view, p_out_projection, aspect_ratio, sokol_homogeneous_depth());
 }
 
 bool zircon_renderer_bgfx::is_render_pass_enabled(
@@ -768,9 +791,11 @@ void zircon_renderer_bgfx::draw_scene_models(bool editor_session) noexcept
 {
 	if (!this->m_p_sokol_device || !this->is_render_pass_enabled("model_static"))
 		return;
+	const auto vertex_shader = zircon_sokol_model_vs();
+	const auto fragment_shader = zircon_sokol_phong_fs();
 	if (!this->m_p_sokol_device->Is_Model_Ready() &&
-		!this->m_p_sokol_device->Initialize_Model(model_static_vs_dxbc,
-			model_static_vs_dxbc_len, editor_csg_fs_dxbc, editor_csg_fs_dxbc_len))
+		!this->m_p_sokol_device->Initialize_Model(vertex_shader.m_data,
+			vertex_shader.m_size, fragment_shader.m_data, fragment_shader.m_size))
 	{
 		if (!this->m_model_resource_warning)
 		{
@@ -845,7 +870,8 @@ void zircon_renderer_bgfx::draw_scene_models(bool editor_session) noexcept
 	if (!has_camera)
 	{
 		zircon_build_default_orbit_view_projection(view, projection,
-			static_cast<float>(window_width) / static_cast<float>(window_height), false);
+			static_cast<float>(window_width) / static_cast<float>(window_height),
+			sokol_homogeneous_depth());
 	}
 	zircon_editor_modelling_state_t fallback_state{};
 	const zircon_editor_modelling_state_t* p_state = &fallback_state;
@@ -1003,10 +1029,16 @@ void zircon_renderer_bgfx::draw_scene_csg(void) noexcept
 		this->m_csg_pool.initialize();
 		this->m_csg_pool_initialized = true;
 	}
+	const auto csg_vertex_shader = zircon_sokol_csg_vs();
+	const auto phong_fragment_shader = zircon_sokol_phong_fs();
+	const auto unlit_vertex_shader = zircon_sokol_gizmo_vs();
+	const auto unlit_fragment_shader = zircon_sokol_gizmo_fs();
 	if (!this->m_p_sokol_device->Is_Csg_Ready() &&
-		!this->m_p_sokol_device->Initialize_Csg(editor_csg_vs_dxbc,
-			editor_csg_vs_dxbc_len, editor_csg_fs_dxbc, editor_csg_fs_dxbc_len,
-			gizmo_vs_dxbc, gizmo_vs_dxbc_len, gizmo_fs_dxbc, gizmo_fs_dxbc_len,
+		!this->m_p_sokol_device->Initialize_Csg(csg_vertex_shader.m_data,
+			csg_vertex_shader.m_size, phong_fragment_shader.m_data,
+			phong_fragment_shader.m_size, unlit_vertex_shader.m_data,
+			unlit_vertex_shader.m_size, unlit_fragment_shader.m_data,
+			unlit_fragment_shader.m_size,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_VERTICES,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_INDICES,
 			zircon_DEF_RENDER_CSG_EDITOR_POOL_MAX_INDICES * 2))
@@ -1042,7 +1074,8 @@ void zircon_renderer_bgfx::draw_scene_csg(void) noexcept
 	{
 		zircon_build_default_orbit_view_projection(perspective_view,
 			perspective_projection,
-			static_cast<float>(window_width) / static_cast<float>(window_height), false);
+			static_cast<float>(window_width) / static_cast<float>(window_height),
+			sokol_homogeneous_depth());
 	}
 	zircon_editor_modelling_state_t fallback_state{};
 	const zircon_editor_modelling_state_t* p_state =
@@ -1119,9 +1152,12 @@ void zircon_renderer_bgfx::draw_scene_gizmo(void) noexcept
 		no_streaming::zircon_gizmo_build_draw_mesh(this->m_gizmo_mesh);
 		this->m_gizmo_mesh_initialized = true;
 	}
+	const auto vertex_shader = zircon_sokol_gizmo_vs();
+	const auto fragment_shader = zircon_sokol_gizmo_fs();
 	if (!this->m_p_sokol_device->Is_Gizmo_Ready() &&
-		!this->m_p_sokol_device->Initialize_Gizmo(gizmo_vs_dxbc, gizmo_vs_dxbc_len,
-			gizmo_fs_dxbc, gizmo_fs_dxbc_len, this->m_gizmo_mesh.m_vertices.data(),
+		!this->m_p_sokol_device->Initialize_Gizmo(vertex_shader.m_data,
+			vertex_shader.m_size, fragment_shader.m_data, fragment_shader.m_size,
+			this->m_gizmo_mesh.m_vertices.data(),
 			static_cast<KUN_KOTEK uint32_t>(this->m_gizmo_mesh.m_vertices.size()),
 			this->m_gizmo_mesh.m_indices.data(),
 			static_cast<KUN_KOTEK uint32_t>(this->m_gizmo_mesh.m_indices.size())))
@@ -1144,7 +1180,8 @@ void zircon_renderer_bgfx::draw_scene_gizmo(void) noexcept
 	{
 		zircon_build_default_orbit_view_projection(perspective_view,
 			perspective_projection,
-			static_cast<float>(window_width) / static_cast<float>(window_height), false);
+			static_cast<float>(window_width) / static_cast<float>(window_height),
+			sokol_homogeneous_depth());
 	}
 	const auto& position = p_transform->get_position();
 	const float origin[3] = {position.x(), position.y(), position.z()};
@@ -1235,9 +1272,11 @@ void zircon_renderer_bgfx::draw_scene_grid(void) noexcept
 	if (!this->m_p_sokol_device || !this->m_p_session_editor_manager ||
 		!this->is_render_pass_enabled("editor_grid"))
 		return;
+	const auto vertex_shader = zircon_sokol_grid_vs();
+	const auto fragment_shader = zircon_sokol_grid_fs();
 	if (!this->m_p_sokol_device->Is_Grid_Ready() &&
-		!this->m_p_sokol_device->Initialize_Grid(grid_vs_dxbc, grid_vs_dxbc_len,
-			grid_fs_dxbc, grid_fs_dxbc_len))
+		!this->m_p_sokol_device->Initialize_Grid(vertex_shader.m_data,
+			vertex_shader.m_size, fragment_shader.m_data, fragment_shader.m_size))
 	{
 		if (!this->m_grid_resource_warning)
 		{
@@ -1267,7 +1306,7 @@ void zircon_renderer_bgfx::draw_scene_grid(void) noexcept
 		zircon_build_default_orbit_view_projection(perspective_view,
 			perspective_projection,
 			static_cast<float>(window_width) / static_cast<float>(window_height),
-			false);
+			sokol_homogeneous_depth());
 	}
 
 	for (KUN_KOTEK uint8_t viewport = 0;
@@ -1299,7 +1338,7 @@ void zircon_renderer_bgfx::draw_scene_grid(void) noexcept
 			float projection[16];
 			const float aspect = static_cast<float>(width) / static_cast<float>(height);
 			build_orthographic_matrices(kind, p_state->m_orthographic_extent,
-				aspect, false, view, projection);
+				aspect, sokol_homogeneous_depth(), view, projection);
 			build_inverse_view_projection(view, projection,
 				params.m_inverse_view_projection);
 			const float extent_x = p_state->m_orthographic_extent * aspect;

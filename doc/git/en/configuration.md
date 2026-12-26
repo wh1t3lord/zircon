@@ -268,9 +268,11 @@ working directory.
 VS2022 also emits `(v141_xp)` forms when its outer configure is not already an
 XP configure. They use `-T v141_xp`, C++17, static containers, Sokol and the OWN
 backends. A direct `-T v141_xp -DKOTEK_WINDOWS_XP=ON` configure does not add a
-redundant suffix. VS2026 currently emits no XP variants. PE 5.02 metadata and a
-modern-host boot do not prove execution on Windows XP; the D3D11-only renderer
-and actual-OS validation remain K19.
+redundant suffix. VS2026 currently emits no XP variants. Sokol's `AUTO` backend
+selects GLCORE33 for XP and D3D11 otherwise; `KOTEK_SOKOL_BACKEND` can override
+that choice on non-XP hosts. PE 5.02 metadata and a modern-host boot do not
+prove execution on Windows XP; actual-OS validation with a GL3.3-capable driver
+remains K19.
 
 ## Offline Visual Studio solutions
 
@@ -295,10 +297,11 @@ Debug/Release preset; VS2013 does not. These variants use C++17/static
 containers, `_WIN32_WINNT=0x0501`, coherent SDK 8.1 headers with SDK 7.1A OS
 import libraries, and explicit 5.02 executable subsystems. The Debug
 FullStatic/GameKtk variants for both toolsets compiled, booted and passed their
-runtime tests on the modern Windows host. This is not proof of execution on an
-actual Windows XP system: the Sokol renderer remains D3D11-only, so real XP OS
-validation and a replacement graphics path remain K19. These offline runners do
-not enable `KOTEK_USE_MEMORY_TRACKER`; their logs are not native `live=0` proof.
+runtime tests on the modern Windows host. Sokol selects GLCORE33 for these XP
+configurations and uses GLSL 330 shaders rather than D3D11/DXBC. This is not
+proof of execution on an actual Windows XP system: real XP OS validation with a
+GL3.3-capable driver remains K19. These offline runners do not enable
+`KOTEK_USE_MEMORY_TRACKER`; their logs are not native `live=0` proof.
 
 `FullDLL` and the two mixed presets are emitted and isolated for K18 validation,
 but are not yet supported output configurations: dependency cycles and the

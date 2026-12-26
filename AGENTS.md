@@ -1,6 +1,6 @@
 # AGENTS.md — zircon (engine, layer 2)
 
-> Last updated: 2026-12-26. Read `kotek/AGENTS.md` too. Keep this file short:
+> Last updated: 2026-12-27. Read `kotek/AGENTS.md` too. Keep this file short:
 > current rules and unfinished work only, not implementation history.
 > Session history: [HISTORY.md](HISTORY.md). Task plans: [TASKS.md](TASKS.md).
 
@@ -79,8 +79,9 @@ submodule: commit there first, then update its pointer here.
    `KotekDLL-ZirconStatic`, and `Custom`; standalone kotek keeps only applicable
    presets. VS2017/2019 also emit `(v141_xp)` variants (C++17/static containers,
    `_WIN32_WINNT=0x0501`, explicit 5.02 subsystems); VS2013 emits none. Use
-   coherent SDK 8.1 headers and SDK 7.1A OS import libraries. Actual XP OS and
-   D3D11 runtime support remain K19. Map presets to local project configurations
+   coherent SDK 8.1 headers and SDK 7.1A OS import libraries. Sokol AUTO selects
+   GLCORE33 for XP and D3D11 otherwise; actual XP OS with a GL3.3-capable driver
+   remains K19. Map presets to local project configurations
    and isolate every output directory. FullStatic/GameKtk are the supported
    layouts; FullDLL/mixed remain K18 validation work. Custom defaults to
    full-static and arbitrary per-project edits are the user's responsibility.
@@ -193,3 +194,4 @@ not a substitute for rerunning an affected leg.
 | Z39 | Migrate every zircon test/runner to the independent `kotek.core.testing` API and remove external test/mocking packages and compatibility names | done (2026-12-20); counts preserved, native/legacy/WSL matrices green, native `live=0` |
 | Z40 | Fix all shutdown leaks and prove zero live allocations for every supported output/linkage mode | done (2026-12-21); supported Windows/WSL matrices green, external graphics/CRT residuals documented |
 | Z41 | Audit and minimize compiler-compatibility `#ifdef` branches while preserving one common implementation | done (2026-12-26); VS2022/legacy/WSL and 51/51 UI green; VS2026 rerun awaits completion of the pending IDE update/reboot |
+| Z42 | Run controlled WSL source+build filesystem and `-j4`/`-j8` benchmarks | open; build-only ext4 showed no speedup; see TASKS.md |

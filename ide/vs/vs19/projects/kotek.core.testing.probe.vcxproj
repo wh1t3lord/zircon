@@ -480,7 +480,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug (v141_xp)|x64'">
@@ -499,7 +499,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -518,7 +518,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release (v141_xp)|x64'">
@@ -537,7 +537,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom|x64'">
@@ -556,7 +556,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom (v141_xp)|x64'">
@@ -575,7 +575,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom|x64'">
@@ -594,7 +594,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom (v141_xp)|x64'">
@@ -613,7 +613,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-GameStatic|x64'">
@@ -632,7 +632,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-GameStatic (v141_xp)|x64'">
@@ -651,7 +651,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-GameStatic|x64'">
@@ -670,7 +670,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-GameStatic (v141_xp)|x64'">
@@ -689,7 +689,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL|x64'">
@@ -708,7 +708,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL (v141_xp)|x64'">
@@ -727,7 +727,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL|x64'">
@@ -746,7 +746,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL (v141_xp)|x64'">
@@ -765,7 +765,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-KSZDStatic|x64'">
@@ -784,7 +784,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-KSZDStatic (v141_xp)|x64'">
@@ -803,7 +803,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-KSZDStatic|x64'">
@@ -822,7 +822,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-KSZDStatic (v141_xp)|x64'">
@@ -841,7 +841,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-KotekDLL|x64'">
@@ -860,7 +860,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-KotekDLL (v141_xp)|x64'">
@@ -879,7 +879,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-KotekDLL|x64'">
@@ -898,7 +898,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-KotekDLL (v141_xp)|x64'">
@@ -917,7 +917,7 @@
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../kotek/vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;opengl32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

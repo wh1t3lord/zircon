@@ -516,3 +516,97 @@ After process checks, the temporary `build-z38-vs22`, `build-vs13`,
 `build-vs17` and `build-vs19` trees were removed. All cited logs remain in
 `build_cli`; WSL/dependency trees were retained. Free space increased from
 85 GB to 119 GB (approximately 34 GB reclaimed).
+
+
+## 2026-12-26 K19 selectable Sokol GLCORE33 backend
+
+`KOTEK_SOKOL_BACKEND=AUTO|D3D11|GLCORE33` now selects the Sokol API explicitly;
+AUTO chooses GLCORE33 for XP and D3D11 otherwise. XP+D3D11 is rejected during
+configuration. The GL implementation uses WGL context creation/present/vsync,
+GLSL 330 grid/model/CSG/gizmo shaders, homogeneous depth, and native GL dynamic
+CSG buffers with partial updates and previous-binding restoration. D3D11 keeps
+its DXBC path. Unit tests pin backend names, shader payload formats and depth
+selection without constructing the large renderer on the test stack.
+
+| Configuration | Verified result | Evidence |
+|---|---|---|
+| VS2022 `v141_xp`, Sokol GLCORE33 | 118 zircon + 81 framework tests; 30 frames; 51/51 UI; exit 0 | `build_cli/k19-xp-gl-{build,runtime,ui}.log` |
+| VS2022, Sokol D3D11 | 118 + 298; `live=0`, `errors=0`; 51/51 UI with `live=0` | `build_cli/k19-sokol-d3d-{runtime,ui}.log` |
+| VS2022 ordinary BGFX | 221 + 305; 30 frames; `live=0`, `errors=0` | `build_cli/k19-vs22-bgfx-runtime.log` |
+| VS2013 FullStatic GLCORE33 | 255 tests in both runners; 51/51 UI | `build_cli/k19-vs13-{runtime,ui}.log` |
+| VS2017 FullStatic XP GLCORE33 | 265 tests in both runners; 51/51 UI | `build_cli/k19-vs17-{runtime,ui}.log` |
+| VS2019 FullStatic XP GLCORE33 | 265 tests in both runners; 51/51 UI | `build_cli/k19-vs19-{runtime,ui}.log` |
+| WSL Clang | 221 + 303 tests with one expected NRI skip; 30 frames; exit 0 | `build_cli/k19-wsl-clang-{build,rebuild,runtime}.log` |
+
+The real GL framebuffer was inspected at `build_cli/k19-xp-gl-framebuffer.bmp`:
+the grid and ImGui editor are rendered, not merely cleared. `dumpbin` imports
+show no D3D11/DXGI dependency in the XP GL binaries; `game.ktk` imports
+`OPENGL32.dll` (`build_cli/k19-xp-gl-imports-{kotek,game}.log`). Offline
+solutions were regenerated with the GL macro, native backend header and
+`opengl32.lib` dependency.
+
+These are modern-host results. Actual Windows XP execution and a real
+GL3.3-capable XP driver remain unverified; PE metadata and import inspection
+are not an actual-OS boot. VS2026 is deferred until the owner completes the
+pending IDE update/reboot. Temporary VS trees were removed after their logs
+were preserved; approximately 40 GB was reclaimed and about 110 GB remained
+free at that checkpoint.
+
+
+### WSL GCC build-throughput result
+
+The native-ext4 experiment placed only the build tree at
+`/tmp/zircon-build-gcc-fast`; sources and dependency prefixes remained on
+`/mnt/d`. Configure completed in 810.3 s plus 10.7 s generation (including
+dependency downloads). GCC then built and linked all 523 steps successfully;
+Ninja's final span was 2,927.2 s (48 min 47 s), and the complete background task
+finished in about 1 h 1 min with exit 0.
+
+A same-output comparison does **not** show a speedup. Across 538 outputs present
+in both Ninja logs, the first NTFS durations total 12,106.9 s versus 22,701.2 s
+on ext4 with `-j8` (the latter is about 1.88x more command time). Comparing the
+latest NTFS records gives 11,414.4 s versus 22,697.9 s (about 1.99x). An early
+average over all log records was rejected as an invalid mixed-workload metric.
+
+These logs are not a controlled benchmark: parallel levels and command history
+differ, and sources/dependencies still cross the `/mnt/d` boundary. Therefore
+no ext4 speedup is claimed. A controlled same-revision test with source+build
+on the same filesystem and separate `-j4`/`-j8` runs remains pending; build-only
+ext4 placement is not accepted as an optimization.
+
+
+### Final VS2022 recheck after test-namespace cleanup
+
+The two new shader assertions were changed only to the canonical
+`KUN_KOTEK KUN_KTK` wrappers. A fresh VS2022 configure/build/runtime then passed
+221 zircon + 304 framework tests, completed 30 frames and exited 0:
+`build_cli/k19-vs22-final-{configure,build,runtime}.log`. This clean gate has the
+process tracker off; the separate ordinary BGFX row above (221 + 305 with
+`live=0`) is the tracker-enabled configuration. The one-test difference is
+configuration, not a skipped regression.
+
+
+The verified temporary `build-vs22-final` tree was then removed. Free space on
+`D:` increased from 93 GB to 111 GB (18 GB reclaimed); all cited configure,
+build and runtime logs remain in `build_cli`.
+
+
+## 2026-12-27 K19 final full WSL GCC gate
+
+The original GCC tree with `KOTEK_NRI=ON` completed all 140 remaining build
+steps and the runtime passed **221 zircon + 303 framework tests**, with one
+expected `KotekRenderNRI.DeviceLifecycle` skip, 30 frames, clean shutdown and
+exit 0. Evidence: `build_cli/k19-wsl-gcc-full-{build,runtime}.log`.
+
+This supersedes the reduced `KOTEK_NRI=OFF` ext4 experiment as the full GCC
+compatibility gate. That separate configuration also passed its available
+207 + 298 tests and 30 frames (`build_cli/k19-wsl-gcc-native-rebuild.log` and
+`build_cli/k19-wsl-gcc-runtime.log`), but is intentionally not presented as the
+full 221 + 303 matrix. Clang's matching final gate is
+`build_cli/k19-wsl-clang-{rebuild,runtime}.log`: 221 + 303, one expected NRI
+skip, 30 frames and exit 0.
+
+
+The temporary `/tmp/zircon-build-gcc-fast` experiment tree was also removed
+after its build/runtime logs were preserved. The maintained `build-wsl-gcc`,
+`build-wsl-clang`, dependency and tool trees remain available.

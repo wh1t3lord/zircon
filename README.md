@@ -2,8 +2,8 @@
 
 [![build](https://github.com/wh1t3lord/zircon/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/zircon/actions/workflows/build.yml)
 [![tests](https://github.com/wh1t3lord/zircon/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/zircon/actions/workflows/tests.yml)
-[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-166k-blue)](https://github.com/wh1t3lord/zircon)
-[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-209k-blue)](https://github.com/wh1t3lord/kotek)
+[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-171k-blue)](https://github.com/wh1t3lord/zircon)
+[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-216k-blue)](https://github.com/wh1t3lord/kotek)
 
 zircon is a game engine built on the [kotek](https://github.com/wh1t3lord/kotek)
 framework — and its practical proof. It is the second layer of the stack
@@ -233,7 +233,7 @@ build/bin/Debug/kotek.exe --render_nri_dx12
 ## Status and verification
 
 CI builds the default and full-static configurations on every push and the
-full matrix nightly. Local verification on **2026-12-26**:
+full matrix nightly. Local verification on **2026-12-27**:
 
 | Configuration | Result |
 |---|---|
@@ -241,17 +241,19 @@ full matrix nightly. Local verification on **2026-12-26**:
 | VS2026 default Debug | Previous gate: 220 + 304; the K28 rerun awaits completion of the pending IDE update/reboot |
 | WSL GCC / Clang | 221 + 303 tests on each, one expected NRI skip, 30 frames |
 | Editor UI | 51/51 workflows, including component fields, CSG, undo/redo, Play/ESC |
-| VS2022 XP presets | All six Debug/Release supported layouts: 115 + 80 tests, PE 5.02 |
-| Offline VS2017/2019 FullStatic XP | 263 tests in both runners and 51/51 UI workflows |
+| VS2022 `v141_xp` GLCORE33 | 118 + 81 tests, 51/51 UI, 30 frames, OPENGL32 imports |
+| Modern Sokol D3D11 | 118 + 298 tests, 51/51 UI, `live=0`, `errors=0` |
+| Offline VS2013/2017/2019 GLCORE33 | 255 / 265 / 265 tests in both runners; 51/51 UI on each |
 
-Full-DLL and arbitrary mixed layouts remain experimental. The XP matrix ran on
-a modern Windows host; actual Windows XP execution and an XP-capable renderer
-remain open. The 100,000-command randomized history stress test also passes.
+Full-DLL and arbitrary mixed layouts remain experimental. Sokol AUTO selects
+GLCORE33 for XP and D3D11 otherwise. XP tests ran on a modern Windows host;
+actual Windows XP execution with a GL3.3-capable driver remains open. The
+100,000-command randomized history stress test also passes.
 
 ## LOC metric
 
 The badges show rounded tracked C/C++ LOC, measured on **2026-12-26**:
-**165,989** lines for zircon and **208,944** for kotek. Counts include C, C++
+**171,154** lines for zircon and **215,566** for kotek. Counts include C, C++
 and inline sources in each repository, excluding `external/`, `vcpkg/`,
 `nuget/`, `ide/`, and ignored build trees. kotek is counted once in its own
 repository, not again as zircon's submodule. Recount before publishing so the

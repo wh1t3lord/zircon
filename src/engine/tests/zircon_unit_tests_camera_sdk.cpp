@@ -15,6 +15,10 @@
 
 		#if defined(KOTEK_USE_RENDER_SOKOL)
 				#include "../../render/sokol/zircon_renderer_sokol.h"
+				#include "../../render/sokol/zircon_render_sokol_grid_shader.h"
+				#include "../../render/sokol/zircon_render_sokol_model_shader.h"
+				#include "../../render/sokol/zircon_render_sokol_csg_shader.h"
+				#include "../../render/sokol/zircon_render_sokol_gizmo_shader.h"
 			#endif
 
 			#include <kotek.core.console/include/kotek_console.h>
@@ -675,6 +679,60 @@ TEST(Zircon_Game, ConfigSdkCameraInputBootstrapRoundTrip)
 }
 
 		#if defined(KOTEK_USE_RENDER_SOKOL)
+TEST(Zircon_Game, RenderSokolShaderPayloadsMatchSelectedBackend)
+{
+	const zircon_sokol_shader_payload_t payloads[] = {
+		zircon_sokol_grid_vs(), zircon_sokol_grid_fs(),
+		zircon_sokol_model_vs(), zircon_sokol_phong_fs(),
+		zircon_sokol_csg_vs(), zircon_sokol_gizmo_vs(),
+		zircon_sokol_gizmo_fs()};
+	for (KUN_KOTEK uint32_t index = 0;
+		 index < static_cast<KUN_KOTEK uint32_t>(sizeof(payloads) / sizeof(payloads[0]));
+		 ++index)
+	{
+		const auto& payload = payloads[index];
+		ASSERT_NE(payload.m_data, nullptr);
+		ASSERT_GT(payload.m_size, 0u);
+	#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		const char* p_source = static_cast<const char*>(payload.m_data);
+		EXPECT_NE(KUN_KOTEK KUN_KTK strstr(p_source, "#version 330 core"), nullptr);
+		EXPECT_EQ(p_source[payload.m_size], '\0');
+	#else
+		const unsigned char* p_bytes =
+			static_cast<const unsigned char*>(payload.m_data);
+		ASSERT_GT(payload.m_size, 4u);
+		EXPECT_EQ(KUN_KOTEK KUN_KTK memcmp(p_bytes, "DXBC", 4), 0);
+	#endif
+	}
+}
+
+TEST(Zircon_Game, RenderSokolBackendNameAndDepthMatchSelectedBackend)
+{
+	float view[16];
+	float projection[16];
+	float expected_view[16];
+	float expected_projection[16];
+	const bool homogeneous_depth = zircon_sokol_uses_homogeneous_depth();
+	zircon_build_default_orbit_view_projection(
+		view, projection, 1.0f, homogeneous_depth);
+	#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+	EXPECT_TRUE(homogeneous_depth);
+	EXPECT_STREQ(zircon_sokol_get_backend_name(), "SOKOL_GLCORE33");
+	zircon_build_default_orbit_view_projection(
+		expected_view, expected_projection, 1.0f, true);
+	#else
+	EXPECT_FALSE(homogeneous_depth);
+	EXPECT_STREQ(zircon_sokol_get_backend_name(), "SOKOL_D3D11");
+	zircon_build_default_orbit_view_projection(
+		expected_view, expected_projection, 1.0f, false);
+	#endif
+	for (KUN_KOTEK uint32_t index = 0; index < 16; ++index)
+	{
+		EXPECT_FLOAT_EQ(view[index], expected_view[index]);
+		EXPECT_FLOAT_EQ(projection[index], expected_projection[index]);
+	}
+}
+
 TEST(Zircon_Editor, RenderSokolGridRayMath)
 {
 	float view[16];

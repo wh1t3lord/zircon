@@ -68,6 +68,8 @@ KUN_KOTEK uint8_t zircon_restore_essential_render_passes(
 void zircon_build_default_orbit_view_projection(float* p_out_view,
 	float* p_out_projection, float aspect_ratio,
 	bool homogeneous_depth) noexcept;
+const char* zircon_sokol_get_backend_name(void) noexcept;
+bool zircon_sokol_uses_homogeneous_depth(void) noexcept;
 void zircon_legacy_compose_inverse_view_projection(const float* p_view,
 	const float* p_projection, float* p_out_inverse) noexcept;
 bool zircon_legacy_compute_world_ray(const float* p_inverse_view_projection,

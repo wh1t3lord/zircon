@@ -65,8 +65,8 @@ passed 115 + 80 with 30 frames and PE 5.02. Final ordinary VS2022/VS2026 gates
 pass 220 + 304 with `live=0`; VS2026 also passes all 51 UI workflows. XP SDK
 paths are seeded inside nested trees and written idempotently, never applied to
 ordinary outer configurations. VS2026 emits no XP presets. Actual XP execution
-and an XP-capable renderer remain K19; FullDLL/mixed remain K18. Exact logs are
-in `doc/git/en/validation.md`.
+with a GL3.3-capable driver remains K19; FullDLL/mixed remain K18. Exact logs
+are in `doc/git/en/validation.md`.
 
 1. Expose canonical Debug/Release `FullStatic`, `GameKtk`, and
    `KotekStatic-ZirconDLL` configurations without changing the default
@@ -103,16 +103,23 @@ from the current minimal package set; that backend coverage stays under K4.
 
 ## K19 integration — Windows XP zircon leg
 
-**Modern-host matrix done (2026-12-26).** Offline VS2017/2019 FullStatic XP
-pass 261 tests in both runners and 51/51 UI workflows with PE 5.02. Modern
-VS2022 Debug/Release FullStatic, GameKtk and KotekStatic-ZirconDLL XP presets
-pass 115 + 80 tests; all three Debug layouts also pass 51/51 UI workflows.
-Ordinary VS2022/VS2026 gates pass 220 + 304 with `live=0`, `errors=0`.
-Sokol GPU statistics now use owner-cached font-atlas memory instead of an ImGui
-context from another DLL. Offline generator backend macros match the compiled
-ImGui sources. Actual Windows XP execution and an XP-capable replacement for
-the D3D11-only Sokol path remain open; VS2026 has no installed XP toolset.
-See `doc/git/en/validation.md` for exact evidence.
+**Renderer and desktop compiler matrix done (2026-12-27).** Sokol AUTO selects
+GLCORE33 for XP and D3D11 otherwise. The GL path has WGL context/present/vsync,
+GLSL 330 grid/model/CSG/gizmo shaders, native dynamic CSG buffers with partial
+updates, and the correct homogeneous depth range. Backend payload/name/depth
+unit proofs cover both selections.
+
+VS2022 `v141_xp` GLCORE33 passes 118 zircon + 81 framework tests and 51/51 UI;
+VS2013 passes 255 tests in both runners, VS2017/2019 pass 265 twice, and each
+legacy runner passes 51/51 UI. Modern D3D11 passes 118 + 298 with `live=0`;
+the ordinary VS2022 BGFX gate passes 221 + 305 with `live=0`. Full WSL GCC and
+Clang each pass 221 + 303 with one expected NRI skip and 30 frames. Exact logs
+are in `doc/git/en/validation.md`.
+
+Remaining work is only an actual Windows XP boot/import/framebuffer check with
+a GL3.3-capable driver. Modern-host PE 5.02 metadata and tests are not real-XP
+proof. VS2026 remains excluded until the owner completes the pending reboot;
+it has no installed XP toolset.
 
 1. Build the new offline VS2017/2019 `v141_xp` presets and modern VS2022 CMake
    generation with `-T v141_xp -DKOTEK_WINDOWS_XP=ON`.
@@ -176,17 +183,13 @@ build failure. Exact evidence is in `doc/git/en/validation.md` and `HISTORY.md`.
    GCC/Clang; run affected tests and review the final branch inventory again.
 
 
-## K2/K19/Z38 offline XP integration addendum (2026-12-21)
 
-- Z35's supported FullStatic and GameKtk layouts now include validated
-  VS2017/2019 `(v141_xp)` configurations. FullStatic passes 253 tests in both
-  runners on each IDE; GameKtk passes 253 + 227 with `kotek.exe` and `game.ktk`
-  at PE version 5.02. FullDLL/mixed work remains under kotek K18.
-- K19 integration is not complete: these runs used a modern Windows host, and
-  the current Sokol renderer is D3D11-only. Actual XP OS validation and an
-  XP-capable renderer/backend remain required. Offline runners do not enable
-  the process-wide memory tracker.
-- Z38 must propagate equivalent target macros, backend selection and output
-  isolation to CMake-generated VS2022+ presets; do not infer that the offline
-  results already validate modern CMake XP generation.
-- See `doc/git/en/validation.md` for exact commands/results and log paths.
+## Z42 — WSL build-throughput investigation
+
+1. Run a same-revision, no-other-build comparison with both source and build on
+   NTFS, then both on native ext4; do not mix a new ext4 build tree with sources
+   and dependencies on `/mnt/d` and call it a filesystem benchmark.
+2. Measure clean `-j4` and `-j8` runs separately, including configure, compile,
+   link and memory pressure. Reject averages over mixed/repeated Ninja records.
+3. Keep the faster settings only if wall time improves repeatably without new
+   dependencies; document exact logs and remove temporary source/build copies.
