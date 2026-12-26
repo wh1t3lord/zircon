@@ -390,3 +390,16 @@ proof in [doc/git/en/validation.md](doc/git/en/validation.md).
 - Removed the verified temporary `build-vs22-final` tree, reclaiming 18 GB.
   Exact logs are in `doc/git/en/validation.md`. Actual XP and the controlled
   Z42 performance benchmark remain open; VS2026 remains deferred.
+
+
+## Validation cadence changed; VS2026 remains blocked (2026-12-27)
+
+- Routine work now requires VS2022-first plus affected VS2013/VS2026 builds and
+  focused tests. VS2017/2019 and BOTH WSL compilers are reserved for the full
+  configuration/test/UI matrix after every ten completed implementation tasks.
+  Portability between gates remains mandatory and unrun legs are not claimed.
+- The requested VS2026-only check stopped at configure: the installer still
+  marks the instance incomplete, not launchable and reboot-required. CMake
+  reports that the instance is unknown to the Visual Studio Installer
+  (`build_cli/vs26-check-configure.log`). No build or tests were run; this is
+  an environment blocker, not a source failure.

@@ -5,9 +5,11 @@ Only unfinished work belongs here. Completed session work is in
 Kotek-side dependencies and their plans are in
 [kotek/TASKS.md](kotek/TASKS.md).
 
-Every task follows the same completion gate: compile the affected native/CLI
-configurations, run focused and complete tests plus all UI workflows, validate
-WSL GCC/Clang before any push, update validation evidence, and remove temporary
+Routine completion uses VS2022-first, then affected VS2013/VS2026 builds and
+focused tests/UI workflows; VS2017/2019 and WSL are not per-task gates. After
+every ten completed implementation tasks, run every supported configuration,
+the complete tests/UI matrix, VS2017/2019 and BOTH WSL GCC/Clang before the
+corresponding full-matrix push. Update validation evidence and remove temporary
 build output. Exit code 0 without expected test counts is not proof.
 
 ## Z8 — resolve live TODOs deliberately

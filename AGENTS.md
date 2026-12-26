@@ -109,12 +109,18 @@ submodule: commit there first, then update its pointer here.
 
 ## Tests and verification
 
-- **VS2022-first implementation loop.** Implement and validate a task on VS2022
-  before widening to other compilers or systems. Do not launch the full
-  cross-compiler matrix while the implementation is still changing. After the
-  VS2022 implementation is complete and its required tests are green, run WSL
-  GCC/Clang, legacy toolsets and other supported platforms as the compatibility
-  matrix. Any later functional change restarts the VS2022 gate.
+- **VS2022-first + routine compiler gate.** Implement and validate each task on
+  VS2022 first. After its affected tests are green, build the affected targets
+  on VS2013/v120 and VS2026; do not run VS2017/2019 or WSL for every task. Any
+  later functional change restarts the VS2022 gate. If VS2026 is unavailable or
+  incomplete, record that leg as blocked instead of silently substituting another
+  compiler or claiming it passed.
+- **Ten-task full matrix.** After every ten completed implementation tasks, run
+  all supported configurations/linkage modes and the complete tests/UI matrix,
+  including VS2017/2019 and BOTH WSL GCC and Clang. `validate_all_configs.bat`
+  belongs to this full gate, not to every per-task push. Between full gates keep
+  code portable by construction and run focused affected tests/UI workflows;
+  never claim a configuration that was not run.
 - Tests are living code: update or remove outdated tests with the behavior.
   Prove contracts and edge cases, not method presence. Heavy stress stays
   under `ZIRCON_TESTS_HEAVY`; keep a lightweight default tier.
@@ -163,13 +169,15 @@ submodule: commit there first, then update its pointer here.
 cmake -S . -B build                              # native asserts/debugger
 cmake -S . -B build_cli -DKOTEK_ASSERT_STDERR_ROUTING=ON
 cmake --build build_cli --config Debug --parallel 4
+# Full UI and every configuration belong to the ten-task gate:
 build_cli/bin/Debug/kotek.exe --no_splash --editor_imgui --ui_test=all --kotek_frames=3000
-./validate_all_configs.bat                       # required pre-push gate
+./validate_all_configs.bat
 ```
 
-Update CMake/runtime flag documentation in the same commit. Before committing or
-pushing on Windows, compile and test with BOTH GCC and Clang under WSL as well as
-MSVC. Keep logs inside build trees and report skipped/unavailable legs honestly.
+Update CMake/runtime flag documentation in the same commit. Routine pushes use
+the affected VS2022/VS2013/VS2026 gates; VS2017/2019 and BOTH WSL compilers are
+required at the ten-task full-matrix gate, not on every push. Keep logs inside
+build trees and report skipped/unavailable legs honestly.
 Dated results and exact log paths live in
 [doc/git/en/validation.md](doc/git/en/validation.md); they are historical evidence,
 not a substitute for rerunning an affected leg.

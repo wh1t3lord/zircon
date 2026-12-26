@@ -610,3 +610,20 @@ skip, 30 frames and exit 0.
 The temporary `/tmp/zircon-build-gcc-fast` experiment tree was also removed
 after its build/runtime logs were preserved. The maintained `build-wsl-gcc`,
 `build-wsl-clang`, dependency and tool trees remain available.
+
+
+## 2026-12-27 validation cadence and VS2026-only check
+
+Routine validation now uses VS2022-first, then affected VS2013/VS2026 builds
+and focused tests. VS2017/2019 and BOTH WSL compilers move to the full matrix
+run after every ten completed implementation tasks, together with every
+supported configuration and complete UI coverage. Portability remains a code
+requirement between full gates; unrun configurations are never claimed green.
+
+The requested VS2026-only check did not reach compilation. `vswhere -all`
+still reports the VS2026 instance as `isComplete=false`, `isLaunchable=false`
+and `isRebootRequired=true`. CMake rejects the configured instance before
+project generation because the Visual Studio Installer does not know it:
+`build_cli/vs26-check-configure.log`. No build log exists, and no tests, UI
+workflows, other compilers or full-matrix runs were executed for this check.
+This remains an environment blocker, not a project-source failure.
